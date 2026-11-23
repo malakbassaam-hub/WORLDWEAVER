@@ -69,7 +69,7 @@ test.describe('studio baseline', () => {
     await expect(page.locator('.ww-fallback')).toHaveCount(0);
     await expect(page.locator('.ww-mode-note')).toContainText('not live AI');
     await expect(page.locator('.ww-mode-badge')).toHaveAttribute('title', /not live AI/);
-    await expect(page.locator('.ww-stats')).toContainText(`${KINGDOM_ENTITIES} entities`);
+    await expect(entityCount(page)).toContainText(`${KINGDOM_ENTITIES} entities`);
     await expect(page.locator('.ww-director')).toBeVisible();
     // WW-011: no runtime, shader or deprecated-shadow-map messages.
     await page.waitForTimeout(1500);
@@ -135,7 +135,7 @@ test.describe('AI World Director (recorded mode)', () => {
     await expect(entityCount(page)).toHaveText(`${KINGDOM_ENTITIES + 7} entities`);
     await expect(page.locator('.ww-event.is-batch').last()).toContainText('Director (recorded)');
     await expect(page.locator('.ww-event.is-batch').last().locator('.ww-source')).toHaveText('AI');
-    await expect(page.locator('.ww-stats')).toContainText(`${KINGDOM_ENTITIES + 7} entities`);
+    await expect(entityCount(page)).toContainText(`${KINGDOM_ENTITIES + 7} entities`);
     await expect(page.locator('.ww-name-input')).toHaveValue('Mint Shard Garden I'); // first new entity selected
 
     await page.locator('.ww-topbar [aria-label="Undo"]').click();
