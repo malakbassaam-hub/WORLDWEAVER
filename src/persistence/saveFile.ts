@@ -24,6 +24,8 @@ import { applyEvent, createEmptyWorld, EMISSIVE_MAX, NAME_MAX_LENGTH } from '../
 import { asEntityId, type Entity, type EntityDraft, type EntityId, type EventSource, type World } from '../core/types';
 import { ARCHETYPES } from '../director/schema';
 import { WORLDGEN_ARCHETYPE_NAMES } from '../worldgen/adapter';
+import { isWellFormedBlueprint, serializeBlueprint, upgradeBlueprint } from '../worldgen/serialize';
+import type { WorldBlueprint } from '../worldgen/types';
 
 export const SAVE_FORMAT = 'worldweaver.world';
 /** Current save-file version. Bump only with a migration in MIGRATIONS. */
@@ -49,7 +51,16 @@ export interface LoadIssue {
 }
 
 export type LoadResult =
-  | { readonly ok: true; readonly world: World; readonly version: number; readonly savedAt: string | null; readonly migratedFrom: number | null; readonly checksum: string }
+  | {
+      readonly ok: true;
+      readonly world: World;
+      readonly version: number;
+      readonly savedAt: string | null;
+      readonly migratedFrom: number | null;
+      readonly checksum: string;
+      /** Terrain, water and paths of a generated world, when the file carries them (verified). */
+      readonly blueprint: WorldBlueprint | null;
+    }
   | { readonly ok: false; readonly code: LoadErrorCode; readonly message: string; readonly issues: readonly LoadIssue[] };
 
 /** The file envelope (version 1). */
@@ -94,14 +105,32 @@ export function utf8Bytes(text: string): number {
 // ---------------------------------------------------------------- serialise
 
 /** Deterministic: the same world and `savedAt` always give byte-identical text. */
-export function serializeWorld(world: World, options: { savedAt?: string | null } = {}): SerializeResult {
+/**
+ * Options for `serializeWorld`. `blueprint` embeds a generated world's terrain,
+ * water and paths (its WorldBlueprint) so the file is complete on any device.
+ * It must belong to the world (blueprint id === world id).
+ */
+export interface SerializeOptions {
+  readonly savedAt?: string | null;
+  readonly blueprint?: WorldBlueprint | null;
+}
+
+export function serializeWorld(world: World, options: SerializeOptions = {}): SerializeResult {
   const check = validateWorldObject(world, 'world');
   if (check.length > 0) return { ok: false, code: 'INVALID_WORLD', message: `The world cannot be saved: ${check[0]!.path}: ${check[0]!.message}` };
   const body = canonical(world);
   if (API_KEY_LIKE.test(body)) return { ok: false, code: 'UNSAFE', message: 'The world contains text that looks like an API key, so it was not saved.' };
   const checksum = fingerprint(body);
   const savedAt = options.savedAt ?? null;
-  const text = `{"format":${JSON.stringify(SAVE_FORMAT)},"version":${SAVE_VERSION},"savedAt":${savedAt === null ? 'null' : JSON.stringify(savedAt)},"checksum":${JSON.stringify(checksum)},"world":${body}}`;
+  let worldgen = '';
+  if (options.blueprint) {
+    if (options.blueprint.identity.id !== world.id) return { ok: false, code: 'INVALID_WORLD', message: 'The terrain attached to this world belongs to a different world.' };
+    const bp = serializeBlueprint(options.blueprint);
+    if (!bp.ok) return { ok: false, code: 'INVALID_WORLD', message: `The terrain cannot be saved: ${bp.error}` };
+    if (API_KEY_LIKE.test(bp.text)) return { ok: false, code: 'UNSAFE', message: 'The terrain contains text that looks like an API key, so it was not saved.' };
+    worldgen = `,"worldgen":{"blueprintChecksum":${JSON.stringify(fingerprint(bp.text))},"blueprint":${bp.text}}`;
+  }
+  const text = `{"format":${JSON.stringify(SAVE_FORMAT)},"version":${SAVE_VERSION},"savedAt":${savedAt === null ? 'null' : JSON.stringify(savedAt)},"checksum":${JSON.stringify(checksum)},"world":${body}${worldgen}}`;
   const bytes = utf8Bytes(text);
   if (bytes > SAVE_LIMITS.maxBytes) return { ok: false, code: 'TOO_LARGE', message: `The save would be ${bytes} bytes; the limit is ${SAVE_LIMITS.maxBytes}.` };
   return { ok: true, text, checksum, bytes };
@@ -149,7 +178,7 @@ export function parseSaveFile(text: unknown): LoadResult {
   }
 
   const issues: LoadIssue[] = [];
-  onlyKeys(envelope, ['format', 'version', 'savedAt', 'checksum', 'world'], '', issues);
+  onlyKeys(envelope, ['format', 'version', 'savedAt', 'checksum', 'world', 'worldgen'], '', issues);
   const savedAt = envelope.savedAt;
   if (savedAt !== null && savedAt !== undefined && (typeof savedAt !== 'string' || savedAt.length > 40 || CONTROL.test(savedAt))) issues.push({ path: 'savedAt', message: 'Must be a short date string or null.' });
   if (typeof envelope.checksum !== 'string' || !/^[0-9a-f]{16}$/.test(envelope.checksum)) issues.push({ path: 'checksum', message: 'Missing or malformed checksum.' });
@@ -160,7 +189,35 @@ export function parseSaveFile(text: unknown): LoadResult {
   if (!world.ok) return fail('INVALID', `The world file is invalid: ${world.issue.path}: ${world.issue.message}`, [world.issue]);
   const checksum = worldChecksum(world.world);
   if (checksum !== envelope.checksum) return fail('CHECKSUM', 'The world file is damaged: its checksum does not match its content.');
-  return { ok: true, world: world.world, version: SAVE_VERSION, savedAt: typeof savedAt === 'string' ? savedAt : null, migratedFrom, checksum };
+  const attached = readWorldgen(envelope.worldgen, world.world.id);
+  if (!attached.ok) return fail(attached.code, attached.message, attached.issues);
+  return { ok: true, world: world.world, version: SAVE_VERSION, savedAt: typeof savedAt === 'string' ? savedAt : null, migratedFrom, checksum, blueprint: attached.blueprint };
+}
+
+/**
+ * The optional `worldgen` section: a generated world's blueprint with its own
+ * checksum. Absent means "no terrain attached". Present but wrong means the
+ * file is damaged or tampered with, so the whole load fails (nothing partial).
+ */
+function readWorldgen(
+  section: unknown,
+  worldId: string,
+): { ok: true; blueprint: WorldBlueprint | null } | { ok: false; code: LoadErrorCode; message: string; issues: LoadIssue[] } {
+  if (section === undefined) return { ok: true, blueprint: null };
+  const bad = (message: string, path = 'worldgen'): { ok: false; code: LoadErrorCode; message: string; issues: LoadIssue[] } => ({ ok: false, code: 'INVALID', message: `The world file is invalid: ${path}: ${message}`, issues: [{ path, message }] });
+  if (!isObj(section)) return bad('Must be an object.');
+  const issues: LoadIssue[] = [];
+  onlyKeys(section, ['blueprintChecksum', 'blueprint'], 'worldgen', issues);
+  if (issues.length > 0) return { ok: false, code: 'INVALID', message: `The world file is invalid: ${issues[0]!.path}: ${issues[0]!.message}`, issues };
+  if (typeof section.blueprintChecksum !== 'string' || !/^[0-9a-f]{16}$/.test(section.blueprintChecksum)) return bad('Missing or malformed checksum.', 'worldgen.blueprintChecksum');
+  const upgraded = upgradeBlueprint(section.blueprint);
+  if (!upgraded.ok) return bad(upgraded.error, 'worldgen.blueprint');
+  const shapeErrors: string[] = [];
+  const value: unknown = upgraded.value;
+  if (!isWellFormedBlueprint(value, shapeErrors)) return bad(shapeErrors[0] ?? 'Not a valid blueprint.', 'worldgen.blueprint');
+  if (fingerprint(canonical(value)) !== section.blueprintChecksum) return { ok: false, code: 'CHECKSUM', message: 'The world file is damaged: its terrain checksum does not match its content.', issues: [] };
+  if (value.identity.id !== worldId) return bad('The terrain belongs to a different world.', 'worldgen.blueprint.identity.id');
+  return { ok: true, blueprint: value };
 }
 
 // ---------------------------------------------------------------- structural checks

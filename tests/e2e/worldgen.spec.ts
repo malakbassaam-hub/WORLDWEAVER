@@ -160,15 +160,24 @@ test.describe('World Generator integration', () => {
     expect(errors).toEqual([]);
   });
 
-  test('a generated world restored on a browser without its terrain says so', async ({ page }) => {
+  test('an older save of a generated world (no terrain section) restores its objects and says the terrain is missing', async ({ page }) => {
     const errors = await openStudio(page);
     await planAndBuild(page, 'A desert temple with an oasis lake and palm trees at sunset', '5');
     await openTool(page, 'World File', '.ww-persistence');
     await page.locator('.ww-persistence').getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.locator('.ww-persistence [role="status"]')).toHaveText('All changes saved');
-    // Simulate another device: keep the save, drop the stored terrain.
+    // Saves now carry the terrain. Recreate a save made by an older build (no
+    // "worldgen" section; its checksum covers the world only, so it stays valid)
+    // and drop the separate blueprint store, as on a device that never had it.
     await page.evaluate(() => {
       for (const k of Object.keys(localStorage)) if (k.startsWith('worldweaver.worldgen.')) localStorage.removeItem(k);
+      for (const k of ['worldweaver.save.v1.current', 'worldweaver.save.v1.backup']) {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const file = JSON.parse(raw) as Record<string, unknown>;
+        delete file.worldgen;
+        localStorage.setItem(k, JSON.stringify(file));
+      }
     });
     await page.reload();
     await waitForSession(page);

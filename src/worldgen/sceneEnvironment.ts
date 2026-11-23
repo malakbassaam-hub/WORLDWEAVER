@@ -44,6 +44,151 @@ export interface WorldgenSceneEnvironment {
   readonly paths: readonly { readonly points: readonly Vec3[]; readonly width: number }[];
   /** Opening camera pose in world space (yOffset applied). */
   readonly home: { readonly position: Vec3; readonly target: Vec3 };
+  /** Sky, sun, fog and ambient particles for this world's time of day and weather. */
+  readonly atmosphere: AtmosphereLook;
+}
+
+export type AtmospherePreset = 'dawn' | 'day' | 'golden-hour' | 'night';
+
+/** Presentation-only lighting description; the renderer maps it onto lights, fog and sky. */
+export interface AtmosphereLook {
+  readonly preset: AtmospherePreset;
+  /** Human-readable, e.g. "Golden hour". */
+  readonly label: string;
+  /** Unit vector pointing TOWARD the sun (or moon at night). */
+  readonly sunDirection: Vec3;
+  readonly sunColor: ColorHex;
+  readonly sunIntensity: number;
+  readonly skyZenith: ColorHex;
+  readonly skyHorizon: ColorHex;
+  readonly sunGlow: ColorHex;
+  readonly hemiSky: ColorHex;
+  readonly hemiGround: ColorHex;
+  readonly hemiIntensity: number;
+  readonly fogColor: ColorHex;
+  readonly fogDensity: number;
+  readonly exposure: number;
+  readonly cloudTint: ColorHex;
+  /** 0 = clear, 1 = overcast. */
+  readonly cloudiness: number;
+  readonly particles: 'pollen' | 'fireflies' | 'snow' | 'rain' | 'none';
+}
+
+type PresetLook = Omit<AtmosphereLook, 'preset' | 'label' | 'sunDirection' | 'cloudiness' | 'particles'>;
+
+const PRESETS: Readonly<Record<AtmospherePreset, PresetLook & { readonly label: string; readonly minElevationDeg: number }>> = {
+  dawn: {
+    label: 'Dawn',
+    minElevationDeg: 7,
+    sunColor: '#ffd1a1',
+    sunIntensity: 2.2,
+    skyZenith: '#5f7fb8',
+    skyHorizon: '#ffcba3',
+    sunGlow: '#fff0d8',
+    hemiSky: '#c4d2ff',
+    hemiGround: '#5c4c3c',
+    hemiIntensity: 0.75,
+    fogColor: '#e0c4b0',
+    fogDensity: 0.0032,
+    exposure: 1.0,
+    cloudTint: '#ffd9c4',
+  },
+  day: {
+    label: 'Day',
+    minElevationDeg: 35,
+    sunColor: '#fff3df',
+    sunIntensity: 2.6,
+    skyZenith: '#3f79d0',
+    skyHorizon: '#c7def2',
+    sunGlow: '#fffaf0',
+    hemiSky: '#cfe4ff',
+    hemiGround: '#5b6b3a',
+    hemiIntensity: 0.9,
+    fogColor: '#c4d8e8',
+    fogDensity: 0.0022,
+    exposure: 0.95,
+    cloudTint: '#ffffff',
+  },
+  'golden-hour': {
+    label: 'Golden hour',
+    minElevationDeg: 11,
+    sunColor: '#ffc07a',
+    sunIntensity: 3.0,
+    skyZenith: '#4b69a8',
+    skyHorizon: '#ffb46a',
+    sunGlow: '#ffe2a8',
+    hemiSky: '#ffd8ad',
+    hemiGround: '#4c5a2e',
+    hemiIntensity: 0.8,
+    fogColor: '#e6b688',
+    fogDensity: 0.0027,
+    exposure: 1.05,
+    cloudTint: '#ffc79a',
+  },
+  night: {
+    label: 'Night',
+    minElevationDeg: 32,
+    sunColor: '#a4b8ff',
+    sunIntensity: 0.7,
+    skyZenith: '#070b24',
+    skyHorizon: '#25305e',
+    sunGlow: '#c9d6ff',
+    hemiSky: '#3c4c86',
+    hemiGround: '#0a0c18',
+    hemiIntensity: 0.4,
+    fogColor: '#141a33',
+    fogDensity: 0.0036,
+    exposure: 1.1,
+    cloudTint: '#4a5688',
+  },
+};
+
+const PRESET_FOR: Readonly<Record<WorldBlueprint['atmosphere']['timeOfDay'], AtmospherePreset>> = {
+  dawn: 'dawn',
+  day: 'day',
+  sunset: 'golden-hour',
+  night: 'night',
+};
+
+/** Maps a blueprint's time of day, weather and sun angle to a renderer look. Deterministic. */
+export function atmosphereFor(bp: WorldBlueprint): AtmosphereLook {
+  const preset = PRESET_FOR[bp.atmosphere.timeOfDay];
+  const p = PRESETS[preset];
+  const sun = bp.atmosphere.lighting.sun;
+  // Night uses the moon: opposite the sun's azimuth, comfortably above the horizon.
+  const azDeg = preset === 'night' ? sun.azimuthDeg + 180 : sun.azimuthDeg;
+  const elDeg = Math.max(p.minElevationDeg, preset === 'night' ? 0 : sun.elevationDeg);
+  const az = (azDeg * Math.PI) / 180;
+  const el = (elDeg * Math.PI) / 180;
+  const round = (n: number) => Math.round(n * 1e6) / 1e6;
+  const sunDirection: Vec3 = [round(Math.cos(el) * Math.cos(az)), round(Math.sin(el)), round(Math.cos(el) * Math.sin(az))];
+
+  const weather = bp.atmosphere.weather.kind;
+  const overcast = weather === 'storm' ? 0.95 : weather === 'rain' ? 0.8 : weather === 'snow' ? 0.7 : weather === 'fog' ? 0.55 : 0.25;
+  const dim = weather === 'storm' ? 0.45 : weather === 'rain' ? 0.6 : weather === 'fog' ? 0.75 : weather === 'snow' ? 0.8 : 1;
+  const fogMul = weather === 'fog' ? 2.6 : weather === 'storm' || weather === 'rain' ? 1.8 : weather === 'snow' ? 1.6 : 1;
+  const particles: AtmosphereLook['particles'] =
+    weather === 'snow' ? 'snow' : weather === 'rain' || weather === 'storm' ? 'rain' : preset === 'night' || bp.theme.theme === 'mystic' ? 'fireflies' : 'pollen';
+
+  return {
+    preset,
+    label: weather === 'clear' ? p.label : `${p.label}, ${weather}`,
+    sunDirection,
+    sunColor: p.sunColor,
+    sunIntensity: Math.round(p.sunIntensity * dim * 100) / 100,
+    skyZenith: p.skyZenith,
+    skyHorizon: p.skyHorizon,
+    sunGlow: p.sunGlow,
+    hemiSky: p.hemiSky,
+    hemiGround: p.hemiGround,
+    hemiIntensity: p.hemiIntensity,
+    fogColor: p.fogColor,
+    fogDensity: Math.round(p.fogDensity * fogMul * 1e6) / 1e6,
+    exposure: p.exposure,
+    cloudTint: p.cloudTint,
+    cloudiness: overcast,
+    particles,
+  };
 }
 
 const GROUND: Readonly<Record<BiomeId, GroundColors>> = {
@@ -68,7 +213,7 @@ const lift = (p: Vec3, dy: number): Vec3 => [p[0], p[1] + dy, p[2]];
 export function buildSceneEnvironment(bp: WorldBlueprint, options: SceneEnvironmentOptions): WorldgenSceneEnvironment {
   const { yOffset } = options;
   if (!Number.isFinite(yOffset)) throw new RangeError('yOffset must be a finite number');
-  const hf = sampleHeightfield(bp, options.resolution ?? 97);
+  const hf = sampleHeightfield(bp, options.resolution ?? 145);
   const biome = bp.theme.biome;
 
   const falls = bp.water.waterfalls.flatMap((w) => {
@@ -102,5 +247,6 @@ export function buildSceneEnvironment(bp: WorldBlueprint, options: SceneEnvironm
     waterfalls: falls,
     paths: bp.paths.map((p) => ({ points: p.points, width: p.width })),
     home,
+    atmosphere: atmosphereFor(bp),
   };
 }

@@ -57,8 +57,17 @@ export type OperationGuard = (input: {
   readonly preview: World;
 }) => GuardRejection | null;
 
+/**
+ * World-space ground height at (x, z), or null where there is open water.
+ * Supplied for worlds with terrain (generated worlds): center and ring
+ * placements then stand on dry ground and "sky" floats above the ground.
+ * Without it, placements use the fixed heights built for the Crystal Kingdom.
+ */
+export type GroundFn = (x: number, z: number) => number | null;
+
 export interface TranslateOptions {
   readonly guard?: OperationGuard;
+  readonly ground?: GroundFn;
 }
 
 export interface OperationOutcome {
@@ -104,7 +113,7 @@ export function translateProposal(world: World, proposal: WorldProposal, options
 
   proposal.operations.forEach((op, index) => {
     const rng = createRng((hashString(`${key}:${index}`) ^ world.seed) >>> 0);
-    const built = buildOperation(op, { preview, context, rng, nextId, note });
+    const built = buildOperation(op, { preview, context, rng, nextId, note, ...(options.ground ? { ground: options.ground } : {}) });
     if ('reason' in built) {
       outcomes.push({ index, op: op.op, status: 'rejected', reason: built.reason, ...(built.rule ? { rule: built.rule } : {}), eventCount: 0, entityIds: [] });
       return;
@@ -179,6 +188,7 @@ interface BuildContext {
   readonly context: WorldContext;
   readonly rng: Rng;
   readonly nextId: (slug: string) => EntityId;
+  readonly ground?: GroundFn;
   readonly note: string;
 }
 
@@ -206,7 +216,7 @@ function buildOperation(op: ProposalOperation, ctx: BuildContext): Built {
     const ids: EntityId[] = [];
     for (let i = 0; i < count; i++) {
       const id = freshId(ctx, op.archetype, ids);
-      const { parentId, position } = layout(op.placement, ctx.rng, baseAngle, i, count, target);
+      const { parentId, position } = layout(op.placement, ctx.rng, baseAngle, i, count, target, ctx.ground);
       const light = defaults.light && lights < L.maxWorldLights ? defaults.light : undefined;
       if (light) lights += 1;
       const color = look?.color ?? defaults.color;
@@ -303,7 +313,12 @@ const RINGS: Readonly<Record<Exclude<Placement, 'on-target' | 'near-target'>, { 
   sky: { r: [6, 24], y: [14, 26] },
 };
 
-function layout(placement: Placement, rng: Rng, baseAngle: number, i: number, count: number, target: Entity | undefined): Placed {
+/** Height above the ground for "sky" placements on terrain. */
+const SKY_ABOVE_GROUND: [number, number] = [14, 26];
+/** Extra angles tried (in order) when a ring position falls on water. */
+const DRY_RETRIES = [0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4, Math.PI];
+
+function layout(placement: Placement, rng: Rng, baseAngle: number, i: number, count: number, target: Entity | undefined, ground?: GroundFn): Placed {
   const angle = baseAngle + (i / count) * Math.PI * 2 + rng.range(-0.15, 0.15);
   if (placement === 'on-target' && target) {
     const s = target.components.transform.scale;
@@ -316,10 +331,26 @@ function layout(placement: Placement, rng: Rng, baseAngle: number, i: number, co
     const r = rng.range(5, 9);
     return { parentId: target.parentId, position: [round(p[0] + Math.cos(angle) * r), round(p[1]), round(p[2] + Math.sin(angle) * r)] };
   }
-  const ring = RINGS[placement === 'on-target' || placement === 'near-target' ? 'center' : placement];
+  const ringName = placement === 'on-target' || placement === 'near-target' ? 'center' : placement;
+  const ring = RINGS[ringName];
   const r = rng.range(ring.r[0], ring.r[1]);
   const y = ring.y[0] === ring.y[1] ? ring.y[0] : rng.range(ring.y[0], ring.y[1]);
-  return { parentId: null, position: [round(Math.cos(angle) * r), round(y), round(Math.sin(angle) * r)] };
+  if (!ground) return { parentId: null, position: [round(Math.cos(angle) * r), round(y), round(Math.sin(angle) * r)] };
+
+  // Terrain-aware: stand on dry ground; "sky" floats above it. Tries nearby
+  // angles on the same ring if the first spot is water. Deterministic: the
+  // rng sequence is unchanged; only the ground function is consulted.
+  const sky = ringName === 'sky' ? rng.range(SKY_ABOVE_GROUND[0], SKY_ABOVE_GROUND[1]) : 0;
+  for (const turn of [0, ...DRY_RETRIES]) {
+    const x = Math.cos(angle + turn) * r;
+    const z = Math.sin(angle + turn) * r;
+    const h = ground(x, z);
+    if (h !== null) return { parentId: null, position: [round(x), round(h + sky), round(z)] };
+  }
+  // Every candidate was water: float just above the first spot rather than sink.
+  const fx = Math.cos(angle) * r;
+  const fz = Math.sin(angle) * r;
+  return { parentId: null, position: [round(fx), round(y), round(fz)] };
 }
 
 // ---------------------------------------------------------------- helpers

@@ -261,6 +261,60 @@ interface InterpretationProvider {
 - **Not yet verified live:** Automated tests mock the upstream call. Live Gemini compatibility is
   unverified until a run with a real `GEMINI_API_KEY` succeeds.
 
+## Verdant Village showcase and outdoor look (November 23)
+
+- **Showcase:** `buildShowcase()` (`src/worldgen/showcase.ts`) plans a fixed prompt
+  with seed 2 through the normal deterministic planners and returns the
+  composition-first candidate titled "Verdant Village". It is labelled
+  deterministic and not AI. To open it, use **World Generator → Load Verdant
+  Village (showcase)**.
+- **Outdoor look:** `atmosphereFor(bp)` maps time of day and weather to a look:
+  dawn, day, golden hour (for `sunset`) or night, with weather variants. It sets
+  sun direction, colour and intensity, sky gradient, fog, exposure, cloudiness
+  and particles (pollen, fireflies, rain, snow). The renderer applies it
+  through `Environment.setAtmosphere(look, frame)`, which retunes lights, the
+  sun shadow frustum and the sea, and hides the dusk sky and mist.
+  `setAtmosphere(null)` restores the Crystal Kingdom's Luminous Night exactly.
+- **Layer (`src/render/worldgen-layer.ts`):** a sky dome with a sun glow;
+  noise-varied terrain colour with wet banks and sandy shores; rivers and
+  lakes with scrolling ripple normal maps (rivers flow from source to mouth);
+  waterfalls with falling streaks and pulsing foam; drifting clouds; ambient
+  particles. All textures are procedural `DataTexture`s. The terrain occludes
+  picking, so entities behind hills can't be hovered or selected.
+- **Vegetation (`wg.vegetation.*`):** layered canopies, tiered conifers, palm
+  fronds, tufts and flower blooms with per-plant colour variation. Foliage
+  sways in the wind in the vertex shader. Houses have a plinth, chimney and door.
+- **Cinematic opening:** `SceneRenderer.playIntro()` glides from a high, wide
+  pose into the blueprint's establishing shot over 5 s. It is instant under
+  reduced motion, and any camera input cancels it. Reset view returns there.
+
+## Portability (save files carry terrain)
+
+- **File format:** `serializeWorld(world, { blueprint })` adds an optional
+  `worldgen: { blueprintChecksum, blueprint }` section. Save and Export include
+  it for generated worlds.
+- **Reading it:** `parseSaveFile` verifies the section's shape, checksum and
+  world id, and returns `blueprint`. A tampered or mismatched section fails the
+  whole load: `CHECKSUM` or `INVALID`.
+- **Older files:** Files without the section load as before (`blueprint: null`).
+  Files with it are rejected by builds older than this change, which don't know
+  the field.
+- **After Restore/Import:** The verified blueprint goes straight into the new
+  session and is kept in `BlueprintStore`. A generated world exported on one
+  device therefore imports complete on another, which is tested with a fresh
+  browser context.
+
+## Director in generated worlds
+
+- **Edits:** Edits by reference (rename, recolour, glow, show/hide, move,
+  remove) work in any world.
+- **Adds:** `translateProposal(world, proposal, { ground })` uses
+  `groundFor(bp, SEA_LEVEL)`. Center and ring placements stand on dry ground,
+  trying nearby angles if a spot is water, and "sky" floats 14 to 26 units
+  above it. Without `ground` (Crystal Kingdom), the output is unchanged.
+- **Not covered:** World Morph and Parallel Futures previews still use the
+  fixed placement heights for any objects they add.
+
 ## Known limitations
 
 - Keyword interpretation misses phrasing outside the lexicon. Spatial phrases

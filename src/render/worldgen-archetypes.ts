@@ -152,9 +152,20 @@ const house = structure('house', (f, h, rng, main, accent, body) => {
   const w = f * 1.3;
   const d = f * (0.95 + rng.range(0, 0.25));
   const wallH = h * 0.55;
-  body.add(merged([new THREE.BoxGeometry(w, wallH, d).translate(0, wallH / 2, 0)], main));
+  // Walls on a low stone plinth, with a chimney through the roof.
+  body.add(
+    merged(
+      [
+        new THREE.BoxGeometry(w * 1.06, 0.35, d * 1.06).translate(0, 0.17, 0),
+        new THREE.BoxGeometry(w, wallH, d).translate(0, wallH / 2, 0),
+        new THREE.BoxGeometry(0.42, h * 0.42, 0.42).translate(w * 0.26, wallH + h * 0.26, -d * 0.18),
+      ],
+      main,
+    ),
+  );
   const roof = new THREE.CylinderGeometry(0.01, d * 0.78, h * 0.45, 4, 1).rotateY(Math.PI / 4).scale(w / d, 1, 1).translate(0, wallH + h * 0.225, 0);
   body.add(merged([roof], roofMaterial()));
+  body.add(merged([new THREE.BoxGeometry(w * 0.2, wallH * 0.55, 0.05).translate(-w * 0.22, wallH * 0.275, d / 2 + 0.03)], standard('#4a3426'), false));
   // A lit window carries the glow colour (bright at night when glow is high).
   body.add(merged([new THREE.BoxGeometry(w * 0.22, wallH * 0.3, 0.06).translate(0, wallH * 0.5, d / 2 + 0.03)], accent, false));
 });
@@ -216,6 +227,45 @@ const bridge: ArchetypeFactory = (entity) => {
 const CONIFERS = new Set(['spruce', 'pine']);
 const PALMS = new Set(['palm', 'date-palm']);
 
+/**
+ * Shared wind clock for all foliage (presentation only). Vegetation ticks set
+ * it; the vertex shader bends foliage by height, so trunks stay planted.
+ */
+const WIND: { value: number } = { value: 0 };
+
+function windFoliage(): THREE.MeshStandardMaterial {
+  const material = new THREE.MeshStandardMaterial({ color: '#3f7a3a', roughness: 0.82, metalness: 0, flatShading: true, vertexColors: true });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uWindTime = WIND;
+    shader.vertexShader = `uniform float uWindTime;\n${shader.vertexShader}`.replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+      float wSway = max(transformed.y - 1.2, 0.0);
+      transformed.x += sin(uWindTime * 1.4 + position.x * 0.45 + position.z * 0.3) * 0.045 * wSway;
+      transformed.z += cos(uWindTime * 1.1 + position.x * 0.3 + position.z * 0.5) * 0.03 * wSway;`,
+    );
+  };
+  material.customProgramCacheKey = () => 'wg-wind-foliage';
+  return material;
+}
+
+/** Gives every vertex of `g` the same colour (a brightness/hue multiplier on the material colour). */
+function tinted(g: THREE.BufferGeometry, r: number, gr: number, b: number): THREE.BufferGeometry {
+  const n = g.getAttribute('position').count;
+  const colors = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) colors.set([r, gr, b], i * 3);
+  g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return g;
+}
+
+const PETALS: readonly (readonly [number, number, number])[] = [
+  [1, 0.55, 0.7],
+  [1, 0.95, 0.55],
+  [0.95, 0.95, 1],
+  [0.72, 0.55, 1],
+  [1, 0.6, 0.35],
+];
+
 function scatter(entity: Entity, radius: number, count: number): { x: number; z: number; s: number }[] {
   const rng = createRng(hashString(entity.id) ^ 0x7ee5);
   const n = Math.max(3, Math.min(14, Math.round(count / 6)));
@@ -234,36 +284,95 @@ function vegetation(kind: 'tree' | 'shrub' | 'flower' | 'cactus' | 'grass'): Arc
     const [radius, count] = readDims(entity, [5, 30]);
     const species = entity.tags.find((t) => CONIFERS.has(t) || PALMS.has(t)) ?? '';
     const spots = scatter(entity, radius, count);
+    const rng = createRng(hashString(entity.id) ^ 0x1eaf);
     const body = new THREE.Group();
-    const foliage = standard('#3f7a3a');
+    const foliage = windFoliage();
     const paints: Paint[] = [];
     paintable(foliage, null, paints);
-    const trunk = standard('#5a4030');
+    const trunk = standard('#5e4532');
+    const petals = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6, flatShading: true, vertexColors: true });
     const leaves: THREE.BufferGeometry[] = [];
     const wood: THREE.BufferGeometry[] = [];
+    const blooms: THREE.BufferGeometry[] = [];
+    // Per-plant tint: a brightness/hue multiplier on the (editable) foliage colour.
+    const tint = (lift = 0) => {
+      const k = rng.range(0.82, 1.12) + lift;
+      return [k * rng.range(0.94, 1.04), k * rng.range(1, 1.08), k * rng.range(0.85, 0.98)] as const;
+    };
     for (const { x, z, s } of spots) {
       if (kind === 'tree' && CONIFERS.has(species)) {
-        wood.push(new THREE.CylinderGeometry(0.18 * s, 0.25 * s, 1.6 * s, 6).translate(x, 0.8 * s, z));
-        leaves.push(new THREE.ConeGeometry(1.5 * s, 4.2 * s, 7).translate(x, 3.4 * s, z), new THREE.ConeGeometry(1.1 * s, 3 * s, 7).translate(x, 4.9 * s, z));
+        wood.push(new THREE.CylinderGeometry(0.16 * s, 0.26 * s, 1.8 * s, 6).translate(x, 0.9 * s, z));
+        const [r, g, b] = tint();
+        const tiers = 4;
+        for (let t = 0; t < tiers; t++) {
+          const k = 1 - t / (tiers + 0.6);
+          const cone = new THREE.ConeGeometry(1.7 * s * k, 2.4 * s, 8).rotateY(rng.range(0, Math.PI)).translate(x, (1.9 + t * 1.25) * s, z);
+          leaves.push(tinted(cone, r * (0.9 + t * 0.06), g * (0.9 + t * 0.06), b));
+        }
       } else if (kind === 'tree' && PALMS.has(species)) {
-        wood.push(new THREE.CylinderGeometry(0.16 * s, 0.24 * s, 4.6 * s, 6).translate(x, 2.3 * s, z));
-        leaves.push(new THREE.SphereGeometry(1.5 * s, 7, 4).scale(1.3, 0.35, 1.3).translate(x, 4.7 * s, z));
+        // Gently curved trunk from four tilted segments.
+        const lean = rng.range(-0.25, 0.25);
+        let px = x;
+        let py = 0;
+        for (let k = 0; k < 4; k++) {
+          const seg = new THREE.CylinderGeometry(0.15 * s, 0.2 * s, 1.25 * s, 6).rotateZ(lean * (k + 1) * 0.35).translate(px, py + 0.62 * s, z);
+          wood.push(seg);
+          px += Math.sin(lean * (k + 1) * 0.35) * -1.25 * s * 0.5;
+          py += 1.2 * s;
+        }
+        const [r, g, b] = tint(0.05);
+        for (let f = 0; f < 7; f++) {
+          const a = (f / 7) * Math.PI * 2 + rng.range(-0.2, 0.2);
+          const frond = new THREE.ConeGeometry(0.42 * s, 3.2 * s, 4)
+            .translate(0, 1.6 * s, 0) // base at the crown
+            .scale(1, 1, 0.22)
+            .rotateZ(-Math.PI / 2 + rng.range(-0.55, -0.35)) // droop outward
+            .rotateY(a)
+            .translate(px, py, z);
+          leaves.push(tinted(frond, r, g, b));
+        }
       } else if (kind === 'tree') {
-        wood.push(new THREE.CylinderGeometry(0.2 * s, 0.3 * s, 2.2 * s, 6).translate(x, 1.1 * s, z));
-        leaves.push(new THREE.IcosahedronGeometry(1.7 * s, 0).translate(x, 3.3 * s, z));
+        wood.push(new THREE.CylinderGeometry(0.2 * s, 0.32 * s, 2.6 * s, 7).translate(x, 1.3 * s, z));
+        const [r, g, b] = tint();
+        // Layered canopy: a big crown, three side puffs, a lit top.
+        leaves.push(tinted(new THREE.IcosahedronGeometry(1.55 * s, 1).translate(x, 3.5 * s, z), r * 0.92, g * 0.92, b * 0.92));
+        for (let p = 0; p < 3; p++) {
+          const a = (p / 3) * Math.PI * 2 + rng.range(0, 1);
+          leaves.push(tinted(new THREE.IcosahedronGeometry(1.05 * s, 1).translate(x + Math.cos(a) * 0.95 * s, 3.05 * s + rng.range(-0.2, 0.3) * s, z + Math.sin(a) * 0.95 * s), r * 0.86, g * 0.88, b * 0.86));
+        }
+        leaves.push(tinted(new THREE.IcosahedronGeometry(0.95 * s, 1).translate(x, 4.45 * s, z), r * 1.1, g * 1.1, b * 1.02));
       } else if (kind === 'cactus') {
-        leaves.push(new THREE.CylinderGeometry(0.3 * s, 0.35 * s, 2.4 * s, 7).translate(x, 1.2 * s, z), new THREE.CylinderGeometry(0.18 * s, 0.18 * s, 0.9 * s, 6).translate(x + 0.45 * s, 1.4 * s, z));
+        const [r, g, b] = tint();
+        leaves.push(tinted(new THREE.CylinderGeometry(0.3 * s, 0.35 * s, 2.4 * s, 7).translate(x, 1.2 * s, z), r, g, b), tinted(new THREE.CylinderGeometry(0.18 * s, 0.18 * s, 0.9 * s, 6).translate(x + 0.45 * s, 1.4 * s, z), r, g, b));
       } else if (kind === 'flower') {
-        leaves.push(new THREE.IcosahedronGeometry(0.28 * s, 0).translate(x, 0.35 * s, z), new THREE.IcosahedronGeometry(0.22 * s, 0).translate(x + 0.5, 0.3 * s, z + 0.3));
+        // Low green tufts with coloured blooms; blooms keep their own colours.
+        const [r, g, b] = tint();
+        for (let f = 0; f < 4; f++) {
+          const fx = x + rng.range(-0.9, 0.9);
+          const fz = z + rng.range(-0.9, 0.9);
+          leaves.push(tinted(new THREE.ConeGeometry(0.16 * s, 0.6 * s, 4).translate(fx, 0.3 * s, fz), r, g, b));
+          const c = PETALS[Math.floor(rng.range(0, PETALS.length)) % PETALS.length] as readonly [number, number, number];
+          blooms.push(tinted(new THREE.IcosahedronGeometry(0.2 * s, 0).translate(fx, 0.66 * s, fz), c[0], c[1], c[2]));
+        }
       } else if (kind === 'grass') {
-        leaves.push(new THREE.ConeGeometry(0.35 * s, 1.1 * s, 4).translate(x, 0.55 * s, z));
+        const [r, g, b] = tint();
+        for (let t = 0; t < 5; t++) {
+          leaves.push(tinted(new THREE.ConeGeometry(0.12 * s, rng.range(0.8, 1.4) * s, 3).rotateZ(rng.range(-0.25, 0.25)).translate(x + rng.range(-0.6, 0.6), 0.5 * s, z + rng.range(-0.6, 0.6)), r, g * 1.04, b));
+        }
       } else {
-        leaves.push(new THREE.IcosahedronGeometry(0.8 * s, 0).scale(1, 0.7, 1).translate(x, 0.55 * s, z));
+        const [r, g, b] = tint();
+        leaves.push(tinted(new THREE.IcosahedronGeometry(0.85 * s, 1).scale(1, 0.72, 1).translate(x, 0.55 * s, z), r, g, b));
+        leaves.push(tinted(new THREE.IcosahedronGeometry(0.6 * s, 1).scale(1, 0.75, 1).translate(x + 0.55 * s, 0.45 * s, z + 0.2 * s), r * 0.92, g * 0.94, b * 0.9));
       }
     }
     if (leaves.length) body.add(merged(leaves, foliage));
     if (wood.length) body.add(merged(wood, trunk));
-    return make(body, paints);
+    if (blooms.length) body.add(merged(blooms, petals, false));
+    return make(body, paints, {
+      tick: (t) => {
+        WIND.value = t;
+      },
+    });
   };
 }
 

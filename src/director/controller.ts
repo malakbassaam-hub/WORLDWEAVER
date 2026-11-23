@@ -14,7 +14,7 @@ import { buildWorldContext } from './context';
 import type { ClientResult, DirectorRequestBody, HealthInfo, ProxyMode } from './client';
 import { applyMorph, APPROVED_MORPH_POLICY, translateMorph, type MorphPolicy, type MorphTranslation } from './morph';
 import type { WorldProposal } from './schema';
-import { translateProposal, type Translation } from './translate';
+import { translateProposal, type GroundFn, type Translation } from './translate';
 import { parseProposalText, type ValidationIssue } from './validate';
 
 export const PROMPT_MAX_CHARS = 2000;
@@ -72,6 +72,8 @@ export interface DirectorDeps {
   readonly now?: () => number;
   /** World Morph is off unless explicitly enabled. Policy defaults to the (unapproved) proposal. */
   readonly morph?: { readonly enabled: boolean; readonly policy?: MorphPolicy };
+  /** Ground height for worlds with terrain (generated worlds); create/edit "add" placements use it. */
+  readonly ground?: GroundFn;
 }
 
 const NOT_RETRYABLE = new Set(['NO_KEY', 'AUTH', 'MODEL_NOT_FOUND', 'BAD_REQUEST', 'FORBIDDEN_ORIGIN', 'BLOCKED_SAFETY', 'PROMPT_INVALID', 'UPSTREAM_BAD_REQUEST']);
@@ -263,7 +265,7 @@ export class DirectorController {
 
   private translate(kind: DirectorPreview['kind'], proposal: WorldProposal): Translation {
     const world = this.deps.store.getState();
-    return kind === 'morph' ? translateMorph(world, proposal, this.deps.morph?.policy ?? APPROVED_MORPH_POLICY) : translateProposal(world, proposal);
+    return kind === 'morph' ? translateMorph(world, proposal, this.deps.morph?.policy ?? APPROVED_MORPH_POLICY) : translateProposal(world, proposal, this.deps.ground ? { ground: this.deps.ground } : {});
   }
 
   /** The ONLY path by which the Director changes the world. */

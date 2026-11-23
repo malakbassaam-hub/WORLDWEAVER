@@ -105,6 +105,8 @@ describe('createWorldgenLayer', () => {
     expect(layer.group.userData.noPick).toBe(true);
     const names = meshesOf(layer.group).map((m) => m.name);
     expect(names.filter((n) => n === 'worldgen-terrain')).toHaveLength(1);
+    // The terrain occludes picking (entities behind hills cannot be hovered or selected).
+    expect(layer.occluder.name).toBe('worldgen-terrain');
     expect(names.filter((n) => n === 'worldgen-lake')).toHaveLength(env.lakes.length);
     expect(names.filter((n) => n === 'worldgen-river')).toHaveLength(env.rivers.filter((r) => r.points.length >= 2).length);
     expect(names.filter((n) => n === 'worldgen-waterfall')).toHaveLength(env.waterfalls.length);
@@ -113,6 +115,34 @@ describe('createWorldgenLayer', () => {
     parent.add(layer.group);
     layer.dispose();
     expect(layer.group.parent).toBeNull();
+  });
+
+  it('adds a sky dome, waterfall foam and ambient particles, and animates them in update()', () => {
+    const env = buildSceneEnvironment(bp, { yOffset: SEA_LEVEL, resolution: 33 });
+    const layer = createWorldgenLayer(env);
+    const named = (n: string) => {
+      const out: THREE.Object3D[] = [];
+      layer.group.traverse((o) => {
+        if (o.name === n) out.push(o);
+      });
+      return out;
+    };
+    expect(named('worldgen-sky')).toHaveLength(1);
+    expect(named('worldgen-foam')).toHaveLength(env.waterfalls.length);
+    expect(named('worldgen-clouds')).toHaveLength(1);
+    expect(named('worldgen-particles')).toHaveLength(env.atmosphere.particles === 'none' ? 0 : 1);
+    const river = named('worldgen-river')[0] as THREE.Mesh;
+    const normal = (river.material as THREE.MeshStandardMaterial).normalMap!;
+    const particles = named('worldgen-particles')[0] as THREE.Points | undefined;
+    const before = normal.offset.y;
+    const p0 = particles ? Array.from((particles.geometry.getAttribute('position') as THREE.BufferAttribute).array.slice(0, 3)) : [];
+    const camera = new THREE.PerspectiveCamera();
+    camera.position.set(10, 20, 30);
+    layer.update(1.5, 0.5, camera);
+    expect(normal.offset.y).not.toBe(before); // water flows
+    expect(named('worldgen-sky')[0]!.position.x).toBe(10); // the dome follows the camera
+    if (particles) expect(Array.from((particles.geometry.getAttribute('position') as THREE.BufferAttribute).array.slice(0, 3))).not.toEqual(p0);
+    layer.dispose();
   });
 
   it('terrain geometry matches the heightfield and closes the map edge', () => {

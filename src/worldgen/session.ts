@@ -8,6 +8,8 @@
 import type { World } from '../core/types';
 import { blueprintToWorld, type AdaptResult } from './adapter';
 import { isGeneratedWorldId, type BlueprintStore } from './blueprintStore';
+import { distToPolyline } from './geometry';
+import { heightAt, isWaterAt, riverXZ } from './terrain';
 import type { WorldBlueprint } from './types';
 
 export interface GeneratedSession {
@@ -40,6 +42,21 @@ export function resolveGeneratedSession(world: World, explicit: WorldBlueprint |
  */
 export function worldgenYOffset(bp: WorldBlueprint, studioSeaLevel: number): number {
   return studioSeaLevel - bp.terrain.seaLevel;
+}
+
+/**
+ * World-space ground height of a generated world for Director placements, or
+ * null on open water (sea, lakes, rivers). Same lift as the terrain layer.
+ */
+export function groundFor(bp: WorldBlueprint, studioSeaLevel: number): (x: number, z: number) => number | null {
+  const dy = worldgenYOffset(bp, studioSeaLevel);
+  const E = bp.space.extent * 0.92;
+  return (x, z) => {
+    if (Math.abs(x) > E || Math.abs(z) > E) return null;
+    if (isWaterAt(bp.terrain, bp.water.lakes, x, z, 2)) return null;
+    if (bp.water.rivers.some((r) => distToPolyline([x, z], riverXZ(r)) < r.width / 2 + 2)) return null;
+    return Math.round((heightAt(bp.terrain, x, z) + dy) * 1000) / 1000;
+  };
 }
 
 /** Builds the core World for a blueprint with the studio's semantic archetypes. */

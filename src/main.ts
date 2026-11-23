@@ -27,8 +27,9 @@ import { createRebooter, FALLBACK_NOTICE } from './persistence/reboot';
 import { SEA_LEVEL } from './render/environment';
 import { BlueprintStore } from './worldgen/blueprintStore';
 import { requestAiInterpretation } from './worldgen/aiClient';
+import { buildShowcase } from './worldgen/showcase';
 import { buildSceneEnvironment } from './worldgen/sceneEnvironment';
-import { buildGeneratedWorld, resolveGeneratedSession, worldgenYOffset } from './worldgen/session';
+import { buildGeneratedWorld, groundFor, resolveGeneratedSession, worldgenYOffset } from './worldgen/session';
 import type { WorldBlueprint } from './worldgen/types';
 import { WorldgenPanel } from './ui/worldgenPanel';
 
@@ -160,6 +161,8 @@ async function boot(
     slots,
     ...(start.baselineFingerprint ? { baselineFingerprint: start.baselineFingerprint } : {}),
     replaceWorld: (world, info) => requestReboot(world, info, store.getState()),
+    // Save and Export carry a generated world's terrain in the same file.
+    blueprintFor: (world) => (generated.blueprint && generated.blueprint.identity.id === world.id ? generated.blueprint : null),
     // `lf` is mounted later, with the renderer; read it lazily.
     openFutures: () => lf?.manager.list().length ?? 0,
   });
@@ -186,6 +189,8 @@ async function boot(
     request: (body, signal) => requestProposal(body, { signal }),
     health: (signal) => fetchHealth({ signal }),
     morph: { enabled: MORPH_ENABLED },
+    // In generated worlds, Director "add" placements stand on the terrain.
+    ...(generated.blueprint ? { ground: groundFor(generated.blueprint, SEA_LEVEL) } : {}),
   });
   const directorPanel = new DirectorPanel(director, store, {
     onApplied: (entityIds, label) => {
@@ -205,26 +210,31 @@ async function boot(
 
   // World Generator: deterministic WorldGen planning (not AI). Building a
   // candidate replaces the session world, like Import (v1 restore policy).
+  const buildBlueprint = (bp: WorldBlueprint, origin: string) => {
+    const built = buildGeneratedWorld(bp, SEA_LEVEL);
+    if (!built.ok) {
+      shell.toast(`The world could not be built: ${built.reason}`, 'warn');
+      return;
+    }
+    const stored = blueprints.save(bp);
+    const keep = stored.ok ? 'Save or Export to keep it.' : stored.message;
+    replaceSession(
+      {
+        world: built.world,
+        restored: false,
+        notice: `Built "${bp.identity.title}" with ${built.world.order.length} editable objects (${origin}). ${keep} Undo history, the ledger and futures start fresh.`,
+        blueprint: bp,
+      },
+      store.getState(),
+    );
+  };
   const worldgenPanel = new WorldgenPanel({
-    build: (bp) => {
-      const built = buildGeneratedWorld(bp, SEA_LEVEL);
-      if (!built.ok) {
-        shell.toast(`The world could not be built: ${built.reason}`, 'warn');
-        return;
-      }
-      const stored = blueprints.save(bp);
-      const keep = stored.ok ? 'Save to keep it after a reload.' : stored.message;
-      // Say who interpreted the prompt, from the blueprint's own provenance.
-      const origin = bp.identity.generator.aiInference ? 'Gemini interpretation, deterministic layout' : 'deterministic planner, not AI';
-      replaceSession(
-        {
-          world: built.world,
-          restored: false,
-          notice: `Generated "${bp.identity.title}" with ${built.world.order.length} editable objects (${origin}). ${keep} Undo history, the ledger and futures start fresh.`,
-          blueprint: bp,
-        },
-        store.getState(),
-      );
+    // Say who interpreted the prompt, from the blueprint's own provenance.
+    build: (bp) => buildBlueprint(bp, bp.identity.generator.aiInference ? 'Gemini interpretation, deterministic layout' : 'deterministic planner, not AI'),
+    loadShowcase: () => {
+      const showcase = buildShowcase();
+      if (!showcase.ok) shell.toast(showcase.message, 'warn');
+      else buildBlueprint(showcase.blueprint, 'showcase, deterministic planner, not AI');
     },
     loadCrystalKingdom: () =>
       replaceSession({ world: buildCrystalKingdom(), restored: false, notice: 'Crystal Kingdom loaded. Undo history, the ledger and futures start fresh.' }, store.getState()),
@@ -319,10 +329,12 @@ async function boot(
     if (generated.blueprint) {
       const bp = generated.blueprint;
       renderer.setWorldgenEnvironment(buildSceneEnvironment(bp, { yOffset: worldgenYOffset(bp, SEA_LEVEL) }));
-      renderer.resetCamera();
+      // Cinematic opening: a wide, high glide into the blueprint's establishing shot.
+      renderer.playIntro();
     }
-    // Exposed for browser tests and debugging: which blueprint's terrain is on screen.
+    // Exposed for browser tests and debugging: which blueprint's terrain and look are on screen.
     shell.viewport.dataset.worldgenLayer = renderer.getWorldgenBlueprintId() ?? 'none';
+    shell.viewport.dataset.atmosphere = renderer.getAtmosphereLabel() ?? 'luminous-night';
 
     transitions = createTransitionCoordinator(
       { play: (t) => renderer!.playTransition(t), cancel: () => renderer!.cancelTransition() },
@@ -465,7 +477,7 @@ const host: HTMLElement = appElement;
  */
 function loadNotice(info: RestoreInfo): string {
   if (info.recoveredFrom) return `The latest local save was damaged (${info.recoveredFrom}). The backup was restored. Undo history, the ledger and futures start fresh.`;
-  return `${info.source === 'import' ? 'World imported.' : 'Local save restored.'} Undo history, the ledger and futures start fresh.`;
+  return `${info.source === 'import' ? 'World imported.' : 'Local save restored.'}${info.blueprint ? ' Terrain, water and paths included.' : ''} Undo history, the ledger and futures start fresh.`;
 }
 
 const rebooter = createRebooter<SessionStart>({
@@ -482,8 +494,12 @@ const rebooter = createRebooter<SessionStart>({
 });
 
 function requestReboot(world: World, info: RestoreInfo, previous: World): void {
+  // A file or save that carried verified terrain makes the world complete on
+  // this device: keep it for later reloads and hand it to the new session.
+  const blueprint = info.blueprint ?? undefined;
+  if (blueprint) blueprints.save(blueprint);
   void rebooter.request(
-    { world, restored: true, notice: loadNotice(info), baselineFingerprint: worldFingerprint(world) },
+    { world, restored: true, notice: loadNotice(info), baselineFingerprint: worldFingerprint(world), ...(blueprint ? { blueprint } : {}) },
     { world: previous, restored: false, notice: FALLBACK_NOTICE, baselineFingerprint: worldFingerprint(previous) },
   );
 }

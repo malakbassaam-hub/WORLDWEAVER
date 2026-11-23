@@ -43,6 +43,8 @@ export interface WorldgenPanelOptions {
   build(blueprint: WorldBlueprint): void;
   /** Replace the session world with the Crystal Kingdom. */
   loadCrystalKingdom(): void;
+  /** Replace the session world with the Verdant Village showcase (deterministic, not AI). */
+  loadShowcase?(): void;
   /** True when replacing the world would discard unsaved edits or open futures. */
   hasUnsavedWork(): boolean;
   /** Blueprint id of the current world if it was generated, else null. */
@@ -53,7 +55,7 @@ export interface WorldgenPanelOptions {
   ai?: WorldgenAiOptions;
 }
 
-type Pending = { readonly kind: 'build'; readonly blueprint: WorldBlueprint } | { readonly kind: 'crystal' };
+type Pending = { readonly kind: 'build'; readonly blueprint: WorldBlueprint } | { readonly kind: 'crystal' } | { readonly kind: 'showcase' };
 
 const STATUS_TITLES: Readonly<Record<AiStatus['state'] | 'ai-generating' | 'deterministic', string>> = {
   'ai-generating': 'Gemini is interpreting your description…',
@@ -166,6 +168,15 @@ export class WorldgenPanel {
       this.confirmBox,
       this.results,
       h('div', { class: 'ww-btn-row' }, [
+        options.loadShowcase
+          ? h('button', {
+              class: 'ww-btn is-small',
+              attrs: { type: 'button', 'data-action': 'showcase-verdant' },
+              text: 'Load Verdant Village (showcase)',
+              title: 'A fixed showcase world at golden hour, planned deterministically from a fixed prompt and seed. Not AI.',
+              on: { click: () => this.ask({ kind: 'showcase' }) },
+            })
+          : null,
         h('button', { class: 'ww-btn is-small', attrs: { type: 'button', 'data-action': 'crystal-kingdom' }, text: 'Load Crystal Kingdom', on: { click: () => this.ask({ kind: 'crystal' }) } }),
       ]),
     ]);
@@ -298,7 +309,7 @@ export class WorldgenPanel {
     }
     this.pending = p;
     this.confirmBox.replaceChildren(
-      h('p', { class: 'ww-card-title', text: p.kind === 'build' ? 'Replace the current world?' : 'Load the Crystal Kingdom?' }),
+      h('p', { class: 'ww-card-title', text: p.kind === 'build' ? 'Replace the current world?' : p.kind === 'showcase' ? 'Load the Verdant Village?' : 'Load the Crystal Kingdom?' }),
       h('p', { class: 'ww-note', text: 'The current world has unsaved changes or open futures. They will be lost. Undo history, the ledger and futures start fresh.' }),
       h('div', { class: 'ww-btn-row' }, [
         h('button', { class: 'ww-btn is-small is-primary', attrs: { type: 'button', 'data-action': 'confirm-replace' }, text: 'Replace', on: { click: () => this.confirm() } }),
@@ -322,6 +333,7 @@ export class WorldgenPanel {
 
   private run(p: Pending): void {
     if (p.kind === 'build') this.options.build(p.blueprint);
+    else if (p.kind === 'showcase') this.options.loadShowcase?.();
     else this.options.loadCrystalKingdom();
   }
 }

@@ -82,10 +82,25 @@ export function probeWebGL(canvas?: HTMLCanvasElement): WebGLProbe {
   let gl2: WebGL2RenderingContext | null = null;
   let gl1: WebGLRenderingContext | null = null;
   let reason = 'unknown';
+  // A probe context on our own throwaway canvas must be released at once.
+  // Otherwise every session start (Build, Restore, Import) leaks one live
+  // context until garbage collection; browsers cap live contexts (Chrome: 16)
+  // and evict the OLDEST, which is the studio's real viewport. Repeated
+  // losses can then make the browser block WebGL for the page entirely.
+  // A caller-supplied canvas is left alone: it may be in use.
+  const release = (gl: WebGLRenderingContext | WebGL2RenderingContext) => {
+    if (canvas) return;
+    try {
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    } catch {
+      /* released at garbage collection instead */
+    }
+  };
 
   try {
     gl2 = c.getContext('webgl2') as WebGL2RenderingContext | null;
     if (gl2) {
+      release(gl2);
       return { webgl1: true, webgl2: true, reason: 'webgl2 available' };
     }
   } catch (e) {
@@ -95,6 +110,7 @@ export function probeWebGL(canvas?: HTMLCanvasElement): WebGLProbe {
   try {
     gl1 = c.getContext('webgl') as WebGLRenderingContext | null;
     if (gl1) {
+      release(gl1);
       return { webgl1: true, webgl2: false, reason: 'webgl2 unavailable; webgl1 available' };
     }
   } catch (e) {
@@ -132,6 +148,7 @@ const HOME_TARGET = new THREE.Vector3(0, 10, 0);
 const HOME_POSITION = new THREE.Vector3(52, 22, 58);
 const INTRO_POSITION = new THREE.Vector3(120, 55, 135);
 const CLICK_TOLERANCE_PX = 5;
+const DEFAULT_EXPOSURE = 1.05;
 
 const easeInOutCubic = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 
@@ -244,7 +261,7 @@ export class SceneRenderer {
     this.domElement = renderer.domElement;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = DEFAULT_EXPOSURE;
     renderer.shadowMap.enabled = true;
     // PCFSoftShadowMap was removed in three r0.18x; PCF is the supported soft-edged option.
     renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -368,16 +385,57 @@ export class SceneRenderer {
     this.worldgenLayer?.dispose();
     this.worldgenLayer = null;
     this.worldgenEnv = env;
+    const fog = this.scene.fog as THREE.FogExp2;
     if (env) {
       this.worldgenLayer = createWorldgenLayer(env);
       this.worldgenLayer.setShadows(this.quality === 'cinematic');
       this.scene.add(this.worldgenLayer.group);
       this.homePosition.set(...env.home.position);
       this.homeTarget.set(...env.home.target);
+      // Outdoor look: sun, sky, fog and exposure follow the world's time of day.
+      const look = env.atmosphere;
+      this.environment.setAtmosphere(look, { center: [0, env.yOffset, 0], radius: env.extent * 1.05 });
+      fog.color.set(look.fogColor);
+      fog.density = look.fogDensity;
+      (this.scene.background as THREE.Color).set(look.fogColor);
+      this.renderer.toneMappingExposure = look.exposure;
+      this.controls.maxDistance = Math.max(220, env.extent * 2.4);
     } else {
       this.homePosition.copy(HOME_POSITION);
       this.homeTarget.copy(HOME_TARGET);
+      this.environment.setAtmosphere(null);
+      fog.color.copy(FOG_COLOR);
+      fog.density = FOG_DENSITY;
+      (this.scene.background as THREE.Color).copy(FOG_COLOR);
+      this.renderer.toneMappingExposure = DEFAULT_EXPOSURE;
+      this.controls.maxDistance = 220;
     }
+  }
+
+  /**
+   * Cinematic opening: starts high and wide behind the home view and glides
+   * into it. Instant under prefers-reduced-motion. Any user camera input
+   * cancels it (OrbitControls 'start' cancels tweens).
+   */
+  playIntro(seconds = 5): void {
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    if (reducedMotion) {
+      this.cancelTween();
+      this.camera.position.copy(this.homePosition);
+      this.controls.target.copy(this.homeTarget);
+      return;
+    }
+    const back = this.homePosition.clone().sub(this.homeTarget);
+    const start = this.homeTarget.clone().addScaledVector(back, 1.9);
+    start.y += back.length() * 0.45 + 18;
+    this.camera.position.copy(start);
+    this.controls.target.copy(this.homeTarget);
+    this.flyTo(this.homePosition, this.homeTarget, seconds);
+  }
+
+  /** The outdoor look currently applied (for diagnostics and tests), or null. */
+  getAtmosphereLabel(): string | null {
+    return this.worldgenEnv?.atmosphere.label ?? null;
   }
 
   /** Id of the blueprint whose environment is shown, or null. */
@@ -572,7 +630,12 @@ export class SceneRenderer {
     if (rect.width === 0 || rect.height === 0) return null;
     this.ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
     this.raycaster.setFromCamera(this.ndc, this.camera);
+    // Generated terrain is not an entity, but it must hide what lies behind
+    // hills: an entity counts only if it is nearer than the first ground hit.
+    const occluder = this.worldgenLayer?.occluder;
+    const ground = occluder ? this.raycaster.intersectObject(occluder, false)[0]?.distance ?? Infinity : Infinity;
     for (const hit of this.raycaster.intersectObject(this.entityRoot, true)) {
+      if (hit.distance > ground) return null;
       const id = pickableEntityId(hit.object);
       if (id) return id;
     }
@@ -654,6 +717,7 @@ export class SceneRenderer {
     }
     this.controls.update(dt);
     this.environment.update(time, this.camera);
+    this.worldgenLayer?.update(time, dt, this.camera);
     for (const binding of this.bindings.values()) binding.instance.tick?.(time);
 
     if (this.marker.visible) {

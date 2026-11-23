@@ -20,6 +20,7 @@ import { worldFingerprint } from '../core/fingerprint';
 import type { WorldStore } from '../core/store';
 import type { World } from '../core/types';
 import { LocalSaveSlots, type LocalLoadResult, type LocalSaveResult, type SlotInfo } from './localSave';
+import type { WorldBlueprint } from '../worldgen/types';
 import { parseSaveFile, SAVE_LIMITS, serializeWorld, type LoadResult } from './saveFile';
 
 export type RestoreSource = 'local' | 'backup' | 'import';
@@ -30,6 +31,8 @@ export interface RestoreInfo {
   readonly checksum: string;
   /** Set when the current local save was damaged and the backup was used. */
   readonly recoveredFrom: string | null;
+  /** Verified terrain of a generated world, when the save or file carried it. */
+  readonly blueprint?: WorldBlueprint | null;
 }
 
 export interface ImportSummary {
@@ -39,6 +42,8 @@ export interface ImportSummary {
   readonly pinned: number;
   readonly savedAt: string | null;
   readonly version: number;
+  /** The file carries a generated world's terrain, water and paths. */
+  readonly terrain: boolean;
 }
 
 export type ImportCheck = { readonly ok: true; readonly summary: ImportSummary; readonly result: Extract<LoadResult, { ok: true }> } | Extract<LoadResult, { ok: false }>;
@@ -83,6 +88,8 @@ export interface PersistenceDeps {
    * world with no edits can still have work that a load would discard.
    */
   openFutures?(): number;
+  /** The blueprint of `world` if it is a generated world, so Save and Export include its terrain. */
+  blueprintFor?(world: World): WorldBlueprint | null;
 }
 
 export interface PersistenceController {
@@ -133,6 +140,15 @@ export function createPersistence(deps: PersistenceDeps): PersistenceController 
     for (const l of listeners) l(s);
   };
   const unsubscribe = store.subscribe(() => emit());
+  /** Only a blueprint that belongs to this exact world is ever attached. */
+  const blueprintOf = (world: World): WorldBlueprint | null => {
+    try {
+      const bp = deps.blueprintFor?.(world) ?? null;
+      return bp && bp.identity.id === world.id ? bp : null;
+    } catch {
+      return null;
+    }
+  };
 
   const restore = (world: World, info: RestoreInfo): RestoreOutcome => {
     try {
@@ -159,7 +175,8 @@ export function createPersistence(deps: PersistenceDeps): PersistenceController 
 
     save() {
       const savedAt = now();
-      const r = slots.save(store.getState(), savedAt);
+      const world = store.getState();
+      const r = slots.save(world, savedAt, blueprintOf(world));
       if (r.ok) {
         baseline = worldFingerprint(store.getState());
         lastSavedAt = savedAt;
@@ -180,13 +197,13 @@ export function createPersistence(deps: PersistenceDeps): PersistenceController 
         emit();
         return { ok: false, code: r.code, message: r.message };
       }
-      return restore(r.world, { source: r.slot === 'current' ? 'local' : 'backup', savedAt: r.savedAt, checksum: r.checksum, recoveredFrom: r.slot === 'backup' ? r.currentProblem : null });
+      return restore(r.world, { source: r.slot === 'current' ? 'local' : 'backup', savedAt: r.savedAt, checksum: r.checksum, recoveredFrom: r.slot === 'backup' ? r.currentProblem : null, blueprint: r.blueprint });
     },
 
     exportFile() {
       const savedAt = now();
       const world = store.getState();
-      const ser = serializeWorld(world, { savedAt });
+      const ser = serializeWorld(world, { savedAt, blueprint: blueprintOf(world) });
       if (!ser.ok) {
         lastMessage = { tone: 'error', text: ser.message };
         emit();
@@ -202,13 +219,13 @@ export function createPersistence(deps: PersistenceDeps): PersistenceController 
       return {
         ok: true,
         result: r,
-        summary: { worldName: w.name, biome: w.biome, entities: w.order.length, pinned: w.order.filter((id) => w.entities[id]!.pinned).length, savedAt: r.savedAt, version: r.version },
+        summary: { worldName: w.name, biome: w.biome, entities: w.order.length, pinned: w.order.filter((id) => w.entities[id]!.pinned).length, savedAt: r.savedAt, version: r.version, terrain: r.blueprint !== null },
       };
     },
 
     applyImport(check) {
       if (!check.ok) return { ok: false, code: check.code, message: check.message };
-      return restore(check.result.world, { source: 'import', savedAt: check.result.savedAt, checksum: check.result.checksum, recoveredFrom: null });
+      return restore(check.result.world, { source: 'import', savedAt: check.result.savedAt, checksum: check.result.checksum, recoveredFrom: null, blueprint: check.result.blueprint });
     },
 
     confirmation() {

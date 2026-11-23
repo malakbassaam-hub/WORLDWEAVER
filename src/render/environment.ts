@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createRng } from '../core/random';
 import { fbm3 } from './noise';
 import { mistTexture } from './textures';
+import type { AtmosphereLook } from '../worldgen/sceneEnvironment';
 import {
   MOTES_FRAGMENT,
   MOTES_VERTEX,
@@ -20,12 +21,24 @@ export const FOG_COLOR = new THREE.Color('#1a0f2e');
 export const FOG_DENSITY = 0.0045;
 export const SEA_LEVEL = -17;
 
+/** Where an outdoor look's sun aims and how much ground its shadows must cover. */
+export interface AtmosphereFrame {
+  readonly center: readonly [number, number, number];
+  readonly radius: number;
+}
+
 export interface Environment {
   readonly group: THREE.Group;
   readonly keyLight: THREE.DirectionalLight;
   update(time: number, camera: THREE.Camera): void;
   setShadows(enabled: boolean): void;
   setPixelRatio(ratio: number): void;
+  /**
+   * Applies an outdoor look (generated worlds): hides the dusk sky, mist,
+   * motes and mountain silhouettes, and retunes lights, shadows and the sea.
+   * `null` restores the Luminous Night setup exactly.
+   */
+  setAtmosphere(look: AtmosphereLook | null, frame?: AtmosphereFrame): void;
   dispose(): void;
 }
 
@@ -199,9 +212,81 @@ export function createEnvironment(seed: number): Environment {
   fillLight.position.set(60, 40, 60);
   group.add(fillLight);
 
+  // Snapshot of the Luminous Night setup, restored by setAtmosphere(null).
+  const mountains = group.children.filter((c) => c.name === 'mountains');
+  const waterU = waterMaterial.uniforms;
+  const night = {
+    hemiSky: hemi.color.clone(),
+    hemiGround: hemi.groundColor.clone(),
+    hemiIntensity: hemi.intensity,
+    keyColor: keyLight.color.clone(),
+    keyIntensity: keyLight.intensity,
+    keyPosition: keyLight.position.clone(),
+    keyTarget: keyLight.target.position.clone(),
+    shadow: { left: sc.left, right: sc.right, top: sc.top, bottom: sc.bottom, near: sc.near, far: sc.far },
+    moonIntensity: moonLight.intensity,
+    fillIntensity: fillLight.intensity,
+    water: { sun: waterU.uSunDir!.value, fogColor: waterU.uFogColor!.value, fogDensity: waterU.uFogDensity!.value, deep: waterU.uDeep!.value, glow: waterU.uGlow!.value },
+  };
+
+  const setAtmosphere = (look: AtmosphereLook | null, frame?: AtmosphereFrame) => {
+    const outdoor = look !== null;
+    sky.visible = !outdoor;
+    mist.visible = !outdoor;
+    fogLayer.visible = !outdoor;
+    motes.visible = !outdoor;
+    for (const m of mountains) m.visible = !outdoor;
+    if (!look) {
+      hemi.color.copy(night.hemiSky);
+      hemi.groundColor.copy(night.hemiGround);
+      hemi.intensity = night.hemiIntensity;
+      keyLight.color.copy(night.keyColor);
+      keyLight.intensity = night.keyIntensity;
+      keyLight.position.copy(night.keyPosition);
+      keyLight.target.position.copy(night.keyTarget);
+      Object.assign(sc, night.shadow);
+      sc.updateProjectionMatrix();
+      moonLight.intensity = night.moonIntensity;
+      fillLight.intensity = night.fillIntensity;
+      waterU.uSunDir!.value = night.water.sun;
+      waterU.uFogColor!.value = night.water.fogColor;
+      waterU.uFogDensity!.value = night.water.fogDensity;
+      waterU.uDeep!.value = night.water.deep;
+      waterU.uGlow!.value = night.water.glow;
+      return;
+    }
+    const sun = new THREE.Vector3(...look.sunDirection).normalize();
+    const center = new THREE.Vector3(...(frame?.center ?? [0, 0, 0]));
+    const radius = frame?.radius ?? 130;
+    hemi.color.set(look.hemiSky);
+    hemi.groundColor.set(look.hemiGround);
+    hemi.intensity = look.hemiIntensity;
+    keyLight.color.set(look.sunColor);
+    keyLight.intensity = look.sunIntensity;
+    keyLight.target.position.copy(center);
+    keyLight.position.copy(center).addScaledVector(sun, radius * 2.2);
+    // Orthographic shadow frustum covering the whole map from the sun.
+    sc.left = -radius;
+    sc.right = radius;
+    sc.top = radius;
+    sc.bottom = -radius;
+    sc.near = 1;
+    sc.far = radius * 4.5;
+    sc.updateProjectionMatrix();
+    moonLight.intensity = 0;
+    fillLight.intensity = 0.18;
+    // Sea: horizon-tinted shallows, darker depths, the new sun and fog.
+    waterU.uSunDir!.value = sun;
+    waterU.uFogColor!.value = new THREE.Color(look.fogColor);
+    waterU.uFogDensity!.value = look.fogDensity;
+    waterU.uDeep!.value = new THREE.Color(look.skyZenith).multiplyScalar(0.18);
+    waterU.uGlow!.value = new THREE.Color(look.skyHorizon).multiplyScalar(0.5);
+  };
+
   return {
     group,
     keyLight,
+    setAtmosphere,
     update(time, camera) {
       for (const u of timed) u.value = time;
       sky.position.copy(camera.position);
