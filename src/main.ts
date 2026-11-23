@@ -26,6 +26,7 @@ import { PersistencePanel } from './ui/persistencePanel';
 import { createRebooter, FALLBACK_NOTICE } from './persistence/reboot';
 import { SEA_LEVEL } from './render/environment';
 import { BlueprintStore } from './worldgen/blueprintStore';
+import { requestAiInterpretation } from './worldgen/aiClient';
 import { buildSceneEnvironment } from './worldgen/sceneEnvironment';
 import { buildGeneratedWorld, resolveGeneratedSession, worldgenYOffset } from './worldgen/session';
 import type { WorldBlueprint } from './worldgen/types';
@@ -213,11 +214,13 @@ async function boot(
       }
       const stored = blueprints.save(bp);
       const keep = stored.ok ? 'Save to keep it after a reload.' : stored.message;
+      // Say who interpreted the prompt, from the blueprint's own provenance.
+      const origin = bp.identity.generator.aiInference ? 'Gemini interpretation, deterministic layout' : 'deterministic planner, not AI';
       replaceSession(
         {
           world: built.world,
           restored: false,
-          notice: `Generated "${bp.identity.title}" with ${built.world.order.length} editable objects (deterministic planner, not AI). ${keep} Undo history, the ledger and futures start fresh.`,
+          notice: `Generated "${bp.identity.title}" with ${built.world.order.length} editable objects (${origin}). ${keep} Undo history, the ledger and futures start fresh.`,
           blueprint: bp,
         },
         store.getState(),
@@ -228,6 +231,12 @@ async function boot(
     hasUnsavedWork: () => persistence.status().dirty || (lf?.manager.list().length ?? 0) > 0,
     currentBlueprintId: generated.blueprint?.identity.id ?? null,
     currentWorldNotice: generated.notice,
+    // Gemini interpretation through the same-origin proxy; the key stays on the server.
+    ai: {
+      available: health?.liveReady === true,
+      model: health?.model ?? 'unknown',
+      interpret: (prompt, signal) => requestAiInterpretation(prompt, { signal }),
+    },
   });
 
   // Register tools in the dock (order matters for display)

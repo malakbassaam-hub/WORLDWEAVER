@@ -13,6 +13,7 @@ export * from './config';
 export * from './handler';
 export { RECORDINGS, selectRecording, SIMULATED_ERRORS } from './recordings';
 export { REQUEST_LIMITS, validateDirectorRequest } from './request';
+export { WORLDGEN_PATH, buildWorldgenGeminiBody, checkInterpretationText, validateWorldgenRequest, WORLDGEN_SYSTEM_INSTRUCTION } from './worldgen';
 
 export interface RunningServer {
   readonly server: Server;

@@ -827,3 +827,6 @@ kbd {
   padding: 1px 6px;
   color: var(--cyan);
 }
+/* World Generator: the seed is a one-line field; keep the Director input look, not its textarea size. */
+.ww-worldgen-seed { width: 9em; min-height: 0; height: 28px; padding: 4px 8px; resize: none; }
+.ww-worldgen-status { margin-top: 8px; }

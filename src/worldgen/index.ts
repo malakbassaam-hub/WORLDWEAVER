@@ -3,7 +3,9 @@
  * See docs/worldgen/WORLDGEN_API.md.
  */
 export * from './types';
-export { generateWorld, generateWorldDeterministic, planCandidate, preferredCandidate, defaultSeed, DEFAULT_EXTENT } from './generate';
+export { generateWorld, generateWorldDeterministic, generateFromInterpretation, planCandidate, preferredCandidate, defaultSeed, DEFAULT_EXTENT } from './generate';
+export { requestAiInterpretation, WORLDGEN_ENDPOINT } from './aiClient';
+export type { AiInterpretationResult } from './aiClient';
 export type { AsyncGenerateRequest, Candidate, CandidateFailure, GenerateErrorCode, GenerateRequest, GenerateResult } from './generate';
 export { checkPrompt, interpretPrompt, parseInterpretation, PROMPT_MAX_LENGTH } from './interpret';
 export type { Interpretation } from './interpret';

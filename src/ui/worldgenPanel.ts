@@ -2,14 +2,41 @@
  * World Generator panel (DOM). Prompt + optional seed -> two validated
  * candidates with scores and reasons -> "Build this world".
  *
- * Building replaces the session world, like Import does (v1 restore policy):
- * undo history, ledger and futures start fresh. When there is unsaved work the
- * panel asks first. Logic lives in worldgenModel.ts; browser coverage is in
- * tests/e2e/worldgen.spec.ts. Text is set via textContent only.
+ * Two sources:
+ * - Gemini AI: the prompt is interpreted by Gemini through the WORLDWEAVER
+ *   server (key stays on the server); both planners then lay the world out
+ *   deterministically and every blueprint is validated.
+ * - Deterministic: keyword interpretation and the same planners. Not AI.
+ * The status card says exactly which one produced the candidates on screen,
+ * including fallback after an API error or a failed validation.
+ *
+ * Building replaces the session world, like Import does (v1 restore policy).
+ * Logic lives in worldgenModel.ts; browser coverage is in
+ * tests/e2e/worldgen*.spec.ts. Text is set via textContent only.
  */
 import type { StrategyId, WorldBlueprint } from '../worldgen/types';
 import { h, icon } from './dom';
-import { GENERATOR_LABEL, PROMPT_MAX_LENGTH, runGeneration, type CandidateView, type GeneratorView } from './worldgenModel';
+import {
+  AI_LABEL,
+  GENERATOR_LABEL,
+  PROMPT_MAX_LENGTH,
+  runAiGeneration,
+  runGeneration,
+  type AiInterpreter,
+  type AiStatus,
+  type CandidateView,
+  type GeneratorView,
+} from './worldgenModel';
+
+export type WorldgenSource = 'ai' | 'deterministic';
+
+export interface WorldgenAiOptions {
+  /** True when the server reports live Gemini is configured (health.liveReady). */
+  readonly available: boolean;
+  /** Model name from the server health report (display only). */
+  readonly model: string;
+  readonly interpret: AiInterpreter;
+}
 
 export interface WorldgenPanelOptions {
   /** Replace the session world with this validated blueprint. */
@@ -22,21 +49,41 @@ export interface WorldgenPanelOptions {
   currentBlueprintId: string | null;
   /** Problem with the current generated world's terrain (e.g. not stored on this device), if any. */
   currentWorldNotice?: string | null;
+  /** Gemini interpretation through the server. Omit to offer the deterministic planner only. */
+  ai?: WorldgenAiOptions;
 }
 
 type Pending = { readonly kind: 'build'; readonly blueprint: WorldBlueprint } | { readonly kind: 'crystal' };
+
+const STATUS_TITLES: Readonly<Record<AiStatus['state'] | 'ai-generating' | 'deterministic', string>> = {
+  'ai-generating': 'Gemini is interpreting your description…',
+  'ai-success': 'AI interpretation succeeded',
+  fallback: 'Gemini unavailable: deterministic fallback',
+  'validation-failure': 'Validation failed',
+  'api-error': 'Gemini request failed: deterministic fallback',
+  cancelled: 'Cancelled',
+  deterministic: 'Deterministic planner (not AI)',
+};
 
 export class WorldgenPanel {
   readonly element: HTMLElement;
   private readonly prompt: HTMLTextAreaElement;
   private readonly seed: HTMLInputElement;
   private readonly generateBtn: HTMLButtonElement;
+  private readonly cancelBtn: HTMLButtonElement;
+  private readonly sourceBtns: Record<WorldgenSource, HTMLButtonElement>;
+  private readonly label: HTMLElement;
+  private readonly status: HTMLElement;
   private readonly results: HTMLElement;
   private readonly confirmBox: HTMLElement;
   private buildable: ReadonlyMap<StrategyId, WorldBlueprint> = new Map();
   private pending: Pending | null = null;
+  private source: WorldgenSource;
+  private inflight: AbortController | null = null;
+  private disposed = false;
 
   constructor(private readonly options: WorldgenPanelOptions) {
+    this.source = options.ai?.available ? 'ai' : 'deterministic';
     this.prompt = h('textarea', {
       class: 'ww-director-input',
       attrs: {
@@ -53,7 +100,7 @@ export class WorldgenPanel {
         keydown: (e) => {
           if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
             e.preventDefault();
-            this.generate();
+            void this.generate();
           }
         },
       },
@@ -65,15 +112,34 @@ export class WorldgenPanel {
         keydown: (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
-            this.generate();
+            void this.generate();
           }
         },
       },
     });
-    this.generateBtn = h('button', { class: 'ww-btn is-primary ww-worldgen-generate', attrs: { type: 'button' }, title: 'Plan two candidate worlds (Ctrl+Enter)', on: { click: () => this.generate() } }, [
+    this.generateBtn = h('button', { class: 'ww-btn is-primary ww-worldgen-generate', attrs: { type: 'button' }, title: 'Plan two candidate worlds (Ctrl+Enter)', on: { click: () => void this.generate() } }, [
       icon('spark'),
       h('span', { text: 'Plan worlds' }),
     ]);
+    this.cancelBtn = h('button', { class: 'ww-btn is-small', attrs: { type: 'button', 'data-action': 'cancel-ai' }, text: 'Cancel', on: { click: () => this.cancel() } });
+    this.cancelBtn.hidden = true;
+
+    const sourceBtn = (source: WorldgenSource, text: string, title: string) =>
+      h('button', { class: 'ww-btn is-small ww-worldgen-source', attrs: { type: 'button', 'data-source': source, 'aria-pressed': 'false' }, text, title, on: { click: () => this.setSource(source) } });
+    const ai = options.ai;
+    this.sourceBtns = {
+      ai: sourceBtn(
+        'ai',
+        ai?.available ? `Gemini AI (${ai.model})` : 'Gemini AI (not configured)',
+        ai?.available ? 'Gemini interprets the description on the server; the layout is planned deterministically and validated.' : 'Live Gemini is not configured on the server; this will fall back to the deterministic planner.',
+      ),
+      deterministic: sourceBtn('deterministic', 'Deterministic', 'Keyword interpretation and deterministic planners. No AI model is called.'),
+    };
+    if (!ai) this.sourceBtns.ai.disabled = true;
+
+    this.label = h('span', { class: 'ww-chip is-recorded ww-worldgen-label' });
+    this.status = h('div', { class: 'ww-card ww-worldgen-status', attrs: { role: 'status', 'aria-live': 'polite' } });
+    this.status.hidden = true;
     this.results = h('div', { class: 'ww-worldgen-results', attrs: { 'aria-live': 'polite' } });
     this.confirmBox = h('div', { class: 'ww-card ww-worldgen-confirm', attrs: { role: 'alertdialog', 'aria-label': 'Confirm replacing the world' } });
     this.confirmBox.hidden = true;
@@ -84,40 +150,98 @@ export class WorldgenPanel {
     const notice = options.currentWorldNotice ? h('p', { class: 'ww-note is-warn', attrs: { 'data-testid': 'worldgen-notice', role: 'status' }, text: options.currentWorldNotice }) : null;
 
     this.element = h('section', { class: 'ww-panel ww-glass ww-worldgen', attrs: { 'aria-label': 'World generator' } }, [
-      h('div', { class: 'ww-panel-head' }, [h('h2', { text: 'World Generator' }), h('span', { class: 'ww-chip is-recorded ww-worldgen-label', text: GENERATOR_LABEL })]),
+      h('div', { class: 'ww-panel-head' }, [h('h2', { text: 'World Generator' }), this.label]),
       h('p', {
         class: 'ww-note',
-        text: 'Plans a world from your description with two strategies, validates both and recommends one. Interpretation uses an English and Arabic keyword lexicon; no AI model is called.',
+        text: 'Plans a world from your description with two strategies, validates both and recommends one. With Gemini AI, Gemini interprets the description on the server; the layout itself is always planned deterministically.',
       }),
       current,
       notice,
+      h('div', { class: 'ww-btn-row', attrs: { role: 'group', 'aria-label': 'Interpretation source' } }, [this.sourceBtns.ai, this.sourceBtns.deterministic]),
       h('label', { class: 'ww-sr-only', text: 'World description', attrs: { for: 'ww-worldgen-prompt' } }),
       this.prompt,
       h('div', { class: 'ww-field' }, [h('label', { class: 'ww-field-label', text: 'Seed', attrs: { for: 'ww-worldgen-seed' } }), this.seed]),
-      h('div', { class: 'ww-btn-row' }, [this.generateBtn]),
+      h('div', { class: 'ww-btn-row' }, [this.generateBtn, this.cancelBtn]),
+      this.status,
       this.confirmBox,
       this.results,
       h('div', { class: 'ww-btn-row' }, [
         h('button', { class: 'ww-btn is-small', attrs: { type: 'button', 'data-action': 'crystal-kingdom' }, text: 'Load Crystal Kingdom', on: { click: () => this.ask({ kind: 'crystal' }) } }),
       ]),
     ]);
+    this.setSource(this.source);
     this.updateControls();
   }
 
   dispose(): void {
+    this.disposed = true;
+    this.inflight?.abort();
+    this.inflight = null;
     this.element.remove();
   }
 
-  private updateControls(): void {
-    this.generateBtn.disabled = this.prompt.value.trim().length === 0;
+  private setSource(source: WorldgenSource): void {
+    if (this.inflight) return;
+    this.source = source;
+    for (const [s, btn] of Object.entries(this.sourceBtns)) {
+      btn.setAttribute('aria-pressed', String(s === source));
+      btn.classList.toggle('is-primary', s === source);
+    }
+    this.label.textContent = source === 'ai' ? AI_LABEL : GENERATOR_LABEL;
   }
 
-  private generate(): void {
-    if (this.prompt.value.trim().length === 0) return;
+  private updateControls(): void {
+    const busy = this.inflight !== null;
+    this.generateBtn.disabled = busy || this.prompt.value.trim().length === 0;
+    this.prompt.readOnly = busy;
+    this.seed.readOnly = busy;
+    this.cancelBtn.hidden = !busy;
+  }
+
+  private async generate(): Promise<void> {
+    if (this.inflight || this.prompt.value.trim().length === 0) return;
     this.hideConfirm();
-    const run = runGeneration(this.prompt.value, this.seed.value);
-    this.buildable = run.buildable;
-    this.renderResults(run.view);
+    const ai = this.options.ai;
+    if (this.source === 'deterministic' || !ai) {
+      const run = runGeneration(this.prompt.value, this.seed.value);
+      this.buildable = run.buildable;
+      this.showStatus('deterministic', 'Keyword interpretation and deterministic planners. No AI model was called.');
+      this.renderResults(run.view);
+      return;
+    }
+    const mine = new AbortController();
+    this.inflight = mine;
+    this.buildable = new Map();
+    this.results.replaceChildren();
+    this.showStatus('ai-generating', 'The request goes to the WORLDWEAVER server, which calls Gemini. Your API key never reaches the browser.');
+    this.updateControls();
+    try {
+      const run = await runAiGeneration(this.prompt.value, this.seed.value, ai.interpret, mine.signal);
+      if (this.disposed || this.inflight !== mine) return;
+      this.buildable = run.buildable;
+      this.showStatus(run.status.state, run.status.message, run.status.state === 'validation-failure' ? run.status.issues : []);
+      this.renderResults(run.view);
+    } finally {
+      if (this.inflight === mine) this.inflight = null;
+      if (!this.disposed) this.updateControls();
+    }
+  }
+
+  private cancel(): void {
+    const running = this.inflight;
+    if (!running) return;
+    this.inflight = null;
+    running.abort();
+    this.showStatus('cancelled', 'Generation was cancelled. Nothing changed.');
+    this.updateControls();
+  }
+
+  private showStatus(state: keyof typeof STATUS_TITLES, message: string, issues: readonly string[] = []): void {
+    this.status.hidden = false;
+    this.status.dataset.state = state;
+    this.status.className = `ww-card ww-worldgen-status${state === 'api-error' || state === 'validation-failure' ? ' is-error' : ''}`;
+    this.status.replaceChildren(h('p', { class: 'ww-card-title', text: STATUS_TITLES[state] }), h('p', { class: 'ww-note', text: message }));
+    if (issues.length) this.status.append(h('ul', { class: 'ww-issue-list' }, issues.map((t) => h('li', { text: t }))));
   }
 
   private renderResults(view: GeneratorView): void {
@@ -127,6 +251,9 @@ export class WorldgenPanel {
       this.results.append(h('div', { class: 'ww-card is-error ww-worldgen-error', attrs: { role: 'alert' } }, [h('p', { class: 'ww-card-title', text: 'Cannot plan this world' }), h('p', { class: 'ww-note', text: view.message })]));
       return;
     }
+    // The chip always names who produced the candidates on screen.
+    this.label.textContent = view.label;
+    this.results.dataset.aiInference = String(view.aiInference);
     this.results.append(h('p', { class: 'ww-note ww-worldgen-seed-line', text: `Seed ${view.seed}. ${view.note}` }));
     for (const c of view.candidates) this.results.append(this.candidateCard(c));
     if (view.reasons.length) {

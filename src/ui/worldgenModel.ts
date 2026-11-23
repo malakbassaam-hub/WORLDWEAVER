@@ -5,9 +5,11 @@
  * Honesty rule: this generator is a deterministic planner with a keyword
  * interpreter. Every view says so; nothing here calls a model or the network.
  */
-import { generateWorldDeterministic, type Candidate, type GenerateResult } from '../worldgen/generate';
-import { PROMPT_MAX_LENGTH } from '../worldgen/interpret';
-import type { StrategyId, WorldBlueprint } from '../worldgen/types';
+import type { AiInterpretationResult } from '../worldgen/aiClient';
+import { generateFromInterpretation, generateWorldDeterministic, type Candidate, type GenerateResult } from '../worldgen/generate';
+import { PROMPT_MAX_LENGTH, checkPrompt, parseInterpretation } from '../worldgen/interpret';
+import { detectLanguage } from '../worldgen/lexicon';
+import type { GeneratorInfo, StrategyId, WorldBlueprint } from '../worldgen/types';
 
 export const GENERATOR_LABEL = 'Deterministic planner · not AI';
 export const SEED_MAX = 0xffffffff;
@@ -34,11 +36,16 @@ export interface CandidateView {
   readonly entityCount: number;
 }
 
+export const AI_LABEL = 'Gemini interpretation · deterministic layout';
+
 export type GeneratorView =
   | { readonly state: 'idle' }
   | { readonly state: 'error'; readonly message: string }
   | {
       readonly state: 'ready';
+      /** Who produced these candidates: AI_LABEL or GENERATOR_LABEL. */
+      readonly label: string;
+      readonly aiInference: boolean;
       readonly seed: number;
       readonly note: string;
       readonly candidates: readonly CandidateView[];
@@ -111,7 +118,8 @@ export function viewOf(result: GenerateResult): GeneratorView {
   const candidates = [...result.candidates]
     .sort((a, b) => order.indexOf(a.strategy) - order.indexOf(b.strategy))
     .map((c) => candidateView(c, c.strategy === preferred));
-  return { state: 'ready', seed: result.seed, note: result.generator.note, candidates, reasons: result.comparison.reasons, warnings: result.warnings };
+  const ai = result.generator.aiInference;
+  return { state: 'ready', label: ai ? AI_LABEL : GENERATOR_LABEL, aiInference: ai, seed: result.seed, note: result.generator.note, candidates, reasons: result.comparison.reasons, warnings: result.warnings };
 }
 
 export interface GenerationRun {
@@ -120,12 +128,97 @@ export interface GenerationRun {
   readonly buildable: ReadonlyMap<StrategyId, WorldBlueprint>;
 }
 
-/** Validates the inputs, runs both planners and returns the view plus buildable blueprints. */
-export function runGeneration(prompt: string, seedText: string): GenerationRun {
-  const seed = parseSeedInput(seedText);
-  if (!seed.ok) return { view: { state: 'error', message: seed.error }, buildable: new Map() };
-  const result = generateWorldDeterministic({ prompt, ...(seed.seed !== undefined ? { seed: seed.seed } : {}) });
+function toRun(result: GenerateResult): GenerationRun {
   const buildable = new Map<StrategyId, WorldBlueprint>();
   if (result.ok) for (const c of result.candidates) if (c.report.valid) buildable.set(c.strategy, c.blueprint);
   return { view: viewOf(result), buildable };
+}
+
+/** Validates the inputs, runs both deterministic planners and returns the view plus buildable blueprints. */
+export function runGeneration(prompt: string, seedText: string): GenerationRun {
+  const seed = parseSeedInput(seedText);
+  if (!seed.ok) return { view: { state: 'error', message: seed.error }, buildable: new Map() };
+  return toRun(generateWorldDeterministic({ prompt, ...(seed.seed !== undefined ? { seed: seed.seed } : {}) }));
+}
+
+// ---------------------------------------------------------------------------
+// Gemini interpretation (through the server proxy) + deterministic layout
+// ---------------------------------------------------------------------------
+
+/**
+ * What happened with AI, shown to the user verbatim. Every state except
+ * 'ai-success' means the candidates on screen are NOT AI-interpreted.
+ */
+export type AiStatus =
+  | { readonly state: 'ai-success'; readonly model: string; readonly message: string }
+  | { readonly state: 'fallback'; readonly code: string; readonly message: string }
+  | { readonly state: 'validation-failure'; readonly stage: 'interpretation' | 'blueprint'; readonly message: string; readonly issues: readonly string[] }
+  | { readonly state: 'api-error'; readonly code: string; readonly message: string; readonly retryAfterSec?: number }
+  | { readonly state: 'cancelled'; readonly message: string };
+
+export interface AiGenerationRun extends GenerationRun {
+  readonly status: AiStatus;
+}
+
+export type AiInterpreter = (prompt: string, signal: AbortSignal) => Promise<AiInterpretationResult>;
+
+/** Codes meaning "no AI is available here", as opposed to "AI was tried and failed". */
+const NOT_AVAILABLE = new Set(['NOT_LIVE', 'NO_KEY']);
+
+export function geminiGenerator(model: string): GeneratorInfo {
+  return {
+    name: 'worldweaver-worldgen',
+    version: 1,
+    mode: 'provider-assisted',
+    providerId: 'gemini-proxy',
+    aiInference: true,
+    note: `Prompt interpreted by Gemini (${model}) through the WORLDWEAVER server. Layout planned deterministically and validated.`,
+  };
+}
+
+/**
+ * Asks Gemini (via the proxy) to interpret the prompt, validates the answer,
+ * plans both strategies from it and validates the blueprints. If AI is not
+ * available, fails, or returns an invalid interpretation, the deterministic
+ * planners run instead and the status says so.
+ */
+export async function runAiGeneration(prompt: string, seedText: string, interpret: AiInterpreter, signal: AbortSignal): Promise<AiGenerationRun> {
+  const empty = new Map<StrategyId, WorldBlueprint>();
+  const seed = parseSeedInput(seedText);
+  if (!seed.ok) return { view: { state: 'error', message: seed.error }, buildable: empty, status: { state: 'cancelled', message: seed.error } };
+  const checked = checkPrompt(prompt);
+  if (!checked.ok) return { view: { state: 'error', message: checked.error }, buildable: empty, status: { state: 'cancelled', message: checked.error } };
+  const req = { prompt: checked.prompt, ...(seed.seed !== undefined ? { seed: seed.seed } : {}) };
+  const fallback = () => toRun(generateWorldDeterministic(req));
+
+  const ai = await interpret(checked.prompt, signal);
+  if (signal.aborted || (!ai.ok && ai.code === 'CANCELLED')) {
+    return { view: { state: 'idle' }, buildable: empty, status: { state: 'cancelled', message: 'Generation was cancelled.' } };
+  }
+  if (!ai.ok) {
+    const shown = fallback();
+    if (NOT_AVAILABLE.has(ai.code)) {
+      return { ...shown, status: { state: 'fallback', code: ai.code, message: `Gemini is not available (${ai.message}). Showing deterministic planner results (not AI).` } };
+    }
+    if (ai.code === 'INVALID_INTERPRETATION') {
+      return { ...shown, status: { state: 'validation-failure', stage: 'interpretation', message: "Gemini's interpretation failed validation. Showing deterministic planner results (not AI).", issues: ai.issues } };
+    }
+    return {
+      ...shown,
+      status: { state: 'api-error', code: ai.code, message: `Gemini request failed: ${ai.message} Showing deterministic planner results (not AI).`, ...(ai.retryAfterSec !== undefined ? { retryAfterSec: ai.retryAfterSec } : {}) },
+    };
+  }
+
+  // The server validated it; validate again here (the response is untrusted).
+  const parsed = parseInterpretation(ai.interpretation);
+  if (!parsed.ok) {
+    return { ...fallback(), status: { state: 'validation-failure', stage: 'interpretation', message: "Gemini's interpretation failed validation in the browser. Showing deterministic planner results (not AI).", issues: parsed.errors.slice(0, 5) } };
+  }
+  const interpretation = { ...parsed.value, language: detectLanguage(checked.prompt) };
+  const run = toRun(generateFromInterpretation(req, interpretation, geminiGenerator(ai.model)));
+  if (run.buildable.size === 0) {
+    const issues = run.view.state === 'ready' ? run.view.candidates.flatMap((c) => c.issues).slice(0, 5) : [];
+    return { ...run, status: { state: 'validation-failure', stage: 'blueprint', message: 'Gemini interpreted the prompt, but no planned blueprint passed validation, so nothing can be built. Try the deterministic planner or rephrase.', issues } };
+  }
+  return { ...run, status: { state: 'ai-success', model: ai.model, message: `Interpreted by Gemini (${ai.model}); layout planned deterministically and validated.` } };
 }

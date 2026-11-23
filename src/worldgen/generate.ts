@@ -130,6 +130,17 @@ export async function generateWorld(req: AsyncGenerateRequest): Promise<Generate
   return run(p.prompt, p.seed, p.strategies, resolved.interpretation, resolved.generator, resolved.warnings);
 }
 
+/**
+ * Plans both strategies from an interpretation that was ALREADY validated
+ * (for example by `parseInterpretation` on provider output). `generator`
+ * records who interpreted the prompt; layout planning is always deterministic.
+ */
+export function generateFromInterpretation(req: GenerateRequest, interpretation: Interpretation, generator: GeneratorInfo): GenerateResult {
+  const p = prepare(req);
+  if (!p.ok) return p;
+  return run(p.prompt, p.seed, p.strategies, interpretation, generator, interpretation.warnings);
+}
+
 /** The preferred candidate of a successful result. */
 export function preferredCandidate(result: Extract<GenerateResult, { ok: true }>): Candidate {
   return result.candidates.find((c) => c.strategy === result.comparison.preferred) ?? (result.candidates[0] as Candidate);

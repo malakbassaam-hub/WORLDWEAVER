@@ -1,5 +1,65 @@
 import { describe, expect, it } from 'vitest';
-import { GENERATOR_LABEL, parseSeedInput, runGeneration } from './worldgenModel';
+import type { AiInterpretationResult } from '../worldgen/aiClient';
+import { AI_LABEL, GENERATOR_LABEL, parseSeedInput, runAiGeneration, runGeneration, type AiInterpreter } from './worldgenModel';
+
+const VALID_INTERPRETATION = {
+  language: 'en',
+  biome: 'desert',
+  theme: 'ancient',
+  timeOfDay: 'sunset',
+  weather: 'clear',
+  requirements: [{ concept: 'temple', count: 1 }, { concept: 'lake', count: 1 }, { concept: 'tree', count: 1 }],
+};
+const answer = (r: AiInterpretationResult): AiInterpreter => async () => r;
+
+describe('runAiGeneration (interpreter faked; proxy behaviour is covered in server/director/worldgen.test.ts)', () => {
+  it('labels AI-interpreted candidates as such', async () => {
+    const run = await runAiGeneration('A desert temple by an oasis lake with palms at sunset', '5', answer({ ok: true, requestId: 'r1', model: 'gemini-x', interpretation: VALID_INTERPRETATION }), new AbortController().signal);
+    expect(run.status).toMatchObject({ state: 'ai-success', model: 'gemini-x' });
+    if (run.view.state !== 'ready') throw new Error('expected ready');
+    expect(run.view.label).toBe(AI_LABEL);
+    expect(run.view.aiInference).toBe(true);
+    expect(run.view.note).toMatch(/Gemini \(gemini-x\).*deterministically/);
+  });
+
+  it('re-validates in the browser even when the proxy said ok', async () => {
+    const run = await runAiGeneration('a desert temple', '5', answer({ ok: true, requestId: 'r1', model: 'gemini-x', interpretation: { ...VALID_INTERPRETATION, theme: '<script>' } }), new AbortController().signal);
+    expect(run.status).toMatchObject({ state: 'validation-failure', stage: 'interpretation' });
+    if (run.view.state !== 'ready') throw new Error('expected fallback results');
+    expect(run.view.label).toBe(GENERATOR_LABEL);
+    expect(run.view.aiInference).toBe(false);
+  });
+
+  it('distinguishes "not available" from "failed"', async () => {
+    const notLive = await runAiGeneration('a desert temple', '5', answer({ ok: false, code: 'NOT_LIVE', message: 'not configured', issues: [] }), new AbortController().signal);
+    expect(notLive.status.state).toBe('fallback');
+    const failed = await runAiGeneration('a desert temple', '5', answer({ ok: false, code: 'TIMEOUT', message: 'slow', issues: [] }), new AbortController().signal);
+    expect(failed.status).toMatchObject({ state: 'api-error', code: 'TIMEOUT' });
+    expect(failed.buildable.size).toBeGreaterThan(0);
+  });
+
+  it('shows nothing after cancellation', async () => {
+    const ctl = new AbortController();
+    const run = await runAiGeneration('a desert temple', '5', async () => {
+      ctl.abort();
+      return { ok: false, code: 'CANCELLED', message: 'cancelled', issues: [] };
+    }, ctl.signal);
+    expect(run.status.state).toBe('cancelled');
+    expect(run.view.state).toBe('idle');
+    expect(run.buildable.size).toBe(0);
+  });
+
+  it('never calls the interpreter for invalid input', async () => {
+    let calls = 0;
+    const counting: AiInterpreter = async () => {
+      calls++;
+      return { ok: false, code: 'NOT_LIVE', message: '', issues: [] };
+    };
+    expect((await runAiGeneration('   ', '', counting, new AbortController().signal)).view.state).toBe('error');
+    expect((await runAiGeneration('a river', 'abc', counting, new AbortController().signal)).view.state).toBe('error');
+    expect(calls).toBe(0);
+  });
+});
 
 describe('parseSeedInput', () => {
   it('treats empty as "derive from the prompt"', () => {

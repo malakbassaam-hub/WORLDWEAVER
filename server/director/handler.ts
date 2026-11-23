@@ -24,6 +24,7 @@ import { callGemini, type FetchLike, type UpstreamErrorCode } from './gemini';
 import { buildGeminiBody } from './prompt';
 import { RECORDINGS, selectRecording, SIMULATED_BODIES, simulatedError } from './recordings';
 import { REQUEST_LIMITS, validateDirectorRequest, type DirectorRequest } from './request';
+import { WORLDGEN_PATH, buildWorldgenGeminiBody, checkInterpretationText, validateWorldgenRequest } from './worldgen';
 
 export const DIRECTOR_PATH = '/api/director';
 export const HEALTH_PATH = '/api/director/health';
@@ -39,6 +40,8 @@ export type ProxyErrorCode =
   | 'SUPERSEDED'
   | 'LOCAL_RATE_LIMITED'
   | 'INVALID_PROPOSAL'
+  | 'INVALID_INTERPRETATION'
+  | 'NOT_LIVE'
   | 'NOT_FOUND';
 
 export interface ProxySuccess {
@@ -113,6 +116,8 @@ const STATUS: Readonly<Record<ProxyErrorCode, number>> = {
   TRUNCATED: 502,
   EMPTY: 502,
   INVALID_PROPOSAL: 502,
+  INVALID_INTERPRETATION: 502,
+  NOT_LIVE: 503,
   TIMEOUT: 504,
   CANCELLED: 499,
 };
@@ -134,6 +139,9 @@ export function createDirectorHandler(options: HandlerOptions): DirectorHandler 
    * answered with 409 SUPERSEDED if its client is still connected.
    */
   let current: { readonly abort: AbortController; superseded: boolean } | null = null;
+  /** World Generator requests have their own slot, so they never cancel a Director request. */
+  let currentWorldgen: { readonly abort: AbortController; superseded: boolean } | null = null;
+  /** Shared by Director and World Generator: the live-call spacing protects one quota. */
   let lastUpstreamAt = Number.NEGATIVE_INFINITY;
 
   const health = (): HealthReport => ({
@@ -183,10 +191,11 @@ export function createDirectorHandler(options: HandlerOptions): DirectorHandler 
       sendJson(res, 200, health());
       return;
     }
-    if (path !== DIRECTOR_PATH) return fail('NOT_FOUND', 'Unknown Director endpoint.');
-    if (req.method !== 'POST') return fail('METHOD_NOT_ALLOWED', 'Use POST to request a proposal.');
+    if (path !== DIRECTOR_PATH && path !== WORLDGEN_PATH) return fail('NOT_FOUND', 'Unknown Director endpoint.');
+    if (req.method !== 'POST') return fail('METHOD_NOT_ALLOWED', path === WORLDGEN_PATH ? 'Use POST to request an interpretation.' : 'Use POST to request a proposal.');
     const type = (req.headers['content-type'] ?? '').split(';')[0]?.trim().toLowerCase();
     if (type !== 'application/json') return fail('UNSUPPORTED_MEDIA_TYPE', 'Content-Type must be application/json.');
+    if (path === WORLDGEN_PATH) return handleWorldgen(req, res, requestId, started, fail);
 
     const body = await readBody(req, REQUEST_LIMITS.maxBodyBytes);
     if (!body.ok) return fail(body.code, body.message);
@@ -241,6 +250,58 @@ export function createDirectorHandler(options: HandlerOptions): DirectorHandler 
       logger.info({ event: 'director.request', requestId, mode: config.mode, status: 200, ms: now() - started, operations: checked.proposal.operations.length, ...logBase, ...(outcome.recordingId ? { recordingId: outcome.recordingId } : {}) });
     } finally {
       if (current === mine) current = null;
+      res.off('close', onClose);
+    }
+  }
+
+  type Fail = (code: ProxyErrorCode, message: string, extra?: Partial<ProxyFailure>, log?: Record<string, string | number | boolean>) => void;
+
+  /** POST /api/director/worldgen: Gemini interprets a description; the browser plans the layout. */
+  async function handleWorldgen(req: IncomingMessage, res: ServerResponse, requestId: string, started: number, fail: Fail): Promise<void> {
+    const body = await readBody(req, REQUEST_LIMITS.maxBodyBytes);
+    if (!body.ok) return fail(body.code, body.message);
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(body.text);
+    } catch {
+      return fail('BAD_REQUEST', 'Request body is not valid JSON.');
+    }
+    const valid = validateWorldgenRequest(parsed);
+    if (!valid.ok) return fail('BAD_REQUEST', valid.message);
+    const logBase = { endpoint: 'worldgen', promptChars: valid.request.prompt.length };
+
+    // Recorded mode never answers with AI output.
+    if (config.mode !== 'live') {
+      return fail('NOT_LIVE', 'Live Gemini is not configured on this server, so no AI interpretation is available.', {}, logBase);
+    }
+    if (!config.keyConfigured) return fail('NO_KEY', 'Live mode needs GEMINI_API_KEY in the server environment.', {}, logBase);
+    const wait = lastUpstreamAt + config.minIntervalMs - now();
+    if (wait > 0) return fail('LOCAL_RATE_LIMITED', 'Please wait before sending another live request.', { retryAfterSec: Math.ceil(wait / 1000) }, logBase);
+
+    if (currentWorldgen) {
+      currentWorldgen.superseded = true;
+      currentWorldgen.abort.abort();
+    }
+    const mine = { abort: new AbortController(), superseded: false };
+    currentWorldgen = mine;
+    const onClose = () => {
+      if (!res.writableEnded) mine.abort.abort();
+    };
+    res.on('close', onClose);
+    try {
+      lastUpstreamAt = now(); // counts failed calls too
+      const result = await callGemini(config, buildWorldgenGeminiBody(valid.request), { fetchImpl, signal: mine.abort.signal });
+      if (mine.superseded) return fail('SUPERSEDED', 'A newer World Generator request replaced this one.', {}, logBase);
+      if (!result.ok) return fail(result.code, result.message, result.retryAfterSec !== undefined ? { retryAfterSec: result.retryAfterSec } : {}, logBase);
+      const checked = checkInterpretationText(result.text);
+      if (!checked.ok) {
+        return fail('INVALID_INTERPRETATION', 'The Gemini interpretation did not pass validation.', { issues: checked.issues }, { ...logBase, issues: checked.issues.length });
+      }
+      const success = { ok: true, mode: config.mode, requestId, interpretation: checked.interpretation, model: result.modelVersion ?? config.model, finishReason: result.finishReason };
+      if (!res.writableEnded && !res.destroyed) sendJson(res, 200, success);
+      logger.info({ event: 'director.request', requestId, mode: config.mode, status: 200, ms: now() - started, ...logBase });
+    } finally {
+      if (currentWorldgen === mine) currentWorldgen = null;
       res.off('close', onClose);
     }
   }

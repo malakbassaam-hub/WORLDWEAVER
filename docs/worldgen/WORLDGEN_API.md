@@ -234,6 +234,33 @@ interface InterpretationProvider {
   a browser without that entry, the objects load and the panel says the terrain
   is missing.
 
+## Gemini interpretation (POST /api/director/worldgen)
+
+- **Endpoint:** Served by the existing Director proxy (`server/director/worldgen.ts`, wired in
+  `handler.ts`). It uses the same localhost/same-origin checks, 64 KB body limit,
+  `x-goog-api-key` header, timeout and no-retry rule as the Director. The 5 s
+  spacing between live calls is shared with Director requests, so both features
+  protect one quota.
+- **What Gemini does:** It interprets the prompt into WorldGen's closed vocabulary
+  (`INTERPRETATION_RESPONSE_SCHEMA`: requirements, biome, theme, time, weather).
+  It produces no geometry. Both planners then lay the world out deterministically,
+  and every blueprint goes through `validateBlueprint` before it can be built.
+- **Validation:** Twice. The server runs `parseInterpretation` and returns
+  `INVALID_INTERPRETATION` with issues on failure; the browser runs it again on
+  the response (`runAiGeneration` in `src/ui/worldgenModel.ts`).
+- **Recorded mode:** The endpoint answers `NOT_LIVE` (HTTP 503) and never calls
+  upstream. There are no recorded "AI" interpretations.
+- **Panel states** (`data-state` on `.ww-worldgen-status`): `ai-generating`,
+  `ai-success`, `fallback` (AI not configured), `api-error`, `validation-failure`
+  (interpretation or blueprint), `cancelled`, `deterministic`. Every state except
+  `ai-success` shows deterministic planner results, labelled "not AI".
+  Blueprints record `generator.aiInference: true` and `providerId: 'gemini-proxy'`
+  only after a validated Gemini answer.
+- **Browser access:** Browser code reaches the network only through `src/worldgen/aiClient.ts`,
+  using the relative `/api/director/worldgen` URL (enforced by `src/worldgen/safety.test.ts`).
+- **Not yet verified live:** Automated tests mock the upstream call. Live Gemini compatibility is
+  unverified until a run with a real `GEMINI_API_KEY` succeeds.
+
 ## Known limitations
 
 - Keyword interpretation misses phrasing outside the lexicon. Spatial phrases
