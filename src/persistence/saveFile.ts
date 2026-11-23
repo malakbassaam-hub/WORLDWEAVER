@@ -23,6 +23,7 @@ import { canonical, fingerprint, worldFingerprint } from '../core/fingerprint';
 import { applyEvent, createEmptyWorld, EMISSIVE_MAX, NAME_MAX_LENGTH } from '../core/reducer';
 import { asEntityId, type Entity, type EntityDraft, type EntityId, type EventSource, type World } from '../core/types';
 import { ARCHETYPES } from '../director/schema';
+import { WORLDGEN_ARCHETYPE_NAMES } from '../worldgen/adapter';
 
 export const SAVE_FORMAT = 'worldweaver.world';
 /** Current save-file version. Bump only with a migration in MIGRATIONS. */
@@ -73,7 +74,8 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 const ID = /^[A-Za-z0-9:._-]+$/;
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const SOURCES: ReadonlySet<string> = new Set<EventSource>(['system', 'user', 'director']);
-const KNOWN_ARCHETYPES: ReadonlySet<string> = new Set(ARCHETYPES);
+/** Director archetypes plus the WorldGen semantic archetypes (wg.*), so generated worlds can be saved. */
+const KNOWN_ARCHETYPES: ReadonlySet<string> = new Set([...ARCHETYPES, ...WORLDGEN_ARCHETYPE_NAMES]);
 
 export function utf8Bytes(text: string): number {
   let n = 0;

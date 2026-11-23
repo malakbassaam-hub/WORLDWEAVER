@@ -4,6 +4,7 @@ import type { Entity, VisualComponent } from '../core/types';
 import { fbm3 } from './noise';
 import { BEAM_FRAGMENT, BEAM_VERTEX } from './shaders';
 import { glowTexture } from './textures';
+import { WORLDGEN_ARCHETYPES } from './worldgen-archetypes';
 
 /**
  * Procedural visual recipes keyed by `VisualComponent.archetype`.
@@ -887,6 +888,8 @@ export const ARCHETYPES: Readonly<Record<string, ArchetypeFactory>> = {
   arcaneRing,
   lightOrb,
   obelisk,
+  // WorldGen semantic archetypes (wg.*), see worldgen-archetypes.ts.
+  ...WORLDGEN_ARCHETYPES,
 };
 
 export function createArchetype(entity: Entity): ArchetypeInstance {

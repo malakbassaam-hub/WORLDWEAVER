@@ -7,6 +7,8 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import type { Entity, EntityId, VisualComponent, World } from '../core/types';
 import { createArchetype, type ArchetypeInstance } from './archetypes';
 import { createEnvironment, disposeObject, FOG_COLOR, FOG_DENSITY, type Environment } from './environment';
+import { createWorldgenLayer, type WorldgenLayer } from './worldgen-layer';
+import type { WorldgenSceneEnvironment } from '../worldgen/sceneEnvironment';
 import { disposeSharedTextures } from './textures';
 
 export type QualityMode = 'cinematic' | 'performance';
@@ -165,6 +167,12 @@ export class SceneRenderer {
   private webglVersion: number;
   /** Last committed world snapshot, used to rebuild the scene after context restore. */
   private lastWorld: World | null = null;
+  /** WorldGen terrain/water/paths (null for hand-built worlds such as the Crystal Kingdom). */
+  private worldgenEnv: WorldgenSceneEnvironment | null = null;
+  private worldgenLayer: WorldgenLayer | null = null;
+  /** Where Reset view and the intro flight go. Defaults to the Crystal Kingdom framing. */
+  private readonly homePosition = HOME_POSITION.clone();
+  private readonly homeTarget = HOME_TARGET.clone();
   /** Canvas element owned by the renderer; exposed so the shell can re-attach it after a fallback. */
   public readonly domElement: HTMLCanvasElement;
 
@@ -348,7 +356,33 @@ export class SceneRenderer {
   }
 
   resetCamera(): void {
-    this.flyTo(HOME_POSITION, HOME_TARGET, 1.4);
+    this.flyTo(this.homePosition, this.homeTarget, 1.4);
+  }
+
+  /**
+   * Shows (or, with null, removes) a WorldGen environment layer and moves the
+   * home view to its opening shot. Presentation only: world entities are
+   * unaffected and keep syncing through `sync()`.
+   */
+  setWorldgenEnvironment(env: WorldgenSceneEnvironment | null): void {
+    this.worldgenLayer?.dispose();
+    this.worldgenLayer = null;
+    this.worldgenEnv = env;
+    if (env) {
+      this.worldgenLayer = createWorldgenLayer(env);
+      this.worldgenLayer.setShadows(this.quality === 'cinematic');
+      this.scene.add(this.worldgenLayer.group);
+      this.homePosition.set(...env.home.position);
+      this.homeTarget.set(...env.home.target);
+    } else {
+      this.homePosition.copy(HOME_POSITION);
+      this.homeTarget.copy(HOME_TARGET);
+    }
+  }
+
+  /** Id of the blueprint whose environment is shown, or null. */
+  getWorldgenBlueprintId(): string | null {
+    return this.worldgenLayer?.blueprintId ?? null;
   }
 
   setQuality(mode: QualityMode): void {
@@ -357,6 +391,7 @@ export class SceneRenderer {
     this.renderer.setPixelRatio(ratio);
     this.environment.setPixelRatio(ratio);
     this.environment.setShadows(mode === 'cinematic');
+    this.worldgenLayer?.setShadows(mode === 'cinematic');
     if (mode === 'cinematic' && !this.composer) this.composer = this.buildComposer();
     if (mode === 'performance' && this.composer) {
       this.disposeComposer(this.composer);
@@ -402,6 +437,8 @@ export class SceneRenderer {
     for (const binding of this.bindings.values()) this.destroyBinding(binding);
     this.bindings.clear();
     this.environment.dispose();
+    this.worldgenLayer?.dispose();
+    this.worldgenLayer = null;
     this.marker.traverse(disposeObject);
     if (this.composer) this.disposeComposer(this.composer);
     disposeSharedTextures();
@@ -709,6 +746,8 @@ export class SceneRenderer {
       this.environment.dispose();
       this.environment = createEnvironment(this.seed);
       this.scene.add(this.environment.group);
+      // Rebuild the WorldGen layer (its buffers lost their GL objects too).
+      if (this.worldgenEnv) this.setWorldgenEnvironment(this.worldgenEnv);
       // Rebuild the selection marker (meshes/materials lost their GL objects).
       this.marker.traverse(disposeObject);
       this.scene.remove(this.marker);

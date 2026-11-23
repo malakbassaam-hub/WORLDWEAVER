@@ -206,6 +206,34 @@ interface InterpretationProvider {
   included), `water.lakes[]` discs, `paths[].points`, `bridges[]` deck
   height and orientation, and `composition.cameraPaths` for camera moves.
 
+## Studio integration (integration/worldgen-ux-1122)
+
+- **World Generator tool** (`src/ui/worldgenPanel.ts`, model `worldgenModel.ts`):
+  prompt (English, Arabic or mixed) plus optional seed (ASCII, Arabic-Indic or
+  Persian digits). It shows both candidates with validity, score, contents and
+  issues, plus the comparison reasons. It is labelled "Deterministic planner ·
+  not AI". Only candidates with no validation errors can be built.
+- **Build** replaces the session world through the existing rebooter, the same
+  way Import does: undo history, ledger and futures start fresh, and the panel
+  asks first when there is unsaved work or an open future. "Load Crystal
+  Kingdom" goes back to the showcase world.
+- **Objects** are core entities from `blueprintToEvents(bp, { archetypes: 'semantic', yOffset })`,
+  so hierarchy, inspector edits, undo/redo, save, export and the ledger work on
+  them unchanged. Archetypes `wg.*` are drawn by `src/render/worldgen-archetypes.ts`
+  at blueprint size (`STRUCTURE_DEFS`, and `wg-dims:` tags for bridges and
+  vegetation). The save file accepts `WORLDGEN_ARCHETYPE_NAMES`; the Director's
+  model vocabulary does not include them.
+- **Terrain, water and paths** are drawn by `src/render/worldgen-layer.ts` from
+  `buildSceneEnvironment(bp)`, via `SceneRenderer.setWorldgenEnvironment()`. The
+  layer is lifted by `worldgenYOffset = SEA_LEVEL - terrain.seaLevel`, so the
+  blueprint's sea meets the studio's sea plane. Reset view goes to the
+  blueprint's opening shot.
+- **Persistence:** the save file holds entities only. The blueprint is kept in
+  browser storage by `BlueprintStore` (key = world id = blueprint id, newest 4
+  kept). After Restore, a generated world gets its terrain back from there. On
+  a browser without that entry, the objects load and the panel says the terrain
+  is missing.
+
 ## Known limitations
 
 - Keyword interpretation misses phrasing outside the lexicon. Spatial phrases

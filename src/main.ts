@@ -24,6 +24,12 @@ import { createPersistence, startupWorld, type RestoreInfo } from './persistence
 import { browserStorage, LocalSaveSlots } from './persistence/localSave';
 import { PersistencePanel } from './ui/persistencePanel';
 import { createRebooter, FALLBACK_NOTICE } from './persistence/reboot';
+import { SEA_LEVEL } from './render/environment';
+import { BlueprintStore } from './worldgen/blueprintStore';
+import { buildSceneEnvironment } from './worldgen/sceneEnvironment';
+import { buildGeneratedWorld, resolveGeneratedSession, worldgenYOffset } from './worldgen/session';
+import type { WorldBlueprint } from './worldgen/types';
+import { WorldgenPanel } from './ui/worldgenPanel';
 
 /** What a session starts from. `restored` is true for any world loaded from a save or file. */
 interface SessionStart {
@@ -31,9 +37,13 @@ interface SessionStart {
   readonly restored: boolean;
   readonly notice: string | null;
   readonly baselineFingerprint?: string;
+  /** Set when the world was just built by the World Generator. */
+  readonly blueprint?: WorldBlueprint;
 }
 
 const slots = new LocalSaveSlots(browserStorage());
+/** Terrain, water and paths of generated worlds (the save file keeps entities only). */
+const blueprints = new BlueprintStore(browserStorage());
 /** Health is fetched once; a session reboot (Restore/Import) must not wait on the proxy again. */
 let healthOnce: ReturnType<typeof fetchHealth> | null = null;
 
@@ -47,8 +57,15 @@ let healthOnce: ReturnType<typeof fetchHealth> | null = null;
  * whose store, ledger, futures and undo history start from that world
  * (docs/persistence/PERSISTENCE.md, v1 restore policy).
  */
-async function boot(host: HTMLElement, start: SessionStart, requestReboot: (world: World, info: RestoreInfo, previous: World) => void) {
+async function boot(
+  host: HTMLElement,
+  start: SessionStart,
+  requestReboot: (world: World, info: RestoreInfo, previous: World) => void,
+  replaceSession: (next: SessionStart, previous: World) => void,
+) {
   const genesis = start.world;
+  // A generated world shows its blueprint's terrain, water and paths.
+  const generated = resolveGeneratedSession(genesis, start.blueprint ?? null, blueprints);
   const store = new WorldStore(genesis);
   const selection = new SelectionModel();
   let renderer: SceneRenderer | null = null;
@@ -159,6 +176,7 @@ async function boot(host: HTMLElement, start: SessionStart, requestReboot: (worl
   // thread for longer than a toast lasts on slow or software GPUs.
   const showNotice = () => {
     if (start.notice) shell.toast(start.notice);
+    if (generated.notice) shell.toast(generated.notice, 'warn');
   };
 
   // AI World Director: talks only to the same-origin proxy at /api/director.
@@ -184,9 +202,38 @@ async function boot(host: HTMLElement, start: SessionStart, requestReboot: (worl
   });
   void director.refreshHealth();
 
+  // World Generator: deterministic WorldGen planning (not AI). Building a
+  // candidate replaces the session world, like Import (v1 restore policy).
+  const worldgenPanel = new WorldgenPanel({
+    build: (bp) => {
+      const built = buildGeneratedWorld(bp, SEA_LEVEL);
+      if (!built.ok) {
+        shell.toast(`The world could not be built: ${built.reason}`, 'warn');
+        return;
+      }
+      const stored = blueprints.save(bp);
+      const keep = stored.ok ? 'Save to keep it after a reload.' : stored.message;
+      replaceSession(
+        {
+          world: built.world,
+          restored: false,
+          notice: `Generated "${bp.identity.title}" with ${built.world.order.length} editable objects (deterministic planner, not AI). ${keep} Undo history, the ledger and futures start fresh.`,
+          blueprint: bp,
+        },
+        store.getState(),
+      );
+    },
+    loadCrystalKingdom: () =>
+      replaceSession({ world: buildCrystalKingdom(), restored: false, notice: 'Crystal Kingdom loaded. Undo history, the ledger and futures start fresh.' }, store.getState()),
+    hasUnsavedWork: () => persistence.status().dirty || (lf?.manager.list().length ?? 0) > 0,
+    currentBlueprintId: generated.blueprint?.identity.id ?? null,
+    currentWorldNotice: generated.notice,
+  });
+
   // Register tools in the dock (order matters for display)
   shell.registerTool({ id: 'hierarchy', label: 'Scene Hierarchy', iconName: 'hierarchy', element: hierarchy.element });
   shell.registerTool({ id: 'director', label: 'AI World Director', iconName: 'director', element: directorPanel.element });
+  shell.registerTool({ id: 'worldgen', label: 'World Generator', iconName: 'spark', element: worldgenPanel.element });
   shell.registerTool({ id: 'inspector', label: 'Inspector', iconName: 'inspector', element: inspector.element });
   shell.registerTool({ id: 'persistence', label: 'World File', iconName: 'ledger', element: persistencePanel.element });
   shell.registerTool({ id: 'timeline', label: 'Timeline', iconName: 'timeline', element: timeline.element });
@@ -260,6 +307,13 @@ async function boot(host: HTMLElement, start: SessionStart, requestReboot: (worl
     );
     shell.setQualityLabel(renderer.getQuality());
     shell.setStats(`WebGL ${renderer.getWebGLVersion()} · ${renderer.getQuality()} quality`);
+    if (generated.blueprint) {
+      const bp = generated.blueprint;
+      renderer.setWorldgenEnvironment(buildSceneEnvironment(bp, { yOffset: worldgenYOffset(bp, SEA_LEVEL) }));
+      renderer.resetCamera();
+    }
+    // Exposed for browser tests and debugging: which blueprint's terrain is on screen.
+    shell.viewport.dataset.worldgenLayer = renderer.getWorldgenBlueprintId() ?? 'none';
 
     transitions = createTransitionCoordinator(
       { play: (t) => renderer!.playTransition(t), cancel: () => renderer!.cancelTransition() },
@@ -339,6 +393,7 @@ async function boot(host: HTMLElement, start: SessionStart, requestReboot: (worl
       window.clearInterval(statsTimer);
       disposePersistence();
       lf?.dispose();
+      worldgenPanel.dispose();
       directorPanel.dispose();
       director.dispose();
       unsubscribeStore();
@@ -370,6 +425,7 @@ async function boot(host: HTMLElement, start: SessionStart, requestReboot: (worl
     return () => {
       disposePersistence();
       lf?.dispose();
+      worldgenPanel.dispose();
       directorPanel.dispose();
       director.dispose();
       host.replaceChildren();
@@ -404,7 +460,7 @@ function loadNotice(info: RestoreInfo): string {
 }
 
 const rebooter = createRebooter<SessionStart>({
-  launch: (session) => boot(host, session, requestReboot),
+  launch: (session) => boot(host, session, requestReboot, replaceSession),
   clearHost: () => host.replaceChildren(),
   report: (error) => console.error(error),
   showFatal: (message) => {
@@ -421,6 +477,15 @@ function requestReboot(world: World, info: RestoreInfo, previous: World): void {
     { world, restored: true, notice: loadNotice(info), baselineFingerprint: worldFingerprint(world) },
     { world: previous, restored: false, notice: FALLBACK_NOTICE, baselineFingerprint: worldFingerprint(previous) },
   );
+}
+
+/**
+ * Replaces the session with a new world (World Generator build, or back to the
+ * Crystal Kingdom). Falls back to the previous world if the new session fails;
+ * a generated previous world gets its terrain back from the blueprint store.
+ */
+function replaceSession(next: SessionStart, previous: World): void {
+  void rebooter.request(next, { world: previous, restored: false, notice: FALLBACK_NOTICE, baselineFingerprint: worldFingerprint(previous) });
 }
 
 const initial = startupWorld(slots, buildCrystalKingdom);

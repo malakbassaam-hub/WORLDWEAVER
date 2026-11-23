@@ -1,8 +1,8 @@
 import { h, icon } from './dom';
 
 export type ViewMode = 'studio' | 'immersive';
-export type ToolId = 'hierarchy' | 'director' | 'inspector' | 'futures' | 'timeline' | 'ledger' | 'persistence' | null;
-export type ToolPanelId = 'hierarchy' | 'director' | 'inspector' | 'futures' | 'timeline' | 'ledger' | 'persistence';
+export type ToolId = 'hierarchy' | 'director' | 'worldgen' | 'inspector' | 'futures' | 'timeline' | 'ledger' | 'persistence' | null;
+export type ToolPanelId = 'hierarchy' | 'director' | 'worldgen' | 'inspector' | 'futures' | 'timeline' | 'ledger' | 'persistence';
 
 export interface TopbarHandlers {
   undo(): void;

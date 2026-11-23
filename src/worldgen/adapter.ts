@@ -17,10 +17,10 @@
  * fallback body for them until matching recipes exist.
  */
 import { applyEvents, createEmptyWorld, NAME_MAX_LENGTH } from '../core/reducer';
-import type { ColorHex, EntityDraft, EventSource, LightComponent, World, WorldEvent } from '../core/types';
+import type { ColorHex, EntityDraft, EventSource, LightComponent, Transform, World, WorldEvent } from '../core/types';
 import { asEntityId } from '../core/types';
 import { heightAt } from './terrain';
-import type { BlueprintElement, StructureKind, WorldBlueprint } from './types';
+import type { BlueprintElement, StructureKind, VegetationKind, WorldBlueprint } from './types';
 
 export type ArchetypeMode = 'legacy-proxy' | 'semantic';
 
@@ -31,7 +31,25 @@ export interface AdapterOptions {
   readonly archetypes?: ArchetypeMode;
   /** Which label to use for entity names. 'auto' uses the prompt language. */
   readonly language?: 'en' | 'ar' | 'auto';
+  /** Added to every entity's y position, to line entities up with a lifted terrain layer. Default 0. */
+  readonly yOffset?: number;
 }
+
+/**
+ * Every archetype name semantic mode can emit. The save file accepts these in
+ * addition to the Director's archetypes, and the renderer registers a recipe
+ * for each (both checked by tests).
+ */
+export const WORLDGEN_ARCHETYPE_NAMES: readonly string[] = [
+  ...(['lighthouse', 'castle', 'tower', 'temple', 'house', 'ruins', 'windmill', 'monument'] satisfies StructureKind[]).map((k) => `wg.${k}`),
+  'wg.bridge',
+  ...(['tree', 'shrub', 'flower', 'cactus', 'grass'] satisfies VegetationKind[]).map((k) => `wg.vegetation.${k}`),
+  'wg.character',
+];
+
+/** Tag carrying the real-world size an archetype needs: `wg-dims:<a>,<b>`. */
+export const DIMS_TAG_PREFIX = 'wg-dims:';
+const dimsTag = (a: number, b: number) => `${DIMS_TAG_PREFIX}${Math.round(a * 100) / 100},${Math.round(b * 100) / 100}`;
 
 const LEGACY_STRUCTURE: Readonly<Record<StructureKind, string>> = {
   lighthouse: 'crystalSpire',
@@ -65,7 +83,22 @@ export function blueprintToEvents(bp: WorldBlueprint, options: AdapterOptions = 
   const lightFor = new Map(bp.atmosphere.lighting.accentLights.map((l) => [l.attachedTo, l]));
   const heroId = bp.composition.focalPoints.find((f) => f.role === 'hero')?.targetId;
   const note = (e: BlueprintElement) => `worldgen ${bp.identity.strategy} ${e.id}`;
+  const yOffset = options.yOffset ?? 0;
+  if (!Number.isFinite(yOffset)) throw new RangeError('yOffset must be a finite number');
   const events: WorldEvent[] = [];
+
+  // Blueprint yaw is a math angle in the x/z plane (from +x toward +z). A
+  // three.js rotation about +y turns +x toward -z, so semantic archetypes,
+  // whose long axis is local +x, need the negated angle.
+  const transformOf = (e: BlueprintElement): Transform => {
+    const [x, y, z] = e.transform.position;
+    const yaw = e.transform.rotation[1];
+    return {
+      position: [x, Math.round((y + yOffset) * 1000) / 1000, z],
+      rotation: mode === 'semantic' ? [0, yaw === 0 ? 0 : -yaw, 0] : e.transform.rotation,
+      scale: e.transform.scale,
+    };
+  };
 
   const push = (e: BlueprintElement, kind: string, archetype: string, opts: { color: ColorHex; emissive: ColorHex; intensity: number; light?: LightComponent; extraTags?: string[] }) => {
     const entity: EntityDraft = {
@@ -76,7 +109,7 @@ export function blueprintToEvents(bp: WorldBlueprint, options: AdapterOptions = 
       tags: ['worldgen', `wg-strategy:${bp.identity.strategy}`, ...e.tags, ...(opts.extraTags ?? [])],
       pinned: false,
       components: {
-        transform: e.transform,
+        transform: transformOf(e),
         visual: { archetype, color: opts.color, emissive: opts.emissive, emissiveIntensity: opts.intensity, visible: true },
         ...(opts.light ? { light: opts.light } : {}),
       },
@@ -95,9 +128,21 @@ export function blueprintToEvents(bp: WorldBlueprint, options: AdapterOptions = 
       extraTags: s.id === heroId ? ['focal-point'] : [],
     });
   }
-  for (const b of bp.bridges) push(b, 'bridge', mode === 'semantic' ? 'wg.bridge' : 'obelisk', { color: color(2), emissive: '#000000', intensity: 0 });
+  for (const b of bp.bridges) {
+    push(b, 'bridge', mode === 'semantic' ? 'wg.bridge' : 'obelisk', {
+      color: color(2),
+      emissive: '#000000',
+      intensity: 0,
+      ...(mode === 'semantic' ? { extraTags: [dimsTag(b.length, b.width)] } : {}),
+    });
+  }
   for (const v of bp.vegetation) {
-    push(v, 'vegetation', mode === 'semantic' ? `wg.vegetation.${v.vegetationKind}` : 'crystalCluster', { color: color(1), emissive: '#000000', intensity: 0, extraTags: [v.speciesId] });
+    push(v, 'vegetation', mode === 'semantic' ? `wg.vegetation.${v.vegetationKind}` : 'crystalCluster', {
+      color: color(1),
+      emissive: '#000000',
+      intensity: 0,
+      extraTags: mode === 'semantic' ? [v.speciesId, dimsTag(v.radius, v.count)] : [v.speciesId],
+    });
   }
   for (const c of bp.characters) push(c, 'character', mode === 'semantic' ? 'wg.character' : 'lightOrb', { color: color(3), emissive: accent, intensity: 1.2, extraTags: [c.role] });
   return events;

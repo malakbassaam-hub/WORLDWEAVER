@@ -26,6 +26,10 @@ export {
 export type { InterpretationProvider, InterpretationRequest, ResolveOutcome } from './provider';
 export { serializeBlueprint, parseBlueprint, blueprintFingerprint, checkBlueprintShape, isWellFormedBlueprint, upgradeBlueprint, MAX_BLUEPRINT_BYTES } from './serialize';
 export type { BlueprintParse, SerializeResult } from './serialize';
-export { blueprintToEvents, blueprintToWorld, sampleHeightfield } from './adapter';
+export { blueprintToEvents, blueprintToWorld, sampleHeightfield, DIMS_TAG_PREFIX } from './adapter';
+export { buildSceneEnvironment } from './sceneEnvironment';
+export type { GroundColors, SceneEnvironmentOptions, WorldgenSceneEnvironment } from './sceneEnvironment';
+export { BlueprintStore, isGeneratedWorldId, MAX_STORED_BLUEPRINTS } from './blueprintStore';
+export type { StoreLoadResult, StoreSaveResult } from './blueprintStore';
 export type { AdapterOptions, AdaptResult, ArchetypeMode, Heightfield } from './adapter';
 export { heightAt, slopeAt, riverXZ } from './terrain';

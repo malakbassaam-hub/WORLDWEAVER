@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LUMINOUS_PALETTE } from '../core/palette';
 import { NAME_MAX_LENGTH } from '../core/reducer';
 import { ARCHETYPES as RENDER_ARCHETYPES } from '../render/archetypes';
+import { WORLDGEN_ARCHETYPE_NAMES } from '../worldgen/adapter';
 import { LUMINOUS_PALETTE as INSPECTOR_PALETTE } from '../ui/inspector';
 import {
   ARCHETYPE_DEFAULTS,
@@ -20,7 +21,11 @@ import {
 
 describe('proposal schema', () => {
   it('only offers archetypes the renderer can build', () => {
-    expect([...ARCHETYPES].sort()).toEqual(Object.keys(RENDER_ARCHETYPES).sort());
+    for (const a of ARCHETYPES) expect(RENDER_ARCHETYPES[a], a).toBeDefined();
+    // The renderer also draws WorldGen's semantic archetypes (wg.*). The Director
+    // must never offer those to the model, and nothing else may appear.
+    expect(ARCHETYPES.some((a) => a.startsWith('wg.'))).toBe(false);
+    expect(Object.keys(RENDER_ARCHETYPES).sort()).toEqual([...ARCHETYPES, ...WORLDGEN_ARCHETYPE_NAMES].sort());
   });
 
   it('uses the shared Luminous palette, unchanged for the inspector', () => {
