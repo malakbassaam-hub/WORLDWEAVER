@@ -57,7 +57,26 @@ async function holdDirector(page: Page) {
   return { release: () => release(), count: () => posts };
 }
 
+/**
+ * The studio is viewport-first (since 7bd7372): every tool panel starts closed
+ * and slides in from the dock. Opens a tool unless it is already the active one
+ * (clicking the active tab would close it again).
+ */
+async function openTool(page: Page, name: string) {
+  const tab = page.getByRole('tab', { name, exact: true });
+  if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.click();
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+}
+
+/** Closes the active tool so the full viewport is clickable again. */
+async function closeTools(page: Page) {
+  const active = page.locator('.ww-tool-btn[aria-selected="true"]');
+  if ((await active.count()) > 0) await active.first().click();
+  await expect(page.locator('.ww-tool-btn[aria-selected="true"]')).toHaveCount(0);
+}
+
 async function ask(page: Page, text: string, task: 'Create' | 'Edit' = 'Create') {
+  await openTool(page, 'AI World Director');
   await page.locator('.ww-seg-btn', { hasText: task }).click();
   await prompt(page).fill(text);
   await generate(page).click();
@@ -79,14 +98,17 @@ test.describe('studio baseline', () => {
 
   test('existing editor: hierarchy selection, rename and viewport selection still work', async ({ page }) => {
     await openStudio(page);
+    await openTool(page, 'Scene Hierarchy');
     await page.locator('.ww-tree-row', { hasText: 'Sentinel Spire I' }).first().click();
+    await openTool(page, 'Inspector');
     const name = page.locator('.ww-name-input');
     await expect(name).toHaveValue('Sentinel Spire I');
     await name.fill('Hand-edited Spire');
     await name.press('Enter');
     await expect(page.locator('.ww-tree-row.is-selected .ww-tree-name')).toHaveText('Hand-edited Spire');
     await expect(page.locator('.ww-rail .ww-event-text').last()).toHaveText('Renamed to Hand-edited Spire');
-    await page.keyboard.press('Escape');
+    // Focus is still in the name field, where Escape is ignored; close the tool directly.
+    await closeTools(page);
     // Default camera frames the citadel at the viewport centre.
     await page.locator('[aria-label="Reset view"], .ww-topbar .ww-btn', { hasText: 'Reset view' }).first().click();
     await page.waitForTimeout(2500);
@@ -96,7 +118,9 @@ test.describe('studio baseline', () => {
 
   test('WW-027: clicking the already-active swatch records no edit', async ({ page }) => {
     await openStudio(page);
+    await openTool(page, 'Scene Hierarchy');
     await page.locator('.ww-tree-row', { hasText: 'Sentinel Spire I' }).first().click();
+    await openTool(page, 'Inspector');
     const active = page.locator('.ww-swatch.is-active');
     await expect(active).toHaveAttribute('aria-label', 'Apply Aether Cyan');
     const chips = page.locator('.ww-rail .ww-event');

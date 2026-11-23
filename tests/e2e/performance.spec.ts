@@ -31,16 +31,19 @@ async function openStudio(page: Page) {
   return log;
 }
 
-async function readStats(page: Page) {
-  return page.locator('.ww-stats').textContent() ?? '';
-}
+/**
+ * The .ww-stats frame overlay is created but no longer mounted (viewport-first
+ * layout, 7bd7372), so these tests read observable UI instead: the hierarchy's
+ * entity count, and canvas pixels for proof that frames are being produced.
+ * Draw-call and triangle counts are not shown anywhere in the UI any more.
+ */
+const entityCount = (page: Page) => page.locator('.ww-hierarchy .ww-panel-head .ww-panel-meta');
 
 test.describe('Performance baseline (SwiftShader - software WebGL)', () => {
 
   test('initial load completes with expected entity count and no errors', async ({ page }) => {
     const log = await openStudio(page);
-    const stats = await readStats(page);
-    expect(stats).toContain('27 entities');
+    await expect(entityCount(page)).toHaveText('27 entities');
     // No real runtime errors (benign SwiftShader shader warnings excluded).
     const benign = /Shader Error|VALIDATE_STATUS|MeshDepthMaterial|INVALID_OPERATION: useProgram/;
     expect(log.errors.filter((e) => !benign.test(e))).toEqual([]);
@@ -51,12 +54,11 @@ test.describe('Performance baseline (SwiftShader - software WebGL)', () => {
     await page.waitForTimeout(1000);
     const qualityBtn = page.locator('button.ww-btn.is-ghost').filter({ hasText: /Cinematic|Performance/ });
     await expect(qualityBtn).toContainText('Cinematic');
-    await readStats(page);
 
     await qualityBtn.click();
     await page.waitForTimeout(1000);
     await expect(qualityBtn).toContainText('Performance');
-    await readStats(page);
+    await expect(page.locator('.ww-fallback')).toHaveCount(0);
 
     // Switch back to cinematic.
     await qualityBtn.click();
@@ -78,14 +80,17 @@ test.describe('Performance baseline (SwiftShader - software WebGL)', () => {
     await expect(page.locator('.ww-fallback')).toHaveCount(0);
   });
 
-  test('stats panel updates with frame data', async ({ page }) => {
+  test('the render loop keeps producing frames and the entity count is shown', async ({ page }) => {
     await openStudio(page);
-    await page.waitForTimeout(1500); // let at least one stats tick fire
-    const stats = await readStats(page);
-    expect(stats).toMatch(/\d+ fps/);
-    expect(stats).toMatch(/\d+ draws/);
-    expect(stats).toMatch(/\d+k? tris/);
-    expect(stats).toMatch(/\d+ entities/);
+    await expect(entityCount(page)).toHaveText(/^\d+ entities$/);
+    // The sea shader and drifting motes animate every frame, so two canvas
+    // captures taken apart differ while the render loop runs.
+    const canvas = page.locator('canvas.ww-canvas');
+    await page.waitForTimeout(1500);
+    const first = await canvas.screenshot();
+    await page.waitForTimeout(1500);
+    const second = await canvas.screenshot();
+    expect(first.equals(second)).toBe(false);
   });
 });
 
