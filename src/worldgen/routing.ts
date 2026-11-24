@@ -140,18 +140,157 @@ export function bestRoute(b: BlueprintBuilder, a: Vec2, c: Vec2, obstacles: read
     if (obstacles.some((o) => dist2(w, o.center) < o.radius)) continue;
     options_.push([...routeOnLand(b, a, w, obstacles), ...routeOnLand(b, w, c, obstacles).slice(1)]);
   }
-  let best: Vec2[] | null = null;
-  let bestCost = Infinity;
-  for (const line of options_) {
-    if (options.requireCrossing && findRiverCrossings(line, b.rivers).length === 0) continue;
-    const q = routeQuality(b, line);
-    const cost = (q.wet ? 1000 : 0) + Math.min(q.maxGrade, 3) * 100 + q.length * 0.05;
-    if (cost < bestCost) {
-      bestCost = cost;
-      best = line;
+  const pick = (lines: readonly Vec2[][]): { line: Vec2[]; q: RouteQuality } | null => {
+    let best: { line: Vec2[]; q: RouteQuality } | null = null;
+    let bestCost = Infinity;
+    for (const line of lines) {
+      if (options.requireCrossing && findRiverCrossings(line, b.rivers).length === 0) continue;
+      const q = routeQuality(b, line);
+      const cost = (q.wet ? 1000 : 0) + Math.min(q.maxGrade, 3) * 100 + q.length * 0.05;
+      if (cost < bestCost) {
+        bestCost = cost;
+        best = { line, q };
+      }
+    }
+    return best;
+  };
+  const simple = pick(options_);
+  // Only when every simple route is too steep (or wet): search the terrain for
+  // a gentler line, e.g. one that climbs across the slope instead of straight up.
+  if (simple && !simple.q.wet && simple.q.maxGrade <= ROUTE_TARGET_GRADE) return simple.line;
+  const gentle = gradeAwareRoute(b, a, c, obstacles);
+  const chosen = gentle ? pick([...options_, gentle]) : simple;
+  return chosen?.line ?? simple?.line ?? (options_[0] as Vec2[]);
+}
+
+/** Grade the router aims to stay under (the validator warns above 0.6, `PATH_MAX_GRADE`). */
+const ROUTE_TARGET_GRADE = 0.55;
+const GRID_CELL = 2.5;
+const GRID_PAD = 36;
+const GRID_MAX_CELLS = 40_000;
+
+/**
+ * Grade-aware route on a grid over the terrain (A*, 8 neighbours). Cost grows
+ * with grade and is prohibitive above ROUTE_TARGET_GRADE; open sea, lakes and
+ * obstacles are blocked (except obstacles containing an endpoint). Returns a
+ * simplified polyline from `a` to `c`, or null if no dry route exists inside
+ * the search window. Deterministic: ties break by cell index.
+ */
+export function gradeAwareRoute(b: BlueprintBuilder, a: Vec2, c: Vec2, obstacles: readonly Obstacle[]): Vec2[] | null {
+  const minX = Math.min(a[0], c[0]) - GRID_PAD;
+  const minZ = Math.min(a[1], c[1]) - GRID_PAD;
+  const nx = Math.ceil((Math.max(a[0], c[0]) + GRID_PAD - minX) / GRID_CELL) + 1;
+  const nz = Math.ceil((Math.max(a[1], c[1]) + GRID_PAD - minZ) / GRID_CELL) + 1;
+  if (nx * nz > GRID_MAX_CELLS) return null;
+  const at = (i: number): Vec2 => [minX + (i % nx) * GRID_CELL, minZ + Math.floor(i / nx) * GRID_CELL];
+  const cellOf = (p: Vec2) => Math.round((p[1] - minZ) / GRID_CELL) * nx + Math.round((p[0] - minX) / GRID_CELL);
+  const start = cellOf(a);
+  const goal = cellOf(c);
+  const active = obstacles.filter((o) => dist2(a, o.center) > o.radius && dist2(c, o.center) > o.radius);
+  const height = new Float64Array(nx * nz);
+  const blocked = new Uint8Array(nx * nz);
+  for (let i = 0; i < nx * nz; i++) {
+    const p = at(i);
+    const h = heightAt(b.terrain, p[0], p[1]);
+    height[i] = h;
+    if (h < b.terrain.seaLevel + 0.4 || b.lakes.some((l) => dist2(p, l.center) < l.radius + 1) || active.some((o) => dist2(p, o.center) < o.radius)) blocked[i] = 1;
+  }
+  blocked[start] = 0;
+  blocked[goal] = 0;
+
+  const g = new Float64Array(nx * nz).fill(Infinity);
+  const from = new Int32Array(nx * nz).fill(-1);
+  const closed = new Uint8Array(nx * nz);
+  const goalP = at(goal);
+  const hEst = (i: number) => dist2(at(i), goalP);
+  // Binary heap of [f, cell].
+  const heap: [number, number][] = [];
+  const push = (f: number, i: number) => {
+    heap.push([f, i]);
+    let k = heap.length - 1;
+    while (k > 0) {
+      const p = (k - 1) >> 1;
+      const hp = heap[p]!;
+      const hk = heap[k]!;
+      if (hp[0] < hk[0] || (hp[0] === hk[0] && hp[1] <= hk[1])) break;
+      heap[p] = hk;
+      heap[k] = hp;
+      k = p;
+    }
+  };
+  const pop = (): [number, number] => {
+    const top = heap[0]!;
+    const last = heap.pop()!;
+    if (heap.length > 0) {
+      heap[0] = last;
+      let k = 0;
+      for (;;) {
+        const l = 2 * k + 1;
+        const r = l + 1;
+        let m = k;
+        const less = (x: number, y: number) => heap[x]![0] < heap[y]![0] || (heap[x]![0] === heap[y]![0] && heap[x]![1] < heap[y]![1]);
+        if (l < heap.length && less(l, m)) m = l;
+        if (r < heap.length && less(r, m)) m = r;
+        if (m === k) break;
+        const t = heap[k]!;
+        heap[k] = heap[m]!;
+        heap[m] = t;
+        k = m;
+      }
+    }
+    return top;
+  };
+  const STEPS: readonly [number, number, number][] = [
+    [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
+    [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2],
+  ];
+  g[start] = 0;
+  push(hEst(start), start);
+  while (heap.length > 0) {
+    const [, i] = pop();
+    if (closed[i]) continue;
+    if (i === goal) break;
+    closed[i] = 1;
+    const ix = i % nx;
+    const iz = Math.floor(i / nx);
+    for (const [dx, dz, unit] of STEPS) {
+      const jx = ix + dx;
+      const jz = iz + dz;
+      if (jx < 0 || jz < 0 || jx >= nx || jz >= nz) continue;
+      const j = jz * nx + jx;
+      if (blocked[j] || closed[j]) continue;
+      const run = unit * GRID_CELL;
+      const grade = Math.abs(height[j]! - height[i]!) / run;
+      const cost = run * (1 + 3 * grade) + (grade > ROUTE_TARGET_GRADE ? run * 400 * grade : 0);
+      const ng = g[i]! + cost;
+      if (ng < g[j]!) {
+        g[j] = ng;
+        from[j] = i;
+        push(ng + hEst(j), j);
+      }
     }
   }
-  return best ?? (options_[0] as Vec2[]);
+  if (from[goal] === -1 && goal !== start) return null;
+
+  // Walk back, then keep only turning points (straight runs at most 8 units).
+  const cells: number[] = [];
+  for (let k = goal; k !== -1; k = from[k]!) cells.push(k);
+  cells.reverse();
+  const line: Vec2[] = [a];
+  let lastDir = '';
+  let runStart = a;
+  for (let k = 1; k + 1 < cells.length; k++) {
+    const p = at(cells[k]!);
+    const q = at(cells[k + 1]!);
+    const dir = `${Math.sign(q[0] - p[0])},${Math.sign(q[1] - p[1])}`;
+    if (dir !== lastDir || dist2(runStart, p) >= 8) {
+      line.push(p);
+      runStart = p;
+      lastDir = dir;
+    }
+  }
+  line.push(c);
+  return line;
 }
 
 export interface Crossing {

@@ -29,7 +29,7 @@
  * The shot decides the layout; geography is then solved to make the shot plausible.
  */
 import { createRng, hashString } from '../../core/random';
-import { BlueprintBuilder, type BuildContext } from '../builder';
+import { BlueprintBuilder, WATER_BED, type BuildContext } from '../builder';
 import { FOREST_MIN_CLUSTERS, LIMITS, STRUCTURE_DEFS, lightingFor, type SpeciesDef, type StructureDef } from '../catalog';
 import { DEFAULT_FOV_DEG, THIRDS_ANGLE, dollyPath, orbitPath, sightClear, thirdsLookAt } from '../composition';
 import { dist2, distToSegment, round3, smoothCurve, xz } from '../geometry';
@@ -236,7 +236,8 @@ export function planCompositionFirst(ctx: BuildContext): WorldBlueprint {
 
   for (let i = 0; i < spec.lakes; i++) {
     const designed = clampXZ(at(heroDepth * 0.5 + 14 * i, side * lateral * (0.35 - 0.9 * i)));
-    const site = solveLake(b, occ, designed, 30);
+    // The designed midground spot first; then farther away, then a smaller lake, before giving up.
+      const site = solveLake(b, occ, designed, 30) ?? solveLake(b, occ, designed, 72) ?? solveLake(b, occ, designed, 72, 7);
     if (!site) {
       note('unsatisfied', 'lake', 'No flat dry ground near the designed midground lake position.');
       continue;
@@ -275,7 +276,7 @@ export function planCompositionFirst(ctx: BuildContext): WorldBlueprint {
     }
     const solved = solveRiverPath(b, occ, smoothCurve(dedupe(control), 6), lakeIds);
     if (solved.path.length < 3) {
-      note('unsatisfied', 'river', 'The designed river curve collapsed when solved against the terrain.');
+      note('unsatisfied', 'river', solved.failure ?? 'The designed river curve collapsed when solved against the terrain.');
       continue;
     }
     const river = b.addRiver({
@@ -536,8 +537,7 @@ function solveSite(w: () => World2D, occ: Occupancy, designed: Vec2, def: Struct
   return best;
 }
 
-function solveLake(b: BlueprintBuilder, occ: Occupancy, designed: Vec2, maxR: number): { center: Vec2; radius: number } | null {
-  const radius = 10;
+function solveLake(b: BlueprintBuilder, occ: Occupancy, designed: Vec2, maxR: number, radius = 10): { center: Vec2; radius: number } | null {
   for (let ring = 0; ring * 3 <= maxR; ring++) {
     const rad = ring * 3;
     const n = ring === 0 ? 1 : ring * 8;
@@ -587,12 +587,14 @@ function solveSettlement(b: BlueprintBuilder, occ: Occupancy, designed: Vec2, ra
  * the outlet. The horizontal path is the design; the water surface is computed
  * later by `profileRiver`.
  */
-function solveRiverPath(b: BlueprintBuilder, occ: Occupancy, curve: readonly Vec2[], lakeIds: ReadonlySet<string>): { path: Vec2[]; mouth: RiverMouth } {
+function solveRiverPath(b: BlueprintBuilder, occ: Occupancy, curve: readonly Vec2[], lakeIds: ReadonlySet<string>, avoid: ReadonlySet<string> = new Set()): { path: Vec2[]; mouth: RiverMouth; failure?: string } {
   const MAX_STEP = 5;
+  // Lakes the river cannot reach (their surface is above the river) are steered around like footprints.
+  const avoided = b.lakes.filter((l) => avoid.has(l.id)).map((l) => ({ id: l.id, center: l.center, radius: l.radius + 1 }));
   const push = (p: Vec2): Vec2 => {
     let q = p;
-    for (const f of occ.all()) {
-      if (lakeIds.has(f.id)) continue;
+    for (const f of [...occ.all(), ...avoided]) {
+      if (lakeIds.has(f.id) && !avoid.has(f.id)) continue;
       const clear = f.radius + 4.5;
       const d = dist2(q, f.center);
       if (d < clear) {
@@ -624,17 +626,44 @@ function solveRiverPath(b: BlueprintBuilder, occ: Occupancy, curve: readonly Vec
     if (maxGap <= MAX_STEP + 0.5) break;
   }
   const path: Vec2[] = [];
+  // Lowest water level the river has been forced down to so far. Water never
+  // flows uphill, so a lake whose surface is above it cannot be the outlet
+  // (the river would float across the low ground before the lake).
+  let floor = Infinity;
   for (const p of pushed) {
     if (path.length && dist2(path[path.length - 1] as Vec2, p) < 1.5) continue;
+    const lake: Lake | null = path.length >= 1 ? insideLake(b.lakes, p[0], p[1], 0) : null;
+    if (lake && lake.surfaceY > floor + 1e-3) {
+      // Water cannot flow uphill into this lake: steer around it and carry on
+      // toward the sea or the map edge (at most once per lake).
+      if (!avoid.has(lake.id)) return solveRiverPath(b, occ, extendToEdge(curve, b.ctx.extent), lakeIds, new Set([...avoid, lake.id]));
+      return { path: [], mouth: { type: 'edge' }, failure: `The designed river would have to flow uphill into ${lake.name}, so it was left out.` };
+    }
     path.push(p);
+    if (!lake) floor = Math.min(floor, heightAt(b.terrain, p[0], p[1]) - WATER_BED);
     if (path.length < 2) continue;
-    const lake: Lake | null = insideLake(b.lakes, p[0], p[1], 0);
     if (lake) return { path, mouth: { type: 'lake', lakeId: lake.id } };
     if (heightAt(b.terrain, p[0], p[1]) < b.terrain.seaLevel + 0.3) return { path, mouth: { type: 'sea' } };
   }
   // No lake or sea reached: the river leaves the map. The validator checks
   // that an 'edge' mouth really is near the map boundary.
   return { path, mouth: { type: 'edge' } };
+}
+
+/** Continues a curve along its final direction until it reaches 95% of the map extent. */
+function extendToEdge(curve: readonly Vec2[], extent: number): Vec2[] {
+  if (curve.length < 2) return [...curve];
+  const a = curve[curve.length - 2] as Vec2;
+  const c = curve[curve.length - 1] as Vec2;
+  const len = dist2(a, c) || 1;
+  const d: Vec2 = [(c[0] - a[0]) / len, (c[1] - a[1]) / len];
+  const out = [...curve];
+  let p = c;
+  for (let k = 0; k < 200 && Math.abs(p[0]) < extent * 0.95 && Math.abs(p[1]) < extent * 0.95; k++) {
+    p = [round3(p[0] + d[0] * 4), round3(p[1] + d[1] * 4)];
+    out.push(p);
+  }
+  return out;
 }
 
 function nearestPoint(line: readonly Vec2[], target: Vec2, minDist: number): Vec2 | null {

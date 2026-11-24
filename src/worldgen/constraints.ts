@@ -89,10 +89,11 @@ export function expandRequirements(interp: Interpretation): PlanSpec {
     addConstraint('imply', 'waterfall', 'A waterfall needs a drop in the terrain (cliff or steep mountainside).', true);
   }
   if (bridgesWanted > 0) {
-    if (absent.has('river') && lakes === 0) conflicts.push('bridge requested but there is no river or lake to cross');
-    else if (rivers === 0 && lakes === 0) {
+    // The planners bridge rivers only (never lakes), so a bridge always needs a river.
+    if (absent.has('river')) conflicts.push('bridge requested but the river is excluded; WorldGen bridges only span rivers');
+    else if (rivers === 0) {
       rivers = 1;
-      addConstraint('imply', 'bridge', 'A bridge needs something to cross; a river was added.', true);
+      addConstraint('imply', 'bridge', 'A bridge needs a river to cross; a river was added.', true);
     }
   }
   if (has('village') || has('house') || has('character')) {

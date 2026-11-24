@@ -25,6 +25,11 @@ const text = (b: WorldBlueprint) => {
 const COASTAL_EN = 'A misty coastal village with a lighthouse on the cliffs, a river with a waterfall and a stone bridge';
 const COASTAL_AR = 'منارة على جرف بجانب البحر مع قرية صغيرة وشلال وجسر';
 
+// CPU-bound: each test plans 2 strategies x several seeds. Alone they take 0.1-0.8 s;
+// in the full parallel suite on a loaded machine they exceeded the 5 s default
+// (measured 2026-11-24). The timeout covers scheduling only; assertions are unchanged.
+const HEAVY = { timeout: 30_000 };
+
 describe('generateWorldDeterministic: input validation', () => {
   it.each([
     ['empty prompt', { prompt: '' }, 'INVALID_PROMPT'],
@@ -83,7 +88,7 @@ describe('determinism', () => {
   });
 });
 
-describe('the two strategies are genuinely different', () => {
+describe('the two strategies are genuinely different', HEAVY, () => {
   const PROMPTS = [COASTAL_EN, COASTAL_AR, 'An alpine castle above a valley with a forest and two bridges', 'A desert temple with an oasis lake and palm trees at sunset'];
 
   it('record different decision orders', () => {
@@ -132,7 +137,7 @@ describe('the two strategies are genuinely different', () => {
   });
 });
 
-describe('validity across prompts and seeds', () => {
+describe('validity across prompts and seeds', HEAVY, () => {
   // A deterministic sweep: every candidate must pass validation with zero errors.
   const SWEEP = [
     COASTAL_EN,

@@ -187,7 +187,9 @@ export function planConstraintFirst(ctx: BuildContext): WorldBlueprint {
     // free high ground (a cliff source is kept unless its outlet is impossible).
     const fixedSource = i === 0 && cliffTop !== null;
     const sinkSite = (w: Walk) => (w.end === 'sink' ? sinkLakeSite(b, occ, w.path[w.path.length - 1] as Vec2) : null);
-    const acceptable = (w: Walk) => (w.end !== 'sink' || sinkSite(w) !== null) && (fixedSource || w.path.length >= MIN_RIVER_POINTS);
+    // Same rule as the validator (RIVER_THROUGH_STRUCTURE), with the widest river width.
+    const clearOfStructures = (w: Walk) => b.structures.every((s) => distToPolyline([s.transform.position[0], s.transform.position[2]], w.path) >= 1.7 + s.footprintRadius + 0.3);
+    const acceptable = (w: Walk) => (w.end !== 'sink' || sinkSite(w) !== null) && (fixedSource || w.path.length >= MIN_RIVER_POINTS) && clearOfStructures(w);
     let source = fixedSource && cliffTop ? plateauTop(b, cliffTop) : highestFreeGround(b, rng, occ, extent, sources);
     let walked = walkDownhill(b, rng, occ, source, extent);
     // A waterfall needs the river to leave the cliff plateau: try other points on
@@ -290,7 +292,33 @@ export function planConstraintFirst(ctx: BuildContext): WorldBlueprint {
     });
     bridgeCrossings(b, path, bridgeReq ? [bridgeReq] : [], 'The path crosses a river; a bridge spans it.');
   };
+  // A requested road needs two ends. With a single place (e.g. one castle), add
+  // a waystone on buildable ground nearby (toward a lake shore when there is
+  // one) and lead the road from it, instead of silently building no road.
+  if (roadReq && nodes.length === 1) {
+    const only = nodes[0] as Node;
+    const shoreDistance = (p: Vec2) => (b.lakes.length ? Math.min(...b.lakes.map((l) => Math.abs(dist2(p, l.center) - l.radius - 8))) : 0);
+    let best: { at: Vec2; score: number } | null = null;
+    for (const r of [24, 32, 40, 48]) {
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2;
+        const p: Vec2 = [round3(only.at[0] + Math.cos(a) * r), round3(only.at[1] + Math.sin(a) * r)];
+        if (Math.abs(p[0]) > extent * 0.85 || Math.abs(p[1]) > extent * 0.85) continue;
+        if (!siteOk(world(), p, STRUCTURE_DEFS.monument, occ)) continue;
+        const score = shoreDistance(p) + slopeAt(b.terrain, p[0], p[1], 2) * 40 + r * 0.1;
+        if (!best || score < best.score) best = { at: p, score };
+      }
+    }
+    if (best) {
+      const stone = b.addStructure({ kind: 'monument', at: best.at, nameKey: 'waystone', rationale: 'The prompt asks for a road but there is only one place; a waystone marks where the road begins.', extraTags: ['arrival'] });
+      occ.add({ id: stone.id, center: best.at, radius: STRUCTURE_DEFS.monument.footprint + 1 });
+      nodes.push({ id: stone.id, at: best.at });
+    }
+  }
   if (nodes.length >= 2) connectTree(nodes);
+  if (roadReq && b.paths.length === 0) {
+    b.extraConstraints.push({ id: `x${b.extraConstraints.length + 1}`, kind: 'unsatisfied', subject: 'road', detail: 'The prompt asks for a road, but no second place could be sited to connect.', implied: false });
+  }
 
   if (spec.bridges > b.bridges.length && b.rivers.length > 0 && nodes.length >= 1) {
     // Try existing node pairs that straddle a river before inventing a destination.

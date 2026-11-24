@@ -227,7 +227,13 @@ export class BlueprintBuilder {
     const last = opts.path[opts.path.length - 1] as Vec2;
     let endLevel = this.terrain.seaLevel;
     if (lake) endLevel = lake.surfaceY;
-    else if (opts.mouth.type === 'edge') endLevel = Math.max(this.terrain.seaLevel, this.height(last[0], last[1]) - WATER_BED);
+    else if (opts.mouth.type === 'edge') {
+      // Leaving the map: end at the lowest bed level along the path, so the
+      // surface never has to rise back up over a dip (that would float).
+      let lowest = this.height(last[0], last[1]) - WATER_BED;
+      for (const p of opts.path) lowest = Math.min(lowest, this.height(p[0], p[1]) - WATER_BED);
+      endLevel = Math.max(this.terrain.seaLevel, lowest);
+    }
     const points = profileRiver(this.terrain, opts.path, endLevel, WATER_BED);
     const { name, labels } = this.naming('river');
     const river: River = {
