@@ -19,7 +19,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { parseProposalText, type ValidationIssue } from '../../src/director/validate';
+import { parseProposalText, unsupportedReply, type ValidationIssue } from '../../src/director/validate';
 import type { DirectorConfig, DirectorMode } from './config';
 import { callGeminiWithRetry, type FetchLike, type RetriedResult, type UpstreamErrorCode } from './gemini';
 import { buildGeminiBody } from './prompt';
@@ -41,6 +41,7 @@ export type ProxyErrorCode =
   | 'SUPERSEDED'
   | 'LOCAL_RATE_LIMITED'
   | 'INVALID_PROPOSAL'
+  | 'UNSUPPORTED'
   | 'INVALID_INTERPRETATION'
   | 'NOT_LIVE'
   | 'NOT_FOUND';
@@ -140,6 +141,7 @@ const STATUS: Readonly<Record<ProxyErrorCode, number>> = {
   TRUNCATED: 502,
   EMPTY: 502,
   INVALID_PROPOSAL: 502,
+  UNSUPPORTED: 422,
   INVALID_INTERPRETATION: 502,
   NOT_LIVE: 503,
   TIMEOUT: 504,
@@ -265,6 +267,12 @@ export function createDirectorHandler(options: HandlerOptions): DirectorHandler 
 
       const checked = parseProposalText(outcome.text);
       if (!checked.ok) {
+        // An empty operations list is the model saying the request cannot be done
+        // (prompt.ts tells it to). Report that honestly instead of "invalid".
+        const why = unsupportedReply(outcome.text, checked.errors);
+        if (why !== null) {
+          return fail('UNSUPPORTED', `The Director cannot do this yet. Nothing was changed. The model said: ${why}`, {}, { ...logBase, ...(outcome.recordingId ? { recordingId: outcome.recordingId } : {}) });
+        }
         return fail('INVALID_PROPOSAL', 'The proposal did not pass validation.', { issues: checked.errors.slice(0, MAX_REPORTED_ISSUES) }, {
           ...logBase,
           issues: checked.errors.length,

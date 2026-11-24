@@ -81,6 +81,27 @@ export function validateProposal(input: unknown): ValidationResult {
   return { ok: true, proposal: deepFreeze(proposal) };
 }
 
+/**
+ * The model's way of saying "this cannot be done with the available
+ * operations": a reply whose ONLY problem is an empty `operations` list. The
+ * proposal stays invalid (nothing can be applied); this returns its summary,
+ * re-validated as plain bounded text, so the UI can explain why. Returns null
+ * for any other invalid or valid reply.
+ */
+export function unsupportedReply(text: string, errors: readonly ValidationIssue[]): string | null {
+  if (errors.length !== 1 || errors[0]!.path !== 'operations' || errors[0]!.code !== 'out_of_range') return null;
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  const summary = data && typeof data === 'object' ? (data as { summary?: unknown }).summary : undefined;
+  // Reuse the summary rules (length, control/bidi characters) on the summary alone.
+  const check = validateProposal({ summary, operations: [{ op: 'hide', target: 'e1' }] });
+  return check.ok ? check.proposal.summary : null;
+}
+
 /** Human-readable multi-line summary of validation errors. */
 export function formatIssues(issues: readonly ValidationIssue[]): string {
   return issues.map((i) => `${i.path || '(root)'}: ${i.message}`).join('\n');
@@ -203,6 +224,11 @@ class Validator {
         const direction = this.enumValue(obj.direction, `${path}.direction`, DIRECTIONS);
         const steps = obj.steps === undefined ? undefined : this.integer(obj.steps, `${path}.steps`, 1, L.maxMoveSteps);
         if (target && direction && steps !== null) result = { op: 'move', target, direction, ...(steps !== undefined ? { steps } : {}) };
+        break;
+      }
+      case 'scale': {
+        const factor = this.number(obj.factor, `${path}.factor`, L.minScaleFactor, L.maxScaleFactor);
+        if (target && factor !== null) result = { op: 'scale', target, factor };
         break;
       }
       case 'remove':

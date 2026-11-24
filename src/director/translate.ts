@@ -273,6 +273,15 @@ function buildOperation(op: ProposalOperation, ctx: BuildContext): Built {
       const position: Vec3 = [round(p[0] + d[0] * k), round(p[1] + d[1] * k), round(p[2] + d[2] * k)];
       return { events: [{ ...base, type: 'entity/transformed', id, transform: { position } }], entityIds: [id] };
     }
+    case 'scale': {
+      // Relative to the current size, per axis, kept within safe bounds.
+      // Scale is not inherited, so children keep their size (core/types.ts).
+      const s = entity.components.transform.scale;
+      const clamp = (v: number) => Math.min(L.maxScale, Math.max(L.minScale, v));
+      const scale: Vec3 = [round(clamp(s[0] * op.factor)), round(clamp(s[1] * op.factor)), round(clamp(s[2] * op.factor))];
+      if (scale.every((v, i) => v === s[i])) return { reason: `${entity.name} is already at the ${op.factor > 1 ? 'largest' : 'smallest'} allowed size.` };
+      return { events: [{ ...base, type: 'entity/transformed', id, transform: { scale } }], entityIds: [id] };
+    }
   }
 }
 

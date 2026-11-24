@@ -356,6 +356,17 @@ describe('LIVE mode', () => {
     expect(r.json.text).toBeUndefined();
   });
 
+  it('reports an empty-operations reply as UNSUPPORTED with the model summary, not as success or a broken proposal', async () => {
+    const { impl } = mockFetch(() => ({ body: okUpstream(JSON.stringify({ summary: 'Changing the time of day is not supported yet.', operations: [] })) }));
+    const s = await start({ GEMINI_API_KEY: FAKE_KEY }, { fetchImpl: impl });
+    const r = await post(s, validBody('make it night', 'edit'));
+    expect(r.status).toBe(422);
+    expect(r.json).toMatchObject({ ok: false, code: 'UNSUPPORTED' });
+    expect(r.json.message).toContain('Nothing was changed');
+    expect(r.json.message).toContain('Changing the time of day is not supported yet.');
+    expect(r.json.text).toBeUndefined();
+  });
+
   it('times out slow upstream calls', async () => {
     const impl: FetchLike = (_url, init) => new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(new Error('aborted'))));
     const s = await start({ GEMINI_API_KEY: FAKE_KEY }, { fetchImpl: impl, overrides: { timeoutMs: 50 } });

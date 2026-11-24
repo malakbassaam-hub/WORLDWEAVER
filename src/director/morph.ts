@@ -98,7 +98,8 @@ export function morphGuard(policy: MorphPolicy): OperationGuard {
       const id = eventTarget(event);
       const child = closure.protects.get(id);
       if (!child) continue;
-      if (event.type === 'entity/transformed') {
+      // Scale is not inherited by children, so resizing an ancestor leaves the pinned entity unchanged.
+      if (event.type === 'entity/transformed' && (event.transform.position !== undefined || event.transform.rotation !== undefined)) {
         return reject(`Moving ${name(preview, id)} would move pinned ${name(preview, child)}.`, 'pinned-ancestor');
       }
       if (event.type === 'entity/removed') {

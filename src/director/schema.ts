@@ -30,6 +30,12 @@ export const PROPOSAL_LIMITS = {
   minGlow: 0,
   maxGlow: 10,
   maxMoveSteps: 5,
+  /** `scale` multiplies the entity's current size by this factor. */
+  minScaleFactor: 0.25,
+  maxScaleFactor: 4,
+  /** Per-axis bounds of the resulting scale. */
+  minScale: 0.05,
+  maxScale: 40,
   /** Validation stops collecting after this many issues. */
   maxReportedIssues: 50,
 } as const;
@@ -55,7 +61,7 @@ export type Direction = (typeof DIRECTIONS)[number];
 
 export const PALETTE_NAMES = LUMINOUS_PALETTE.map((p) => p.name) as readonly PaletteName[];
 
-export const OPERATION_TYPES = ['add', 'remove', 'rename', 'recolor', 'glow', 'move', 'show', 'hide'] as const;
+export const OPERATION_TYPES = ['add', 'remove', 'rename', 'recolor', 'glow', 'move', 'scale', 'show', 'hide'] as const;
 export type OperationType = (typeof OPERATION_TYPES)[number];
 
 /** Entity references are short aliases (e1, e2, …) from the world context, never raw IDs. */
@@ -79,6 +85,7 @@ export type ProposalOperation =
   | { readonly op: 'recolor'; readonly target: string; readonly palette: PaletteName }
   | { readonly op: 'glow'; readonly target: string; readonly glow: number }
   | { readonly op: 'move'; readonly target: string; readonly direction: Direction; readonly steps?: number }
+  | { readonly op: 'scale'; readonly target: string; readonly factor: number }
   | { readonly op: 'show'; readonly target: string }
   | { readonly op: 'hide'; readonly target: string };
 
@@ -97,6 +104,7 @@ export const OPERATION_KEYS: Readonly<Record<OperationType, { required: readonly
   recolor: { required: ['op', 'target', 'palette'], optional: [] },
   glow: { required: ['op', 'target', 'glow'], optional: [] },
   move: { required: ['op', 'target', 'direction'], optional: ['steps'] },
+  scale: { required: ['op', 'target', 'factor'], optional: [] },
   show: { required: ['op', 'target'], optional: [] },
   hide: { required: ['op', 'target'], optional: [] },
 };
@@ -158,6 +166,7 @@ export const PROPOSAL_RESPONSE_SCHEMA = {
           glow: { type: 'number', description: `${PROPOSAL_LIMITS.minGlow} to ${PROPOSAL_LIMITS.maxGlow}.` },
           direction: { type: 'string', enum: [...DIRECTIONS] },
           steps: { type: 'integer', description: `1 to ${PROPOSAL_LIMITS.maxMoveSteps}.` },
+          factor: { type: 'number', description: `Size multiplier for scale, ${PROPOSAL_LIMITS.minScaleFactor} to ${PROPOSAL_LIMITS.maxScaleFactor} (2 = twice as big).` },
         },
         required: ['op'],
       },

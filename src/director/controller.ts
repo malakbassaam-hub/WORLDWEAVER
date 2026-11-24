@@ -15,7 +15,7 @@ import type { ClientResult, DirectorRequestBody, HealthInfo, ProxyMode } from '.
 import { applyMorph, APPROVED_MORPH_POLICY, translateMorph, type MorphPolicy, type MorphTranslation } from './morph';
 import type { WorldProposal } from './schema';
 import { translateProposal, type GroundFn, type Translation } from './translate';
-import { parseProposalText, type ValidationIssue } from './validate';
+import { parseProposalText, unsupportedReply, type ValidationIssue } from './validate';
 
 export const PROMPT_MAX_CHARS = 2000;
 export type DirectorTask = 'create' | 'edit';
@@ -76,7 +76,7 @@ export interface DirectorDeps {
   readonly ground?: GroundFn;
 }
 
-const NOT_RETRYABLE = new Set(['NO_KEY', 'AUTH', 'MODEL_NOT_FOUND', 'BAD_REQUEST', 'FORBIDDEN_ORIGIN', 'BLOCKED_SAFETY', 'PROMPT_INVALID', 'UPSTREAM_BAD_REQUEST']);
+const NOT_RETRYABLE = new Set(['NO_KEY', 'AUTH', 'MODEL_NOT_FOUND', 'BAD_REQUEST', 'FORBIDDEN_ORIGIN', 'BLOCKED_SAFETY', 'PROMPT_INVALID', 'UPSTREAM_BAD_REQUEST', 'UNSUPPORTED']);
 
 export class DirectorController {
   private state: DirectorState = {
@@ -217,6 +217,11 @@ export class DirectorController {
     // Never trust the proxy either: validate the model text again here.
     const parsed = parseProposalText(result.text);
     if (!parsed.ok) {
+      const why = unsupportedReply(result.text, parsed.errors);
+      if (why !== null) {
+        this.fail('UNSUPPORTED', `The Director cannot do this yet. Nothing was changed. The ${result.mode === 'live' ? 'model' : 'recording'} said: ${why}`, []);
+        return;
+      }
       this.fail('INVALID_PROPOSAL', 'The proposal did not pass validation.', parsed.errors.slice(0, 10));
       return;
     }

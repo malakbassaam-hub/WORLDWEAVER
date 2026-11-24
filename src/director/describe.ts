@@ -75,6 +75,8 @@ export function describeOperations(world: World, operations: readonly ProposalOp
         return `Set the glow of ${nameOf(op.target)} to ${op.glow}`;
       case 'move':
         return `Move ${nameOf(op.target)} ${op.direction}${op.steps && op.steps > 1 ? ` × ${op.steps}` : ''}`;
+      case 'scale':
+        return `${op.factor >= 1 ? 'Enlarge' : 'Shrink'} ${nameOf(op.target)} × ${op.factor}`;
       case 'show':
         return `Show ${nameOf(op.target)}`;
       case 'hide':

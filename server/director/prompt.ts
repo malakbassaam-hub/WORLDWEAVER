@@ -23,12 +23,13 @@ export const SYSTEM_INSTRUCTION = [
   `Allowed archetypes: ${ARCHETYPES.join(', ')}. Allowed placements: ${PLACEMENTS.join(', ')}.`,
   `Allowed palettes: ${PALETTE_NAMES.join(', ')}. Allowed directions: ${DIRECTIONS.join(', ')}.`,
   'Refer to existing entities ONLY by their "ref" (for example "e7"). Never invent refs, IDs or coordinates.',
-  'Never target entities whose "pinned" is true with remove, rename, recolor, glow, move, show or hide.',
+  'Never target entities whose "pinned" is true with remove, rename, recolor, glow, move, scale, show or hide.',
   '"on-target" and "near-target" placements require "target"; other placements must not have "target".',
   `Use at most ${PROPOSAL_LIMITS.maxOperations} operations and add at most ${PROPOSAL_LIMITS.maxAddedPerProposal} entities in total; "count" is 1 to ${PROPOSAL_LIMITS.maxAddCount}.`,
-  `"glow" is ${PROPOSAL_LIMITS.minGlow} to ${PROPOSAL_LIMITS.maxGlow}; "steps" is 1 to ${PROPOSAL_LIMITS.maxMoveSteps}. Names are at most ${PROPOSAL_LIMITS.maxNameLength} characters.`,
+  `"glow" is ${PROPOSAL_LIMITS.minGlow} to ${PROPOSAL_LIMITS.maxGlow}; "steps" is 1 to ${PROPOSAL_LIMITS.maxMoveSteps}; scale "factor" is ${PROPOSAL_LIMITS.minScaleFactor} to ${PROPOSAL_LIMITS.maxScaleFactor}. Names are at most ${PROPOSAL_LIMITS.maxNameLength} characters.`,
   'Write names in the language the user wrote in. "summary" is one short sentence describing the change.',
   'For "create", prefer add operations. For "edit", change existing entities by ref.',
+  'Time of day, weather, sky, sun, fog, terrain shape, water and camera cannot be changed by any operation. If the request asks only for those, return an empty "operations" list and say in "summary" that this is not supported yet; never imitate them with unrelated changes.',
 ].join('\n');
 
 /** Appended for task "morph" only; the create/edit instruction above is unchanged. */
