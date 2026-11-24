@@ -7,7 +7,7 @@
  */
 import type { AiInterpretationResult } from '../worldgen/aiClient';
 import { generateFromInterpretation, generateWorldDeterministic, type Candidate, type GenerateResult } from '../worldgen/generate';
-import { PROMPT_MAX_LENGTH, checkPrompt, parseInterpretation } from '../worldgen/interpret';
+import { PROMPT_MAX_LENGTH, checkPrompt, parseInterpretation, unsupportedWarning } from '../worldgen/interpret';
 import { detectLanguage } from '../worldgen/lexicon';
 import type { GeneratorInfo, StrategyId, WorldBlueprint } from '../worldgen/types';
 
@@ -203,9 +203,16 @@ export async function runAiGeneration(prompt: string, seedText: string, interpre
     if (ai.code === 'INVALID_INTERPRETATION') {
       return { ...shown, status: { state: 'validation-failure', stage: 'interpretation', message: "Gemini's interpretation failed validation. Showing deterministic planner results (not AI).", issues: ai.issues } };
     }
+    const tries = ai.attempts && ai.attempts > 1 ? ` after ${ai.attempts} attempts` : '';
+    const cause = ai.detail ? ` Google said: ${ai.detail}` : '';
     return {
       ...shown,
-      status: { state: 'api-error', code: ai.code, message: `Gemini request failed: ${ai.message} Showing deterministic planner results (not AI).`, ...(ai.retryAfterSec !== undefined ? { retryAfterSec: ai.retryAfterSec } : {}) },
+      status: {
+        state: 'api-error',
+        code: ai.code,
+        message: `Gemini request failed${tries}: ${ai.message}${cause} Showing deterministic planner results (not AI).`,
+        ...(ai.retryAfterSec !== undefined ? { retryAfterSec: ai.retryAfterSec } : {}),
+      },
     };
   }
 
@@ -214,7 +221,14 @@ export async function runAiGeneration(prompt: string, seedText: string, interpre
   if (!parsed.ok) {
     return { ...fallback(), status: { state: 'validation-failure', stage: 'interpretation', message: "Gemini's interpretation failed validation in the browser. Showing deterministic planner results (not AI).", issues: parsed.errors.slice(0, 5) } };
   }
-  const interpretation = { ...parsed.value, language: detectLanguage(checked.prompt) };
+  // Gemini can only choose from the closed vocabulary, so words outside it are
+  // reported here (deterministic check) rather than silently dropped.
+  const unsupported = unsupportedWarning(checked.prompt);
+  const interpretation = {
+    ...parsed.value,
+    language: detectLanguage(checked.prompt),
+    ...(unsupported ? { warnings: [unsupported, ...parsed.value.warnings.filter((w) => w !== unsupported)] } : {}),
+  };
   const run = toRun(generateFromInterpretation(req, interpretation, geminiGenerator(ai.model)));
   if (run.buildable.size === 0) {
     const issues = run.view.state === 'ready' ? run.view.candidates.flatMap((c) => c.issues).slice(0, 5) : [];

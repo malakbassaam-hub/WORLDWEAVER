@@ -35,8 +35,10 @@ undecided.
   `DIRECTOR_RECORDED_LATENCY_MS`.
 - Controls: localhost Host, same-origin Origin and `Sec-Fetch-Site`; JSON
   only; 64 KB body; strict request schema; one running request (a newer one
-  supersedes it with 409); at least 5 s between live calls; 30 s timeout; no
-  automatic retries; key only in the `x-goog-api-key` header; logs contain no
+  supersedes it with 409); at least 5 s between live calls; 30 s timeout;
+  bounded retry of transient failures only (HTTP 500/502/503/504 and network;
+  `DIRECTOR_MAX_ATTEMPTS`, default 3, exponential backoff never shorter than
+  the 5 s spacing; every attempt counts for spacing; cancellable); key only in the `x-goog-api-key` header; logs contain no
   key and no prompt text; model output validated on the server and again in
   the browser.
 - Browser code may call only `/api/director` and `/api/director/health`
@@ -114,8 +116,11 @@ array may be empty (barren worlds), but the field must be present.
 **API key:** Always read from the `GEMINI_API_KEY` environment variable at runtime.
 Never hardcode, log, print, commit, or embed the key in any file.
 
-**Rate limiting:** Minimum 5 seconds between sequential API calls. No automatic
-retries. Handle HTTP 429 explicitly with a clear error message.
+**Rate limiting:** Minimum 5 seconds between sequential API calls. Transient
+failures (HTTP 500/502/503/504, network) are retried at most twice with
+exponential backoff (approved in the 2026-11-24 sprint brief); 429, auth,
+bad-request, model-not-found, safety, truncation and timeout are never retried.
+Handle HTTP 429 explicitly with a clear error message.
 
 **Body encoding:** Encode request bodies as UTF-8 bytes explicitly. This is
 required for Arabic, mixed-language, and special-character prompts.

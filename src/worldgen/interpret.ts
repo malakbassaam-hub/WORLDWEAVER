@@ -75,8 +75,60 @@ const BIOME_FROM_FEATURE: readonly (readonly [ConceptId, BiomeId])[] = [
   ['waterfall', 'temperate'],
 ];
 
-function findMentions(prompt: string): Mention[] {
+/**
+ * Multi-word phrases rewritten to a single lexicon term before tokenising
+ * (the lexicon matches single tokens only). Keys are normalized at load.
+ */
+const PHRASE_ALIASES: readonly (readonly [string, string])[] = [
+  ['golden hour', 'sunset'],
+  ['magic hour', 'sunset'],
+  ['blue hour', 'dusk'],
+  ['الساعة الذهبية', 'غروب'],
+].map(([from, to]) => [normalizeText(from as string), to as string] as const);
+
+function applyPhraseAliases(normalized: string): string {
+  let out = normalized;
+  for (const [from, to] of PHRASE_ALIASES) out = out.split(from).join(` ${to} `);
+  return out;
+}
+
+/**
+ * Words people use for world features that WorldGen cannot build yet. A
+ * prompt containing one gets an explicit warning instead of silently losing
+ * that part of the request.
+ */
+const UNSUPPORTED_TERMS: readonly { readonly label: string; readonly terms: readonly string[] }[] = [
+  { label: 'volcanoes and lava', terms: ['volcano', 'volcanoes', 'volcanic', 'lava', 'magma', 'بركان', 'براكين', 'بركاني', 'بركانية', 'حمم'] },
+  { label: 'geysers', terms: ['geyser', 'geysers'] },
+  { label: 'caves', terms: ['cave', 'caves', 'cavern', 'caverns', 'grotto', 'كهف', 'كهوف', 'مغارة', 'مغارات'] },
+  { label: 'boats and ships', terms: ['boat', 'boats', 'ship', 'ships', 'sailboat', 'سفينة', 'سفن', 'قارب', 'قوارب'] },
+  { label: 'creatures and animals', terms: ['dragon', 'dragons', 'animal', 'animals', 'horse', 'horses', 'sheep', 'تنين', 'تنانين', 'حيوان', 'حيوانات', 'خيل', 'خيول'] },
+  { label: 'farm fields and crops', terms: ['farm', 'farms', 'crops', 'wheat', 'مزرعة', 'مزارع', 'قمح'] },
+  { label: 'walls and gates', terms: ['wall', 'walls', 'gate', 'gates', 'سور', 'اسوار', 'أسوار', 'بوابة'] },
+].map((group) => ({ label: group.label, terms: group.terms.map(normalizeText) }));
+
+/**
+ * Unsupported feature words found in the prompt, by group label (stable
+ * order, no duplicates). Pure keyword matching; never language-model output.
+ */
+export function unsupportedFeatures(prompt: string): string[] {
   const tokens = tokenize(normalizeText(prompt));
+  const found: string[] = [];
+  for (const group of UNSUPPORTED_TERMS) {
+    const hit = tokens.find((t) => candidateForms(t).some((f) => group.terms.includes(f)));
+    if (hit !== undefined) found.push(`${group.label} ("${hit}")`);
+  }
+  return found;
+}
+
+/** The warning shown for unsupported words, or null if there are none. */
+export function unsupportedWarning(prompt: string): string | null {
+  const found = unsupportedFeatures(prompt);
+  return found.length === 0 ? null : `Not built (outside the WorldGen vocabulary): ${found.join('; ')}.`;
+}
+
+function findMentions(prompt: string): Mention[] {
+  const tokens = tokenize(applyPhraseAliases(normalizeText(prompt)));
   const mentions: Mention[] = [];
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i] as string;
@@ -199,6 +251,8 @@ export function interpretPrompt(prompt: string): Interpretation {
   if (requirements.length === 0) {
     warnings.push('No world features were recognised in the prompt; the planner will use its defaults.');
   }
+  const unsupported = unsupportedWarning(prompt);
+  if (unsupported) warnings.push(unsupported);
 
   return withFacetRequirements({
     language: detectLanguage(prompt),

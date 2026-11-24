@@ -19,6 +19,10 @@ export interface DirectorConfig {
   readonly apiBase: string;
   /** World Morph requests are accepted only when DIRECTOR_MORPH=1 (default off until WW-025 and WW-030 pass). */
   readonly morphEnabled: boolean;
+  /** Upstream attempts per request (1 = no retry). Only transient 5xx/network failures are retried. */
+  readonly maxAttempts: number;
+  /** First retry delay; doubles each retry and is never below `minIntervalMs`. */
+  readonly retryBaseDelayMs: number;
   /** Returns the key for the upstream header. Never log or return its value. */
   getApiKey(): string | null;
 }
@@ -33,6 +37,8 @@ export interface ConfigOverrides {
   readonly recordedLatencyMs?: number;
   readonly apiBase?: string;
   readonly morphEnabled?: boolean;
+  readonly maxAttempts?: number;
+  readonly retryBaseDelayMs?: number;
 }
 
 function intFrom(value: string | undefined, fallback: number, min: number, max: number): number {
@@ -51,6 +57,10 @@ function intFrom(value: string | undefined, fallback: number, min: number, max: 
  * - DIRECTOR_MIN_INTERVAL_MS   >= 5000 (tech.md rate rule), default 5000
  * - DIRECTOR_RECORDED_LATENCY_MS 0..5000, default 700 (makes the loading state visible)
  * - DIRECTOR_MORPH             "1" or "true" accepts World Morph requests (default off)
+ * - DIRECTOR_MAX_ATTEMPTS      1..4, default 3: attempts for TRANSIENT upstream failures only
+ *                              (HTTP 500/502/503/504, network). Permanent errors are never retried.
+ * - DIRECTOR_RETRY_BASE_MS     0..60000, default 5000: first retry delay, doubled each retry,
+ *                              never below DIRECTOR_MIN_INTERVAL_MS
  */
 export function readConfig(env: Readonly<Record<string, string | undefined>>, overrides: ConfigOverrides = {}): DirectorConfig {
   const rawKey = env.GEMINI_API_KEY?.trim();
@@ -92,6 +102,8 @@ export function readConfig(env: Readonly<Record<string, string | undefined>>, ov
     recordedLatencyMs: overrides.recordedLatencyMs ?? intFrom(env.DIRECTOR_RECORDED_LATENCY_MS, 700, 0, 5_000),
     apiBase: overrides.apiBase ?? GEMINI_API_BASE,
     morphEnabled,
+    maxAttempts: overrides.maxAttempts ?? intFrom(env.DIRECTOR_MAX_ATTEMPTS, 3, 1, 4),
+    retryBaseDelayMs: overrides.retryBaseDelayMs ?? intFrom(env.DIRECTOR_RETRY_BASE_MS, 5_000, 0, 60_000),
     getApiKey: () => key,
     // Defensive: if anything ever serialises the config, the key is absent.
     toJSON: () => ({ mode, modeReason, model, keyConfigured: key !== null, morphEnabled }),

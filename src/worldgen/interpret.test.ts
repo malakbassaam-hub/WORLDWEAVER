@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PROMPT_MAX_LENGTH, checkPrompt, interpretPrompt, parseInterpretation, type Interpretation } from './interpret';
+import { PROMPT_MAX_LENGTH, checkPrompt, interpretPrompt, parseInterpretation, unsupportedFeatures, type Interpretation } from './interpret';
 
 const concepts = (i: Interpretation) => i.requirements.filter((r) => !r.negated && r.source !== 'implied').map((r) => r.concept).sort();
 const req = (i: Interpretation, c: string) => i.requirements.find((r) => r.concept === c);
@@ -145,5 +145,30 @@ describe('parseInterpretation (provider output)', () => {
     const r = parseInterpretation(value);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors.length).toBeGreaterThan(0);
+  });
+});
+
+describe('vocabulary audit (Nov 24): phrases and unsupported words are never silently lost', () => {
+  it('maps "golden hour" / "magic hour" / "blue hour" / "الساعة الذهبية" to sunset', () => {
+    expect(interpretPrompt('A fantasy village beside a river at golden hour').timeOfDay).toBe('sunset');
+    expect(interpretPrompt('Hills at magic hour').timeOfDay).toBe('sunset');
+    expect(interpretPrompt('A lake in the blue hour').timeOfDay).toBe('sunset');
+    expect(interpretPrompt('قرية عند الساعة الذهبية').timeOfDay).toBe('sunset');
+    // "golden" alone is not a time of day.
+    expect(interpretPrompt('A golden castle on a hill').timeOfDay).toBe('day');
+  });
+
+  it('warns about volcanic, cave, creature and boat words in English and Arabic', () => {
+    const en = interpretPrompt('A frozen volcanic wasteland with a lava river, geysers, a dragon and a lonely watchtower');
+    expect(en.warnings.join(' ')).toMatch(/Not built .*volcanoes and lava \("volcanic"\).*geysers.*creatures and animals \("dragon"\)/);
+    expect(en.requirements.map((r) => r.concept)).toEqual(expect.arrayContaining(['river', 'tower']));
+    const ar = interpretPrompt('جزيرة فيها بركان وكهف وقارب صيد');
+    expect(unsupportedFeatures('جزيرة فيها بركان وكهف وقارب صيد')).toEqual(['volcanoes and lava ("بركان")', 'caves ("وكهف")', 'boats and ships ("وقارب")']);
+    expect(ar.warnings.some((w) => w.startsWith('Not built'))).toBe(true);
+  });
+
+  it('adds no warning when everything is in the vocabulary', () => {
+    expect(unsupportedFeatures('A coastal village with a lighthouse, a river and a bridge at sunset')).toEqual([]);
+    expect(interpretPrompt('A coastal village with a lighthouse').warnings.some((w) => w.startsWith('Not built'))).toBe(false);
   });
 });

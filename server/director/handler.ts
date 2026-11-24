@@ -11,8 +11,9 @@
  * - Localhost-only Host, same-origin Origin, Sec-Fetch-Site checks (also
  *   protects against DNS rebinding and cross-site requests).
  * - Strict request validation and size limits; one request at a time; at
- *   least `minIntervalMs` between live upstream calls; upstream timeout; no
- *   automatic retries.
+ *   least `minIntervalMs` between live upstream calls; upstream timeout; bounded
+ *   retry (DIRECTOR_MAX_ATTEMPTS, default 3) for transient 5xx/network
+ *   failures only, each attempt counted for call spacing.
  * - Model output is validated server-side before the browser sees it, and
  *   the browser validates again.
  */
@@ -20,7 +21,7 @@ import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { parseProposalText, type ValidationIssue } from '../../src/director/validate';
 import type { DirectorConfig, DirectorMode } from './config';
-import { callGemini, type FetchLike, type UpstreamErrorCode } from './gemini';
+import { callGeminiWithRetry, type FetchLike, type RetriedResult, type UpstreamErrorCode } from './gemini';
 import { buildGeminiBody } from './prompt';
 import { RECORDINGS, selectRecording, SIMULATED_BODIES, simulatedError } from './recordings';
 import { REQUEST_LIMITS, validateDirectorRequest, type DirectorRequest } from './request';
@@ -63,6 +64,12 @@ export interface ProxyFailure {
   readonly message: string;
   readonly retryAfterSec?: number;
   readonly issues?: readonly ValidationIssue[];
+  /** Upstream attempts made (live mode). */
+  readonly attempts?: number;
+  /** Google's error status (e.g. "UNAVAILABLE"), sanitized. */
+  readonly upstreamStatus?: string;
+  /** Google's error message, sanitized (no key, no control characters, at most 200 chars). */
+  readonly detail?: string;
 }
 
 export interface HealthReport {
@@ -89,12 +96,29 @@ export interface HandlerOptions {
   readonly fetchImpl?: FetchLike;
   readonly logger?: DirectorLogger;
   readonly now?: () => number;
+  /** Retry backoff wait; injected by tests. Must resolve early when the signal aborts. */
+  readonly sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
 }
 
 type Next = (error?: unknown) => void;
 export type DirectorHandler = (req: IncomingMessage, res: ServerResponse, next?: Next) => void;
 
 const LOCAL_HOSTNAMES = new Set(['127.0.0.1', 'localhost', '[::1]']);
+
+/** Sanitized upstream diagnostics for the browser response (never the raw upstream body). */
+function upstreamExtras(r: RetriedResult & { ok: false }): { retryAfterSec?: number; attempts: number; upstreamStatus?: string; detail?: string } {
+  return {
+    attempts: r.attempts,
+    ...(r.retryAfterSec !== undefined ? { retryAfterSec: r.retryAfterSec } : {}),
+    ...(r.upstreamStatus ? { upstreamStatus: r.upstreamStatus } : {}),
+    ...(r.detail ? { detail: r.detail } : {}),
+  };
+}
+
+/** Log fields: attempt count and Google's status code only (no message text, no prompt). */
+function logExtras(e: { attempts?: number; upstreamStatus?: string }): Record<string, string | number> {
+  return { ...(e.attempts !== undefined ? { attempts: e.attempts } : {}), ...(e.upstreamStatus ? { upstreamStatus: e.upstreamStatus } : {}) };
+}
 
 const STATUS: Readonly<Record<ProxyErrorCode, number>> = {
   BAD_REQUEST: 400,
@@ -131,6 +155,7 @@ export function createDirectorHandler(options: HandlerOptions): DirectorHandler 
   const fetchImpl: FetchLike = options.fetchImpl ?? ((input, init) => fetch(input, init));
   const logger = options.logger ?? defaultLogger;
   const now = options.now ?? Date.now;
+  const sleep = options.sleep;
   /**
    * At most one request runs. A new request SUPERSEDES the running one: the
    * UI sends one request at a time, so a new one means the old was abandoned
@@ -233,7 +258,8 @@ export function createDirectorHandler(options: HandlerOptions): DirectorHandler 
       const outcome = config.mode === 'live' ? await live(request, mine.abort.signal) : await recorded(request, mine.abort.signal);
       if (!outcome.ok) {
         if (outcome.code === 'CANCELLED' && mine.superseded) return fail('SUPERSEDED', 'A newer Director request replaced this one.', {}, logBase);
-        return fail(outcome.code, outcome.message, outcome.retryAfterSec !== undefined ? { retryAfterSec: outcome.retryAfterSec } : {}, logBase);
+        const { code: _c, message: _m, ok: _o, ...extra } = outcome;
+        return fail(outcome.code, outcome.message, extra, { ...logBase, ...logExtras(extra) });
       }
       if (mine.superseded) return fail('SUPERSEDED', 'A newer Director request replaced this one.', {}, logBase);
 
@@ -289,10 +315,13 @@ export function createDirectorHandler(options: HandlerOptions): DirectorHandler 
     };
     res.on('close', onClose);
     try {
-      lastUpstreamAt = now(); // counts failed calls too
-      const result = await callGemini(config, buildWorldgenGeminiBody(valid.request), { fetchImpl, signal: mine.abort.signal });
+      // Every attempt (including retries and failures) counts for call spacing.
+      const result = await callGeminiWithRetry(config, buildWorldgenGeminiBody(valid.request), { fetchImpl, signal: mine.abort.signal, onAttempt: () => (lastUpstreamAt = now()), ...(sleep ? { sleep } : {}) });
       if (mine.superseded) return fail('SUPERSEDED', 'A newer World Generator request replaced this one.', {}, logBase);
-      if (!result.ok) return fail(result.code, result.message, result.retryAfterSec !== undefined ? { retryAfterSec: result.retryAfterSec } : {}, logBase);
+      if (!result.ok) {
+        const extra = upstreamExtras(result);
+        return fail(result.code, result.message, extra, { ...logBase, ...logExtras(extra) });
+      }
       const checked = checkInterpretationText(result.text);
       if (!checked.ok) {
         return fail('INVALID_INTERPRETATION', 'The Gemini interpretation did not pass validation.', { issues: checked.issues }, { ...logBase, issues: checked.issues.length });
@@ -308,13 +337,13 @@ export function createDirectorHandler(options: HandlerOptions): DirectorHandler 
 
   type Outcome =
     | { ok: true; text: string; recordingId?: string; extra: Partial<ProxySuccess> }
-    | { ok: false; code: ProxyErrorCode; message: string; retryAfterSec?: number };
+    | { ok: false; code: ProxyErrorCode; message: string; retryAfterSec?: number; attempts?: number; upstreamStatus?: string; detail?: string };
 
   async function live(request: DirectorRequest, signal: AbortSignal): Promise<Outcome> {
     if (!config.keyConfigured) return { ok: false, code: 'NO_KEY', message: 'Live mode needs GEMINI_API_KEY in the server environment.' };
-    lastUpstreamAt = now(); // counts failed calls too, so errors cannot be used to hammer the API
-    const result = await callGemini(config, buildGeminiBody(request), { fetchImpl, signal });
-    if (!result.ok) return { ok: false, code: result.code, message: result.message, ...(result.retryAfterSec !== undefined ? { retryAfterSec: result.retryAfterSec } : {}) };
+    // Every attempt (including retries and failures) counts for call spacing.
+    const result = await callGeminiWithRetry(config, buildGeminiBody(request), { fetchImpl, signal, onAttempt: () => (lastUpstreamAt = now()), ...(sleep ? { sleep } : {}) });
+    if (!result.ok) return { ok: false, code: result.code, message: result.message, ...upstreamExtras(result) };
     return { ok: true, text: result.text, extra: { model: result.modelVersion ?? config.model, finishReason: result.finishReason } };
   }
 

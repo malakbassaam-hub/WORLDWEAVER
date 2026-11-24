@@ -87,7 +87,9 @@ or `recorded`.
 
 Safety rules built in: the proxy accepts only localhost, same-origin requests;
 one request runs at a time; at least 5 s between live calls; a 30 s timeout;
-**no automatic retries** (Retry is always your choice); and model output is
+at most 3 attempts, and only for temporary Gemini failures (HTTP 500/502/503/504
+or network errors), with growing waits; quota, key and request errors are never
+retried; and model output is
 validated on the server and again in the browser.
 
 Health check (shows the mode and whether a key is configured, never the key):

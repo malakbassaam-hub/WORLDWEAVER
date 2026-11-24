@@ -8,13 +8,21 @@ sees or stores the key.
 - **Model:** `gemini-3.5-flash-lite`, the default in `server/director/config.ts`
 - **Schema:** World Proposal schema v2 (`PROPOSAL_RESPONSE_SCHEMA` in
   `src/director/schema.ts`), sent as `generationConfig.responseSchema`
-- **Requests:** the live test sends **8** (hard cap 9, at least 5.3 s apart,
-  no retries). The smoke test sends **2**. Total: **10** requests.
+- **Requests:** `npm run test:live` runs two files. The Director test sends
+  **8** (hard cap 9, at least 5.3 s apart, retry disabled). The World
+  Generator test (`tests/live/worldgen.live.test.ts`) sends **3** prompts
+  with the app's normal retry for temporary 5xx errors, hard-capped at **6**
+  upstream attempts. The smoke test sends **2**. Total: **13** requests,
+  at most **17** if Gemini answers 503 and retries happen.
+- **World Generator results** go to `test-results\live-worldgen.json`. A
+  failed case records `code`, `attempts`, `upstreamStatus` and
+  `upstreamDetail` (Google's own status and message, with any key removed).
+  That is the evidence for diagnosing an HTTP 503.
 
 ## Before you start
 
 - Use a key from a Google AI Studio project **without billing enabled**, so
-  the requests stay on the free tier. If billing is enabled, these 10
+  the requests stay on the free tier. If billing is enabled, these 13–17
   requests may be charged.
 - Use **one** PowerShell window for every step. The key lives only in that
   window and disappears when you close it.
@@ -107,6 +115,8 @@ with `gemini-3.5-flash-lite`.
 | `UPSTREAM_BAD_REQUEST` | Gemini rejected the request or schema format | Report it: this is a real compatibility failure for Kiro to fix |
 | `INVALID_PROPOSAL`, `CLIENT_INVALID` | Gemini's output did not match the schema | Report it, with the case id and `detail` |
 | `TIMEOUT`, `NETWORK` | Connection problem | Check the connection, then run once more |
+| `UPSTREAM` with `upstreamStatus` `UNAVAILABLE` (HTTP 503) | Google reports the model as temporarily overloaded or unavailable; the app already retried up to 3 times | Wait a few minutes and run once more. Report `upstreamDetail` if it persists |
+| `NOT_LIVE` | The server was started in recorded mode (`DIRECTOR_MODE=recorded`) | Unset `DIRECTOR_MODE` or set it to `live` |
 
 For `limits` and `adversarial`, a cleanly rejected proposal counts as PASS.
 

@@ -12,7 +12,19 @@ const MAX_RESPONSE_CHARS = 64 * 1024;
 
 export type AiInterpretationResult =
   | { readonly ok: true; readonly requestId: string; readonly model: string; readonly interpretation: unknown }
-  | { readonly ok: false; readonly code: string; readonly message: string; readonly retryAfterSec?: number; readonly issues: readonly string[] };
+  | {
+      readonly ok: false;
+      readonly code: string;
+      readonly message: string;
+      readonly retryAfterSec?: number;
+      readonly issues: readonly string[];
+      /** Upstream attempts the server made (retries happen only for transient failures). */
+      readonly attempts?: number;
+      /** Google's error status, e.g. "UNAVAILABLE" (sanitized by the server). */
+      readonly upstreamStatus?: string;
+      /** Google's error message (sanitized by the server). */
+      readonly detail?: string;
+    };
 
 type FetchFn = (input: string, init?: RequestInit) => Promise<Response>;
 const defaultFetch: FetchFn = (input, init) => globalThis.fetch(input, init);
@@ -62,12 +74,18 @@ export async function requestAiInterpretation(prompt: string, options: { signal?
         return m ? [m] : [];
       })
     : [];
+  const attempts = typeof d.attempts === 'number' && Number.isInteger(d.attempts) && d.attempts >= 1 && d.attempts <= 10 ? d.attempts : undefined;
+  const upstreamStatus = typeof d.upstreamStatus === 'string' && /^[A-Z_]{2,40}$/.test(d.upstreamStatus) ? d.upstreamStatus : undefined;
+  const detail = str(d.detail, 200);
   return {
     ok: false,
     code,
     message: str(d.message, 300) ?? `The server reported an error (HTTP ${response.status}).`,
     issues,
     ...(retryAfterSec !== undefined ? { retryAfterSec } : {}),
+    ...(attempts !== undefined ? { attempts } : {}),
+    ...(upstreamStatus ? { upstreamStatus } : {}),
+    ...(detail ? { detail } : {}),
   };
 }
 

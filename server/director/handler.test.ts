@@ -50,9 +50,18 @@ function captureLogger() {
   return { logger, lines };
 }
 
-async function start(env: Record<string, string | undefined>, opts: { fetchImpl?: FetchLike; overrides?: ConfigOverrides; logger?: DirectorLogger; now?: () => number } = {}) {
+/** Backoff waits requested by the retry logic (tests never really sleep). */
+const sleeps: number[] = [];
+afterEach(() => {
+  sleeps.length = 0;
+});
+const instantSleep = async (ms: number) => {
+  sleeps.push(ms);
+};
+
+async function start(env: Record<string, string | undefined>, opts: { fetchImpl?: FetchLike; overrides?: ConfigOverrides; logger?: DirectorLogger; now?: () => number; sleep?: (ms: number, signal: AbortSignal) => Promise<void> } = {}) {
   const config = readConfig(env, { minIntervalMs: 0, recordedLatencyMs: 0, ...opts.overrides });
-  const s = await createDirectorServer({ config, ...(opts.fetchImpl ? { fetchImpl: opts.fetchImpl } : {}), ...(opts.logger ? { logger: opts.logger } : {}), ...(opts.now ? { now: opts.now } : {}) });
+  const s = await createDirectorServer({ config, sleep: opts.sleep ?? instantSleep, ...(opts.fetchImpl ? { fetchImpl: opts.fetchImpl } : {}), ...(opts.logger ? { logger: opts.logger } : {}), ...(opts.now ? { now: opts.now } : {}) });
   servers.push(s);
   return s;
 }
@@ -220,17 +229,105 @@ describe('LIVE mode', () => {
     [403, {}, {}, 'AUTH', 502, undefined],
     [404, {}, {}, 'MODEL_NOT_FOUND', 502, undefined],
     [400, {}, {}, 'UPSTREAM_BAD_REQUEST', 502, undefined],
-    [500, {}, {}, 'UPSTREAM', 502, undefined],
-    [503, {}, {}, 'UPSTREAM', 502, undefined],
-  ])('maps upstream HTTP %i to %s without retrying', async (status, body, headers, code, httpStatus, retryAfterSec) => {
+  ])('maps permanent upstream HTTP %i to %s without retrying', async (status, body, headers, code, httpStatus, retryAfterSec) => {
     const { impl, calls } = mockFetch(() => ({ status, body: { ...body, leaked: FAKE_KEY }, headers }));
     const s = await start({ GEMINI_API_KEY: FAKE_KEY }, { fetchImpl: impl });
     const r = await post(s, validBody());
     expect(r.status).toBe(httpStatus);
     expect(r.json.code).toBe(code);
     expect(r.json.retryAfterSec).toBe(retryAfterSec);
-    expect(calls).toHaveLength(1); // no automatic retries
+    expect(r.json.attempts).toBe(1);
+    expect(calls).toHaveLength(1); // permanent failures are never retried
+    expect(sleeps).toEqual([]);
     expect(r.text).not.toContain(FAKE_KEY); // upstream bodies are never forwarded
+  });
+
+  it.each([500, 502, 503, 504])('retries transient HTTP %i up to 3 attempts with exponential backoff, then reports honestly', async (status) => {
+    const { impl, calls } = mockFetch(() => ({ status, body: { error: { code: status, status: 'UNAVAILABLE', message: `The model is overloaded. key ${FAKE_KEY} AIzaSyThisLooksLikeAKey0123456789` } } }));
+    const { logger, lines } = captureLogger();
+    const s = await start({ GEMINI_API_KEY: FAKE_KEY }, { fetchImpl: impl, logger, overrides: { retryBaseDelayMs: 1000 } });
+    const r = await post(s, validBody('my secret plan'));
+    expect(r.status).toBe(502);
+    expect(r.json).toMatchObject({ ok: false, code: 'UPSTREAM', attempts: 3, upstreamStatus: 'UNAVAILABLE' });
+    expect(r.json.message).toContain(`HTTP ${status} UNAVAILABLE`);
+    expect(r.json.detail).toContain('The model is overloaded.');
+    expect(calls).toHaveLength(3);
+    expect(sleeps).toEqual([1000, 2000]);
+    // Redaction: neither the configured key nor anything key-shaped leaves the server.
+    expect(r.text).not.toContain(FAKE_KEY);
+    expect(r.text).not.toContain('AIzaSy');
+    expect(r.json.detail).toContain('[redacted]');
+    const log = lines.join('\n');
+    expect(log).toContain('"attempts":3');
+    expect(log).toContain('"upstreamStatus":"UNAVAILABLE"');
+    expect(log).not.toContain('overloaded'); // Google's message text is not logged
+    expect(log).not.toContain(FAKE_KEY);
+    expect(log).not.toContain('secret plan');
+  });
+
+  it('recovers when a transient 503 is followed by success', async () => {
+    let n = 0;
+    const { impl, calls } = mockFetch(() => {
+      n += 1;
+      if (n === 1) return { status: 503, body: { error: { status: 'UNAVAILABLE', message: 'overloaded' } } };
+      return { body: okUpstream(JSON.stringify({ summary: 'One spire.', operations: [{ op: 'add', archetype: 'crystalSpire', name: 'Spire', placement: 'sky' }] })) };
+    });
+    const s = await start({ GEMINI_API_KEY: FAKE_KEY }, { fetchImpl: impl });
+    const r = await post(s, validBody());
+    expect(r.status).toBe(200);
+    expect(r.json.ok).toBe(true);
+    expect(calls).toHaveLength(2);
+  });
+
+  it('retries network failures, and never more than DIRECTOR_MAX_ATTEMPTS', async () => {
+    let n = 0;
+    const impl: FetchLike = () => {
+      n += 1;
+      return Promise.reject(new TypeError('fetch failed'));
+    };
+    const s = await start({ GEMINI_API_KEY: FAKE_KEY, DIRECTOR_MAX_ATTEMPTS: '2' }, { fetchImpl: impl });
+    const r = await post(s, validBody());
+    expect(r.json).toMatchObject({ code: 'NETWORK', attempts: 2 });
+    expect(n).toBe(2);
+  });
+
+  it('DIRECTOR_MAX_ATTEMPTS=1 disables retry; out-of-range values are clamped', async () => {
+    expect(readConfig({ DIRECTOR_MAX_ATTEMPTS: '1' }).maxAttempts).toBe(1);
+    expect(readConfig({ DIRECTOR_MAX_ATTEMPTS: '99' }).maxAttempts).toBe(4);
+    expect(readConfig({}).maxAttempts).toBe(3);
+    expect(readConfig({}).retryBaseDelayMs).toBe(5000);
+    const { impl, calls } = mockFetch(() => ({ status: 503, body: {} }));
+    const s = await start({ GEMINI_API_KEY: FAKE_KEY, DIRECTOR_MAX_ATTEMPTS: '1' }, { fetchImpl: impl });
+    const r = await post(s, validBody());
+    expect(r.json).toMatchObject({ code: 'UPSTREAM', attempts: 1 });
+    expect(calls).toHaveLength(1);
+  });
+
+  it('stops retrying when the request is superseded during backoff', async () => {
+    let n = 0;
+    const impl: FetchLike = async () => {
+      n += 1;
+      if (n === 1) return { ok: false, status: 503, headers: { get: () => null }, text: async () => '{}' };
+      return { ok: true, status: 200, headers: { get: () => null }, text: async () => JSON.stringify(okUpstream(JSON.stringify({ summary: 's', operations: [{ op: 'hide', target: 'e4' }] }))) };
+    };
+    let waiting!: () => void;
+    const inBackoff = new Promise<void>((resolve) => (waiting = resolve));
+    // The first request's backoff waits until its signal aborts (the real sleep's contract).
+    const sleep = (_ms: number, signal: AbortSignal) =>
+      new Promise<void>((resolve) => {
+        waiting();
+        if (signal.aborted) resolve();
+        signal.addEventListener('abort', () => resolve(), { once: true });
+      });
+    const s = await start({ GEMINI_API_KEY: FAKE_KEY }, { fetchImpl: impl, sleep });
+    const first = post(s, validBody());
+    await inBackoff;
+    const second = await post(s, validBody());
+    expect(second.status).toBe(200);
+    const firstResult = await first;
+    expect(firstResult.status).toBe(409);
+    expect(firstResult.json.code).toBe('SUPERSEDED');
+    expect(n).toBe(2); // the superseded request made no further attempt
   });
 
   it.each([
@@ -278,7 +375,7 @@ describe('LIVE mode', () => {
   it('enforces the minimum interval between live calls, counting failures', async () => {
     let t = 1_000_000;
     const { impl, calls } = mockFetch(() => ({ status: 500, body: {} }));
-    const s = await start({ GEMINI_API_KEY: FAKE_KEY }, { fetchImpl: impl, overrides: { minIntervalMs: 5000 }, now: () => t });
+    const s = await start({ GEMINI_API_KEY: FAKE_KEY }, { fetchImpl: impl, overrides: { minIntervalMs: 5000, maxAttempts: 1 }, now: () => t });
     expect((await post(s, validBody())).json.code).toBe('UPSTREAM');
     t += 2000;
     const limited = await post(s, validBody());
@@ -287,6 +384,25 @@ describe('LIVE mode', () => {
     t += 3000;
     expect((await post(s, validBody())).json.code).toBe('UPSTREAM');
     expect(calls).toHaveLength(2);
+  });
+
+  it('retry backoff is never shorter than the live-call spacing, and every attempt resets the spacing clock', async () => {
+    let t = 1_000_000;
+    const { impl, calls } = mockFetch(() => ({ status: 503, body: {} }));
+    // The fake sleep advances the injected clock, as real waiting would.
+    const sleep = async (ms: number) => {
+      sleeps.push(ms);
+      t += ms;
+    };
+    const s = await start({ GEMINI_API_KEY: FAKE_KEY }, { fetchImpl: impl, overrides: { minIntervalMs: 5000, retryBaseDelayMs: 1000 }, now: () => t, sleep });
+    expect((await post(s, validBody())).json).toMatchObject({ code: 'UPSTREAM', attempts: 3 });
+    expect(sleeps).toEqual([5000, 5000]); // max(5000, 1000) and max(5000, 2000)
+    expect(calls).toHaveLength(3);
+    // The last attempt happened at t (after both waits), so a new request 1 s later is spaced out.
+    t += 1000;
+    const limited = await post(s, validBody());
+    expect(limited.json).toMatchObject({ code: 'LOCAL_RATE_LIMITED', retryAfterSec: 4 });
+    expect(calls).toHaveLength(3);
   });
 
   it('a new request supersedes the running one, aborting its upstream call', async () => {

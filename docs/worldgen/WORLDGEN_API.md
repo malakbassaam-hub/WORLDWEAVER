@@ -238,7 +238,8 @@ interface InterpretationProvider {
 
 - **Endpoint:** Served by the existing Director proxy (`server/director/worldgen.ts`, wired in
   `handler.ts`). It uses the same localhost/same-origin checks, 64 KB body limit,
-  `x-goog-api-key` header, timeout and no-retry rule as the Director. The 5 s
+  `x-goog-api-key` header, timeout and bounded transient-only retry as the Director (see
+  `server/director/gemini.ts`, `callGeminiWithRetry`). The 5 s
   spacing between live calls is shared with Director requests, so both features
   protect one quota.
 - **What Gemini does:** It interprets the prompt into WorldGen's closed vocabulary

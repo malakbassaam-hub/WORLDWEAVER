@@ -97,7 +97,8 @@ const refsOk = (p: WorldProposal, world: ReturnType<typeof buildCrystalKingdom>)
 
 describe.skipIf(!KEY_PRESENT)('LIVE Gemini: World Proposal schema v2', () => {
   beforeAll(async () => {
-    const config = readConfig(process.env);
+    // One attempt per request, so the 9-call cap counts real upstream calls.
+    const config = readConfig(process.env, { maxAttempts: 1 });
     if (config.mode !== 'live') throw new Error(`Proxy is not in live mode (${config.modeReason}).`);
     server = await createDirectorServer({ config, logger: { info: () => undefined } });
   });

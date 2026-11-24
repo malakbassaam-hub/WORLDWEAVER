@@ -52,7 +52,8 @@ function mockGemini(responder: (call: Call) => { status?: number; body: unknown;
 
 async function start(env: Record<string, string | undefined>, opts: { fetchImpl?: FetchLike; overrides?: ConfigOverrides; logger?: DirectorLogger } = {}) {
   const config = readConfig(env, { minIntervalMs: 0, recordedLatencyMs: 0, ...opts.overrides });
-  const s = await createDirectorServer({ config, ...(opts.fetchImpl ? { fetchImpl: opts.fetchImpl } : {}), ...(opts.logger ? { logger: opts.logger } : {}) });
+  // Retry backoff never really waits in tests.
+  const s = await createDirectorServer({ config, sleep: async () => {}, ...(opts.fetchImpl ? { fetchImpl: opts.fetchImpl } : {}), ...(opts.logger ? { logger: opts.logger } : {}) });
   servers.push(s);
   return s;
 }
@@ -126,7 +127,16 @@ describe('POST /api/director/worldgen (live, upstream mocked)', () => {
     }
   });
 
-  it('maps upstream errors without retrying', async () => {
+  it('retries a transient 503 and returns sanitized diagnostics when it persists', async () => {
+    const gemini = mockGemini(() => ({ status: 503, body: { error: { code: 503, status: 'UNAVAILABLE', message: 'The model is overloaded. Please try again later.' } } }));
+    const s = await start(LIVE, { fetchImpl: gemini.impl });
+    const res = await post(s, { prompt: 'a world' });
+    expect(res.status).toBe(502);
+    expect(await res.json()).toMatchObject({ code: 'UPSTREAM', attempts: 3, upstreamStatus: 'UNAVAILABLE', detail: 'The model is overloaded. Please try again later.' });
+    expect(gemini.calls).toHaveLength(3);
+  });
+
+  it('maps permanent upstream errors (429 quota) without retrying', async () => {
     const gemini = mockGemini(() => ({ status: 429, body: { error: { message: 'quota' } }, headers: { 'retry-after': '12' } }));
     const s = await start(LIVE, { fetchImpl: gemini.impl });
     const res = await post(s, { prompt: 'a world' });
@@ -221,6 +231,14 @@ describe('Gemini response -> validation -> blueprint -> scene (chain, upstream m
     expect(buildGeneratedWorld(bp, SEA).ok).toBe(true);
   });
 
+  it('reports prompt words outside the vocabulary on the AI path too (Gemini cannot express them)', async () => {
+    const reply = { ...COASTAL, biome: 'arctic', requirements: [{ concept: 'river', count: 1 }, { concept: 'tower', count: 1 }] };
+    const s = await start(LIVE, { fetchImpl: mockGemini(() => ({ body: geminiOk(JSON.stringify(reply)) })).impl });
+    const run = await runAiGeneration('A frozen volcanic wasteland with a lava river and a watchtower', '3', clientFor(s), new AbortController().signal);
+    expect(run.status.state).toBe('ai-success');
+    expect(run.view.state === 'ready' && run.view.warnings.some((w) => w.includes('volcanoes and lava'))).toBe(true);
+  });
+
   it('falls back to the deterministic planners, labelled, when Gemini output is invalid', async () => {
     const s = await start(LIVE, { fetchImpl: mockGemini(() => ({ body: geminiOk(JSON.stringify({ ...COASTAL, biome: 'lava' })) })).impl });
     const run = await runAiGeneration('A coastal village with a lighthouse', '9', clientFor(s), new AbortController().signal);
@@ -233,6 +251,7 @@ describe('Gemini response -> validation -> blueprint -> scene (chain, upstream m
     const s = await start(LIVE, { fetchImpl: mockGemini(() => ({ status: 500, body: 'boom' })).impl });
     const run = await runAiGeneration('A coastal village with a lighthouse', '9', clientFor(s), new AbortController().signal);
     expect(run.status).toMatchObject({ state: 'api-error', code: 'UPSTREAM' });
+    expect(run.status.state === 'api-error' && run.status.message).toContain('after 3 attempts');
     expect(run.view.state === 'ready' && run.view.aiInference).toBe(false);
     expect(run.buildable.size).toBeGreaterThan(0);
   });
