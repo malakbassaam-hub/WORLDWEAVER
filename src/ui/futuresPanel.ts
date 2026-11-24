@@ -15,6 +15,7 @@ import { buildFuturePreview, type FuturePreviewPresenter } from '../core/present
 import type { WorldStore } from '../core/store';
 import type { EntityId } from '../core/types';
 import { requestFutureProposal, type FutureTask, type ProposalRequest } from '../director/futureRequest';
+import type { GroundFn } from '../director/translate';
 import { clear, h, icon } from './dom';
 import { cardSummary, comparisonMatrix, createAvailability, defaultFutureLabel, errorText, MAX_FUTURES, type MatrixRow } from './futuresModel';
 
@@ -29,6 +30,8 @@ export interface FuturesPanelDeps {
   readonly presenter?: FuturePreviewPresenter | null;
   /** Source recorded on futures created from this panel (Director prompts need 'director'). */
   readonly source?: 'director' | 'user';
+  /** Terrain height of a generated session world; Director and Morph adds in futures stand on it. */
+  readonly ground?: GroundFn;
   notify?(message: string, tone?: 'info' | 'warn'): void;
   focusEntity?(id: EntityId): void;
   /** Toggle panel collapse. */
@@ -275,7 +278,7 @@ export class FuturesPanel {
     r.busy = new AbortController();
     const signal = r.busy.signal;
     this.update();
-    const outcome = await requestFutureProposal(this.deps.manager, id, r.prompt, r.task, this.deps.request, signal);
+    const outcome = await requestFutureProposal(this.deps.manager, id, r.prompt, r.task, this.deps.request, signal, this.deps.ground ? { ground: this.deps.ground } : {});
     if (this.disposed) return;
     const now = this.runtime.get(id);
     if (!now) return; // discarded or applied meanwhile

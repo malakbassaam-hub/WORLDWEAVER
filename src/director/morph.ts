@@ -19,7 +19,7 @@ import type { WorldStore } from '../core/store';
 import type { EntityId, World, WorldEvent } from '../core/types';
 import { applyTranslation, type ApplyContext, type ApplyOutcome } from './apply';
 import type { WorldProposal } from './schema';
-import { translateProposal, type GuardRejection, type OperationGuard, type Translation } from './translate';
+import { translateProposal, type GroundFn, type GuardRejection, type OperationGuard, type Translation } from './translate';
 
 // ---------------------------------------------------------------- policy
 
@@ -134,8 +134,9 @@ export interface MorphTranslation extends Translation {
   readonly blockedReason?: string;
 }
 
-export function translateMorph(world: World, proposal: WorldProposal, policy: MorphPolicy = APPROVED_MORPH_POLICY): MorphTranslation {
-  const t = translateProposal(world, proposal, { guard: morphGuard(policy) });
+export function translateMorph(world: World, proposal: WorldProposal, policy: MorphPolicy = APPROVED_MORPH_POLICY, options: { readonly ground?: GroundFn } = {}): MorphTranslation {
+  // On generated terrain, morph "add" placements stand on the ground (as Director adds do).
+  const t = translateProposal(world, proposal, { guard: morphGuard(policy), ...(options.ground ? { ground: options.ground } : {}) });
   const closure = pinClosure(world);
   const violations = checkPinnedInvariant(world, t.preview, closure.pinned);
   const rejected = t.outcomes.filter((o) => o.status === 'rejected');

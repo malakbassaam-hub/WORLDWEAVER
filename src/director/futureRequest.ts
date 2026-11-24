@@ -16,7 +16,7 @@ import type { ClientResult, DirectorRequestBody } from './client';
 import { PROMPT_MAX_CHARS } from './controller';
 import { applyProposalToFuture } from './futures';
 import type { MorphTranslation } from './morph';
-import type { Translation } from './translate';
+import type { GroundFn, Translation } from './translate';
 import { parseProposalText, type ValidationIssue } from './validate';
 
 export type FutureTask = 'edit' | 'morph';
@@ -47,6 +47,7 @@ export async function requestFutureProposal(
   task: FutureTask,
   request: ProposalRequest,
   signal: AbortSignal,
+  options: { readonly ground?: GroundFn } = {},
 ): Promise<FutureRequestOutcome> {
   const prompt = typeof rawPrompt === 'string' ? rawPrompt.normalize('NFC').trim() : '';
   if (prompt.length === 0 || prompt.length > PROMPT_MAX_CHARS) return { ok: false, code: 'INVALID_PROMPT', reason: `Describe the change in 1 to ${PROMPT_MAX_CHARS} characters.` };
@@ -81,6 +82,7 @@ export async function requestFutureProposal(
     kind: task,
     mode: result.mode,
     requestId: result.requestId,
+    ...(options.ground ? { ground: options.ground } : {}),
     ...(result.model ? { model: result.model } : {}),
     ...(result.recordingId ? { recordingId: result.recordingId } : {}),
   });

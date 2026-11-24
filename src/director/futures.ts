@@ -14,7 +14,7 @@ import { FUTURE_LIMITS, type FutureResult, type FutureView, type FuturesManager 
 import { batchMetaFor, type DirectorChangeKind, type DirectorMode } from './apply';
 import { APPROVED_MORPH_POLICY, describePolicy, translateMorph, type MorphPolicy, type MorphTranslation } from './morph';
 import type { WorldProposal } from './schema';
-import { translateProposal, type Translation } from './translate';
+import { translateProposal, type GroundFn, type Translation } from './translate';
 import { validateProposal } from './validate';
 
 export interface FutureProposalContext {
@@ -25,6 +25,12 @@ export interface FutureProposalContext {
   readonly recordingId?: string;
   /** Morph policy; defaults to the approved WW-031 policy. */
   readonly policy?: MorphPolicy;
+  /**
+   * Terrain height for generated worlds. A future branches from the session
+   * world and shares its terrain, so "add" placements stand on the ground
+   * instead of using the Crystal Kingdom's fixed heights.
+   */
+  readonly ground?: GroundFn;
 }
 
 export type FutureProposalOutcome =
@@ -45,7 +51,8 @@ export function applyProposalToFuture(manager: FuturesManager, futureId: string,
   const world = manager.state(futureId);
   if (!world) return { ok: false, code: 'NO_FUTURE', reason: 'No such open future.' };
   const policy = ctx.policy ?? APPROVED_MORPH_POLICY;
-  const translation = ctx.kind === 'morph' ? translateMorph(world, proposal, policy) : translateProposal(world, proposal);
+  const ground = ctx.ground ? { ground: ctx.ground } : {};
+  const translation = ctx.kind === 'morph' ? translateMorph(world, proposal, policy, ground) : translateProposal(world, proposal, ground);
   if (!translation.applicable) {
     const blocked = (translation as Partial<MorphTranslation>).blockedReason;
     const why = translation.outcomes.filter((o) => o.status === 'rejected' && o.reason).map((o) => o.reason).slice(0, 3).join(' ');

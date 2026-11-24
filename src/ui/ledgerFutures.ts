@@ -19,6 +19,7 @@ import type { FuturePreviewPresenter } from '../core/presentation';
 import type { WorldStore } from '../core/store';
 import type { EntityId, World } from '../core/types';
 import type { ProposalRequest } from '../director/futureRequest';
+import type { GroundFn } from '../director/translate';
 import { FuturesPanel } from './futuresPanel';
 import { LedgerPanel } from './ledgerPanel';
 
@@ -32,6 +33,8 @@ export interface LedgerFuturesDeps {
   readonly morphEnabled?: boolean;
   /** Renderer presenter for future previews; null until the renderer implements it. */
   readonly presenter?: FuturePreviewPresenter | null;
+  /** Terrain height of a generated session world (futures share it). */
+  readonly ground?: GroundFn;
   notify?(message: string, tone?: 'info' | 'warn'): void;
   focusEntity?(id: EntityId): void;
   reducedMotion?(): boolean;
@@ -81,6 +84,7 @@ export function mountLedgerFutures(deps: LedgerFuturesDeps): LedgerFuturesMount 
     ...(deps.request ? { request: deps.request } : {}),
     morphEnabled: Boolean(deps.morphEnabled),
     presenter: deps.presenter ?? null,
+    ...(deps.ground ? { ground: deps.ground } : {}),
     ...(deps.notify ? { notify: deps.notify } : {}),
     ...(deps.focusEntity ? { focusEntity: deps.focusEntity } : {}),
     ...(deps.togglePanel ? { togglePanel: (side) => deps.togglePanel!(side) } : {}),

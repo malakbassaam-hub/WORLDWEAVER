@@ -265,7 +265,8 @@ export class DirectorController {
 
   private translate(kind: DirectorPreview['kind'], proposal: WorldProposal): Translation {
     const world = this.deps.store.getState();
-    return kind === 'morph' ? translateMorph(world, proposal, this.deps.morph?.policy ?? APPROVED_MORPH_POLICY) : translateProposal(world, proposal, this.deps.ground ? { ground: this.deps.ground } : {});
+    const ground = this.deps.ground ? { ground: this.deps.ground } : {};
+    return kind === 'morph' ? translateMorph(world, proposal, this.deps.morph?.policy ?? APPROVED_MORPH_POLICY, ground) : translateProposal(world, proposal, ground);
   }
 
   /** The ONLY path by which the Director changes the world. */

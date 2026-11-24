@@ -183,14 +183,18 @@ async function boot(
     if (generated.notice) shell.toast(generated.notice, 'warn');
   };
 
+  // Terrain height of a generated session world; shared by the Director,
+  // World Morph and Parallel Futures (a future shares its origin's terrain).
+  const sessionGround = generated.blueprint ? groundFor(generated.blueprint, SEA_LEVEL) : undefined;
+
   // AI World Director: talks only to the same-origin proxy at /api/director.
   const director = new DirectorController({
     store,
     request: (body, signal) => requestProposal(body, { signal }),
     health: (signal) => fetchHealth({ signal }),
     morph: { enabled: MORPH_ENABLED },
-    // In generated worlds, Director "add" placements stand on the terrain.
-    ...(generated.blueprint ? { ground: groundFor(generated.blueprint, SEA_LEVEL) } : {}),
+    // In generated worlds, Director and Morph "add" placements stand on the terrain.
+    ...(sessionGround ? { ground: sessionGround } : {}),
   });
   const directorPanel = new DirectorPanel(director, store, {
     onApplied: (entityIds, label) => {
@@ -266,6 +270,7 @@ async function boot(
     request: (body, signal) => requestProposal(body, { signal }),
     morphEnabled: MORPH_ENABLED,
     presenter: new SceneRendererFuturePreviewPresenter(renderer!),
+    ...(sessionGround ? { ground: sessionGround } : {}),
     notify: (message, tone) => shell.toast(message, tone),
     focusEntity: (id) => {
       actions.select(id);
