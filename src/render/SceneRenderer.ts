@@ -10,6 +10,7 @@ import { createEnvironment, disposeObject, FOG_COLOR, FOG_DENSITY, type Environm
 import { createWorldgenLayer, type WorldgenLayer } from './worldgen-layer';
 import type { WorldgenSceneEnvironment } from '../worldgen/sceneEnvironment';
 import { disposeSharedTextures } from './textures';
+import { gpuInfoOf, type GpuInfo } from './gpu';
 
 export type QualityMode = 'cinematic' | 'performance';
 
@@ -464,6 +465,11 @@ export class SceneRenderer {
 
   getWebGLVersion(): number {
     return this.webglVersion;
+  }
+
+  /** Software or hardware WebGL, so performance results are labelled honestly. */
+  getGpuInfo(): GpuInfo {
+    return gpuInfoOf(this.renderer.getContext());
   }
 
   getStats(): RenderStats {

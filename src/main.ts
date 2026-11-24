@@ -330,6 +330,8 @@ async function boot(
       genesis.seed,
     );
     shell.setQualityLabel(renderer.getQuality());
+    // Not shown in the UI: lets tests and reports say whether WebGL is software (SwiftShader) or a real GPU.
+    document.documentElement.dataset.wwGpu = renderer.getGpuInfo().class;
     shell.setStats(`WebGL ${renderer.getWebGLVersion()} · ${renderer.getQuality()} quality`);
     if (generated.blueprint) {
       const bp = generated.blueprint;
