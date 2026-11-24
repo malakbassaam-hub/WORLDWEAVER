@@ -8,10 +8,7 @@ import { pinClosure } from './director/morph';
 import { fetchHealth, requestProposal } from './director/client';
 import { DirectorController } from './director/controller';
 import type { StudioActions } from './ui/actions';
-import { DirectorPanel } from './ui/director';
-import { isTypingTarget } from './ui/dom';
-import { HierarchyPanel } from './ui/hierarchy';
-import { InspectorPanel } from './ui/inspector';
+import { h, isTypingTarget } from './ui/dom';
 import { SelectionModel } from './ui/selection';
 import { StudioShell, type ViewMode } from './ui/shell';
 import { TimelinePanel } from './ui/timeline';
@@ -22,7 +19,6 @@ import { worldFingerprint } from './core/fingerprint';
 import type { World } from './core/types';
 import { createPersistence, startupWorld, type RestoreInfo } from './persistence/controller';
 import { browserStorage, LocalSaveSlots } from './persistence/localSave';
-import { PersistencePanel } from './ui/persistencePanel';
 import { createRebooter, FALLBACK_NOTICE } from './persistence/reboot';
 import { SEA_LEVEL } from './render/environment';
 import { BlueprintStore } from './worldgen/blueprintStore';
@@ -31,34 +27,25 @@ import { buildShowcase } from './worldgen/showcase';
 import { buildSceneEnvironment } from './worldgen/sceneEnvironment';
 import { buildGeneratedWorld, groundFor, resolveGeneratedSession, worldgenYOffset } from './worldgen/session';
 import type { WorldBlueprint } from './worldgen/types';
-import { WorldgenPanel } from './ui/worldgenPanel';
+import { AIWorldStudio } from './ui/aiWorldStudio';
+import { LivingCharacters } from './ui/livingCharacters';
+import { CausalLedgerPanel } from './ui/causalLedgerPanel';
+import { importPrompt, precheckFile } from './ui/persistenceModel';
+import type { ImportCheck } from './persistence/controller';
+import { MAX_IMPORT_BYTES } from './persistence/controller';
 
-/** What a session starts from. `restored` is true for any world loaded from a save or file. */
+const slots = new LocalSaveSlots(browserStorage());
+const blueprints = new BlueprintStore(browserStorage());
+let healthOnce: ReturnType<typeof fetchHealth> | null = null;
+
 interface SessionStart {
   readonly world: World;
   readonly restored: boolean;
   readonly notice: string | null;
   readonly baselineFingerprint?: string;
-  /** Set when the world was just built by the World Generator. */
   readonly blueprint?: WorldBlueprint;
 }
 
-const slots = new LocalSaveSlots(browserStorage());
-/** Terrain, water and paths of generated worlds (the save file keeps entities only). */
-const blueprints = new BlueprintStore(browserStorage());
-/** Health is fetched once; a session reboot (Restore/Import) must not wait on the proxy again. */
-let healthOnce: ReturnType<typeof fetchHealth> | null = null;
-
-/**
- * Composition root. Data flow is one-directional:
- *   UI intent -> StudioActions.edit -> WorldStore.dispatch -> reducer
- *   WorldStore change -> renderer.sync + panel.update
- *
- * Restore and Import never dispatch into the live store. They validate a World
- * and call `requestReboot`, which tears this session down and boots a new one
- * whose store, ledger, futures and undo history start from that world
- * (docs/persistence/PERSISTENCE.md, v1 restore policy).
- */
 async function boot(
   host: HTMLElement,
   start: SessionStart,
@@ -66,19 +53,33 @@ async function boot(
   replaceSession: (next: SessionStart, previous: World) => void,
 ) {
   const genesis = start.world;
-  // A generated world shows its blueprint's terrain, water and paths.
   const generated = resolveGeneratedSession(genesis, start.blueprint ?? null, blueprints);
   const store = new WorldStore(genesis);
   const selection = new SelectionModel();
   let renderer: SceneRenderer | null = null;
   let lf: ReturnType<typeof mountLedgerFutures> | null = null;
 
-  // World Morph activation is server-side only. Never read import.meta.env in
-  // client code (steering rule). The /api/director/health endpoint reports
-  // morphEnabled from DIRECTOR_MORPH on the server process. Default off.
   healthOnce ??= fetchHealth();
   const health = await healthOnce;
   const MORPH_ENABLED = health?.morphEnabled === true;
+
+  let confirmDialog: HTMLElement | null = null;
+  const closeConfirm = () => {
+    if (confirmDialog) { confirmDialog.remove(); confirmDialog = null; }
+  };
+  const showConfirm = (text: string, action: string, run: () => void): void => {
+    if (confirmDialog) confirmDialog.remove();
+    const backdrop = h('div', { class: 'ww-confirm-backdrop', attrs: { 'aria-hidden': 'true' }, on: { click: () => closeConfirm() } });
+    const panel = h('div', { class: 'ww-confirm-panel ww-glass', attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': text } }, [
+      h('p', { class: 'ww-confirm-text', text }),
+      h('div', { class: 'ww-btn-row' }, [
+        h('button', { class: 'ww-btn is-primary', text: action, attrs: { type: 'button' }, on: { click: () => { closeConfirm(); run(); } } }),
+        h('button', { class: 'ww-btn', text: 'Cancel', attrs: { type: 'button' }, on: { click: closeConfirm } }),
+      ]),
+    ]);
+    confirmDialog = h('div', { class: 'ww-confirm-dialog', attrs: { role: 'presentation' } }, [backdrop, panel]);
+    host.append(confirmDialog);
+  };
 
   const shell = new StudioShell(host, genesis, {
     undo: () => actions.undo(),
@@ -94,11 +95,56 @@ async function boot(
       const nextMode: ViewMode = shell.getMode() === 'studio' ? 'immersive' : 'studio';
       shell.setMode(nextMode);
       if (nextMode === 'studio') {
-        actions.select(null); // Deselect on exit to immersive
+        actions.select(null);
       }
     },
     showHelp: () => shell.showHelpPopover(),
     toggleTools: () => shell.setToolsVisible(!shell.getToolsVisible()),
+    saveWorld: () => {
+      const r = persistence.save();
+      if (r.ok) shell.toast('World saved in this browser.');
+      else shell.toast(r.message, 'warn');
+    },
+    restoreWorld: () => {
+      const c = persistence.confirmation();
+      if (!c.required) return void persistence.restoreLocal();
+      showConfirm(`Restore the local save? ${c.reason}`, 'Restore', () => persistence.restoreLocal());
+    },
+    exportWorld: () => {
+      const r = persistence.exportFile();
+      if (!r.ok) return void shell.toast(r.message, 'warn');
+      if (lastExportUrl) URL.revokeObjectURL(lastExportUrl);
+      lastExportUrl = URL.createObjectURL(new Blob([r.file.text], { type: r.file.mime }));
+      const a = h('a', { attrs: { href: lastExportUrl, download: r.file.filename } });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      shell.toast(`Exported ${r.file.filename}.`);
+    },
+    importWorld: () => {
+      importFileInput.click();
+    },
+  });
+
+  let lastExportUrl: string | null = null;
+  const importFileInput = h('input', { attrs: { type: 'file', accept: '.world,.json,application/json', 'aria-label': 'Import a world file', hidden: '' } });
+  importFileInput.addEventListener('change', async () => {
+    const file = importFileInput.files?.[0];
+    importFileInput.value = '';
+    if (!file) return;
+    const pre = precheckFile(file);
+    if (pre) return void shell.toast(pre, 'warn');
+    let text: string;
+    try {
+      text = await file.slice(0, MAX_IMPORT_BYTES + 1).text();
+    } catch {
+      return void shell.toast('The file could not be read.', 'warn');
+    }
+    const check: ImportCheck = persistence.checkImport(text);
+    if (!check.ok) return void shell.toast(`Import refused: ${check.message}`, 'warn');
+    const c = persistence.confirmation();
+    if (!c.required) return void persistence.applyImport(check);
+    showConfirm(importPrompt(check, c.reason), 'Import', () => persistence.applyImport(check));
   });
 
   const actions: StudioActions = {
@@ -139,77 +185,41 @@ async function boot(
     notify(message, tone = 'info') {
       shell.toast(message, tone);
     },
-    togglePanel(side) {
-      // Deprecated - kept for compatibility with ledger/futures
-      if (side === 'left' || side === 'right') {
-        const toolId = side === 'left' ? 'hierarchy' : 'inspector';
-        shell.setActiveTool(shell.getActiveTool() === toolId ? null : toolId);
-      } else if (side === 'bottom') {
-        shell.setDrawerOpen(!shell.isDrawerOpen());
-      }
+    togglePanel() {
+      shell.setActiveTool(null);
     },
   };
 
-  const hierarchy = new HierarchyPanel(actions);
-  const inspector = new InspectorPanel(actions);
-  const timeline = new TimelinePanel(actions, { seq: genesis.seq, entities: genesis.order.length, seed: genesis.seed, restored: start.restored });
-
-  // World persistence (Save / Restore / Export / Import). Mounted before the
-  // renderer so it keeps working when WebGL is unavailable.
   const persistence = createPersistence({
     store,
     slots,
     ...(start.baselineFingerprint ? { baselineFingerprint: start.baselineFingerprint } : {}),
     replaceWorld: (world, info) => requestReboot(world, info, store.getState()),
-    // Save and Export carry a generated world's terrain in the same file.
     blueprintFor: (world) => (generated.blueprint && generated.blueprint.identity.id === world.id ? generated.blueprint : null),
-    // `lf` is mounted later, with the renderer; read it lazily.
     openFutures: () => lf?.manager.list().length ?? 0,
   });
-  const persistencePanel = new PersistencePanel(persistence, { notify: (m, t) => shell.toast(m, t) });
   const onBeforeUnload = (e: BeforeUnloadEvent) => {
     if (persistence.status().dirty) e.preventDefault();
   };
   window.addEventListener('beforeunload', onBeforeUnload);
   const disposePersistence = () => {
     window.removeEventListener('beforeunload', onBeforeUnload);
-    persistencePanel.dispose();
     persistence.dispose();
   };
-  // Shown once the studio is ready (below): renderer start-up can block the main
-  // thread for longer than a toast lasts on slow or software GPUs.
   const showNotice = () => {
     if (start.notice) shell.toast(start.notice);
     if (generated.notice) shell.toast(generated.notice, 'warn');
   };
 
-  // AI World Director: talks only to the same-origin proxy at /api/director.
   const director = new DirectorController({
     store,
     request: (body, signal) => requestProposal(body, { signal }),
     health: (signal) => fetchHealth({ signal }),
     morph: { enabled: MORPH_ENABLED },
-    // In generated worlds, Director "add" placements stand on the terrain.
     ...(generated.blueprint ? { ground: groundFor(generated.blueprint, SEA_LEVEL) } : {}),
-  });
-  const directorPanel = new DirectorPanel(director, store, {
-    onApplied: (entityIds, label) => {
-      const first = entityIds.find((id) => store.getState().entities[id]);
-      if (first) {
-        actions.select(first);
-        actions.focus(first);
-      }
-      shell.toast(`${label} · Undo with Ctrl+Z.`);
-    },
-    focusEntity: (id) => {
-      actions.select(id);
-      actions.focus(id);
-    },
   });
   void director.refreshHealth();
 
-  // World Generator: deterministic WorldGen planning (not AI). Building a
-  // candidate replaces the session world, like Import (v1 restore policy).
   const buildBlueprint = (bp: WorldBlueprint, origin: string) => {
     const built = buildGeneratedWorld(bp, SEA_LEVEL);
     if (!built.ok) {
@@ -228,38 +238,45 @@ async function boot(
       store.getState(),
     );
   };
-  const worldgenPanel = new WorldgenPanel({
-    // Say who interpreted the prompt, from the blueprint's own provenance.
-    build: (bp) => buildBlueprint(bp, bp.identity.generator.aiInference ? 'Gemini interpretation, deterministic layout' : 'deterministic planner, not AI'),
+
+  const aiWorldStudio = new AIWorldStudio({
+    store,
+    controller: director,
+    actions,
+    build: (bp) => buildBlueprint(bp, 'AI World Studio'),
+    loadCrystalKingdom: () =>
+      replaceSession({ world: buildCrystalKingdom(), restored: false, notice: 'Crystal Kingdom loaded. Undo history, the ledger and futures start fresh.' }, store.getState()),
     loadShowcase: () => {
       const showcase = buildShowcase();
       if (!showcase.ok) shell.toast(showcase.message, 'warn');
       else buildBlueprint(showcase.blueprint, 'showcase, deterministic planner, not AI');
     },
-    loadCrystalKingdom: () =>
-      replaceSession({ world: buildCrystalKingdom(), restored: false, notice: 'Crystal Kingdom loaded. Undo history, the ledger and futures start fresh.' }, store.getState()),
     hasUnsavedWork: () => persistence.status().dirty || (lf?.manager.list().length ?? 0) > 0,
     currentBlueprintId: generated.blueprint?.identity.id ?? null,
     currentWorldNotice: generated.notice,
-    // Gemini interpretation through the same-origin proxy; the key stays on the server.
     ai: {
       available: health?.liveReady === true,
       model: health?.model ?? 'unknown',
       interpret: (prompt, signal) => requestAiInterpretation(prompt, { signal }),
     },
+    onApplied: (entityIds, label) => {
+      const first = entityIds.find((id) => store.getState().entities[id]);
+      if (first) {
+        actions.select(first);
+        actions.focus(first);
+      }
+      shell.toast(`${label} · Undo with Ctrl+Z.`);
+    },
+    focusEntity: (id) => {
+      actions.select(id);
+      actions.focus(id);
+    },
+    notify: (message, tone) => shell.toast(message, tone),
   });
 
-  // Register tools in the dock (order matters for display)
-  shell.registerTool({ id: 'hierarchy', label: 'Scene Hierarchy', iconName: 'hierarchy', element: hierarchy.element });
-  shell.registerTool({ id: 'director', label: 'AI World Director', iconName: 'director', element: directorPanel.element });
-  shell.registerTool({ id: 'worldgen', label: 'World Generator', iconName: 'spark', element: worldgenPanel.element });
-  shell.registerTool({ id: 'inspector', label: 'Inspector', iconName: 'inspector', element: inspector.element });
-  shell.registerTool({ id: 'persistence', label: 'World File', iconName: 'ledger', element: persistencePanel.element });
-  shell.registerTool({ id: 'timeline', label: 'Timeline', iconName: 'timeline', element: timeline.element });
+  const livingCharacters = new LivingCharacters(actions);
+  const timeline = new TimelinePanel(actions, { seq: genesis.seq, entities: genesis.order.length, seed: genesis.seed, restored: start.restored });
 
-  // Mount Causal Ledger and Parallel Futures panels (per docs/ledger-futures/UI_INTEGRATION.md).
-  // The presenter bridges Kiro's FuturePreviewPresenter contract to Kilo's
-  // SceneRenderer previewFuture/cancelFuture API.
   lf = mountLedgerFutures({
     store,
     initial: genesis,
@@ -273,33 +290,25 @@ async function boot(
     },
     reducedMotion: () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
     onError: (e) => console.error(e),
-    togglePanel: (side) => {
-      if (side === 'bottom') shell.setDrawerOpen(!shell.isDrawerOpen());
-    },
+    togglePanel: () => shell.setActiveTool(null),
   });
 
-  // Register ledger and futures tools after mount
-  if (lf?.ledger?.element) shell.registerTool({ id: 'ledger', label: 'Causal Ledger', iconName: 'ledger', element: lf.ledger.element });
-  if (lf?.futures?.element) shell.registerTool({ id: 'futures', label: 'Parallel Futures', iconName: 'futures', element: lf.futures.element });
+  const causalLedger = new CausalLedgerPanel(lf.ledger.element, timeline.element);
 
-  // Timeline and Ledger go in the bottom drawer
-  shell.appendToDrawer(timeline.element);
-  if (lf?.ledger?.element) shell.appendToDrawer(lf.ledger.element);
-  if (lf?.futures?.element) shell.appendToDrawer(lf.futures.element);
+  shell.registerTool({ id: 'aiWorldStudio', label: 'AI World Studio', iconName: 'spark', element: aiWorldStudio.element });
+  shell.registerTool({ id: 'livingCharacters', label: 'Living Characters', iconName: 'hierarchy', element: livingCharacters.element });
+  shell.registerTool({ id: 'parallelFutures', label: 'Parallel Futures', iconName: 'futures', element: lf.futures.element });
+  shell.registerTool({ id: 'causalLedger', label: 'Causal Ledger', iconName: 'ledger', element: causalLedger.element });
 
   const render = () => {
     const world = store.getState();
     renderer?.sync(world);
     renderer?.setSelection(selection.get());
-    hierarchy.update(world);
-    inspector.update(world);
+    livingCharacters.update(world);
     timeline.update(world, store.getLog());
     shell.setHistory(store.canUndo(), store.canRedo());
   };
 
-  // World Morph transition coordinator (renderer side, Kilo Code).
-  // Wired per docs/world-morph/KILO_HANDOFF.md §2b. Assigned after the
-  // renderer exists so the presenter is wired immediately.
   let transitions: ReturnType<typeof createTransitionCoordinator> | null = null;
 
   try {
@@ -329,10 +338,8 @@ async function boot(
     if (generated.blueprint) {
       const bp = generated.blueprint;
       renderer.setWorldgenEnvironment(buildSceneEnvironment(bp, { yOffset: worldgenYOffset(bp, SEA_LEVEL) }));
-      // Cinematic opening: a wide, high glide into the blueprint's establishing shot.
       renderer.playIntro();
     }
-    // Exposed for browser tests and debugging: which blueprint's terrain and look are on screen.
     shell.viewport.dataset.worldgenLayer = renderer.getWorldgenBlueprintId() ?? 'none';
     shell.viewport.dataset.atmosphere = renderer.getAtmosphereLabel() ?? 'luminous-night';
 
@@ -352,7 +359,7 @@ async function boot(
       if (entry?.kind === 'batch' && entry.ok && entry.meta?.details?.kind === 'morph' && entry.events) {
         void transitions!.play(buildMorphTransition(previous, world, entry.events, pinClosure(previous).pinned));
       } else {
-        transitions!.cancel(); // undo, redo, any edit or rejected entry
+        transitions!.cancel();
       }
       previous = world;
       render();
@@ -376,8 +383,6 @@ async function boot(
           shell.setMode('studio');
         } else if (shell.getActiveTool()) {
           shell.setActiveTool(null);
-        } else if (shell.isDrawerOpen()) {
-          shell.setDrawerOpen(false);
         } else {
           actions.select(null);
         }
@@ -387,11 +392,7 @@ async function boot(
       } else if (!mod && key === 'home') {
         actions.resetCamera();
       } else if (!mod && key === 't') {
-        // Toggle tools visibility
         shell.setToolsVisible(!shell.getToolsVisible());
-      } else if (!mod && key === 'b') {
-        // Toggle bottom drawer
-        shell.setDrawerOpen(!shell.isDrawerOpen());
       }
     };
     window.addEventListener('keydown', onKey);
@@ -414,16 +415,14 @@ async function boot(
       window.clearInterval(statsTimer);
       disposePersistence();
       lf?.dispose();
-      worldgenPanel.dispose();
-      directorPanel.dispose();
+      aiWorldStudio.dispose();
+      livingCharacters.dispose();
+      causalLedger.dispose();
       director.dispose();
       unsubscribeStore();
       unsubscribeSelection();
       const canvas = renderer?.domElement;
       renderer?.dispose();
-      // Restore and Import reboot the session; without this each old context
-      // lingers until garbage collection (WW-033). dispose() has already removed
-      // the renderer's context-loss listeners, so this triggers no UI.
       releaseWebGLContext(canvas);
       host.replaceChildren();
     };
@@ -440,25 +439,23 @@ async function boot(
     }
     shell.setQualityLabel('unavailable');
     console.error(error);
-    // Still render without a renderer so panels work.
     render();
     showNotice();
     return () => {
       disposePersistence();
       lf?.dispose();
-      worldgenPanel.dispose();
-      directorPanel.dispose();
+      aiWorldStudio.dispose();
+      livingCharacters.dispose();
+      causalLedger.dispose();
       director.dispose();
       host.replaceChildren();
     };
   }
 }
 
-/** Frees a disposed renderer's WebGL context now instead of at garbage collection. Best effort. */
 function releaseWebGLContext(canvas: HTMLCanvasElement | undefined): void {
   if (!canvas) return;
   try {
-    // getContext returns the canvas's existing context (null for the other WebGL version).
     const gl = (canvas.getContext('webgl2') ?? canvas.getContext('webgl')) as WebGLRenderingContext | null;
     if (gl && !gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext();
   } catch {
@@ -470,11 +467,6 @@ const appElement = document.getElementById('app');
 if (!appElement) throw new Error('#app element missing');
 const host: HTMLElement = appElement;
 
-/**
- * Restore and Import replace the whole session through `rebooter`
- * (src/persistence/reboot.ts): deferred out of the click handler, falling back
- * to the previous world if the new session fails to start.
- */
 function loadNotice(info: RestoreInfo): string {
   if (info.recoveredFrom) return `The latest local save was damaged (${info.recoveredFrom}). The backup was restored. Undo history, the ledger and futures start fresh.`;
   return `${info.source === 'import' ? 'World imported.' : 'Local save restored.'}${info.blueprint ? ' Terrain, water and paths included.' : ''} Undo history, the ledger and futures start fresh.`;
@@ -494,8 +486,6 @@ const rebooter = createRebooter<SessionStart>({
 });
 
 function requestReboot(world: World, info: RestoreInfo, previous: World): void {
-  // A file or save that carried verified terrain makes the world complete on
-  // this device: keep it for later reloads and hand it to the new session.
   const blueprint = info.blueprint ?? undefined;
   if (blueprint) blueprints.save(blueprint);
   void rebooter.request(
@@ -504,11 +494,6 @@ function requestReboot(world: World, info: RestoreInfo, previous: World): void {
   );
 }
 
-/**
- * Replaces the session with a new world (World Generator build, or back to the
- * Crystal Kingdom). Falls back to the previous world if the new session fails;
- * a generated previous world gets its terrain back from the blueprint store.
- */
 function replaceSession(next: SessionStart, previous: World): void {
   void rebooter.request(next, { world: previous, restored: false, notice: FALLBACK_NOTICE, baselineFingerprint: worldFingerprint(previous) });
 }

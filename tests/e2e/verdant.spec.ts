@@ -27,7 +27,7 @@ function watchErrors(page: Page): string[] {
 }
 
 const viewport = (page: Page) => page.locator('.ww-viewport');
-const entityCount = (page: Page) => page.locator('.ww-hierarchy .ww-panel-head .ww-panel-meta');
+const entityCount = (page: Page) => page.locator('.ww-living-characters .ww-panel-head .ww-panel-meta');
 const gen = (page: Page) => page.locator('.ww-worldgen');
 const row = (page: Page, name: string) => page.locator('.ww-tree-row').filter({ has: page.locator('.ww-tree-name').getByText(name, { exact: true }) });
 
@@ -36,9 +36,21 @@ async function waitForSession(page: Page) {
   await expect(page.locator('.ww-loader')).toHaveCount(0);
 }
 
+const TOOL_ID: Record<string, string> = {
+  'AI World Studio': 'aiWorldStudio',
+  'World Generator': 'aiWorldStudio',
+  'Living Characters': 'livingCharacters',
+  'Scene Hierarchy': 'livingCharacters',
+  'Inspector': 'livingCharacters',
+  'Parallel Futures': 'parallelFutures',
+  'Causal Ledger': 'causalLedger',
+};
+
 async function openTool(page: Page, name: string) {
-  const tab = page.getByRole('tab', { name, exact: true });
-  if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.click();
+  const id = TOOL_ID[name];
+  if (!id) throw new Error(`Unknown tool: ${name}`);
+  const tab = page.locator(`.ww-tool-btn[data-tool="${id}"]`);
+  if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.evaluate((btn: HTMLElement) => btn.click());
   await expect(tab).toHaveAttribute('aria-selected', 'true');
 }
 
@@ -75,7 +87,7 @@ test.describe('Verdant Village showcase', () => {
     await shot(page, '00-crystal-kingdom-before');
 
     await loadVerdant(page);
-    await expect(page.locator('.ww-topbar')).toContainText('Verdant Village');
+    await expect(page.locator('.ww-top-toolbar')).toContainText('Verdant Village');
     // The opening glide lasts 5 s; capture after it lands.
     await shot(page, '10-verdant-establishing', 7000);
 
@@ -110,7 +122,7 @@ test.describe('Verdant Village showcase', () => {
     await shot(page, '11-verdant-orbit', 3000);
 
     // Reset view returns to the establishing shot.
-    await page.locator('.ww-topbar .ww-btn', { hasText: 'Reset view' }).first().click();
+    await page.locator('.ww-top-toolbar .ww-btn', { hasText: 'Reset view' }).first().click();
     await shot(page, '12-verdant-reset-view', 3000);
     expect(errors).toEqual([]);
   });

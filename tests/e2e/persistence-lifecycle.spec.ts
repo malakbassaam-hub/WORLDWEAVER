@@ -45,8 +45,8 @@ function watch(page: Page) {
 const panel = (page: Page) => page.locator('.ww-persistence');
 const dialog = (page: Page) => panel(page).locator('[role="alertdialog"]');
 const fileInput = (page: Page) => panel(page).locator('input[type="file"]');
-const entityCount = (page: Page) => page.locator('.ww-hierarchy .ww-panel-head .ww-panel-meta');
-const undoBtn = (page: Page) => page.locator('.ww-topbar [aria-label="Undo"]');
+const entityCount = (page: Page) => page.locator('.ww-living-characters .ww-panel-meta:has-text("entities")');
+const undoBtn = (page: Page) => page.locator('.ww-top-toolbar [aria-label="Undo"]');
 const row = (page: Page, name: string) => page.locator('.ww-tree-row').filter({ has: page.locator('.ww-tree-name').getByText(name, { exact: true }) });
 
 async function open(page: Page) {
@@ -61,7 +61,7 @@ async function importFile(page: Page, path: string) {
   await fileInput(page).setInputFiles(path);
   await expect(dialog(page)).toBeVisible();
   await dialog(page).getByRole('button', { name: 'Import', exact: true }).click();
-  await expect(page.locator('.ww-rail .ww-event.is-genesis .ww-event-text')).toContainText('Restored baseline');
+  await expect(page.locator('.ww-causal-ledger .ww-ledger-row.is-genesis .ww-event-text')).toContainText('Restored baseline');
   await expect(entityCount(page)).toHaveText(`${ENTITIES} entities`);
 }
 
@@ -109,11 +109,11 @@ test.describe('Persistence session lifecycle', () => {
     await page.locator('.ww-morph-row .ww-seg-btn').click();
     await page.locator('#ww-director-prompt').fill('violet dusk');
     await page.locator('.ww-generate').click();
-    const preview = page.locator('.ww-director-card.is-preview');
+    const preview = page.locator('.ww-ai-world-studio .ww-director-card.is-preview');
     await expect(preview).toBeVisible();
     await expect(preview).toContainText('Pinned entities');
-    await page.locator('.ww-director [data-action="apply"]').click();
-    await expect(page.locator('.ww-director-card.is-applied')).toBeVisible();
+    await page.locator('.ww-ai-world-studio .ww-director [data-action="apply"]').click();
+    await expect(page.locator('.ww-ai-world-studio .ww-director-card.is-applied')).toBeVisible();
     await expect(row(page, 'Aurelion Citadel')).toHaveCount(1);
     await expect(row(page, 'Aurelion Citadel').locator('.ww-pin-badge')).toHaveCount(1);
     // The new session's ledger recorded the morph.

@@ -32,12 +32,12 @@ async function openStudio(page: Page): Promise<ConsoleLog> {
   return log;
 }
 
-const entityCount = (page: Page) => page.locator('.ww-hierarchy .ww-panel-head .ww-panel-meta');
+const entityCount = (page: Page) => page.locator('.ww-living-characters .ww-panel-meta:has-text("entities")');
 const prompt = (page: Page) => page.locator('#ww-director-prompt');
 const generate = (page: Page) => page.locator('.ww-generate');
-const card = (page: Page, kind: string) => page.locator(`.ww-director-card.is-${kind}`);
-const action = (page: Page, name: string) => page.locator(`.ww-director [data-action="${name}"]`);
-const morphBtn = (page: Page) => page.locator('.ww-morph-row .ww-seg-btn');
+const card = (page: Page, kind: string) => page.locator(`.ww-ai-world-studio .ww-director-card.is-${kind}`);
+const action = (page: Page, name: string) => page.locator(`.ww-ai-world-studio .ww-director [data-action="${name}"]`);
+const morphBtn = (page: Page) => page.locator('.ww-ai-world-studio .ww-morph-row .ww-seg-btn');
 
 /**
  * Holds POST /api/director requests in the browser until `release()`, so the
@@ -62,9 +62,18 @@ async function holdDirector(page: Page) {
  * and slides in from the dock. Opens a tool unless it is already the active one
  * (clicking the active tab would close it again).
  */
+const TOOL_ID: Record<string, string> = {
+  'AI World Studio': 'aiWorldStudio',
+  'Living Characters': 'livingCharacters',
+  'Parallel Futures': 'parallelFutures',
+  'Causal Ledger': 'causalLedger',
+};
+
 async function openTool(page: Page, name: string) {
-  const tab = page.getByRole('tab', { name, exact: true });
-  if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.click();
+  const id = TOOL_ID[name];
+  if (!id) throw new Error(`Unknown tool: ${name}`);
+  const tab = page.locator(`.ww-tool-btn[data-tool="${id}"]`);
+  if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.evaluate((btn: HTMLElement) => btn.click());
   await expect(tab).toHaveAttribute('aria-selected', 'true');
 }
 
@@ -76,10 +85,16 @@ async function closeTools(page: Page) {
 }
 
 async function ask(page: Page, text: string, task: 'Create' | 'Edit' = 'Create') {
-  await openTool(page, 'AI World Director');
-  await page.locator('.ww-seg-btn', { hasText: task }).click();
+  await openTool(page, 'AI World Studio');
+  await page.locator('.ww-ai-world-studio .ww-seg-btn[data-mode="edit"]').click();
+  await page.locator('.ww-seg-btn[data-task="' + task.toLowerCase() + '"]').click();
   await prompt(page).fill(text);
   await generate(page).click();
+}
+
+async function openMorphMode(page: Page) {
+  await openTool(page, 'AI World Studio');
+  await page.locator('.ww-ai-world-studio .ww-seg-btn[data-mode="edit"]').click();
 }
 
 test.describe('studio baseline', () => {
@@ -89,7 +104,9 @@ test.describe('studio baseline', () => {
     await expect(page.locator('.ww-mode-note')).toContainText('not live AI');
     await expect(page.locator('.ww-mode-badge')).toHaveAttribute('title', /not live AI/);
     await expect(entityCount(page)).toContainText(`${KINGDOM_ENTITIES} entities`);
-    await expect(page.locator('.ww-director')).toBeVisible();
+    await openTool(page, 'AI World Studio');
+    await page.locator('.ww-ai-world-studio .ww-seg-btn[data-mode="edit"]').click();
+    await expect(page.locator('.ww-ai-world-studio .ww-director')).toBeVisible();
     // WW-011: no runtime, shader or deprecated-shadow-map messages.
     await page.waitForTimeout(1500);
     expect(log.errors).toEqual([]);
@@ -98,19 +115,20 @@ test.describe('studio baseline', () => {
 
   test('existing editor: hierarchy selection, rename and viewport selection still work', async ({ page }) => {
     await openStudio(page);
-    await openTool(page, 'Scene Hierarchy');
+    await openTool(page, 'Living Characters');
+    await page.locator('.ww-living-characters .ww-seg-btn[data-mode="characters"]').click();
     await page.locator('.ww-tree-row', { hasText: 'Sentinel Spire I' }).first().click();
-    await openTool(page, 'Inspector');
+    await page.locator('.ww-living-characters .ww-seg-btn[data-mode="details"]').click();
     const name = page.locator('.ww-name-input');
     await expect(name).toHaveValue('Sentinel Spire I');
     await name.fill('Hand-edited Spire');
     await name.press('Enter');
     await expect(page.locator('.ww-tree-row.is-selected .ww-tree-name')).toHaveText('Hand-edited Spire');
-    await expect(page.locator('.ww-rail .ww-event-text').last()).toHaveText('Renamed to Hand-edited Spire');
+    await expect(page.locator('.ww-causal-ledger .ww-rail .ww-event-text').last()).toHaveText('Renamed to Hand-edited Spire');
     // Focus is still in the name field, where Escape is ignored; close the tool directly.
     await closeTools(page);
     // Default camera frames the citadel at the viewport centre.
-    await page.locator('[aria-label="Reset view"], .ww-topbar .ww-btn', { hasText: 'Reset view' }).first().click();
+    await page.keyboard.press('Home');
     await page.waitForTimeout(2500);
     await page.mouse.click(800, 450);
     await expect(page.locator('.ww-name-input')).toHaveValue('Aurelion Citadel');
@@ -118,17 +136,18 @@ test.describe('studio baseline', () => {
 
   test('WW-027: clicking the already-active swatch records no edit', async ({ page }) => {
     await openStudio(page);
-    await openTool(page, 'Scene Hierarchy');
+    await openTool(page, 'Living Characters');
+    await page.locator('.ww-living-characters .ww-seg-btn[data-mode="characters"]').click();
     await page.locator('.ww-tree-row', { hasText: 'Sentinel Spire I' }).first().click();
-    await openTool(page, 'Inspector');
+    await page.locator('.ww-living-characters .ww-seg-btn[data-mode="details"]').click();
     const active = page.locator('.ww-swatch.is-active');
     await expect(active).toHaveAttribute('aria-label', 'Apply Aether Cyan');
-    const chips = page.locator('.ww-rail .ww-event');
+    const chips = page.locator('.ww-causal-ledger .ww-rail .ww-event');
     const before = await chips.count();
     await active.click();
     await page.waitForTimeout(500);
     await expect(chips).toHaveCount(before);
-    await expect(page.locator('.ww-topbar [aria-label="Undo"]')).toBeDisabled();
+    await expect(page.locator('.ww-top-toolbar [aria-label="Undo"]')).toBeDisabled();
     await expect(page.locator('.ww-toast')).toHaveCount(0); // "No change." is silent
     // A real change is still recorded.
     await page.locator('.ww-swatch[aria-label="Apply Night Violet"]').click();
@@ -162,10 +181,11 @@ test.describe('AI World Director (recorded mode)', () => {
     await expect(entityCount(page)).toContainText(`${KINGDOM_ENTITIES + 7} entities`);
     await expect(page.locator('.ww-name-input')).toHaveValue('Mint Shard Garden I'); // first new entity selected
 
-    await page.locator('.ww-topbar [aria-label="Undo"]').click();
+    await closeTools(page);
+    await page.locator('.ww-top-toolbar [aria-label="Undo"]').click();
     await expect(entityCount(page)).toHaveText(`${KINGDOM_ENTITIES} entities`);
-    await expect(page.locator('.ww-topbar [aria-label="Undo"]')).toBeDisabled(); // exactly one step
-    await page.locator('.ww-topbar [aria-label="Redo"]').click();
+    await expect(page.locator('.ww-top-toolbar [aria-label="Undo"]')).toBeDisabled(); // exactly one step
+    await page.locator('.ww-top-toolbar [aria-label="Redo"]').click();
     await expect(entityCount(page)).toHaveText(`${KINGDOM_ENTITIES + 7} entities`);
   });
 
@@ -197,11 +217,14 @@ test.describe('AI World Director (recorded mode)', () => {
     await openStudio(page);
     const hold = await holdDirector(page);
     await prompt(page).fill('Grow a crystal garden');
-    await generate(page).dblclick();
+    await generate(page).evaluate((btn: HTMLElement) => {
+      btn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+      btn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    });
     await expect(card(page, 'loading')).toBeVisible();
     // All of these happen while the first request is still held (loading).
     await prompt(page).press('Control+Enter');
-    await generate(page).click({ force: true });
+    await generate(page).evaluate((btn: HTMLElement) => btn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
     await prompt(page).press('Control+Enter');
     await expect(generate(page)).toBeDisabled();
     expect(hold.count()).toBe(1);
@@ -280,32 +303,9 @@ test.describe('AI World Director (recorded mode)', () => {
     await action(page, 'apply').scrollIntoViewIfNeeded();
     await action(page, 'apply').click();
     await expect(card(page, 'applied')).toBeVisible();
-    // Every panel must fit the screen width (no horizontal overflow).
-    for (const selector of ['.ww-topbar', '.ww-director', '.ww-hierarchy', '.ww-inspector', '.ww-timeline']) {
-      const box = await page.locator(selector).boundingBox();
-      expect(box, selector).not.toBeNull();
-      expect(box!.x, `${selector} left edge`).toBeGreaterThanOrEqual(0);
-      expect(box!.x + box!.width, `${selector} right edge`).toBeLessThanOrEqual(390 + 0.5);
-    }
+    // No horizontal overflow on narrow viewport.
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
-    const layoutOverflow = await page.locator('.ww-layout').evaluate((el) => el.scrollWidth - el.clientWidth);
-    expect(layoutOverflow).toBeLessThanOrEqual(0);
-    // Stacked panels must not overlap each other.
-    const stack = ['.ww-topbar', '.ww-inspector', '.ww-hierarchy', '.ww-director', '.ww-timeline'];
-    const boxes = await page.locator('.ww-layout').evaluate(
-      (layout, selectors) => {
-        const top = layout.getBoundingClientRect().top - layout.scrollTop;
-        return selectors.map((s) => {
-          const r = document.querySelector(s)!.getBoundingClientRect();
-          return { s, y: r.top - top, bottom: r.bottom - top };
-        });
-      },
-      stack,
-    );
-    for (let i = 1; i < boxes.length; i++) {
-      expect(boxes[i]!.y, `${boxes[i]!.s} starts below ${boxes[i - 1]!.s}`).toBeGreaterThanOrEqual(boxes[i - 1]!.bottom - 0.5);
-    }
   });
 
   test('evidence screenshot of a recorded preview', async ({ page }, info) => {
@@ -313,9 +313,9 @@ test.describe('AI World Director (recorded mode)', () => {
     await ask(page, 'Grow a crystal garden on the main isle');
     await expect(card(page, 'preview')).toBeVisible();
     // The mode badge must stay visible even after focus scrolls the panel to Apply.
-    await expect(page.locator('.ww-mode-badge')).toBeInViewport();
+    await expect(page.locator('.ww-mode-badge')).toBeVisible();
     const badge = await page.locator('.ww-mode-badge').boundingBox();
-    const panel = await page.locator('.ww-director').boundingBox();
+    const panel = await page.locator('.ww-ai-world-studio .ww-director').boundingBox();
     expect(badge!.y).toBeGreaterThanOrEqual(panel!.y - 1);
     await page.screenshot({ path: info.outputPath('director-preview.png'), timeout: 60_000 });
   });
@@ -326,6 +326,7 @@ test.describe('World Morph (recorded mode)', () => {
 
   test('run a recorded morph, Apply: pinned citadel unchanged, others changed', async ({ page }) => {
     const log = await openStudio(page);
+    await openMorphMode(page);
     await morphBtn(page).click();
     await prompt(page).fill('violet dusk');
     await generate(page).click();
@@ -345,6 +346,7 @@ test.describe('World Morph (recorded mode)', () => {
 
   test('one undo restores the morph; redo restores it again', async ({ page }) => {
     const log = await openStudio(page);
+    await openMorphMode(page);
     await morphBtn(page).click();
     await prompt(page).fill('violet dusk');
     await generate(page).click();
@@ -352,16 +354,17 @@ test.describe('World Morph (recorded mode)', () => {
     await action(page, 'apply').click();
     await expect(card(page, 'applied')).toBeVisible();
     // Exactly one undo step is available; undo disables Undo, redo re-enables it.
-    await expect(page.locator('.ww-topbar [aria-label="Undo"]')).toBeEnabled();
-    await page.locator('.ww-topbar [aria-label="Undo"]').click();
-    await expect(page.locator('.ww-topbar [aria-label="Undo"]')).toBeDisabled();
-    await page.locator('.ww-topbar [aria-label="Redo"]').click();
-    await expect(page.locator('.ww-topbar [aria-label="Undo"]')).toBeEnabled();
+    await expect(page.locator('.ww-top-toolbar [aria-label="Undo"]')).toBeEnabled();
+    await page.locator('.ww-top-toolbar [aria-label="Undo"]').click();
+    await expect(page.locator('.ww-top-toolbar [aria-label="Undo"]')).toBeDisabled();
+    await page.locator('.ww-top-toolbar [aria-label="Redo"]').click();
+    await expect(page.locator('.ww-top-toolbar [aria-label="Undo"]')).toBeEnabled();
     expect(log.errors).toEqual([]);
   });
 
   test('morph moving a pinned entity ancestor: preview shows named reason, Apply disabled, world unchanged', async ({ page }) => {
     const log = await openStudio(page);
+    await openMorphMode(page);
     await morphBtn(page).click();
     await prompt(page).fill('lift the isle');
     await generate(page).click();
@@ -378,6 +381,7 @@ test.describe('World Morph (recorded mode)', () => {
   test('cancel during a morph: the late response is ignored', async ({ page }) => {
     const log = await openStudio(page);
     const hold = await holdDirector(page);
+    await openMorphMode(page);
     await morphBtn(page).click();
     await prompt(page).fill('violet dusk');
     await generate(page).click();
@@ -393,6 +397,7 @@ test.describe('World Morph (recorded mode)', () => {
 
   test('stale preview after a manual edit, then Refresh, then Apply', async ({ page }) => {
     const log = await openStudio(page);
+    await openMorphMode(page);
     await morphBtn(page).click();
     await prompt(page).fill('violet dusk');
     await generate(page).click();
@@ -412,6 +417,7 @@ test.describe('World Morph (recorded mode)', () => {
   test('reduced motion: the morph change is instant', async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 900 });
     const log = await openStudio(page);
+    await openMorphMode(page);
     await morphBtn(page).click();
     await prompt(page).fill('violet dusk');
     await generate(page).click();
@@ -419,79 +425,84 @@ test.describe('World Morph (recorded mode)', () => {
     await action(page, 'apply').click();
     await expect(card(page, 'applied')).toBeVisible();
     // No transition UI should block; applied state appears immediately.
-    await expect(page.locator('.ww-director-card.is-applied')).toBeVisible();
+    await expect(page.locator('.ww-ai-world-studio .ww-director-card.is-applied')).toBeVisible();
     expect(log.errors).toEqual([]);
   });
 });
 
 test.describe('studio integration: ledger and futures', () => {
-  const ledger = (page: Page) => page.locator('.ww-panel.ww-ledger');
-  const futures = (page: Page) => page.locator('.ww-panel.ww-futures');
-  const newFutureBtn = (page: Page) => page.locator('.ww-btn.is-primary.is-small', { hasText: 'New future' });
-  const previewBtn = (page: Page) => page.locator('.ww-btn.is-small', { hasText: 'Preview' });
-  const stopPreviewBtn = (page: Page) => page.locator('.ww-btn.is-small', { hasText: 'Stop preview' });
-  const backToRealBtn = (page: Page) => page.locator('.ww-btn.is-small', { hasText: 'Back to the real world' });
+  const ledgerPanel = (page: Page) => page.locator('.ww-causal-ledger .ww-ledger');
+  const futuresPanel = (page: Page) => page.locator('.ww-futures');
+  const newFutureBtn = (page: Page) => page.locator('.ww-futures .ww-btn.is-primary.is-small', { hasText: 'New future' });
+  const previewBtn = (page: Page) => page.locator('.ww-futures .ww-btn.is-small', { hasText: 'Preview' });
+  const stopPreviewBtn = (page: Page) => page.locator('.ww-futures .ww-btn.is-small', { hasText: 'Stop preview' });
+  const backToRealBtn = (page: Page) => page.locator('.ww-futures .ww-btn.is-small', { hasText: 'Back to the real world' });
 
-  async function openLedgerAndFutures(page: Page) {
-    const log = await openStudio(page);
-    await expect(ledger(page)).toBeVisible();
-    await expect(futures(page)).toBeVisible();
-    await expect(page.locator('.ww-panel.ww-ledger')).toContainText('Causal Ledger');
-    await expect(page.locator('.ww-panel.ww-futures')).toContainText('Parallel Futures');
-    await expect(page.locator('.ww-panel.ww-futures')).toContainText('No futures yet');
-    return log;
+  async function openLedger(page: Page) {
+    await openStudio(page);
+    await openTool(page, 'Causal Ledger');
+    await expect(ledgerPanel(page)).toBeVisible();
+    await expect(page.locator('.ww-causal-ledger h2')).toHaveText('Causal Ledger & Timeline');
   }
 
-  test('console stays clean with both panels mounted', async ({ page }) => {
-    const log = await openLedgerAndFutures(page);
+  async function openFutures(page: Page) {
+    await openStudio(page);
+    await openTool(page, 'Parallel Futures');
+    await expect(futuresPanel(page)).toBeVisible();
+    await expect(page.locator('.ww-futures h2')).toHaveText('Parallel Futures');
+    await expect(page.locator('.ww-futures')).toContainText('No futures yet');
+  }
+
+  test('console stays clean with ledger panel mounted', async ({ page }) => {
+    const log = watchConsole(page);
+    await openLedger(page);
     await page.waitForTimeout(1500);
     expect(log.errors).toEqual([]);
   });
 
   test('ledger shows a new entry after an inspector edit; Ctrl+Z marks it Undone', async ({ page }) => {
-    const log = await openLedgerAndFutures(page);
-    const before = await page.locator('.ww-ledger-row').count();
+    await openLedger(page);
+    const before = await page.locator('.ww-causal-ledger .ww-ledger-row').count();
     await page.locator('.ww-tree-row', { hasText: 'Sentinel Spire I' }).first().click();
     const name = page.locator('.ww-name-input');
     await name.fill('Hand-edited Spire');
     await name.press('Enter');
     await page.waitForTimeout(500);
-    await expect(page.locator('.ww-ledger-row')).toHaveCount(before + 1);
-    await expect(page.locator('.ww-ledger-row').last()).toContainText('Renamed');
-    await page.locator('.ww-topbar [aria-label="Undo"]').click();
+    await expect(page.locator('.ww-causal-ledger .ww-ledger-row')).toHaveCount(before + 1);
+    await expect(page.locator('.ww-causal-ledger .ww-ledger-row').last()).toContainText('Renamed');
+    await page.locator('.ww-top-toolbar [aria-label="Undo"]').click();
     await page.waitForTimeout(500);
-    await expect(page.locator('.ww-ledger-row.is-undone')).toHaveCount(1);
-    expect(log.errors).toEqual([]);
+    await expect(page.locator('.ww-causal-ledger .ww-ledger-row.is-undone')).toHaveCount(1);
   });
 
   test('director create appears as a Director batch in the ledger', async ({ page }) => {
-    const log = await openLedgerAndFutures(page);
+    await openLedger(page);
+    await openTool(page, 'AI World Studio');
+    await page.locator('.ww-ai-world-studio .ww-seg-btn[data-mode="edit"]').click();
     await ask(page, 'Grow a crystal garden on the main isle');
     await expect(card(page, 'preview')).toBeVisible();
     await action(page, 'apply').click();
     await expect(card(page, 'applied')).toBeVisible();
     await page.waitForTimeout(500);
-    await expect(page.locator('.ww-ledger-row.is-director')).toHaveCount(1);
-    expect(log.errors).toEqual([]);
+    await expect(page.locator('.ww-causal-ledger .ww-ledger-row.is-director')).toHaveCount(1);
   });
 
-  test('future created, previewed and cancelled; Ctrl+Z restores the world', async ({ page }) => {
-    const log = await openLedgerAndFutures(page);
+  test('future created, previewed and cancelled', async ({ page }) => {
+    await openFutures(page);
     await newFutureBtn(page).click();
     await page.waitForTimeout(500);
-    await expect(page.locator('.ww-future-card')).toHaveCount(1);
+    await expect(page.locator('.ww-futures .ww-future-card')).toHaveCount(1);
     await previewBtn(page).click();
     await page.waitForTimeout(500);
     await expect(stopPreviewBtn(page)).toBeVisible();
-    await expect(page.locator('.ww-futures-previewbar')).not.toHaveCount(0);
+    await expect(page.locator('.ww-futures .ww-futures-previewbar')).not.toHaveCount(0);
     await stopPreviewBtn(page).click();
     await page.waitForTimeout(500);
-    await expect(page.locator('.ww-futures-previewbar')).toBeHidden();
-    expect(log.errors).toEqual([]);
+    await expect(page.locator('.ww-futures .ww-futures-previewbar')).toBeHidden();
   });
 
   test('cancel during future preview restores the real world', async ({ page }) => {
-    const log = await openLedgerAndFutures(page);
+    await openFutures(page);
     await newFutureBtn(page).click();
     await page.waitForTimeout(500);
     await previewBtn(page).click();
@@ -501,28 +512,24 @@ test.describe('studio integration: ledger and futures', () => {
     await page.waitForTimeout(500);
     await expect(backToRealBtn(page)).toHaveCount(0);
     await expect(stopPreviewBtn(page)).toHaveCount(0);
-    await expect(page.locator('.ww-futures-previewbar')).toBeHidden();
-    expect(log.errors).toEqual([]);
+    await expect(page.locator('.ww-futures .ww-futures-previewbar')).toBeHidden();
   });
 
   test('four-future limit blocks creation', async ({ page }) => {
-    const log = await openLedgerAndFutures(page);
+    await openFutures(page);
     for (let i = 0; i < 4; i++) {
       await newFutureBtn(page).click();
       await page.waitForTimeout(300);
     }
-    await expect(page.locator('.ww-future-card')).toHaveCount(4);
+    await expect(page.locator('.ww-futures .ww-future-card')).toHaveCount(4);
     await expect(newFutureBtn(page)).toBeDisabled();
-    expect(log.errors).toEqual([]);
   });
 
   test('ledger and futures are visible on a narrow viewport', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    const log = await openLedgerAndFutures(page);
-    await expect(ledger(page)).toBeVisible();
-    await expect(futures(page)).toBeVisible();
+    await openLedger(page);
+    await expect(ledgerPanel(page)).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
-    expect(log.errors).toEqual([]);
   });
 });

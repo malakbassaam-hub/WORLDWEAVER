@@ -1,8 +1,7 @@
-import { h, icon } from './dom';
+import { h, icon, type ICONS } from './dom';
 
 export type ViewMode = 'studio' | 'immersive';
-export type ToolId = 'hierarchy' | 'director' | 'worldgen' | 'inspector' | 'futures' | 'timeline' | 'ledger' | 'persistence' | null;
-export type ToolPanelId = 'hierarchy' | 'director' | 'worldgen' | 'inspector' | 'futures' | 'timeline' | 'ledger' | 'persistence';
+export type ToolId = 'aiWorldStudio' | 'livingCharacters' | 'parallelFutures' | 'causalLedger' | 'explore' | null;
 
 export interface TopbarHandlers {
   undo(): void;
@@ -12,24 +11,19 @@ export interface TopbarHandlers {
   toggleMode(): void;
   showHelp(): void;
   toggleTools(): void;
+  saveWorld(): void;
+  restoreWorld(): void;
+  exportWorld(): void;
+  importWorld(): void;
 }
 
-export interface ToolPanel {
-  id: ToolPanelId;
-  label: string;
-  iconName: keyof typeof import('./dom').ICONS;
-  element: HTMLElement;
-}
-
-/** Studio frame: viewport-first with vertical tool dock and slide-out panel area. */
+/** Studio frame: viewport-first with a single primary tool panel at a time. */
 export class StudioShell {
   readonly root: HTMLElement;
   readonly viewport: HTMLElement;
-  readonly toolDock: HTMLElement;
+  readonly topToolbar: HTMLElement;
   readonly panelArea: HTMLElement;
   readonly panelContent: HTMLElement;
-  readonly bottomDrawer: HTMLElement;
-  readonly bottomDrawerContent: HTMLElement;
   readonly topbar: HTMLElement;
   private readonly stats: HTMLElement;
   private readonly tooltip: HTMLElement;
@@ -39,8 +33,11 @@ export class StudioShell {
   private readonly redoBtn: HTMLButtonElement;
   private readonly qualityBtn: HTMLButtonElement;
   private readonly modeBtn: HTMLButtonElement;
-  private readonly helpBtn: HTMLButtonElement;
   private readonly toolsToggleBtn: HTMLButtonElement;
+  private readonly saveBtn: HTMLButtonElement;
+  private readonly restoreBtn: HTMLButtonElement;
+  private readonly exportBtn: HTMLButtonElement;
+  private readonly importBtn: HTMLButtonElement;
   private readonly immersiveExitBtn: HTMLButtonElement;
   private readonly immersiveResetBtn: HTMLButtonElement;
   private readonly immersiveHelpBtn: HTMLButtonElement;
@@ -50,7 +47,6 @@ export class StudioShell {
   private mode: ViewMode = 'studio';
   private activeTool: ToolId = null;
   private toolsVisible = true;
-  private drawerOpen = false;
 
   constructor(host: HTMLElement, world: { name: string; seed: number }, handlers: TopbarHandlers) {
     this.viewport = h('div', { class: 'ww-viewport' });
@@ -62,13 +58,19 @@ export class StudioShell {
       h('p', { text: 'Weaving world…' }),
     ]);
 
-    this.undoBtn = h('button', { class: 'ww-icon-btn', title: 'Undo (Ctrl+Z)', attrs: { type: 'button', 'aria-label': 'Undo' }, on: { click: handlers.undo } }, [icon('undo')]);
-    this.redoBtn = h('button', { class: 'ww-icon-btn', title: 'Redo (Ctrl+Shift+Z)', attrs: { type: 'button', 'aria-label': 'Redo' }, on: { click: handlers.redo } }, [icon('redo')]);
-    this.qualityBtn = h('button', { class: 'ww-btn is-ghost', attrs: { type: 'button' }, on: { click: handlers.toggleQuality } });
+    // ---- Compact top toolbar: Save, Restore, Export, Import, Undo, Redo ----
+    this.saveBtn = h('button', { class: 'ww-toolbar-btn', title: 'Save world (Ctrl+S)', attrs: { type: 'button', 'aria-label': 'Save world' }, on: { click: handlers.saveWorld } }, [icon('ledger'), h('span', { text: 'Save' })]);
+    this.restoreBtn = h('button', { class: 'ww-toolbar-btn', title: 'Restore local save', attrs: { type: 'button', 'aria-label': 'Restore world' }, on: { click: handlers.restoreWorld } }, [icon('camera'), h('span', { text: 'Restore' })]);
+    this.exportBtn = h('button', { class: 'ww-toolbar-btn', title: 'Export world file', attrs: { type: 'button', 'aria-label': 'Export world' }, on: { click: handlers.exportWorld } }, [icon('expand'), h('span', { text: 'Export' })]);
+    this.importBtn = h('button', { class: 'ww-toolbar-btn', title: 'Import world file', attrs: { type: 'button', 'aria-label': 'Import world' }, on: { click: handlers.importWorld } }, [icon('compress'), h('span', { text: 'Import' })]);
+    this.undoBtn = h('button', { class: 'ww-toolbar-btn', title: 'Undo (Ctrl+Z)', attrs: { type: 'button', 'aria-label': 'Undo' }, on: { click: handlers.undo } }, [icon('undo'), h('span', { text: 'Undo' })]);
+    this.redoBtn = h('button', { class: 'ww-toolbar-btn', title: 'Redo (Ctrl+Shift+Z)', attrs: { type: 'button', 'aria-label': 'Redo' }, on: { click: handlers.redo } }, [icon('redo'), h('span', { text: 'Redo' })]);
 
-    this.modeBtn = h('button', { class: 'ww-btn is-ghost', title: 'Explore World', attrs: { type: 'button', 'aria-label': 'Enter immersive explore mode' }, on: { click: handlers.toggleMode } }, [icon('expand'), h('span', { text: 'Explore World' })]);
-    this.helpBtn = h('button', { class: 'ww-icon-btn', title: 'Camera Controls (?)', attrs: { type: 'button', 'aria-label': 'Show camera controls help' }, on: { click: handlers.showHelp } }, [icon('help')]);
-    this.toolsToggleBtn = h('button', { class: 'ww-icon-btn', title: 'Hide Tools (T)', attrs: { type: 'button', 'aria-label': 'Toggle tool dock visibility', 'aria-pressed': 'false' }, on: { click: handlers.toggleTools } }, [icon('panelLeft')]);
+    this.topToolbar = h('div', { class: 'ww-top-toolbar' }, [
+      h('div', { class: 'ww-toolbar-group' }, [this.saveBtn, this.restoreBtn, this.exportBtn, this.importBtn]),
+      h('div', { class: 'ww-toolbar-divider' }),
+      h('div', { class: 'ww-toolbar-group' }, [this.undoBtn, this.redoBtn]),
+    ]);
 
     this.topbar = h('header', { class: 'ww-topbar ww-glass' }, [
       h('div', { class: 'ww-brand' }, [
@@ -82,34 +84,18 @@ export class StudioShell {
         h('span', { class: 'ww-chip is-phase', text: 'Phase 2 · AI World Director' }),
       ]),
       h('div', { class: 'ww-topbar-actions' }, [
-        this.undoBtn,
-        this.redoBtn,
+        this.qualityBtn = h('button', { class: 'ww-btn is-ghost', attrs: { type: 'button' }, on: { click: handlers.toggleQuality } }),
         h('span', { class: 'ww-divider' }),
-        h('button', { class: 'ww-btn is-ghost', title: 'Reset camera (Home)', attrs: { type: 'button' }, on: { click: handlers.resetCamera } }, [icon('camera'), h('span', { text: 'Reset view' })]),
-        this.qualityBtn,
-        h('span', { class: 'ww-divider' }),
-        this.toolsToggleBtn,
-        this.modeBtn,
-        this.helpBtn,
+        this.toolsToggleBtn = h('button', { class: 'ww-icon-btn', title: 'Hide Tools (T)', attrs: { type: 'button', 'aria-label': 'Toggle tool dock visibility', 'aria-pressed': 'false' }, on: { click: handlers.toggleTools } }, [icon('panelLeft')]),
+        this.modeBtn = h('button', { class: 'ww-btn is-ghost', title: 'Explore World', attrs: { type: 'button', 'aria-label': 'Enter immersive explore mode' }, on: { click: handlers.toggleMode } }, [icon('expand'), h('span', { text: 'Explore World' })]),
+        h('button', { class: 'ww-icon-btn', title: 'Camera Controls (?)', attrs: { type: 'button', 'aria-label': 'Show camera controls help' }, on: { click: handlers.showHelp } }, [icon('help')]),
       ]),
     ]);
 
-    // Tool Dock - vertical strip with icon buttons
-    this.toolDock = h('nav', { class: 'ww-tool-dock', attrs: { role: 'navigation', 'aria-label': 'Tool palette' } });
-
-    // Panel Area - slides out from dock
+    // ---- Primary navigation: exactly 5 tools ----
     this.panelContent = h('div', { class: 'ww-panel-content' });
     this.panelArea = h('aside', { class: 'ww-panel-area', attrs: { 'aria-hidden': 'true' } }, [
       this.panelContent,
-    ]);
-
-    // Bottom Drawer - for timeline and ledger
-    this.bottomDrawerContent = h('div', { class: 'ww-drawer-content' });
-    this.bottomDrawer = h('footer', { class: 'ww-bottom-drawer', attrs: { 'aria-hidden': 'true' } }, [
-      h('button', { class: 'ww-drawer-handle', attrs: { type: 'button', 'aria-label': 'Toggle bottom drawer', title: 'Timeline & Ledger (B)' }, on: { click: () => this.toggleDrawer() } }, [
-        icon('chevronUp', 'ww-drawer-icon'),
-      ]),
-      this.bottomDrawerContent,
     ]);
 
     // Immersive controls
@@ -143,12 +129,11 @@ export class StudioShell {
     ]);
 
     this.root = h('div', { class: 'ww-studio' }, [
+      this.topToolbar,
       this.viewport,
       h('div', { class: 'ww-vignette', attrs: { 'aria-hidden': 'true' } }),
       this.topbar,
-      this.toolDock,
       this.panelArea,
-      this.bottomDrawer,
       this.immersiveControls,
       this.helpPopover,
       this.tooltip,
@@ -158,8 +143,8 @@ export class StudioShell {
     host.replaceChildren(this.root);
   }
 
-  /** Register a tool panel with the dock. */
-  registerTool(tool: ToolPanel): void {
+  /** Register a primary tool panel. Only one may be active at a time. */
+  registerTool(tool: { id: Extract<ToolId, string>; label: string; iconName: keyof typeof ICONS; element: HTMLElement }): void {
     const btn = h('button', {
       class: 'ww-tool-btn',
       title: tool.label,
@@ -171,33 +156,32 @@ export class StudioShell {
         'data-tool': tool.id,
       },
       on: {
-        click: () => this.setActiveTool(tool.id),
+        click: () => this.setActiveTool(tool.id as ToolId),
       },
     }, [
       icon(tool.iconName),
-      h('span', { class: 'ww-tool-tooltip', text: tool.label }),
+      h('span', { class: 'ww-tool-label', text: tool.label }),
     ]);
-    this.toolDock.append(btn);
-    this.panelContent.append(tool.element);
+    this.panelContent.append(btn);
     tool.element.setAttribute('role', 'tabpanel');
     tool.element.setAttribute('id', `panel-${tool.id}`);
     tool.element.setAttribute('aria-hidden', 'true');
     tool.element.hidden = true;
+    this.panelContent.append(tool.element);
   }
 
-  /** Set the active tool (opens panel area). */
+  /** Set the active tool (opens its panel). Only one panel open at a time. */
   setActiveTool(toolId: ToolId): void {
     if (this.activeTool === toolId) {
       this.setActiveTool(null);
       return;
     }
     this.activeTool = toolId;
-    this.updateToolDock();
+    this.updateToolNav();
     this.updatePanelArea();
     this.updateAria();
   }
 
-  /** Get the currently active tool. */
   getActiveTool(): ToolId {
     return this.activeTool;
   }
@@ -211,47 +195,17 @@ export class StudioShell {
     this.toolsToggleBtn.replaceChildren(icon(visible ? 'panelLeft' : 'panelRight'));
   }
 
-  /** Toggle bottom drawer. */
-  toggleDrawer(): void {
-    this.drawerOpen = !this.drawerOpen;
-    this.bottomDrawer.classList.toggle('is-open', this.drawerOpen);
-    const handleIcon = this.bottomDrawer.querySelector('.ww-drawer-icon');
-    if (handleIcon) {
-      handleIcon.outerHTML = icon(this.drawerOpen ? 'chevronDown' : 'chevronUp', 'ww-drawer-icon').outerHTML;
-    }
-  }
-
-  /** Set bottom drawer open state. */
-  setDrawerOpen(open: boolean): void {
-    if (this.drawerOpen !== open) this.toggleDrawer();
-  }
-
-  /** Get bottom drawer open state. */
-  isDrawerOpen(): boolean {
-    return this.drawerOpen;
-  }
-
-  /** Append content to bottom drawer. */
-  appendToDrawer(element: HTMLElement): void {
-    // Set role and id for tabpanel if not already set (ledger, futures, timeline)
-    if (!element.hasAttribute('role')) element.setAttribute('role', 'tabpanel');
-    if (!element.hasAttribute('id')) {
-      const toolId = element.classList.contains('ww-ledger') ? 'ledger' : 
-                     element.classList.contains('ww-futures') ? 'futures' : 
-                     element.classList.contains('ww-timeline') ? 'timeline' : '';
-      if (toolId) element.setAttribute('id', `panel-${toolId}`);
-    }
-    element.setAttribute('aria-hidden', 'true');
-    element.hidden = true;
-    this.bottomDrawerContent.append(element);
-  }
-
-  private updateToolDock(): void {
-    for (const btn of this.toolDock.querySelectorAll<HTMLButtonElement>('.ww-tool-btn')) {
+  private updateToolNav(): void {
+    for (const btn of this.panelContent.querySelectorAll<HTMLButtonElement>('.ww-tool-btn')) {
       const toolId = btn.dataset.tool as ToolId;
       const isActive = toolId === this.activeTool;
       btn.setAttribute('aria-selected', String(isActive));
       btn.classList.toggle('is-active', isActive);
+    }
+    for (const panel of this.panelContent.querySelectorAll<HTMLElement>('[role="tabpanel"]')) {
+      const isActive = panel.id === `panel-${this.activeTool}`;
+      panel.hidden = !isActive;
+      panel.setAttribute('aria-hidden', String(!isActive));
     }
   }
 
@@ -259,17 +213,7 @@ export class StudioShell {
     const hasActiveTool = this.activeTool !== null;
     this.panelArea.classList.toggle('is-open', hasActiveTool);
     this.panelArea.setAttribute('aria-hidden', String(!hasActiveTool));
-    for (const panel of this.panelContent.querySelectorAll<HTMLElement>('[role="tabpanel"]')) {
-      const isActive = panel.id === `panel-${this.activeTool}`;
-      panel.hidden = !isActive;
-      panel.setAttribute('aria-hidden', String(!isActive));
-    }
-    // Also update drawer content for timeline/ledger/futures tabs
-    for (const panel of this.bottomDrawerContent.querySelectorAll<HTMLElement>('[role="tabpanel"]')) {
-      const isActive = panel.id === `panel-${this.activeTool}`;
-      panel.hidden = !isActive;
-      panel.setAttribute('aria-hidden', String(!isActive));
-    }
+    this.root.classList.toggle('has-active-tool', hasActiveTool);
   }
 
   private updateAria(): void {
@@ -303,15 +247,13 @@ export class StudioShell {
     this.modeBtn.setAttribute('aria-label', isImmersive ? 'Exit immersive explore mode' : 'Enter immersive explore mode');
 
     this.topbar.style.display = isImmersive ? 'none' : '';
-    this.toolDock.style.display = isImmersive ? 'none' : '';
     this.panelArea.style.display = isImmersive ? 'none' : '';
-    this.bottomDrawer.style.display = isImmersive ? 'none' : '';
     this.immersiveControls.style.display = isImmersive ? 'flex' : 'none';
     this.helpPopover.classList.remove('is-visible');
 
     if (isImmersive) {
       this.activeTool = null;
-      this.updateToolDock();
+      this.updateToolNav();
       this.updatePanelArea();
       this.updateAria();
     }
@@ -361,7 +303,7 @@ export class StudioShell {
       h('div', { class: 'ww-fallback ww-glass', attrs: { role: 'alert' } }, [
         h('h2', { text: title }),
         h('p', { text: message }),
-        h('p', { class: 'ww-note', text: 'Enable hardware acceleration in your browser settings, update graphics drivers, or try a recent Chrome, Edge or Firefox. The scene list and inspector still work.' }),
+        h('p', { class: 'ww-note', text: 'Enable hardware acceleration in your browser settings, update graphics drivers, or try a recent Chrome, Edge or Firefox. Panels still work.' }),
       ]),
     );
     this.ready();

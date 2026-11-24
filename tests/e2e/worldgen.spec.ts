@@ -22,7 +22,7 @@ function watchErrors(page: Page): string[] {
   return errors;
 }
 
-const entityCount = (page: Page) => page.locator('.ww-hierarchy .ww-panel-head .ww-panel-meta');
+const entityCount = (page: Page) => page.locator('.ww-living-characters .ww-panel-head .ww-panel-meta');
 const layer = (page: Page) => page.locator('.ww-viewport');
 const gen = (page: Page) => page.locator('.ww-worldgen');
 const row = (page: Page, name: string) => page.locator('.ww-tree-row').filter({ has: page.locator('.ww-tree-name').getByText(name, { exact: true }) });
@@ -39,9 +39,21 @@ async function waitForSession(page: Page) {
   await expect(page.locator('.ww-loader')).toHaveCount(0);
 }
 
+const TOOL_ID: Record<string, string> = {
+  'AI World Studio': 'aiWorldStudio',
+  'World Generator': 'aiWorldStudio',
+  'Living Characters': 'livingCharacters',
+  'Scene Hierarchy': 'livingCharacters',
+  'Parallel Futures': 'parallelFutures',
+  'Causal Ledger': 'causalLedger',
+};
+
 async function openTool(page: Page, name: string, panel: string) {
-  const tab = page.getByRole('tab', { name, exact: true });
-  if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.click();
+  const id = TOOL_ID[name];
+  if (!id) throw new Error(`Unknown tool: ${name}`);
+  const tab = page.locator(`.ww-tool-btn[data-tool="${id}"]`);
+  if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.evaluate((btn: HTMLElement) => btn.click());
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator(panel)).toBeVisible();
 }
 
@@ -90,7 +102,7 @@ test.describe('World Generator integration', () => {
     await shot(page, '02-generated-en');
 
     // The generated objects are ordinary editable entities.
-    await openTool(page, 'Scene Hierarchy', '.ww-hierarchy');
+    await openTool(page, 'Scene Hierarchy', '.ww-living-characters');
     await expect(row(page, 'Lighthouse')).toHaveCount(1);
     await row(page, 'Lighthouse').click();
     const name = page.locator('.ww-name-input');
@@ -98,7 +110,7 @@ test.describe('World Generator integration', () => {
     await name.fill('Harbour Light');
     await name.press('Enter');
     await expect(row(page, 'Harbour Light')).toHaveCount(1);
-    const undo = page.locator('.ww-topbar [aria-label="Undo"]');
+    const undo = page.locator('.ww-top-toolbar [aria-label="Undo"]');
     await expect(undo).toBeEnabled();
     await page.keyboard.press('Escape');
     await page.keyboard.press('Control+z');
@@ -108,7 +120,7 @@ test.describe('World Generator integration', () => {
     await expect(row(page, 'Harbour Light')).toHaveCount(1);
 
     // Camera controls still work on the generated world.
-    await page.locator('.ww-topbar .ww-btn', { hasText: 'Reset view' }).first().click();
+    await page.locator('.ww-top-toolbar .ww-btn', { hasText: 'Reset view' }).first().click();
     const canvas = page.locator('canvas.ww-canvas');
     const box = (await canvas.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -124,7 +136,7 @@ test.describe('World Generator integration', () => {
     const errors = await openStudio(page);
     const objects = await planAndBuild(page, AR_PROMPT, '3');
     const id = await layer(page).getAttribute('data-worldgen-layer');
-    await openTool(page, 'Scene Hierarchy', '.ww-hierarchy');
+    await openTool(page, 'Scene Hierarchy', '.ww-living-characters');
     await expect(entityCount(page)).toHaveText(`${objects} entities`);
     // Names follow the prompt language.
     await expect(row(page, 'منارة')).toHaveCount(1);

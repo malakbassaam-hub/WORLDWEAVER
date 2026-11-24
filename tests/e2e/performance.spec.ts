@@ -37,7 +37,7 @@ async function openStudio(page: Page) {
  * entity count, and canvas pixels for proof that frames are being produced.
  * Draw-call and triangle counts are not shown anywhere in the UI any more.
  */
-const entityCount = (page: Page) => page.locator('.ww-hierarchy .ww-panel-head .ww-panel-meta');
+const entityCount = (page: Page) => page.locator('.ww-living-characters .ww-panel-head .ww-panel-meta');
 
 test.describe('Performance baseline (SwiftShader - software WebGL)', () => {
 

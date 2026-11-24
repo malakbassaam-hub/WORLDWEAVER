@@ -153,7 +153,7 @@ test.describe('WebGL context-loss recovery', () => {
     await nameInput.press('Tab');
     await page.waitForTimeout(300);
 
-    await expect(page.locator('.ww-topbar [aria-label="Undo"]')).not.toBeDisabled();
+    await expect(page.locator('.ww-top-toolbar [aria-label="Undo"]')).not.toBeDisabled();
 
     await loseContext(page);
     await page.waitForFunction(() => !!document.querySelector('.ww-fallback'), { timeout: 10_000 });
@@ -161,10 +161,10 @@ test.describe('WebGL context-loss recovery', () => {
     await expectViewportRecovered(page);
 
     // Undo/redo should still work after recovery.
-    await expect(page.locator('.ww-topbar [aria-label="Undo"]')).not.toBeDisabled();
+    await expect(page.locator('.ww-top-toolbar [aria-label="Undo"]')).not.toBeDisabled();
 
     // Perform an undo and verify it takes effect.
-    await page.locator('.ww-topbar [aria-label="Undo"]').click();
+    await page.locator('.ww-top-toolbar [aria-label="Undo"]').click();
     await page.waitForTimeout(300);
   });
 

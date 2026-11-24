@@ -109,10 +109,25 @@ const dialog = (page: Page) => panel(page).locator('[role="alertdialog"]');
 const button = (page: Page, name: string) => panel(page).getByRole('button', { name, exact: true });
 const indicator = (page: Page) => panel(page).locator('[role="status"]');
 const fileInput = (page: Page) => panel(page).locator('input[type="file"]');
-const entityCount = (page: Page) => page.locator('.ww-hierarchy .ww-panel-head .ww-panel-meta');
-const undoBtn = (page: Page) => page.locator('.ww-topbar [aria-label="Undo"]');
-const baselineRow = (page: Page) => page.locator('.ww-rail .ww-event.is-genesis .ww-event-text');
+const entityCount = (page: Page) => page.locator('.ww-living-characters .ww-panel-meta:has-text("entities")');
+const undoBtn = (page: Page) => page.locator('.ww-top-toolbar [aria-label="Undo"]');
+const baselineRow = (page: Page) => page.locator('.ww-causal-ledger .ww-ledger-row.is-genesis .ww-event-text');
 const row = (page: Page, name: string) => page.locator('.ww-tree-row').filter({ has: page.locator('.ww-tree-name').getByText(name, { exact: true }) });
+
+const TOOL_ID: Record<string, string> = {
+  'AI World Studio': 'aiWorldStudio',
+  'Living Characters': 'livingCharacters',
+  'Parallel Futures': 'parallelFutures',
+  'Causal Ledger': 'causalLedger',
+};
+
+async function openTool(page: Page, name: string) {
+  const id = TOOL_ID[name];
+  if (!id) throw new Error(`Unknown tool: ${name}`);
+  const tab = page.locator(`.ww-tool-btn[data-tool="${id}"]`);
+  if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.evaluate((btn: HTMLElement) => btn.click());
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+}
 
 async function open(page: Page) {
   await page.goto('/');
@@ -251,12 +266,13 @@ test.describe('Persistence risk closure', () => {
     const log = watch(page);
     await open(page);
     await button(page, 'Save').click();
-    const futures = page.locator('.ww-panel.ww-futures');
+    await openTool(page, 'Parallel Futures');
+    const futures = page.locator('.ww-futures');
     const newFuture = futures.locator('.ww-btn.is-primary.is-small', { hasText: 'New future' });
     await newFuture.click();
-    await expect(page.locator('.ww-future-card')).toHaveCount(1);
+    await expect(page.locator('.ww-futures .ww-future-card')).toHaveCount(1);
     await newFuture.click();
-    await expect(page.locator('.ww-future-card')).toHaveCount(2);
+    await expect(page.locator('.ww-futures .ww-future-card')).toHaveCount(2);
     await futures.locator('.ww-btn.is-small', { hasText: 'Preview' }).first().click();
     await expect(futures.locator('.ww-btn.is-small', { hasText: 'Stop preview' })).toBeVisible();
     await expect(undoBtn(page)).toBeDisabled(); // futures never touch the store
@@ -267,23 +283,23 @@ test.describe('Persistence risk closure', () => {
     await expect(dialog(page)).toBeVisible();
     await expect(dialog(page)).toContainText('2 open futures');
     await dialog(page).getByRole('button', { name: 'Cancel' }).click();
-    await expect(page.locator('.ww-future-card')).toHaveCount(2); // Cancel kept them
+    await expect(page.locator('.ww-futures .ww-future-card')).toHaveCount(2); // Cancel kept them
 
     await button(page, 'Restore').click();
     await confirm(page, 'Restore');
     await expect(baselineRow(page)).toContainText('Restored baseline');
     await expect(futures).toContainText('No futures yet');
-    await expect(page.locator('.ww-future-card')).toHaveCount(0);
-    await expect(page.locator('.ww-futures-previewbar')).toBeHidden();
+    await expect(page.locator('.ww-futures .ww-future-card')).toHaveCount(0);
+    await expect(page.locator('.ww-futures .ww-futures-previewbar')).toBeHidden();
     await expect(page.locator('canvas')).toHaveCount(1);
 
     // Futures work in the restored session.
     await futures.locator('.ww-btn.is-primary.is-small', { hasText: 'New future' }).click();
-    await expect(page.locator('.ww-future-card')).toHaveCount(1);
+    await expect(page.locator('.ww-futures .ww-future-card')).toHaveCount(1);
     await futures.locator('.ww-btn.is-small', { hasText: 'Preview' }).first().click();
     await expect(futures.locator('.ww-btn.is-small', { hasText: 'Stop preview' })).toBeVisible();
     await futures.locator('.ww-btn.is-small', { hasText: 'Stop preview' }).click();
-    await expect(page.locator('.ww-futures-previewbar')).toBeHidden();
+    await expect(page.locator('.ww-futures .ww-futures-previewbar')).toBeHidden();
     expect(log.errors).toEqual([]);
   });
 
