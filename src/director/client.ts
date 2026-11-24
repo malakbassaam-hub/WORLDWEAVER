@@ -9,6 +9,7 @@ import type { ValidationIssue } from './validate';
 
 export const DIRECTOR_ENDPOINT = '/api/director';
 export const HEALTH_ENDPOINT = '/api/director/health';
+export const CHARACTER_ENDPOINT = '/api/director/character';
 const MAX_RESPONSE_CHARS = 256 * 1024;
 
 export type ProxyMode = 'live' | 'recorded';
@@ -58,11 +59,29 @@ export interface HealthInfo {
 type FetchFn = (input: string, init?: RequestInit) => Promise<Response>;
 const defaultFetch: FetchFn = (input, init) => globalThis.fetch(input, init);
 
-export async function requestProposal(body: DirectorRequestBody, options: { signal?: AbortSignal; fetchImpl?: FetchFn } = {}): Promise<ClientResult> {
+export function requestProposal(body: DirectorRequestBody, options: { signal?: AbortSignal; fetchImpl?: FetchFn } = {}): Promise<ClientResult> {
+  return post(DIRECTOR_ENDPOINT, body, options);
+}
+
+/** Body of a Living Character turn (`/api/director/character`, live mode only). */
+export interface CharacterRequestBody {
+  readonly character: { readonly ref: string; readonly name: string; readonly role: string; readonly traits: readonly string[] };
+  readonly message: string;
+  /** Plain-text memories taken from the Causal Ledger (changes still in effect). */
+  readonly memories: readonly string[];
+  readonly world: DirectorRequestBody['world'];
+}
+
+/** One character turn. On success `text` is the model's JSON turn; validate it with `admitCharacterTurn`. */
+export function requestCharacterTurn(body: CharacterRequestBody, options: { signal?: AbortSignal; fetchImpl?: FetchFn } = {}): Promise<ClientResult> {
+  return post(CHARACTER_ENDPOINT, body, options);
+}
+
+async function post(endpoint: typeof DIRECTOR_ENDPOINT | typeof CHARACTER_ENDPOINT, body: unknown, options: { signal?: AbortSignal; fetchImpl?: FetchFn }): Promise<ClientResult> {
   const fetchImpl = options.fetchImpl ?? defaultFetch;
   let response: Response;
   try {
-    response = await fetchImpl(DIRECTOR_ENDPOINT, {
+    response = await fetchImpl(endpoint, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),

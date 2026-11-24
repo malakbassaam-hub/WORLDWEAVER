@@ -12,8 +12,10 @@ sees or stores the key.
   **8** (hard cap 9, at least 5.3 s apart, retry disabled). The World
   Generator test (`tests/live/worldgen.live.test.ts`) sends **3** prompts
   with the app's normal retry for temporary 5xx errors, hard-capped at **6**
-  upstream attempts. The smoke test sends **2**. Total: **13** requests,
-  at most **17** if Gemini answers 503 and retries happen.
+  upstream attempts. The Living Character test
+  (`tests/live/character.live.test.ts`) sends **1** (at most 3 attempts).
+  The smoke test sends **2**. Total: **14** requests, at most **20** if
+  Gemini answers 503 and retries happen.
 - **World Generator results** go to `test-results\live-worldgen.json`. A
   failed case records `code`, `attempts`, `upstreamStatus` and
   `upstreamDetail` (Google's own status and message, with any key removed).
@@ -22,7 +24,7 @@ sees or stores the key.
 ## Before you start
 
 - Use a key from a Google AI Studio project **without billing enabled**, so
-  the requests stay on the free tier. If billing is enabled, these 13–17
+  the requests stay on the free tier. If billing is enabled, these 13â€“17
   requests may be charged.
 - Use **one** PowerShell window for every step. The key lives only in that
   window and disappears when you close it.
@@ -31,7 +33,7 @@ sees or stores the key.
 
 | Don't | Why |
 |---|---|
-| `$env:GEMINI_API_KEY = 'AIza…'` typed on the command line | PSReadLine saves typed commands to its history file on disk |
+| `$env:GEMINI_API_KEY = 'AIzaâ€¦'` typed on the command line | PSReadLine saves typed commands to its history file on disk |
 | Put the key in `.env` or any file in the repository | Files can be committed or shared by accident |
 | Paste the key into chat, issues or screenshots | It is a password |
 | Run `echo $env:GEMINI_API_KEY` or similar | It prints the key |
@@ -67,7 +69,7 @@ Continue only if it prints `Key configured: True`.
 npm run test:live
 ```
 
-It takes about 1–3 minutes. Expected end of the output:
+It takes about 1â€“3 minutes. Expected end of the output:
 
 ```
 [live] 9/9 cases passed, 8 live calls.
@@ -129,7 +131,7 @@ npm run dev
 ```
 
 1. The startup log must show
-   `[director] mode=LIVE · model=gemini-3.5-flash-lite · key=configured`.
+   `[director] mode=LIVE آ· model=gemini-3.5-flash-lite آ· key=configured`.
 2. Optional: open `http://127.0.0.1:5173/api/director/health`. It must show
    `"mode":"live"`, `"keyConfigured":true` and `"liveReady":true`, and never
    the key.
@@ -140,10 +142,10 @@ npm run dev
 1. Choose **Create**, type
    `Add a small grove of glowing crystal spires and two lanterns above the main isle.`
    and click **Generate** (or press Ctrl+Enter).
-2. You see "Asking Gemini…", then a preview marked **LIVE · Gemini**. The
+2. You see "Asking Geminiâ€¦", then a preview marked **LIVE آ· Gemini**. The
    Scene list still shows **27 entities**, because nothing is applied yet.
-3. If every operation shows ✓, click **Apply**. The entity count rises, and
-   the timeline shows a "Director: …" entry with an **AI** tag.
+3. If every operation shows âœ“, click **Apply**. The entity count rises, and
+   the timeline shows a "Director: â€¦" entry with an **AI** tag.
 4. Press **Ctrl+Z**: the count returns to 27 in one step. **Ctrl+Shift+Z**
    restores the change.
 
@@ -151,12 +153,12 @@ npm run dev
 
 1. Choose **Edit**, type `Make Sentinel Spire I violet and raise it a little.`
    and click **Generate**.
-2. The preview should list changes to “Sentinel Spire I”. Click **Apply**.
+2. The preview should list changes to â€œSentinel Spire Iâ€‌. Click **Apply**.
 3. Select Sentinel Spire I. The inspector shows the violet swatch active and a
    higher Y position.
 
-If a preview shows ✕ lines, Apply stays disabled on purpose. Note the reason
-text shown under the ✕.
+If a preview shows âœ• lines, Apply stays disabled on purpose. Note the reason
+text shown under the âœ•.
 
 Stop the server with **Ctrl+C**.
 
@@ -171,10 +173,10 @@ Or close the window.
 
 ## What to send back (no key)
 
-1. The `[live] x/9 cases passed, n live calls` line and the `Tests …` summary line.
+1. The `[live] x/9 cases passed, n live calls` line and the `Tests â€¦` summary line.
 2. The results table from Step 2.
-3. Create: worked or not, and any error title or ✕ reason.
-4. Edit: worked or not, and any error title or ✕ reason.
+3. Create: worked or not, and any error title or âœ• reason.
+4. Edit: worked or not, and any error title or âœ• reason.
 
 Kiro then records the results in `.kiro/steering/status.md` and the issue
 register, and closes WW-025 and P2-08 if everything passed. World Morph does

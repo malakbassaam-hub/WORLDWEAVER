@@ -27,6 +27,7 @@ describe('director safety', () => {
   it('scans every director production module', () => {
     expect(production.map(([p]) => p).sort()).toEqual([
       './apply.ts',
+      './characterTalk.ts',
       './characters.ts',
       './client.ts',
       './context.ts',
@@ -57,8 +58,14 @@ describe('director safety', () => {
     expect(client).toMatch(/DIRECTOR_ENDPOINT = '\/api\/director'/);
     expect(client).toMatch(/HEALTH_ENDPOINT = '\/api\/director\/health'/);
     expect(client).not.toMatch(/https?:\/\//);
-    const calls = [...client.matchAll(/fetchImpl\(\s*([A-Z_]+)/g)].map((m) => m[1]);
-    expect(calls.sort()).toEqual(['DIRECTOR_ENDPOINT', 'HEALTH_ENDPOINT']);
+    expect(client).toMatch(/CHARACTER_ENDPOINT = '\/api\/director\/character'/);
+    // fetch is called with the health constant, or with `endpoint` inside post(), whose
+    // parameter type allows only the Director and character constants.
+    const calls = [...client.matchAll(/fetchImpl\(\s*([A-Za-z_]+)/g)].map((m) => m[1]);
+    expect(calls.sort()).toEqual(['HEALTH_ENDPOINT', 'endpoint']);
+    expect(client).toMatch(/endpoint: typeof DIRECTOR_ENDPOINT \| typeof CHARACTER_ENDPOINT/);
+    const posts = [...client.matchAll(/\bpost\(\s*([A-Z_]+)/g)].map((m) => m[1]);
+    expect(posts.sort()).toEqual(['CHARACTER_ENDPOINT', 'DIRECTOR_ENDPOINT']);
     expect(client).toMatch(/credentials: 'same-origin'/);
   });
 });
