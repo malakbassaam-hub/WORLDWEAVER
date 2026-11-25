@@ -43,6 +43,7 @@ the user's terminal: `tests/live/worldgen.live.test.ts` (3 prompts) and
 | Software vs hardware WebGL label | DONE | `src/render/gpu.ts`, `<html data-ww-gpu>` |
 | UX capability contracts | DONE | `docs/ux/CAPABILITY_CONTRACTS.md` |
 | Viewport-layout e2e failures | FAIL (pre-existing) | Reproduced at baseline `73d37d2` |
+| Realistic scene generation (scenekit): catalog, plan, layout, renderer, /api/director/scene, Director edits, save | DONE in recorded/mocked mode; live Gemini BLOCKED (no key in the agent terminal) | docs/scenekit/README.md; src/scenekit tests, server/director/scene.test.ts, tests/e2e/scene.spec.ts |
 
 ---
 
