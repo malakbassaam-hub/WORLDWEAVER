@@ -139,7 +139,7 @@ test.describe('UX verification: camera and Explore mode', () => {
     await page.locator('.ww-tool-btn[data-tool="aiWorldStudio"]').evaluate((btn: HTMLElement) => btn.click());
     await page.waitForTimeout(300);
     await expect(page.locator('.ww-ai-world-studio')).toBeVisible();
-    await expect(page.locator('.ww-ai-world-studio .ww-panel-head h2:has-text("AI World Studio")')).toHaveText('Advanced generator');
+    await expect(page.locator('.ww-ai-world-studio .ww-panel-head h2:has-text("AI World Studio")')).toHaveText('AI World Studio');
 
     // Switch to Edit World mode
     await page.click('.ww-ai-world-studio .ww-seg-btn[data-mode="edit"]');

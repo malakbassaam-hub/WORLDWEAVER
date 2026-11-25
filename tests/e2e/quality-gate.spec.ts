@@ -113,4 +113,86 @@ test.describe('quality gate (recorded server, offline plan)', () => {
     await page.screenshot({ path: `${SHOTS}/B-eye-2-turn.png` });
     expect(errors.filter((e) => !/favicon/.test(e))).toEqual([]);
   });
+
+  test('edit in words (MOCKED proxy response, not live AI): add, resize, remove, then undo', async ({ page }) => {
+    const errors = watchErrors(page);
+    await open(page);
+    await create(page, PROMPT_A);
+    const ctx = await page.evaluate(() => (window as unknown as { __ww: { context: () => { ref: string; name: string; archetype: string | null }[] } }).__ww.context());
+    const house = ctx.find((e) => e.archetype === 'arch.house-gable')!;
+    const tree = ctx.find((e) => e.archetype === 'asset.tree-broadleaf')!;
+    const before = ctx.length;
+    const proposal = {
+      summary: 'Add a bench by the house, enlarge the house, remove a tree.',
+      operations: [
+        { op: 'add', archetype: 'asset.bench', name: 'Garden bench', placement: 'near-target', target: house.ref },
+        { op: 'scale', target: house.ref, factor: 1.5 },
+        { op: 'remove', target: tree.ref },
+      ],
+    };
+    // The browser asks the same-origin proxy; this test answers instead of Gemini (labelled MOCKED).
+    await page.route('**/api/director', async (route) => {
+      if (route.request().method() !== 'POST') return route.fallback();
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, mode: 'live', requestId: 'mocked-edit-1', model: 'mock', text: JSON.stringify(proposal) }) });
+    });
+    await page.locator('#ww-cmd-input').fill('Add a bench near the first house, make it bigger and remove one tree');
+    await expect(page.getByTestId('cmd-go')).toHaveText('Apply');
+    await page.getByTestId('cmd-go').click();
+    await expect(page.getByTestId('cmd-undo')).toBeVisible({ timeout: 120_000 });
+    const after = await page.evaluate(() => (window as unknown as { __ww: { context: () => { name: string; archetype: string | null }[] } }).__ww.context());
+    expect(after.length).toBe(before);
+    expect(after.some((e) => e.name === 'Garden bench' && e.archetype === 'asset.bench')).toBe(true);
+    await settle(page);
+    await page.screenshot({ path: `${SHOTS}/A-edited.png` });
+    await page.getByTestId('cmd-undo').click();
+    const undone = await page.evaluate(() => (window as unknown as { __ww: { context: () => { name: string }[] } }).__ww.context());
+    expect(undone.some((e) => e.name === 'Garden bench')).toBe(false);
+    expect(errors.filter((e) => !/favicon/.test(e))).toEqual([]);
+  });
+
+  test('failure and retry states (MOCKED proxy): a failed Gemini call builds nothing until the user chooses', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.route('**/api/director/health', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, mode: 'live', model: 'mock-model', modeReason: 'mock', liveReady: true, morphEnabled: false }) }));
+    let calls = 0;
+    await page.route('**/api/director/scene', async (route) => {
+      calls += 1;
+      await route.fulfill({ status: 502, contentType: 'application/json', body: JSON.stringify({ ok: false, mode: 'live', requestId: 'm1', code: 'UPSTREAM', message: 'Gemini is temporarily unavailable.', attempts: 3, upstreamStatus: 'UNAVAILABLE', detail: 'The model is overloaded.' }) });
+    });
+    await open(page);
+    await page.locator('#ww-cmd-input').fill(PROMPT_A);
+    await page.getByTestId('cmd-go').click();
+    await expect(page.getByTestId('cmd-retry')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId('cmd-status')).toContainText('3 attempts');
+    await expect(page.getByTestId('cmd-status')).toContainText('overloaded');
+    // nothing was built behind the user's back
+    await expect(page.locator('.ww-viewport')).toHaveAttribute('data-worldgen-layer', 'none');
+    expect(calls).toBe(1);
+    await page.getByTestId('cmd-retry').click();
+    await expect(page.getByTestId('cmd-retry')).toBeVisible({ timeout: 60_000 });
+    expect(calls).toBe(2);
+    // the explicit, labelled offline plan
+    await page.getByTestId('cmd-offline').click();
+    await expect(page.locator('.ww-viewport')).toHaveAttribute('data-worldgen-layer', /^wg-composition-first-/, { timeout: 120_000 });
+    await expect(page.getByTestId('cmd-status')).toContainText('not AI');
+    expect(errors.filter((e) => !/favicon|502/.test(e))).toEqual([]);
+  });
+
+  test('gallery: Alpine Village opens inside the studio, Crystal Kingdom loads, no separate URL needed', async ({ page }) => {
+    const errors = watchErrors(page);
+    await open(page);
+    await page.getByTestId('gallery-btn').click();
+    await expect(page.getByTestId('gallery')).toBeVisible();
+    for (const w of ['new', 'saved', 'alpine', 'crystal', 'verdant']) await expect(page.locator(`[data-world="${w}"]`)).toBeVisible();
+    await page.locator('[data-action="alpine"]').click();
+    await expect(page.getByTestId('alpine-viewer')).toBeVisible();
+    const frame = page.frameLocator('iframe[title="Alpine Village"]');
+    await expect(frame.locator('canvas#view')).toBeVisible({ timeout: 120_000 });
+    // the village shows "Loading..." until its models and sky are in; wait for that to end
+    await expect(frame.locator('#status')).not.toContainText('Loading', { timeout: 240_000 });
+    await page.waitForTimeout(3000);
+    await page.screenshot({ path: `${SHOTS}/gallery-alpine-viewer.png` });
+    await page.getByTestId('viewer-close').click();
+    await expect(page.getByTestId('alpine-viewer')).toHaveCount(0);
+    expect(errors.filter((e) => !/favicon/.test(e))).toEqual([]);
+  });
 });
