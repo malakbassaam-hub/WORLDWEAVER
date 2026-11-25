@@ -4,10 +4,11 @@
  */
 import type { World } from '../core/types';
 import { buildWorldContext } from './context';
-import type { ProposalArchetype, ProposalOperation } from './schema';
+import type { ProposalOperation } from './schema';
 import type { Translation } from './translate';
 
-const ARCHETYPE_NAMES: Readonly<Record<ProposalArchetype, string>> = {
+import { ASSET_BY_ARCHETYPE } from '../scenekit/catalog';
+const ARCHETYPE_NAMES: Readonly<Record<string, string>> = {
   floatingIsland: 'floating isle',
   crystalSpire: 'crystal spire',
   crystalCluster: 'crystal cluster',
@@ -60,7 +61,7 @@ export function describeOperations(world: World, operations: readonly ProposalOp
     switch (op.op) {
       case 'add': {
         const n = op.count ?? 1;
-        const what = `${n} × ${ARCHETYPE_NAMES[op.archetype]}${n > 1 ? 's' : ''} “${op.name}”`;
+        const what = `${n} × ${ARCHETYPE_NAMES[op.archetype] ?? ASSET_BY_ARCHETYPE.get(op.archetype)?.label.toLowerCase() ?? op.archetype}${n > 1 ? 's' : ''} “${op.name}”`;
         const where = op.placement === 'on-target' || op.placement === 'near-target' ? `${PLACEMENT_NAMES[op.placement]} ${nameOf(op.target)}` : PLACEMENT_NAMES[op.placement];
         const look = [op.palette, op.glow !== undefined ? `glow ${op.glow}` : null].filter(Boolean).join(', ');
         return `Add ${what} ${where}${look ? ` (${look})` : ''}`;

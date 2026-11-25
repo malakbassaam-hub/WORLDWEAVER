@@ -23,6 +23,7 @@ import { canonical, fingerprint, worldFingerprint } from '../core/fingerprint';
 import { applyEvent, createEmptyWorld, EMISSIVE_MAX, NAME_MAX_LENGTH } from '../core/reducer';
 import { asEntityId, type Entity, type EntityDraft, type EntityId, type EventSource, type World } from '../core/types';
 import { ARCHETYPES } from '../director/schema';
+import { SCENE_ARCHETYPES } from '../scenekit/catalog';
 import { WORLDGEN_ARCHETYPE_NAMES } from '../worldgen/adapter';
 import { isWellFormedBlueprint, serializeBlueprint, upgradeBlueprint } from '../worldgen/serialize';
 import type { WorldBlueprint } from '../worldgen/types';
@@ -86,7 +87,7 @@ const ID = /^[A-Za-z0-9:._-]+$/;
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const SOURCES: ReadonlySet<string> = new Set<EventSource>(['system', 'user', 'director']);
 /** Director archetypes plus the WorldGen semantic archetypes (wg.*), so generated worlds can be saved. */
-const KNOWN_ARCHETYPES: ReadonlySet<string> = new Set([...ARCHETYPES, ...WORLDGEN_ARCHETYPE_NAMES]);
+const KNOWN_ARCHETYPES: ReadonlySet<string> = new Set([...ARCHETYPES, ...WORLDGEN_ARCHETYPE_NAMES, ...SCENE_ARCHETYPES]);
 
 export function utf8Bytes(text: string): number {
   let n = 0;

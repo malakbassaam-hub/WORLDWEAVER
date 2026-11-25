@@ -188,8 +188,8 @@ class Validator {
         if (placement && !TARGETED_PLACEMENTS.has(placement) && obj.target !== undefined) {
           this.add(`${path}.target`, 'invalid_combination', `target is only allowed with placement "on-target" or "near-target".`);
         }
-        if (archetype && count !== undefined && count !== null && count > ARCHETYPE_DEFAULTS[archetype].maxCount) {
-          this.add(`${path}.count`, 'out_of_range', `At most ${ARCHETYPE_DEFAULTS[archetype].maxCount} ${archetype} per operation.`);
+        if (archetype && count !== undefined && count !== null && count > (ARCHETYPE_DEFAULTS[archetype]?.maxCount ?? 0)) {
+          this.add(`${path}.count`, 'out_of_range', `At most ${ARCHETYPE_DEFAULTS[archetype]?.maxCount ?? 0} ${archetype} per operation.`);
         }
         if (archetype && name !== null && placement && count !== null && palette !== null && glow !== null) {
           result = {

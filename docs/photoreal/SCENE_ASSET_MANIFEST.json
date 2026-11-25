@@ -1,0 +1,1795 @@
+{
+  "generated": "2026-11-25T07:46:07.519Z",
+  "source": "Poly Haven (https://polyhaven.com)",
+  "license": {
+    "id": "CC0-1.0",
+    "url": "https://polyhaven.com/license",
+    "attribution": "Not required (Poly Haven, CC0)."
+  },
+  "assets": [
+    {
+      "id": "asphalt_02",
+      "type": "texture",
+      "resolution": "1k",
+      "purpose": "Streets",
+      "page": "https://polyhaven.com/a/asphalt_02",
+      "files": [
+        {
+          "map": "diff",
+          "path": "/assets/photoreal/textures/asphalt_02/diff.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_diff_1k.jpg",
+          "bytes": 731707
+        },
+        {
+          "map": "nor",
+          "path": "/assets/photoreal/textures/asphalt_02/nor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_nor_gl_1k.jpg",
+          "bytes": 1240122
+        },
+        {
+          "map": "rough",
+          "path": "/assets/photoreal/textures/asphalt_02/rough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_rough_1k.jpg",
+          "bytes": 544032
+        },
+        {
+          "map": "ao",
+          "path": "/assets/photoreal/textures/asphalt_02/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_ao_1k.jpg",
+          "bytes": 533336
+        }
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "concrete_floor_01",
+      "type": "texture",
+      "resolution": "1k",
+      "purpose": "Pavements, plazas, hospital floors",
+      "page": "https://polyhaven.com/a/concrete_floor_01",
+      "files": [
+        {
+          "map": "diff",
+          "path": "/assets/photoreal/textures/concrete_floor_01/diff.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_01/concrete_floor_01_diff_1k.jpg",
+          "bytes": 755740
+        },
+        {
+          "map": "nor",
+          "path": "/assets/photoreal/textures/concrete_floor_01/nor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_01/concrete_floor_01_nor_gl_1k.jpg",
+          "bytes": 909898
+        },
+        {
+          "map": "rough",
+          "path": "/assets/photoreal/textures/concrete_floor_01/rough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_01/concrete_floor_01_rough_1k.jpg",
+          "bytes": 354529
+        },
+        {
+          "map": "ao",
+          "path": "/assets/photoreal/textures/concrete_floor_01/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_01/concrete_floor_01_ao_1k.jpg",
+          "bytes": 405919
+        }
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "wood_floor",
+      "type": "texture",
+      "resolution": "1k",
+      "purpose": "Interior timber floors",
+      "page": "https://polyhaven.com/a/wood_floor",
+      "files": [
+        {
+          "map": "diff",
+          "path": "/assets/photoreal/textures/wood_floor/diff.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor/wood_floor_diff_1k.jpg",
+          "bytes": 734493
+        },
+        {
+          "map": "nor",
+          "path": "/assets/photoreal/textures/wood_floor/nor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor/wood_floor_nor_gl_1k.jpg",
+          "bytes": 423303
+        },
+        {
+          "map": "rough",
+          "path": "/assets/photoreal/textures/wood_floor/rough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor/wood_floor_rough_1k.jpg",
+          "bytes": 527754
+        },
+        {
+          "map": "ao",
+          "path": "/assets/photoreal/textures/wood_floor/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor/wood_floor_ao_1k.jpg",
+          "bytes": 693227
+        }
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "floor_tiles_06",
+      "type": "texture",
+      "resolution": "1k",
+      "purpose": "Interior tiled floors (kitchens, bathrooms, clinics)",
+      "page": "https://polyhaven.com/a/floor_tiles_06",
+      "files": [
+        {
+          "map": "diff",
+          "path": "/assets/photoreal/textures/floor_tiles_06/diff.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/floor_tiles_06/floor_tiles_06_diff_1k.jpg",
+          "bytes": 356257
+        },
+        {
+          "map": "nor",
+          "path": "/assets/photoreal/textures/floor_tiles_06/nor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/floor_tiles_06/floor_tiles_06_nor_gl_1k.jpg",
+          "bytes": 121299
+        },
+        {
+          "map": "rough",
+          "path": "/assets/photoreal/textures/floor_tiles_06/rough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/floor_tiles_06/floor_tiles_06_rough_1k.jpg",
+          "bytes": 114013
+        },
+        {
+          "map": "ao",
+          "path": "/assets/photoreal/textures/floor_tiles_06/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/floor_tiles_06/floor_tiles_06_ao_1k.jpg",
+          "bytes": 196815
+        }
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "white_plaster_02",
+      "type": "texture",
+      "resolution": "1k",
+      "purpose": "Interior walls and ceilings",
+      "page": "https://polyhaven.com/a/white_plaster_02",
+      "files": [
+        {
+          "map": "diff",
+          "path": "/assets/photoreal/textures/white_plaster_02/diff.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_diff_1k.jpg",
+          "bytes": 527219
+        },
+        {
+          "map": "nor",
+          "path": "/assets/photoreal/textures/white_plaster_02/nor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_nor_gl_1k.jpg",
+          "bytes": 652310
+        },
+        {
+          "map": "rough",
+          "path": "/assets/photoreal/textures/white_plaster_02/rough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_rough_1k.jpg",
+          "bytes": 295900
+        },
+        {
+          "map": "ao",
+          "path": "/assets/photoreal/textures/white_plaster_02/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_ao_1k.jpg",
+          "bytes": 528899
+        }
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "red_brick_03",
+      "type": "texture",
+      "resolution": "1k",
+      "purpose": "Brick facades",
+      "page": "https://polyhaven.com/a/red_brick_03",
+      "files": [
+        {
+          "map": "diff",
+          "path": "/assets/photoreal/textures/red_brick_03/diff.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_diff_1k.jpg",
+          "bytes": 694500
+        },
+        {
+          "map": "nor",
+          "path": "/assets/photoreal/textures/red_brick_03/nor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_nor_gl_1k.jpg",
+          "bytes": 955430
+        },
+        {
+          "map": "rough",
+          "path": "/assets/photoreal/textures/red_brick_03/rough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_rough_1k.jpg",
+          "bytes": 286623
+        },
+        {
+          "map": "ao",
+          "path": "/assets/photoreal/textures/red_brick_03/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_ao_1k.jpg",
+          "bytes": 400013
+        }
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "leafy_grass",
+      "type": "texture",
+      "resolution": "1k",
+      "purpose": "Lawns and gardens",
+      "page": "https://polyhaven.com/a/leafy_grass",
+      "files": [
+        {
+          "map": "diff",
+          "path": "/assets/photoreal/textures/leafy_grass/diff.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_diff_1k.jpg",
+          "bytes": 1195394
+        },
+        {
+          "map": "nor",
+          "path": "/assets/photoreal/textures/leafy_grass/nor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_nor_gl_1k.jpg",
+          "bytes": 1466049
+        },
+        {
+          "map": "rough",
+          "path": "/assets/photoreal/textures/leafy_grass/rough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_rough_1k.jpg",
+          "bytes": 511385
+        },
+        {
+          "map": "ao",
+          "path": "/assets/photoreal/textures/leafy_grass/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_ao_1k.jpg",
+          "bytes": 1056302
+        }
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "tree_small_02",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Broadleaf street and garden tree",
+      "page": "https://polyhaven.com/a/tree_small_02",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/tree_small_02/tree_small_02.opt.glb",
+        "bytes": 3463328
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.03,
+        "rawBytes": 100974143
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/tree_small_02/tree_small_02.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/tree_small_02/tree_small_02_1k.gltf",
+          "bytes": 9075
+        },
+        {
+          "path": "assets-src/photoreal/models/tree_small_02/textures/tree_small_02_branch_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_branch_nor_gl_1k.jpg",
+          "bytes": 581596
+        },
+        {
+          "path": "assets-src/photoreal/models/tree_small_02/textures/tree_small_02_branch_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_branch_diff_1k.jpg",
+          "bytes": 449977
+        },
+        {
+          "path": "assets-src/photoreal/models/tree_small_02/textures/tree_small_02_branch_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_branch_arm_1k.jpg",
+          "bytes": 375732
+        },
+        {
+          "path": "assets-src/photoreal/models/tree_small_02/textures/tree_small_02_leaves_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_nor_gl_1k.jpg",
+          "bytes": 681604
+        },
+        {
+          "path": "assets-src/photoreal/models/tree_small_02/textures/tree_small_02_leaves_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_diff_1k.jpg",
+          "bytes": 340003
+        },
+        {
+          "path": "assets-src/photoreal/models/tree_small_02/textures/tree_small_02_leaves_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_arm_1k.jpg",
+          "bytes": 633698
+        },
+        {
+          "path": "assets-src/photoreal/models/tree_small_02/textures/tree_small_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_nor_gl_1k.jpg",
+          "bytes": 1228646
+        },
+        {
+          "path": "assets-src/photoreal/models/tree_small_02/textures/tree_small_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_diff_1k.jpg",
+          "bytes": 863246
+        },
+        {
+          "path": "assets-src/photoreal/models/tree_small_02/textures/tree_small_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_arm_1k.jpg",
+          "bytes": 708242
+        },
+        {
+          "path": "assets-src/photoreal/models/tree_small_02/tree_small_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/tree_small_02/tree_small_02.bin",
+          "bytes": 95102324
+        }
+      ]
+    },
+    {
+      "id": "covered_car",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Parked car (covered)",
+      "page": "https://polyhaven.com/a/covered_car",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/covered_car/covered_car.opt.glb",
+        "bytes": 178548
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 2349276
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/covered_car/covered_car.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/covered_car/covered_car_1k.gltf",
+          "bytes": 9687
+        },
+        {
+          "path": "assets-src/photoreal/models/covered_car/covered_car.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/covered_car/covered_car.bin",
+          "bytes": 394464
+        },
+        {
+          "path": "assets-src/photoreal/models/covered_car/textures/covered_car_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/covered_car/covered_car_nor_gl_1k.jpg",
+          "bytes": 641340
+        },
+        {
+          "path": "assets-src/photoreal/models/covered_car/textures/covered_car_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/covered_car/covered_car_arm_1k.jpg",
+          "bytes": 745781
+        },
+        {
+          "path": "assets-src/photoreal/models/covered_car/textures/covered_car_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg",
+          "bytes": 558004
+        }
+      ]
+    },
+    {
+      "id": "fire_hydrant",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Street fire hydrant",
+      "page": "https://polyhaven.com/a/fire_hydrant",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/fire_hydrant/fire_hydrant.opt.glb",
+        "bytes": 358400
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 5521480
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/fire_hydrant/fire_hydrant.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/fire_hydrant/fire_hydrant_1k.gltf",
+          "bytes": 20926
+        },
+        {
+          "path": "assets-src/photoreal/models/fire_hydrant/fire_hydrant.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fire_hydrant/fire_hydrant.bin",
+          "bytes": 1928772
+        },
+        {
+          "path": "assets-src/photoreal/models/fire_hydrant/textures/fire_hydrant_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fire_hydrant/fire_hydrant_nor_gl_1k.jpg",
+          "bytes": 490552
+        },
+        {
+          "path": "assets-src/photoreal/models/fire_hydrant/textures/fire_hydrant_aged_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fire_hydrant/fire_hydrant_aged_diff_1k.jpg",
+          "bytes": 629331
+        },
+        {
+          "path": "assets-src/photoreal/models/fire_hydrant/textures/fire_hydrant_aged_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fire_hydrant/fire_hydrant_aged_arm_1k.jpg",
+          "bytes": 665642
+        },
+        {
+          "path": "assets-src/photoreal/models/fire_hydrant/textures/fire_hydrant_aged_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fire_hydrant/fire_hydrant_aged_nor_gl_1k.jpg",
+          "bytes": 543768
+        },
+        {
+          "path": "assets-src/photoreal/models/fire_hydrant/textures/fire_hydrant_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fire_hydrant/fire_hydrant_diff_1k.jpg",
+          "bytes": 570746
+        },
+        {
+          "path": "assets-src/photoreal/models/fire_hydrant/textures/fire_hydrant_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fire_hydrant/fire_hydrant_arm_1k.jpg",
+          "bytes": 671743
+        }
+      ]
+    },
+    {
+      "id": "metal_trash_can",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Street bin",
+      "page": "https://polyhaven.com/a/metal_trash_can",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/metal_trash_can/metal_trash_can.opt.glb",
+        "bytes": 318668
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 4994983
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/metal_trash_can/metal_trash_can.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_trash_can/metal_trash_can_1k.gltf",
+          "bytes": 15481
+        },
+        {
+          "path": "assets-src/photoreal/models/metal_trash_can/textures/metal_trash_can_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_diff_1k.jpg",
+          "bytes": 551939
+        },
+        {
+          "path": "assets-src/photoreal/models/metal_trash_can/textures/metal_trash_can_rust_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_rust_diff_1k.jpg",
+          "bytes": 768161
+        },
+        {
+          "path": "assets-src/photoreal/models/metal_trash_can/textures/metal_trash_can_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_arm_1k.jpg",
+          "bytes": 731776
+        },
+        {
+          "path": "assets-src/photoreal/models/metal_trash_can/textures/metal_trash_can_rust_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_rust_nor_gl_1k.jpg",
+          "bytes": 1085844
+        },
+        {
+          "path": "assets-src/photoreal/models/metal_trash_can/textures/metal_trash_can_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_nor_gl_1k.jpg",
+          "bytes": 842945
+        },
+        {
+          "path": "assets-src/photoreal/models/metal_trash_can/metal_trash_can.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_trash_can/metal_trash_can.bin",
+          "bytes": 378288
+        },
+        {
+          "path": "assets-src/photoreal/models/metal_trash_can/textures/metal_trash_can_rust_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_rust_arm_1k.jpg",
+          "bytes": 620549
+        }
+      ]
+    },
+    {
+      "id": "street_lamp_01",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Street lamp",
+      "page": "https://polyhaven.com/a/street_lamp_01",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/street_lamp_01/street_lamp_01.opt.glb",
+        "bytes": 173576
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.03,
+        "rawBytes": 2166163
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/street_lamp_01/street_lamp_01.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf",
+          "bytes": 6419
+        },
+        {
+          "path": "assets-src/photoreal/models/street_lamp_01/textures/street_lamp_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_01/street_lamp_01_arm_1k.jpg",
+          "bytes": 664324
+        },
+        {
+          "path": "assets-src/photoreal/models/street_lamp_01/textures/street_lamp_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_01/street_lamp_01_diff_1k.jpg",
+          "bytes": 307889
+        },
+        {
+          "path": "assets-src/photoreal/models/street_lamp_01/textures/street_lamp_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_01/street_lamp_01_nor_gl_1k.jpg",
+          "bytes": 438623
+        },
+        {
+          "path": "assets-src/photoreal/models/street_lamp_01/street_lamp_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/street_lamp_01/street_lamp_01.bin",
+          "bytes": 748908
+        }
+      ]
+    },
+    {
+      "id": "modular_street_seating",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Public seating",
+      "page": "https://polyhaven.com/a/modular_street_seating",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/modular_street_seating/modular_street_seating.opt.glb",
+        "bytes": 895840
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.03,
+        "rawBytes": 7617972
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/modular_street_seating/modular_street_seating.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modular_street_seating/modular_street_seating_1k.gltf",
+          "bytes": 29629
+        },
+        {
+          "path": "assets-src/photoreal/models/modular_street_seating/textures/modular_street_seating_supports_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_street_seating/modular_street_seating_supports_diff_1k.jpg",
+          "bytes": 721380
+        },
+        {
+          "path": "assets-src/photoreal/models/modular_street_seating/textures/modular_street_seating_armrests_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_street_seating/modular_street_seating_armrests_nor_gl_1k.jpg",
+          "bytes": 324073
+        },
+        {
+          "path": "assets-src/photoreal/models/modular_street_seating/textures/modular_street_seating_timber_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_street_seating/modular_street_seating_timber_arm_1k.jpg",
+          "bytes": 762344
+        },
+        {
+          "path": "assets-src/photoreal/models/modular_street_seating/textures/modular_street_seating_supports_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_street_seating/modular_street_seating_supports_nor_gl_1k.jpg",
+          "bytes": 477177
+        },
+        {
+          "path": "assets-src/photoreal/models/modular_street_seating/textures/modular_street_seating_timber_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_street_seating/modular_street_seating_timber_diff_1k.jpg",
+          "bytes": 596026
+        },
+        {
+          "path": "assets-src/photoreal/models/modular_street_seating/textures/modular_street_seating_connectors_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_street_seating/modular_street_seating_connectors_nor_gl_1k.jpg",
+          "bytes": 398150
+        },
+        {
+          "path": "assets-src/photoreal/models/modular_street_seating/textures/modular_street_seating_armrests_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_street_seating/modular_street_seating_armrests_diff_1k.jpg",
+          "bytes": 612860
+        },
+        {
+          "path": "assets-src/photoreal/models/modular_street_seating/textures/modular_street_seating_supports_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_street_seating/modular_street_seating_supports_arm_1k.jpg",
+          "bytes": 734095
+        },
+        {
+          "path": "assets-src/photoreal/models/modular_street_seating/textures/modular_street_seating_connectors_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_street_seating/modular_street_seating_connectors_diff_1k.jpg",
+          "bytes": 212785
+        },
+        {
+          "path": "assets-src/photoreal/models/modular_street_seating/textures/modular_street_seating_armrests_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_street_seating/modular_street_seating_armrests_arm_1k.jpg",
+          "bytes": 622643
+        },
+        {
+          "path": "assets-src/photoreal/models/modular_street_seating/textures/modular_street_seating_timber_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_street_seating/modular_street_seating_timber_nor_gl_1k.jpg",
+          "bytes": 557669
+        },
+        {
+          "path": "assets-src/photoreal/models/modular_street_seating/textures/modular_street_seating_connectors_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_street_seating/modular_street_seating_connectors_arm_1k.jpg",
+          "bytes": 591917
+        },
+        {
+          "path": "assets-src/photoreal/models/modular_street_seating/modular_street_seating.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/modular_street_seating/modular_street_seating.bin",
+          "bytes": 977224
+        }
+      ]
+    },
+    {
+      "id": "wooden_picnic_table",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Garden picnic table",
+      "page": "https://polyhaven.com/a/wooden_picnic_table",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/wooden_picnic_table/wooden_picnic_table.opt.glb",
+        "bytes": 155252
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 4308296
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/wooden_picnic_table/wooden_picnic_table.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_picnic_table/wooden_picnic_table_1k.gltf",
+          "bytes": 5099
+        },
+        {
+          "path": "assets-src/photoreal/models/wooden_picnic_table/textures/wooden_picnic_table_top_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_picnic_table/wooden_picnic_table_top_arm_1k.jpg",
+          "bytes": 747432
+        },
+        {
+          "path": "assets-src/photoreal/models/wooden_picnic_table/textures/wooden_picnic_table_top_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_picnic_table/wooden_picnic_table_top_nor_gl_1k.jpg",
+          "bytes": 625681
+        },
+        {
+          "path": "assets-src/photoreal/models/wooden_picnic_table/wooden_picnic_table.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wooden_picnic_table/wooden_picnic_table.bin",
+          "bytes": 279116
+        },
+        {
+          "path": "assets-src/photoreal/models/wooden_picnic_table/textures/wooden_picnic_table_bottom_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_picnic_table/wooden_picnic_table_bottom_arm_1k.jpg",
+          "bytes": 699984
+        },
+        {
+          "path": "assets-src/photoreal/models/wooden_picnic_table/textures/wooden_picnic_table_top_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_picnic_table/wooden_picnic_table_top_diff_1k.jpg",
+          "bytes": 722582
+        },
+        {
+          "path": "assets-src/photoreal/models/wooden_picnic_table/textures/wooden_picnic_table_bottom_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_picnic_table/wooden_picnic_table_bottom_nor_gl_1k.jpg",
+          "bytes": 548315
+        },
+        {
+          "path": "assets-src/photoreal/models/wooden_picnic_table/textures/wooden_picnic_table_bottom_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_picnic_table/wooden_picnic_table_bottom_diff_1k.jpg",
+          "bytes": 680087
+        }
+      ]
+    },
+    {
+      "id": "potted_plant_02",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Potted plant",
+      "page": "https://polyhaven.com/a/potted_plant_02",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/potted_plant_02/potted_plant_02.opt.glb",
+        "bytes": 475544
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 2634698
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/potted_plant_02/potted_plant_02.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/potted_plant_02/potted_plant_02_1k.gltf",
+          "bytes": 6653
+        },
+        {
+          "path": "assets-src/photoreal/models/potted_plant_02/textures/potted_plant_02_leaves_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_leaves_diff_1k.jpg",
+          "bytes": 167700
+        },
+        {
+          "path": "assets-src/photoreal/models/potted_plant_02/potted_plant_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/potted_plant_02/potted_plant_02.bin",
+          "bytes": 1852244
+        },
+        {
+          "path": "assets-src/photoreal/models/potted_plant_02/textures/potted_plant_02_pot_rough_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_pot_rough_1k.jpg",
+          "bytes": 114886
+        },
+        {
+          "path": "assets-src/photoreal/models/potted_plant_02/textures/potted_plant_02_leaves_rough_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_leaves_rough_1k.jpg",
+          "bytes": 102396
+        },
+        {
+          "path": "assets-src/photoreal/models/potted_plant_02/textures/potted_plant_02_pot_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_pot_diff_1k.jpg",
+          "bytes": 155244
+        },
+        {
+          "path": "assets-src/photoreal/models/potted_plant_02/textures/potted_plant_02_leaves_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_leaves_nor_gl_1k.jpg",
+          "bytes": 127232
+        },
+        {
+          "path": "assets-src/photoreal/models/potted_plant_02/textures/potted_plant_02_pot_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_pot_nor_gl_1k.jpg",
+          "bytes": 108343
+        }
+      ]
+    },
+    {
+      "id": "potted_plant_01",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Potted plant",
+      "page": "https://polyhaven.com/a/potted_plant_01",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/potted_plant_01/potted_plant_01.opt.glb",
+        "bytes": 922560
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 6325139
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/potted_plant_01/potted_plant_01.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/potted_plant_01/potted_plant_01_1k.gltf",
+          "bytes": 7969
+        },
+        {
+          "path": "assets-src/photoreal/models/potted_plant_01/textures/potted_plant_01_pot_rough_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_pot_rough_1k.jpg",
+          "bytes": 173192
+        },
+        {
+          "path": "assets-src/photoreal/models/potted_plant_01/textures/potted_plant_01_leaves_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_leaves_nor_gl_1k.jpg",
+          "bytes": 177105
+        },
+        {
+          "path": "assets-src/photoreal/models/potted_plant_01/textures/potted_plant_01_pot_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_pot_diff_1k.jpg",
+          "bytes": 204900
+        },
+        {
+          "path": "assets-src/photoreal/models/potted_plant_01/potted_plant_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/potted_plant_01/potted_plant_01.bin",
+          "bytes": 5345188
+        },
+        {
+          "path": "assets-src/photoreal/models/potted_plant_01/textures/potted_plant_01_leaves_rough_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_leaves_rough_1k.jpg",
+          "bytes": 91706
+        },
+        {
+          "path": "assets-src/photoreal/models/potted_plant_01/textures/potted_plant_01_pot_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_pot_nor_gl_1k.jpg",
+          "bytes": 200349
+        },
+        {
+          "path": "assets-src/photoreal/models/potted_plant_01/textures/potted_plant_01_leaves_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_leaves_diff_1k.jpg",
+          "bytes": 124730
+        }
+      ]
+    },
+    {
+      "id": "fern_02",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Fern",
+      "page": "https://polyhaven.com/a/fern_02",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/fern_02/fern_02.opt.glb",
+        "bytes": 103164
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 1146361
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/fern_02/fern_02.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/fern_02/fern_02_1k.gltf",
+          "bytes": 6899
+        },
+        {
+          "path": "assets-src/photoreal/models/fern_02/textures/fern_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_arm_1k.jpg",
+          "bytes": 280359
+        },
+        {
+          "path": "assets-src/photoreal/models/fern_02/textures/fern_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_diff_1k.jpg",
+          "bytes": 315705
+        },
+        {
+          "path": "assets-src/photoreal/models/fern_02/textures/fern_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_nor_gl_1k.jpg",
+          "bytes": 367222
+        },
+        {
+          "path": "assets-src/photoreal/models/fern_02/fern_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fern_02/fern_02.bin",
+          "bytes": 176176
+        }
+      ]
+    },
+    {
+      "id": "sofa_02",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Living-room sofa",
+      "page": "https://polyhaven.com/a/sofa_02",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/sofa_02/sofa_02.opt.glb",
+        "bytes": 74596
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 427171
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/sofa_02/sofa_02.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sofa_02/sofa_02_1k.gltf",
+          "bytes": 4183
+        },
+        {
+          "path": "assets-src/photoreal/models/sofa_02/textures/sofa_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_diff_1k.jpg",
+          "bytes": 86514
+        },
+        {
+          "path": "assets-src/photoreal/models/sofa_02/textures/sofa_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_arm_1k.jpg",
+          "bytes": 121752
+        },
+        {
+          "path": "assets-src/photoreal/models/sofa_02/textures/sofa_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_nor_gl_1k.jpg",
+          "bytes": 139858
+        },
+        {
+          "path": "assets-src/photoreal/models/sofa_02/sofa_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/sofa_02/sofa_02.bin",
+          "bytes": 74864
+        }
+      ]
+    },
+    {
+      "id": "ArmChair_01",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Armchair",
+      "page": "https://polyhaven.com/a/ArmChair_01",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/ArmChair_01/ArmChair_01.opt.glb",
+        "bytes": 126480
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 769144
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/ArmChair_01/ArmChair_01.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/ArmChair_01/ArmChair_01_1k.gltf",
+          "bytes": 2643
+        },
+        {
+          "path": "assets-src/photoreal/models/ArmChair_01/textures/Armchair_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ArmChair_01/Armchair_01_diff_1k.jpg",
+          "bytes": 184246
+        },
+        {
+          "path": "assets-src/photoreal/models/ArmChair_01/ArmChair_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/ArmChair_01/ArmChair_01.bin",
+          "bytes": 154012
+        },
+        {
+          "path": "assets-src/photoreal/models/ArmChair_01/textures/Armchair_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ArmChair_01/Armchair_01_nor_gl_1k.jpg",
+          "bytes": 289916
+        },
+        {
+          "path": "assets-src/photoreal/models/ArmChair_01/textures/Armchair_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ArmChair_01/Armchair_01_arm_1k.jpg",
+          "bytes": 138327
+        }
+      ]
+    },
+    {
+      "id": "modern_arm_chair_01",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Modern armchair",
+      "page": "https://polyhaven.com/a/modern_arm_chair_01",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/modern_arm_chair_01/modern_arm_chair_01.opt.glb",
+        "bytes": 122384
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 2698032
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/modern_arm_chair_01/modern_arm_chair_01.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modern_arm_chair_01/modern_arm_chair_01_1k.gltf",
+          "bytes": 5121
+        },
+        {
+          "path": "assets-src/photoreal/models/modern_arm_chair_01/textures/modern_arm_chair_01_pillow_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_pillow_nor_gl_1k.jpg",
+          "bytes": 302377
+        },
+        {
+          "path": "assets-src/photoreal/models/modern_arm_chair_01/textures/modern_arm_chair_01_legs_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_legs_nor_gl_1k.jpg",
+          "bytes": 560864
+        },
+        {
+          "path": "assets-src/photoreal/models/modern_arm_chair_01/textures/modern_arm_chair_01_pillow_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_pillow_arm_1k.jpg",
+          "bytes": 321223
+        },
+        {
+          "path": "assets-src/photoreal/models/modern_arm_chair_01/textures/modern_arm_chair_01_legs_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_legs_diff_1k.jpg",
+          "bytes": 460937
+        },
+        {
+          "path": "assets-src/photoreal/models/modern_arm_chair_01/textures/modern_arm_chair_01_legs_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_legs_arm_1k.jpg",
+          "bytes": 577931
+        },
+        {
+          "path": "assets-src/photoreal/models/modern_arm_chair_01/modern_arm_chair_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modern_arm_chair_01/modern_arm_chair_01.bin",
+          "bytes": 240728
+        },
+        {
+          "path": "assets-src/photoreal/models/modern_arm_chair_01/textures/modern_arm_chair_01_pillow_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_pillow_diff_1k.jpg",
+          "bytes": 228851
+        }
+      ]
+    },
+    {
+      "id": "dining_table",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Dining table",
+      "page": "https://polyhaven.com/a/dining_table",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/dining_table/dining_table.opt.glb",
+        "bytes": 106732
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 2283933
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/dining_table/dining_table.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dining_table/dining_table_1k.gltf",
+          "bytes": 4165
+        },
+        {
+          "path": "assets-src/photoreal/models/dining_table/textures/dining_table_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dining_table/dining_table_nor_gl_1k.jpg",
+          "bytes": 707020
+        },
+        {
+          "path": "assets-src/photoreal/models/dining_table/textures/dining_table_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dining_table/dining_table_diff_1k.jpg",
+          "bytes": 852259
+        },
+        {
+          "path": "assets-src/photoreal/models/dining_table/textures/dining_table_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dining_table/dining_table_arm_1k.jpg",
+          "bytes": 689497
+        },
+        {
+          "path": "assets-src/photoreal/models/dining_table/dining_table.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/dining_table/dining_table.bin",
+          "bytes": 30992
+        }
+      ]
+    },
+    {
+      "id": "dining_chair_02",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Dining chair",
+      "page": "https://polyhaven.com/a/dining_chair_02",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/dining_chair_02/dining_chair_02.opt.glb",
+        "bytes": 131628
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 921075
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/dining_chair_02/dining_chair_02.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dining_chair_02/dining_chair_02_1k.gltf",
+          "bytes": 2723
+        },
+        {
+          "path": "assets-src/photoreal/models/dining_chair_02/dining_chair_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/dining_chair_02/dining_chair_02.bin",
+          "bytes": 544592
+        },
+        {
+          "path": "assets-src/photoreal/models/dining_chair_02/textures/dining_chair_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dining_chair_02/dining_chair_02_nor_gl_1k.jpg",
+          "bytes": 119612
+        },
+        {
+          "path": "assets-src/photoreal/models/dining_chair_02/textures/dining_chair_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dining_chair_02/dining_chair_02_diff_1k.jpg",
+          "bytes": 91518
+        },
+        {
+          "path": "assets-src/photoreal/models/dining_chair_02/textures/dining_chair_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dining_chair_02/dining_chair_02_arm_1k.jpg",
+          "bytes": 162630
+        }
+      ]
+    },
+    {
+      "id": "modern_coffee_table_01",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Coffee table",
+      "page": "https://polyhaven.com/a/modern_coffee_table_01",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/modern_coffee_table_01/modern_coffee_table_01.opt.glb",
+        "bytes": 58184
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 1331297
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/modern_coffee_table_01/modern_coffee_table_01.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modern_coffee_table_01/modern_coffee_table_01_1k.gltf",
+          "bytes": 2771
+        },
+        {
+          "path": "assets-src/photoreal/models/modern_coffee_table_01/modern_coffee_table_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modern_coffee_table_01/modern_coffee_table_01.bin",
+          "bytes": 154864
+        },
+        {
+          "path": "assets-src/photoreal/models/modern_coffee_table_01/textures/modern_coffee_table_01_rough_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_coffee_table_01/modern_coffee_table_01_rough_1k.jpg",
+          "bytes": 403959
+        },
+        {
+          "path": "assets-src/photoreal/models/modern_coffee_table_01/textures/modern_coffee_table_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_coffee_table_01/modern_coffee_table_01_diff_1k.jpg",
+          "bytes": 410569
+        },
+        {
+          "path": "assets-src/photoreal/models/modern_coffee_table_01/textures/modern_coffee_table_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_coffee_table_01/modern_coffee_table_01_nor_gl_1k.jpg",
+          "bytes": 359134
+        }
+      ]
+    },
+    {
+      "id": "side_table_01",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Side table",
+      "page": "https://polyhaven.com/a/side_table_01",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/side_table_01/side_table_01.opt.glb",
+        "bytes": 75488
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 505268
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/side_table_01/side_table_01.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/side_table_01/side_table_01_1k.gltf",
+          "bytes": 2700
+        },
+        {
+          "path": "assets-src/photoreal/models/side_table_01/side_table_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/side_table_01/side_table_01.bin",
+          "bytes": 117784
+        },
+        {
+          "path": "assets-src/photoreal/models/side_table_01/textures/side_table_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/side_table_01/side_table_01_diff_1k.jpg",
+          "bytes": 183315
+        },
+        {
+          "path": "assets-src/photoreal/models/side_table_01/textures/side_table_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/side_table_01/side_table_01_nor_gl_1k.jpg",
+          "bytes": 71744
+        },
+        {
+          "path": "assets-src/photoreal/models/side_table_01/textures/side_table_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/side_table_01/side_table_01_arm_1k.jpg",
+          "bytes": 129725
+        }
+      ]
+    },
+    {
+      "id": "painted_wooden_cabinet",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Cabinet",
+      "page": "https://polyhaven.com/a/painted_wooden_cabinet",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/painted_wooden_cabinet/painted_wooden_cabinet.opt.glb",
+        "bytes": 99132
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 1861779
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/painted_wooden_cabinet/painted_wooden_cabinet.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/painted_wooden_cabinet/painted_wooden_cabinet_1k.gltf",
+          "bytes": 9253
+        },
+        {
+          "path": "assets-src/photoreal/models/painted_wooden_cabinet/textures/painted_wooden_cabinet_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/painted_wooden_cabinet/painted_wooden_cabinet_diff_1k.jpg",
+          "bytes": 688654
+        },
+        {
+          "path": "assets-src/photoreal/models/painted_wooden_cabinet/textures/painted_wooden_cabinet_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/painted_wooden_cabinet/painted_wooden_cabinet_arm_1k.jpg",
+          "bytes": 622122
+        },
+        {
+          "path": "assets-src/photoreal/models/painted_wooden_cabinet/textures/painted_wooden_cabinet_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/painted_wooden_cabinet/painted_wooden_cabinet_nor_gl_1k.jpg",
+          "bytes": 463678
+        },
+        {
+          "path": "assets-src/photoreal/models/painted_wooden_cabinet/painted_wooden_cabinet.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/painted_wooden_cabinet/painted_wooden_cabinet.bin",
+          "bytes": 78072
+        }
+      ]
+    },
+    {
+      "id": "drawer_cabinet",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Chest of drawers",
+      "page": "https://polyhaven.com/a/drawer_cabinet",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/drawer_cabinet/drawer_cabinet.opt.glb",
+        "bytes": 162684
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 1143429
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/drawer_cabinet/drawer_cabinet.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/drawer_cabinet/drawer_cabinet_1k.gltf",
+          "bytes": 8031
+        },
+        {
+          "path": "assets-src/photoreal/models/drawer_cabinet/textures/drawer_cabinet_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/drawer_cabinet/drawer_cabinet_arm_1k.jpg",
+          "bytes": 124942
+        },
+        {
+          "path": "assets-src/photoreal/models/drawer_cabinet/textures/drawer_cabinet_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/drawer_cabinet/drawer_cabinet_nor_gl_1k.jpg",
+          "bytes": 61593
+        },
+        {
+          "path": "assets-src/photoreal/models/drawer_cabinet/textures/drawer_cabinet_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/drawer_cabinet/drawer_cabinet_diff_1k.jpg",
+          "bytes": 150011
+        },
+        {
+          "path": "assets-src/photoreal/models/drawer_cabinet/drawer_cabinet.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/drawer_cabinet/drawer_cabinet.bin",
+          "bytes": 798852
+        }
+      ]
+    },
+    {
+      "id": "wooden_bookshelf_worn",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Bookshelf",
+      "page": "https://polyhaven.com/a/wooden_bookshelf_worn",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/wooden_bookshelf_worn/wooden_bookshelf_worn.opt.glb",
+        "bytes": 161664
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 2777194
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/wooden_bookshelf_worn/wooden_bookshelf_worn.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_bookshelf_worn/wooden_bookshelf_worn_1k.gltf",
+          "bytes": 2849
+        },
+        {
+          "path": "assets-src/photoreal/models/wooden_bookshelf_worn/textures/wooden_bookshelf_worn_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bookshelf_worn/wooden_bookshelf_worn_nor_gl_1k.jpg",
+          "bytes": 993276
+        },
+        {
+          "path": "assets-src/photoreal/models/wooden_bookshelf_worn/wooden_bookshelf_worn.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wooden_bookshelf_worn/wooden_bookshelf_worn.bin",
+          "bytes": 267964
+        },
+        {
+          "path": "assets-src/photoreal/models/wooden_bookshelf_worn/textures/wooden_bookshelf_worn_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bookshelf_worn/wooden_bookshelf_worn_arm_1k.jpg",
+          "bytes": 713979
+        },
+        {
+          "path": "assets-src/photoreal/models/wooden_bookshelf_worn/textures/wooden_bookshelf_worn_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bookshelf_worn/wooden_bookshelf_worn_diff_1k.jpg",
+          "bytes": 799126
+        }
+      ]
+    },
+    {
+      "id": "electric_stove",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Kitchen stove",
+      "page": "https://polyhaven.com/a/electric_stove",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/electric_stove/electric_stove.opt.glb",
+        "bytes": 169536
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 2045696
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/electric_stove/electric_stove.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/electric_stove/electric_stove_1k.gltf",
+          "bytes": 31234
+        },
+        {
+          "path": "assets-src/photoreal/models/electric_stove/electric_stove.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/electric_stove/electric_stove.bin",
+          "bytes": 462956
+        },
+        {
+          "path": "assets-src/photoreal/models/electric_stove/textures/electric_stove_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/electric_stove/electric_stove_nor_gl_1k.jpg",
+          "bytes": 427043
+        },
+        {
+          "path": "assets-src/photoreal/models/electric_stove/textures/electric_stove_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/electric_stove/electric_stove_arm_1k.jpg",
+          "bytes": 677547
+        },
+        {
+          "path": "assets-src/photoreal/models/electric_stove/textures/electric_stove_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/electric_stove/electric_stove_diff_1k.jpg",
+          "bytes": 446916
+        }
+      ]
+    },
+    {
+      "id": "old_bed_frame",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Bed frame",
+      "page": "https://polyhaven.com/a/old_bed_frame",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/old_bed_frame/old_bed_frame.opt.glb",
+        "bytes": 287656
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 4041628
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/old_bed_frame/old_bed_frame.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/old_bed_frame/old_bed_frame_1k.gltf",
+          "bytes": 3326
+        },
+        {
+          "path": "assets-src/photoreal/models/old_bed_frame/textures/old_bed_frame_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_bed_frame/old_bed_frame_nor_gl_1k.jpg",
+          "bytes": 642790
+        },
+        {
+          "path": "assets-src/photoreal/models/old_bed_frame/textures/old_bed_frame_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_bed_frame/old_bed_frame_diff_1k.jpg",
+          "bytes": 699001
+        },
+        {
+          "path": "assets-src/photoreal/models/old_bed_frame/textures/old_bed_frame_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_bed_frame/old_bed_frame_arm_1k.jpg",
+          "bytes": 831931
+        },
+        {
+          "path": "assets-src/photoreal/models/old_bed_frame/old_bed_frame.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/old_bed_frame/old_bed_frame.bin",
+          "bytes": 1864580
+        }
+      ]
+    },
+    {
+      "id": "television_02",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Television",
+      "page": "https://polyhaven.com/a/television_02",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/television_02/television_02.opt.glb",
+        "bytes": 64432
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 1239955
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/television_02/television_02.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/television_02/television_02_1k.gltf",
+          "bytes": 2767
+        },
+        {
+          "path": "assets-src/photoreal/models/television_02/textures/television_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/television_02/television_02_nor_gl_1k.jpg",
+          "bytes": 292847
+        },
+        {
+          "path": "assets-src/photoreal/models/television_02/textures/television_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/television_02/television_02_diff_1k.jpg",
+          "bytes": 391490
+        },
+        {
+          "path": "assets-src/photoreal/models/television_02/textures/television_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/television_02/television_02_arm_1k.jpg",
+          "bytes": 471183
+        },
+        {
+          "path": "assets-src/photoreal/models/television_02/television_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/television_02/television_02.bin",
+          "bytes": 81668
+        }
+      ]
+    },
+    {
+      "id": "modern_ceiling_lamp_01",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Ceiling lamp",
+      "page": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/modern_ceiling_lamp_01/modern_ceiling_lamp_01.opt.glb",
+        "bytes": 74764
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 436065
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/modern_ceiling_lamp_01/modern_ceiling_lamp_01.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modern_ceiling_lamp_01/modern_ceiling_lamp_01_1k.gltf",
+          "bytes": 6177
+        },
+        {
+          "path": "assets-src/photoreal/models/modern_ceiling_lamp_01/textures/modern_ceiling_lamp_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_ceiling_lamp_01/modern_ceiling_lamp_01_arm_1k.jpg",
+          "bytes": 124022
+        },
+        {
+          "path": "assets-src/photoreal/models/modern_ceiling_lamp_01/textures/modern_ceiling_lamp_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_ceiling_lamp_01/modern_ceiling_lamp_01_diff_1k.jpg",
+          "bytes": 79705
+        },
+        {
+          "path": "assets-src/photoreal/models/modern_ceiling_lamp_01/modern_ceiling_lamp_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modern_ceiling_lamp_01/modern_ceiling_lamp_01.bin",
+          "bytes": 146828
+        },
+        {
+          "path": "assets-src/photoreal/models/modern_ceiling_lamp_01/textures/modern_ceiling_lamp_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_ceiling_lamp_01/modern_ceiling_lamp_01_nor_gl_1k.jpg",
+          "bytes": 79333
+        }
+      ]
+    },
+    {
+      "id": "wheelchair_01",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Wheelchair",
+      "page": "https://polyhaven.com/a/wheelchair_01",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/wheelchair_01/wheelchair_01.opt.glb",
+        "bytes": 264756
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 1748394
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/wheelchair_01/wheelchair_01.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wheelchair_01/wheelchair_01_1k.gltf",
+          "bytes": 2702
+        },
+        {
+          "path": "assets-src/photoreal/models/wheelchair_01/textures/wheelchair_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wheelchair_01/wheelchair_01_diff_1k.jpg",
+          "bytes": 126137
+        },
+        {
+          "path": "assets-src/photoreal/models/wheelchair_01/textures/wheelchair_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wheelchair_01/wheelchair_01_nor_gl_1k.jpg",
+          "bytes": 210295
+        },
+        {
+          "path": "assets-src/photoreal/models/wheelchair_01/wheelchair_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wheelchair_01/wheelchair_01.bin",
+          "bytes": 1183752
+        },
+        {
+          "path": "assets-src/photoreal/models/wheelchair_01/textures/wheelchair_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wheelchair_01/wheelchair_01_arm_1k.jpg",
+          "bytes": 225508
+        }
+      ]
+    },
+    {
+      "id": "metal_office_desk",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Reception or office desk",
+      "page": "https://polyhaven.com/a/metal_office_desk",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/metal_office_desk/metal_office_desk.opt.glb",
+        "bytes": 98428
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 1606530
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/metal_office_desk/metal_office_desk.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_office_desk/metal_office_desk_1k.gltf",
+          "bytes": 13510
+        },
+        {
+          "path": "assets-src/photoreal/models/metal_office_desk/textures/metal_office_desk_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_office_desk/metal_office_desk_nor_gl_1k.jpg",
+          "bytes": 170875
+        },
+        {
+          "path": "assets-src/photoreal/models/metal_office_desk/textures/metal_office_desk_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_office_desk/metal_office_desk_diff_1k.jpg",
+          "bytes": 470831
+        },
+        {
+          "path": "assets-src/photoreal/models/metal_office_desk/textures/metal_office_desk_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_office_desk/metal_office_desk_arm_1k.jpg",
+          "bytes": 721614
+        },
+        {
+          "path": "assets-src/photoreal/models/metal_office_desk/metal_office_desk.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_office_desk/metal_office_desk.bin",
+          "bytes": 229700
+        }
+      ]
+    },
+    {
+      "id": "SchoolChair_01",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Small chair",
+      "page": "https://polyhaven.com/a/SchoolChair_01",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/SchoolChair_01/SchoolChair_01.opt.glb",
+        "bytes": 73696
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 484723
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/SchoolChair_01/SchoolChair_01.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/SchoolChair_01/SchoolChair_01_1k.gltf",
+          "bytes": 2695
+        },
+        {
+          "path": "assets-src/photoreal/models/SchoolChair_01/textures/SchoolChair_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/SchoolChair_01/SchoolChair_01_nor_gl_1k.jpg",
+          "bytes": 189532
+        },
+        {
+          "path": "assets-src/photoreal/models/SchoolChair_01/textures/SchoolChair_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/SchoolChair_01/SchoolChair_01_diff_1k.jpg",
+          "bytes": 52590
+        },
+        {
+          "path": "assets-src/photoreal/models/SchoolChair_01/textures/SchoolChair_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/SchoolChair_01/SchoolChair_01_arm_1k.jpg",
+          "bytes": 104994
+        },
+        {
+          "path": "assets-src/photoreal/models/SchoolChair_01/SchoolChair_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/SchoolChair_01/SchoolChair_01.bin",
+          "bytes": 134912
+        }
+      ]
+    },
+    {
+      "id": "SchoolDesk_01",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Small desk",
+      "page": "https://polyhaven.com/a/SchoolDesk_01",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/SchoolDesk_01/SchoolDesk_01.opt.glb",
+        "bytes": 61376
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 421623
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/SchoolDesk_01/SchoolDesk_01.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/SchoolDesk_01/SchoolDesk_01_1k.gltf",
+          "bytes": 2686
+        },
+        {
+          "path": "assets-src/photoreal/models/SchoolDesk_01/textures/SchoolDesk_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/SchoolDesk_01/SchoolDesk_01_diff_1k.jpg",
+          "bytes": 71566
+        },
+        {
+          "path": "assets-src/photoreal/models/SchoolDesk_01/textures/SchoolDesk_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/SchoolDesk_01/SchoolDesk_01_nor_gl_1k.jpg",
+          "bytes": 85765
+        },
+        {
+          "path": "assets-src/photoreal/models/SchoolDesk_01/textures/SchoolDesk_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/SchoolDesk_01/SchoolDesk_01_arm_1k.jpg",
+          "bytes": 134042
+        },
+        {
+          "path": "assets-src/photoreal/models/SchoolDesk_01/SchoolDesk_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/SchoolDesk_01/SchoolDesk_01.bin",
+          "bytes": 127564
+        }
+      ]
+    },
+    {
+      "id": "rubber_duck_toy",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Toy",
+      "page": "https://polyhaven.com/a/rubber_duck_toy",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/rubber_duck_toy/rubber_duck_toy.opt.glb",
+        "bytes": 45176
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 735058
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/rubber_duck_toy/rubber_duck_toy.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rubber_duck_toy/rubber_duck_toy_1k.gltf",
+          "bytes": 3180
+        },
+        {
+          "path": "assets-src/photoreal/models/rubber_duck_toy/textures/rubber_duck_toy_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rubber_duck_toy/rubber_duck_toy_diff_1k.jpg",
+          "bytes": 231027
+        },
+        {
+          "path": "assets-src/photoreal/models/rubber_duck_toy/rubber_duck_toy.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/rubber_duck_toy/rubber_duck_toy.bin",
+          "bytes": 105376
+        },
+        {
+          "path": "assets-src/photoreal/models/rubber_duck_toy/textures/rubber_duck_toy_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rubber_duck_toy/rubber_duck_toy_arm_1k.jpg",
+          "bytes": 346707
+        },
+        {
+          "path": "assets-src/photoreal/models/rubber_duck_toy/textures/rubber_duck_toy_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rubber_duck_toy/rubber_duck_toy_nor_gl_1k.jpg",
+          "bytes": 48768
+        }
+      ]
+    },
+    {
+      "id": "football",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Toy ball",
+      "page": "https://polyhaven.com/a/football",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/football/football.opt.glb",
+        "bytes": 182020
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 2762037
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/football/football.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/football/football_1k.gltf",
+          "bytes": 4366
+        },
+        {
+          "path": "assets-src/photoreal/models/football/textures/football_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/football/football_arm_1k.jpg",
+          "bytes": 965640
+        },
+        {
+          "path": "assets-src/photoreal/models/football/textures/football_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/football/football_nor_gl_1k.jpg",
+          "bytes": 939017
+        },
+        {
+          "path": "assets-src/photoreal/models/football/football.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/football/football.bin",
+          "bytes": 109648
+        },
+        {
+          "path": "assets-src/photoreal/models/football/textures/football_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/football/football_diff_1k.jpg",
+          "bytes": 743366
+        }
+      ]
+    },
+    {
+      "id": "standing_chalkboard_01",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Standing board",
+      "page": "https://polyhaven.com/a/standing_chalkboard_01",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/standing_chalkboard_01/standing_chalkboard_01.opt.glb",
+        "bytes": 84424
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "rawBytes": 2617256
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/standing_chalkboard_01/standing_chalkboard_01.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/standing_chalkboard_01/standing_chalkboard_01_1k.gltf",
+          "bytes": 5145
+        },
+        {
+          "path": "assets-src/photoreal/models/standing_chalkboard_01/standing_chalkboard_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/standing_chalkboard_01/standing_chalkboard_01.bin",
+          "bytes": 100120
+        },
+        {
+          "path": "assets-src/photoreal/models/standing_chalkboard_01/textures/standing_chalkboard_01_frame_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/standing_chalkboard_01/standing_chalkboard_01_frame_nor_gl_1k.jpg",
+          "bytes": 503632
+        },
+        {
+          "path": "assets-src/photoreal/models/standing_chalkboard_01/textures/standing_chalkboard_01_board_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/standing_chalkboard_01/standing_chalkboard_01_board_arm_1k.jpg",
+          "bytes": 491057
+        },
+        {
+          "path": "assets-src/photoreal/models/standing_chalkboard_01/textures/standing_chalkboard_01_board_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/standing_chalkboard_01/standing_chalkboard_01_board_diff_1k.jpg",
+          "bytes": 142727
+        },
+        {
+          "path": "assets-src/photoreal/models/standing_chalkboard_01/textures/standing_chalkboard_01_frame_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/standing_chalkboard_01/standing_chalkboard_01_frame_arm_1k.jpg",
+          "bytes": 671800
+        },
+        {
+          "path": "assets-src/photoreal/models/standing_chalkboard_01/textures/standing_chalkboard_01_board_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/standing_chalkboard_01/standing_chalkboard_01_board_nor_gl_1k.jpg",
+          "bytes": 164130
+        },
+        {
+          "path": "assets-src/photoreal/models/standing_chalkboard_01/textures/standing_chalkboard_01_frame_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/standing_chalkboard_01/standing_chalkboard_01_frame_diff_1k.jpg",
+          "bytes": 538645
+        }
+      ]
+    }
+  ],
+  "skipped": [],
+  "deployedBytes": 26782584
+}

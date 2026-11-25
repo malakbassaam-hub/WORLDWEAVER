@@ -27,6 +27,8 @@ import { createRebooter, FALLBACK_NOTICE } from './persistence/reboot';
 import { SEA_LEVEL } from './render/environment';
 import { BlueprintStore } from './worldgen/blueprintStore';
 import { requestAiInterpretation } from './worldgen/aiClient';
+import { requestAiScene } from './scenekit/aiClient';
+import type { BuildableScene } from './ui/sceneModel';
 import { buildShowcase } from './worldgen/showcase';
 import { buildSceneEnvironment } from './worldgen/sceneEnvironment';
 import { buildGeneratedWorld, groundFor, resolveGeneratedSession, worldgenYOffset } from './worldgen/session';
@@ -232,7 +234,28 @@ async function boot(
       store.getState(),
     );
   };
+  // Realistic scene: catalog assets laid out deterministically; the world is already built and validated.
+  const buildSceneSession = (scene: BuildableScene) => {
+    const bp = scene.blueprint;
+    const stored = blueprints.save(bp);
+    const keep = stored.ok ? 'Save or Export to keep it.' : stored.message;
+    const origin = bp.identity.generator.aiInference ? 'Gemini plan, deterministic layout' : 'keyword plan, not AI';
+    replaceSession(
+      {
+        world: scene.world,
+        restored: false,
+        notice: `Built "${bp.identity.title}" with ${scene.world.order.length} editable objects (${origin}). ${keep} Undo history, the ledger and futures start fresh.`,
+        blueprint: bp,
+      },
+      store.getState(),
+    );
+  };
   const worldgenPanel = new WorldgenPanel({
+    scene: {
+      studioSeaLevel: SEA_LEVEL,
+      interpret: (prompt, signal) => requestAiScene(prompt, { signal }),
+      build: buildSceneSession,
+    },
     // Say who interpreted the prompt, from the blueprint's own provenance.
     build: (bp) => buildBlueprint(bp, bp.identity.generator.aiInference ? 'Gemini interpretation, deterministic layout' : 'deterministic planner, not AI'),
     loadShowcase: () => {

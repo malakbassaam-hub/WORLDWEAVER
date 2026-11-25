@@ -205,6 +205,7 @@ function buildOperation(op: ProposalOperation, ctx: BuildContext): Built {
       target = resolved.entity;
     }
     const defaults = ARCHETYPE_DEFAULTS[op.archetype];
+    if (!defaults) return { reason: `Unknown archetype "${op.archetype}".` };
     const count = op.count ?? 1;
     if (ctx.preview.order.length + count > L.maxWorldEntities) {
       return { reason: `Adding ${count} would exceed the world limit of ${L.maxWorldEntities} entities.` };

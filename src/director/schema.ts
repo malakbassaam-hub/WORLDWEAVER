@@ -9,6 +9,7 @@
 import { LUMINOUS_PALETTE, type PaletteName } from '../core/palette';
 import { NAME_MAX_LENGTH } from '../core/reducer';
 import type { ColorHex, Vec3 } from '../core/types';
+import { SCENE_ASSETS } from '../scenekit/catalog';
 
 export const PROPOSAL_SCHEMA_VERSION = 2;
 
@@ -21,7 +22,7 @@ export const PROPOSAL_LIMITS = {
   /** Entities created by one proposal (sum of all `add` counts). */
   maxAddedPerProposal: 64,
   /** World size after applying a proposal. */
-  maxWorldEntities: 200,
+  maxWorldEntities: 400,
   /** Point lights created by proposals stop being added beyond this world total. */
   maxWorldLights: 6,
   maxSummaryLength: 280,
@@ -40,7 +41,7 @@ export const PROPOSAL_LIMITS = {
   maxReportedIssues: 50,
 } as const;
 
-export const ARCHETYPES = [
+const CORE_ARCHETYPES = [
   'floatingIsland',
   'crystalSpire',
   'crystalCluster',
@@ -50,7 +51,10 @@ export const ARCHETYPES = [
   'lightOrb',
   'obelisk',
 ] as const;
-export type ProposalArchetype = (typeof ARCHETYPES)[number];
+/** Realistic scene-kit objects the Director may add (ground surfaces and room shells are not addable). */
+const SCENE_ADDABLE = SCENE_ASSETS.filter((a) => a.category !== 'surface');
+export const ARCHETYPES: readonly string[] = [...CORE_ARCHETYPES, ...SCENE_ADDABLE.map((a) => a.archetype)];
+export type ProposalArchetype = string;
 
 export const PLACEMENTS = ['center', 'inner-ring', 'outer-ring', 'sky', 'on-target', 'near-target'] as const;
 export type Placement = (typeof PLACEMENTS)[number];
@@ -125,7 +129,7 @@ export interface ArchetypeDefaults {
 }
 
 /** Mirrors the look of the Crystal Kingdom so AI additions match the scene. */
-export const ARCHETYPE_DEFAULTS: Readonly<Record<ProposalArchetype, ArchetypeDefaults>> = {
+const CORE_DEFAULTS: Readonly<Record<(typeof CORE_ARCHETYPES)[number], ArchetypeDefaults>> = {
   floatingIsland: { kind: 'island', scale: [6, 5, 6], color: '#352f5c', emissive: '#24194f', emissiveIntensity: 0.12, maxCount: 3 },
   crystalSpire: { kind: 'crystal', scale: [1, 1, 1], color: '#7fe8ff', emissive: '#2fd4ff', emissiveIntensity: 1.8, maxCount: 8 },
   crystalCluster: { kind: 'crystal', scale: [1.6, 1.8, 1.6], color: '#8cf0ff', emissive: '#30d8ff', emissiveIntensity: 1.6, maxCount: 8 },
@@ -134,6 +138,14 @@ export const ARCHETYPE_DEFAULTS: Readonly<Record<ProposalArchetype, ArchetypeDef
   arcaneRing: { kind: 'structure', scale: [1, 1, 1], color: '#c9a6ff', emissive: '#a970ff', emissiveIntensity: 3.2, maxCount: 2 },
   lightOrb: { kind: 'light', scale: [0.9, 0.9, 0.9], color: '#5fe6ff', emissive: '#5fe6ff', emissiveIntensity: 4, maxCount: 4, light: { intensity: 90, range: 28 } },
   obelisk: { kind: 'structure', scale: [1, 1, 1], color: '#141226', emissive: '#40e0ff', emissiveIntensity: 1.2, maxCount: 4 },
+};
+
+/** Scene assets keep their catalog size (scale 1) and natural colours (white tint, no glow). */
+export const ARCHETYPE_DEFAULTS: Readonly<Record<string, ArchetypeDefaults>> = {
+  ...CORE_DEFAULTS,
+  ...Object.fromEntries(
+    SCENE_ADDABLE.map((a) => [a.archetype, { kind: a.category, scale: [1, 1, 1], color: '#ffffff', emissive: '#000000', emissiveIntensity: 0, maxCount: Math.min(a.maxCount, PROPOSAL_LIMITS.maxAddCount) } satisfies ArchetypeDefaults] as const),
+  ),
 };
 
 // ---------------------------------------------------------------- Gemini responseSchema

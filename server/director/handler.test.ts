@@ -180,7 +180,7 @@ describe('request gatekeeping', () => {
     ['bidi override', validBody('abc\u202Edef')],
     ['entityCount mismatch', { ...validBody(), world: { ...worldPayload(), entityCount: 3 } }],
     ['bad ref', { ...validBody(), world: { ...worldPayload(), entities: [{ ...worldPayload().entities[0], ref: 'x1' }], entityCount: 1 } }],
-    ['too many entities', { ...validBody(), world: { worldName: 'W', biome: 'b', entityCount: 201, entities: Array.from({ length: 201 }, (_, i) => ({ ...worldPayload().entities[0], ref: `e${i + 1}` })) } }],
+    ['too many entities', { ...validBody(), world: { worldName: 'W', biome: 'b', entityCount: 401, entities: Array.from({ length: 401 }, (_, i) => ({ ...worldPayload().entities[0], ref: `e${i + 1}` })) } }],
   ])('rejects %s with 400', async (_label, body) => {
     const s = await start({});
     const r = await post(s, body);

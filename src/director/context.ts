@@ -41,6 +41,8 @@ export function buildWorldContext(world: World): WorldContext {
   for (const id of world.order) {
     const e = world.entities[id];
     if (!e) continue;
+    // Roads, pavements and lawns are bulk ground cover: omitted from the model's view (refs stay stable).
+    if (e.kind === 'surface') continue;
     const visual = e.components.visual;
     const look = visual
       ? LUMINOUS_PALETTE.find((p) => p.color === visual.color.toLowerCase() && p.emissive === visual.emissive.toLowerCase())

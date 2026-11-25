@@ -22,6 +22,7 @@ export const SYSTEM_INSTRUCTION = [
   `Allowed operations: ${OPERATION_TYPES.join(', ')}.`,
   `Allowed archetypes: ${ARCHETYPES.join(', ')}. Allowed placements: ${PLACEMENTS.join(', ')}.`,
   `Allowed palettes: ${PALETTE_NAMES.join(', ')}. Allowed directions: ${DIRECTIONS.join(', ')}.`,
+  'In a realistic scene (entities whose archetype starts with "asset." or "arch."), add only archetypes starting with "asset.", and place them with "near-target" next to a suitable existing entity.',
   'Refer to existing entities ONLY by their "ref" (for example "e7"). Never invent refs, IDs or coordinates.',
   'Never target entities whose "pinned" is true with remove, rename, recolor, glow, move, scale, show or hide.',
   '"on-target" and "near-target" placements require "target"; other placements must not have "target".',

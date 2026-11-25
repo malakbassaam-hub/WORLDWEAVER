@@ -1,3 +1,4 @@
+import { SCENE_ARCHETYPES } from '../scenekit/catalog';
 import { describe, expect, it } from 'vitest';
 import { LUMINOUS_PALETTE } from '../core/palette';
 import { NAME_MAX_LENGTH } from '../core/reducer';
@@ -25,7 +26,7 @@ describe('proposal schema', () => {
     // The renderer also draws WorldGen's semantic archetypes (wg.*). The Director
     // must never offer those to the model, and nothing else may appear.
     expect(ARCHETYPES.some((a) => a.startsWith('wg.'))).toBe(false);
-    expect(Object.keys(RENDER_ARCHETYPES).sort()).toEqual([...ARCHETYPES, ...WORLDGEN_ARCHETYPE_NAMES].sort());
+    expect(Object.keys(RENDER_ARCHETYPES).sort()).toEqual([...ARCHETYPES, ...WORLDGEN_ARCHETYPE_NAMES, ...SCENE_ARCHETYPES.filter((a) => !ARCHETYPES.includes(a))].sort());
   });
 
   it('uses the shared Luminous palette, unchanged for the inspector', () => {
@@ -64,7 +65,7 @@ describe('proposal schema', () => {
 
   it('has archetype defaults that satisfy reducer and budget limits', () => {
     for (const archetype of ARCHETYPES) {
-      const d = ARCHETYPE_DEFAULTS[archetype];
+      const d = ARCHETYPE_DEFAULTS[archetype]!;
       expect(d.color).toMatch(/^#[0-9a-f]{6}$/);
       expect(d.emissive).toMatch(/^#[0-9a-f]{6}$/);
       expect(d.scale.every((s) => s > 0)).toBe(true);

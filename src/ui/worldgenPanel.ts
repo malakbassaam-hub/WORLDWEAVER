@@ -15,6 +15,7 @@
  * tests/e2e/worldgen*.spec.ts. Text is set via textContent only.
  */
 import type { StrategyId, WorldBlueprint } from '../worldgen/types';
+import { runSceneAi, runSceneDeterministic, type BuildableScene, type SceneInterpreter, type SceneResultView, type SceneRun } from './sceneModel';
 import { h, icon } from './dom';
 import {
   AI_LABEL,
@@ -29,6 +30,7 @@ import {
 } from './worldgenModel';
 
 export type WorldgenSource = 'ai' | 'deterministic';
+export type WorldgenMode = 'landscape' | 'scene';
 
 export interface WorldgenAiOptions {
   /** True when the server reports live Gemini is configured (health.liveReady). */
@@ -53,9 +55,18 @@ export interface WorldgenPanelOptions {
   currentWorldNotice?: string | null;
   /** Gemini interpretation through the server. Omit to offer the deterministic planner only. */
   ai?: WorldgenAiOptions;
+  /** Realistic scenes (catalog assets laid out deterministically). Omit to hide the mode. */
+  scene?: {
+    /** Studio sea level, so scene entities stand on the same ground as the environment layer. */
+    readonly studioSeaLevel: number;
+    /** Gemini scene plan through the server proxy. */
+    readonly interpret?: SceneInterpreter;
+    /** Replace the session world with this built scene. */
+    build(scene: BuildableScene): void;
+  };
 }
 
-type Pending = { readonly kind: 'build'; readonly blueprint: WorldBlueprint } | { readonly kind: 'crystal' } | { readonly kind: 'showcase' };
+type Pending = { readonly kind: 'build'; readonly blueprint: WorldBlueprint } | { readonly kind: 'scene'; readonly scene: BuildableScene } | { readonly kind: 'crystal' } | { readonly kind: 'showcase' };
 
 const STATUS_TITLES: Readonly<Record<AiStatus['state'] | 'ai-generating' | 'deterministic', string>> = {
   'ai-generating': 'Gemini is interpreting your description…',
@@ -81,6 +92,8 @@ export class WorldgenPanel {
   private buildable: ReadonlyMap<StrategyId, WorldBlueprint> = new Map();
   private pending: Pending | null = null;
   private source: WorldgenSource;
+  private mode: WorldgenMode = 'landscape';
+  private readonly modeBtns: Record<WorldgenMode, HTMLButtonElement>;
   private inflight: AbortController | null = null;
   private disposed = false;
 
@@ -139,6 +152,13 @@ export class WorldgenPanel {
     };
     if (!ai) this.sourceBtns.ai.disabled = true;
 
+    const modeBtn = (mode: WorldgenMode, text: string, title: string) =>
+      h('button', { class: 'ww-btn is-small ww-worldgen-mode', attrs: { type: 'button', 'data-mode': mode, 'aria-pressed': String(mode === 'landscape') }, text, title, on: { click: () => this.setMode(mode) } });
+    this.modeBtns = {
+      landscape: modeBtn('landscape', 'Landscape', 'Terrain, rivers, lakes and landmarks (procedural look).'),
+      scene: modeBtn('scene', 'Realistic scene', 'Neighborhoods, homes and clinics built from photoreal catalog assets (PBR materials, real-scale models).'),
+    };
+    if (!options.scene) this.modeBtns.scene.hidden = true;
     this.label = h('span', { class: 'ww-chip is-recorded ww-worldgen-label' });
     this.status = h('div', { class: 'ww-card ww-worldgen-status', attrs: { role: 'status', 'aria-live': 'polite' } });
     this.status.hidden = true;
@@ -159,6 +179,7 @@ export class WorldgenPanel {
       }),
       current,
       notice,
+      options.scene ? h('div', { class: 'ww-btn-row', attrs: { role: 'group', 'aria-label': 'World type' } }, [this.modeBtns.landscape, this.modeBtns.scene]) : null,
       h('div', { class: 'ww-btn-row', attrs: { role: 'group', 'aria-label': 'Interpretation source' } }, [this.sourceBtns.ai, this.sourceBtns.deterministic]),
       h('label', { class: 'ww-sr-only', text: 'World description', attrs: { for: 'ww-worldgen-prompt' } }),
       this.prompt,
@@ -212,6 +233,7 @@ export class WorldgenPanel {
   private async generate(): Promise<void> {
     if (this.inflight || this.prompt.value.trim().length === 0) return;
     this.hideConfirm();
+    if (this.mode === 'scene' && this.options.scene) return this.generateScene();
     const ai = this.options.ai;
     if (this.source === 'deterministic' || !ai) {
       const run = runGeneration(this.prompt.value, this.seed.value);
@@ -235,6 +257,83 @@ export class WorldgenPanel {
     } finally {
       if (this.inflight === mine) this.inflight = null;
       if (!this.disposed) this.updateControls();
+    }
+  }
+
+  private setMode(mode: WorldgenMode): void {
+    if (this.inflight || (mode === 'scene' && !this.options.scene)) return;
+    this.mode = mode;
+    for (const [m, btn] of Object.entries(this.modeBtns)) {
+      btn.setAttribute('aria-pressed', String(m === mode));
+      btn.classList.toggle('is-primary', m === mode);
+    }
+    this.buildable = new Map();
+    this.results.replaceChildren();
+    this.status.hidden = true;
+    this.generateBtn.querySelector('span')!.textContent = mode === 'scene' ? 'Plan scene' : 'Plan worlds';
+    this.prompt.placeholder = mode === 'scene' ? 'A realistic modern residential neighborhood with varied buildings, streets, trees and public gardens' : 'A misty coastal village with a lighthouse, a river, a waterfall and a bridge';
+    this.element.dataset.mode = mode;
+  }
+
+  private async generateScene(): Promise<void> {
+    const scene = this.options.scene;
+    if (!scene) return;
+    const ai = this.options.ai;
+    if (this.source === 'deterministic' || !ai || !scene.interpret) {
+      const run = runSceneDeterministic(this.prompt.value, this.seed.value, scene.studioSeaLevel);
+      this.applyScene(run);
+      return;
+    }
+    const mine = new AbortController();
+    this.inflight = mine;
+    this.results.replaceChildren();
+    this.showStatus('ai-generating', 'The request goes to the WORLDWEAVER server, which calls Gemini to plan the scene from the asset catalog. Your API key never reaches the browser.');
+    this.updateControls();
+    try {
+      const run = await runSceneAi(this.prompt.value, this.seed.value, scene.interpret, mine.signal, scene.studioSeaLevel);
+      if (this.disposed || this.inflight !== mine) return;
+      this.applyScene(run);
+    } finally {
+      if (this.inflight === mine) this.inflight = null;
+      if (!this.disposed) this.updateControls();
+    }
+  }
+
+  private applyScene(run: SceneRun): void {
+    if (run.status.state === 'deterministic') this.showStatus('deterministic', 'Keyword plan and deterministic layout. No AI model was called.');
+    else this.showStatus(run.status.state, run.status.message, run.status.state === 'validation-failure' ? run.status.issues : []);
+    this.renderScene(run.view, run.buildable);
+  }
+
+  private renderScene(view: SceneResultView, buildable: BuildableScene | null): void {
+    this.results.replaceChildren();
+    if (view.state === 'idle') return;
+    if (view.state === 'error') {
+      this.results.append(h('div', { class: 'ww-card is-error ww-worldgen-error', attrs: { role: 'alert' } }, [h('p', { class: 'ww-card-title', text: 'Cannot plan this scene' }), h('p', { class: 'ww-note', text: view.message })]));
+      return;
+    }
+    this.label.textContent = view.label;
+    this.results.dataset.aiInference = String(view.aiInference);
+    const build = h('button', {
+      class: 'ww-btn is-small is-primary',
+      attrs: { type: 'button', 'data-action': 'build-scene' },
+      text: 'Build this scene',
+      title: `Create ${view.objectCount} editable objects`,
+      on: { click: () => buildable && this.ask({ kind: 'scene', scene: buildable }) },
+    });
+    build.disabled = !buildable;
+    this.results.append(
+      h('p', { class: 'ww-note ww-worldgen-seed-line', text: `Seed ${view.seed}. ${view.note}` }),
+      h('div', { class: 'ww-card ww-worldgen-candidate is-preferred', attrs: { 'data-kind': view.kind, 'data-testid': 'scene-card' } }, [
+        h('div', { class: 'ww-card-head' }, [h('p', { class: 'ww-card-title', text: view.title }), h('span', { class: view.aiInference ? 'ww-chip is-live' : 'ww-chip', text: view.aiInference ? 'AI plan' : 'not AI' })]),
+        view.summary ? h('p', { class: 'ww-note', text: view.summary }) : null,
+        h('p', { class: 'ww-note', text: `${view.kind === 'interior' ? 'Interior' : 'Exterior'} · ${view.objectCount} editable objects` }),
+        h('ul', { class: 'ww-issue-list ww-scene-contents' }, view.contents.map((t) => h('li', { text: t }))),
+        h('div', { class: 'ww-btn-row' }, [build]),
+      ]),
+    );
+    if (view.warnings.length) {
+      this.results.append(h('div', { class: 'ww-card ww-worldgen-reasons', attrs: { 'data-testid': 'scene-warnings' } }, [h('p', { class: 'ww-card-title', text: 'Not shown or adjusted' }), h('ul', { class: 'ww-issue-list ww-worldgen-warnings' }, view.warnings.slice(0, 12).map((w) => h('li', { text: w })))]));
     }
   }
 
@@ -309,7 +408,7 @@ export class WorldgenPanel {
     }
     this.pending = p;
     this.confirmBox.replaceChildren(
-      h('p', { class: 'ww-card-title', text: p.kind === 'build' ? 'Replace the current world?' : p.kind === 'showcase' ? 'Load the Verdant Village?' : 'Load the Crystal Kingdom?' }),
+      h('p', { class: 'ww-card-title', text: p.kind === 'build' || p.kind === 'scene' ? 'Replace the current world?' : p.kind === 'showcase' ? 'Load the Verdant Village?' : 'Load the Crystal Kingdom?' }),
       h('p', { class: 'ww-note', text: 'The current world has unsaved changes or open futures. They will be lost. Undo history, the ledger and futures start fresh.' }),
       h('div', { class: 'ww-btn-row' }, [
         h('button', { class: 'ww-btn is-small is-primary', attrs: { type: 'button', 'data-action': 'confirm-replace' }, text: 'Replace', on: { click: () => this.confirm() } }),
@@ -333,6 +432,7 @@ export class WorldgenPanel {
 
   private run(p: Pending): void {
     if (p.kind === 'build') this.options.build(p.blueprint);
+    else if (p.kind === 'scene') this.options.scene?.build(p.scene);
     else if (p.kind === 'showcase') this.options.loadShowcase?.();
     else this.options.loadCrystalKingdom();
   }

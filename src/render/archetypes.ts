@@ -4,6 +4,7 @@ import type { Entity, VisualComponent } from '../core/types';
 import { fbm3 } from './noise';
 import { BEAM_FRAGMENT, BEAM_VERTEX } from './shaders';
 import { glowTexture } from './textures';
+import { SCENEKIT_ARCHETYPES } from './scenekit-archetypes';
 import { WORLDGEN_ARCHETYPES } from './worldgen-archetypes';
 
 /**
@@ -890,6 +891,8 @@ export const ARCHETYPES: Readonly<Record<string, ArchetypeFactory>> = {
   obelisk,
   // WorldGen semantic archetypes (wg.*), see worldgen-archetypes.ts.
   ...WORLDGEN_ARCHETYPES,
+  // Realistic scene kit (asset.* glTF models, arch.* PBR recipes), see scenekit-archetypes.ts.
+  ...SCENEKIT_ARCHETYPES,
 };
 
 export function createArchetype(entity: Entity): ArchetypeInstance {
