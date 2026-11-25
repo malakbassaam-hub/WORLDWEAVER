@@ -86,6 +86,15 @@ export class WalkController {
     this.saved = null;
   }
 
+  /** Scripting hook: stand at (x, z) facing lookAt while walking. */
+  place(eye: THREE.Vector3, lookAt: THREE.Vector3): void {
+    if (!this.on) return;
+    this.yaw = Math.atan2(-(lookAt.x - eye.x), -(lookAt.z - eye.z));
+    this.pitch = -0.04;
+    this.camera.position.set(eye.x, this.deps.groundY(eye.x, eye.z) + EYE_HEIGHT, eye.z);
+    this.applyLook();
+  }
+
   /** Test and scripting hook: move relative to the facing direction by `forward`/`right` metres. */
   step(forward: number, right: number): void {
     this.move(forward, right);

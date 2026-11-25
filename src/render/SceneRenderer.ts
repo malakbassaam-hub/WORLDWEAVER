@@ -494,6 +494,9 @@ export class SceneRenderer {
   walkStep(forward: number, right = 0): void {
     this.walkCtl.step(forward, right);
   }
+  walkPlace(x: number, z: number, lookX: number, lookZ: number): void {
+    this.walkCtl.place(new THREE.Vector3(x, 0, z), new THREE.Vector3(lookX, 0, lookZ));
+  }
   walkTurn(radians: number): void {
     this.walkCtl.turn(radians);
   }

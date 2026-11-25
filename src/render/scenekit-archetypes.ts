@@ -7,6 +7,7 @@ import { bakeByMaterial } from '../photoreal/batch';
 import { metricBox } from '../photoreal/pbr';
 import { SCENE_ASSETS, type SceneAsset } from '../scenekit/catalog';
 import type { ArchetypeFactory, ArchetypeInstance } from './archetypes';
+import { ENGINE_ARCHETYPES } from './engine-archetypes';
 import { BUILDINGS, buildBuilding } from './scenekit-buildings';
 import { GLASS, plain, textured, tinted } from './scenekit-materials';
 import { readDims } from './worldgen-archetypes';
@@ -57,9 +58,13 @@ function loadModel(id: string): Promise<Loaded | null> {
   pending++;
   publish();
   // Prefer the laptop-friendly `.scene.glb` (scripts/prepare-scene-models.mjs); fall back to the full `.opt.glb`.
-  const p = loader()
-    .loadAsync(`${MODEL_BASE}/${id}/${id}.scene.glb`)
-    .catch(() => loader().loadAsync(`${MODEL_BASE}/${id}/${id}.opt.glb`))
+  // Kenney Furniture Pack models (CC0, scripts/convert-kenney.mjs) are single small files under /assets/kenney.
+  const first = id.startsWith('kn_')
+    ? loader().loadAsync(`/assets/kenney/${id}.glb`)
+    : loader()
+        .loadAsync(`${MODEL_BASE}/${id}/${id}.scene.glb`)
+        .catch(() => loader().loadAsync(`${MODEL_BASE}/${id}/${id}.opt.glb`));
+  const p = first
     .then((g) => {
       const scene = g.scene;
       // Shared by every instance: never let one entity's disposal free them.
@@ -536,6 +541,8 @@ const PROCEDURAL: Readonly<Record<string, ArchetypeFactory>> = {
   'play-mat': softTiles(),
   rug: rug(),
   'bathroom-fixtures': bathroomFixtures(),
+  // the shared engine's architecture and accessibility fixtures (src/engine)
+  ...ENGINE_ARCHETYPES,
 };
 
 export const SCENEKIT_ARCHETYPES: Readonly<Record<string, ArchetypeFactory>> = Object.fromEntries(

@@ -26,6 +26,8 @@ import { requestAiInterpretation } from './worldgen/aiClient';
 import { requestAiScene } from './scenekit/aiClient';
 import type { BuildableScene } from './ui/sceneModel';
 import { CommandBar } from './ui/commandBar';
+import { engineScene } from './engine/session';
+import { adaptiveLiving } from './engine/worlds/adaptiveLiving';
 import { Gallery } from './ui/gallery';
 import { buildWorldContext } from './director/context';
 import { modelCosts } from './render/scenekit-archetypes';
@@ -274,11 +276,11 @@ async function boot(
     );
   };
   // Realistic scene: catalog assets laid out deterministically; the world is already built and validated.
-  const buildSceneSession = (scene: BuildableScene) => {
+  const buildSceneSession = (scene: BuildableScene, originOverride?: string) => {
     const bp = scene.blueprint;
     const stored = blueprints.save(bp);
     const keep = stored.ok ? 'Save or Export to keep it.' : stored.message;
-    const origin = bp.identity.generator.aiInference ? 'Gemini plan, deterministic layout' : 'keyword plan, not AI';
+    const origin = originOverride ?? (bp.identity.generator.aiInference ? 'Gemini plan, deterministic layout' : 'keyword plan, not AI');
     replaceSession(
       {
         world: scene.world,
@@ -396,6 +398,11 @@ async function boot(
       if (!showcase.ok) shell.toast(showcase.message, 'warn');
       else buildBlueprint(showcase.blueprint, 'showcase, deterministic planner, not AI');
     },
+    loadAdaptiveLiving: () => {
+      const r = engineScene(adaptiveLiving, SEA_LEVEL);
+      if (!r.ok) shell.toast(`Adaptive Living could not be built: ${r.reason}`, 'warn');
+      else buildSceneSession(r.scene, 'HUMANOVA exhibit, shared engine, written specification, not AI');
+    },
     restoreSaved: () => {
       const c = persistence.confirmation();
       if (!c.required) return void persistence.restoreLocal();
@@ -443,7 +450,7 @@ async function boot(
     const walkBtn = h('button', { class: 'ww-btn is-ghost', title: 'Walk at eye level (G)', attrs: { type: 'button', 'aria-label': 'Walk at eye level', 'data-testid': 'walk-btn' }, on: { click: toggleWalk } }, [icon('camera'), h('span', { text: 'Walk' })]);
     shell.root.querySelector('.ww-topbar-actions')?.prepend(walkBtn);
     // Exposed for browser tests: the renderer's walk hooks (presentation only).
-    (window as unknown as { __ww?: unknown }).__ww = { walk: toggleWalk, step: (f: number, r = 0) => renderer?.walkStep(f, r), turn: (a: number) => renderer?.walkTurn(a), stats: () => renderer?.getStats(), models: () => modelCosts(), context: () => buildWorldContext(store.getState()).entities, setQuality: (q: 'cinematic' | 'performance') => { renderer?.setQuality(q); shell.setQualityLabel(q); } };
+    (window as unknown as { __ww?: unknown }).__ww = { walk: toggleWalk, step: (f: number, r = 0) => renderer?.walkStep(f, r), turn: (a: number) => renderer?.walkTurn(a), place: (x: number, z: number, lx: number, lz: number) => renderer?.walkPlace(x, z, lx, lz), stats: () => renderer?.getStats(), models: () => modelCosts(), context: () => buildWorldContext(store.getState()).entities, setQuality: (q: 'cinematic' | 'performance') => { renderer?.setQuality(q); shell.setQualityLabel(q); } };
     // Not shown in the UI: lets tests and reports say whether WebGL is software (SwiftShader) or a real GPU.
     document.documentElement.dataset.wwGpu = renderer.getGpuInfo().class;
     shell.setStats(`WebGL ${renderer.getWebGLVersion()} · ${renderer.getQuality()} quality`);

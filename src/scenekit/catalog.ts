@@ -9,6 +9,7 @@
  * `height` is the real-world height in metres the model is normalised to.
  * `footprint` [width, depth] in metres is what the layout engine reserves.
  */
+import { KENNEY_SIZES } from './kenney.generated';
 import { ASSET_SIZES } from './metrics';
 
 export type Environment = 'exterior' | 'interior';
@@ -63,7 +64,7 @@ export interface SceneAsset {
 }
 
 function footprintFromMetrics(model: string, height: number): readonly [number, number] {
-  const size = ASSET_SIZES[model];
+  const size = ASSET_SIZES[model] ?? KENNEY_SIZES[model];
   if (!size || size[1] <= 0) return [1, 1];
   const k = height / size[1];
   return [Math.round(size[0] * k * 100) / 100, Math.round(size[2] * k * 100) / 100];
@@ -194,6 +195,41 @@ export const SCENE_ASSETS: readonly SceneAsset[] = [
   proc('exam-bed', 'Examination couch', 'سرير فحص', 'furniture', INT, ['exam', 'examination', 'couch', 'clinic', 'medical', 'treatment', 'bed'], 'wall', 0.8, [0.75, 1.95], { rooms: ['exam'], maxCount: 8, accessible: true }),
   proc('play-mat', 'Soft play mat', 'سجادة لعب', 'furniture', INT, ['play', 'mat', 'soft play', 'child', 'rug', 'carpet'], 'floor', 0.04, [3, 3], { rooms: ['play', 'waiting'], maxCount: 8 }),
   proc('rug', 'Rug', 'سجادة', 'decor', INT, ['rug', 'carpet', 'living room'], 'floor', 0.02, [2.8, 2], { rooms: ['living', 'bedroom'], maxCount: 8 }),
+  // ---- Kenney Furniture Pack (CC0): fixtures and kitchen modules that Poly Haven does not have (scripts/convert-kenney.mjs)
+  glb('toilet', ['kn_toilet'], 'Toilet', 'مرحاض', 'furniture', INT, ['toilet', 'wc', 'bathroom', 'lavatory'], 'wall', 0.8, { rooms: ['bathroom'], maxCount: 6, accessible: true }),
+  glb('bathtub', ['kn_bathtub'], 'Bathtub', 'حوض استحمام', 'furniture', INT, ['bath', 'bathtub', 'tub', 'bathroom'], 'wall', 0.57, { rooms: ['bathroom'], maxCount: 4 }),
+  glb('roll-in-shower', ['kn_shower'], 'Roll-in shower', 'دش بدون عتبة', 'accessibility', INT, ['shower', 'roll-in shower', 'level-access shower', 'bathroom', 'accessible shower'], 'wall', 2.0, { rooms: ['bathroom'], maxCount: 4, accessible: true }),
+  glb('washbasin', ['kn_bathroomSink'], 'Washbasin', 'حوض غسيل', 'furniture', INT, ['sink', 'washbasin', 'basin', 'bathroom', 'handwashing'], 'wall', 0.9, { rooms: ['bathroom', 'exam'], maxCount: 8 }),
+  glb('bathroom-cabinet', ['kn_bathroomCabinet'], 'Bathroom cabinet', 'خزانة حمام', 'furniture', INT, ['bathroom', 'cabinet', 'storage', 'vanity'], 'wall', 0.9, { rooms: ['bathroom'], maxCount: 4 }),
+  glb('washing-machine', ['kn_washer'], 'Washing machine', 'غسالة', 'appliance', INT, ['washer', 'washing machine', 'laundry'], 'wall', 0.9, { rooms: ['bathroom', 'kitchen'], maxCount: 2 }),
+  glb('fridge', ['kn_kitchenFridge'], 'Refrigerator', 'ثلاجة', 'appliance', INT, ['fridge', 'refrigerator', 'kitchen', 'freezer'], 'wall', 1.84, { rooms: ['kitchen'], maxCount: 3 }),
+  glb('kitchen-base', ['kn_kitchenCabinet'], 'Kitchen base cabinet', 'خزانة مطبخ سفلية', 'furniture', INT, ['kitchen', 'cabinet', 'base unit', 'counter', 'worktop'], 'wall', 0.9, { rooms: ['kitchen'], maxCount: 24 }),
+  glb('kitchen-drawers', ['kn_kitchenCabinetDrawer'], 'Kitchen drawer unit', 'وحدة أدراج مطبخ', 'furniture', INT, ['kitchen', 'drawers', 'base unit', 'counter'], 'wall', 0.9, { rooms: ['kitchen'], maxCount: 12 }),
+  glb('kitchen-sink', ['kn_kitchenSink'], 'Kitchen sink unit', 'حوض مطبخ', 'appliance', INT, ['kitchen', 'sink', 'washing up', 'tap'], 'wall', 0.98, { rooms: ['kitchen'], maxCount: 3 }),
+  glb('kitchen-stove', ['kn_kitchenStove'], 'Cooker', 'طباخ', 'appliance', INT, ['kitchen', 'stove', 'cooker', 'hob', 'oven'], 'wall', 0.9, { rooms: ['kitchen'], maxCount: 3 }),
+  glb('kitchen-upper', ['kn_kitchenCabinetUpper'], 'Wall cabinet', 'خزانة جدارية', 'furniture', INT, ['kitchen', 'wall cabinet', 'upper cabinet', 'cupboard'], 'wall', 0.78, { rooms: ['kitchen'], maxCount: 20, lift: 1.4 }),
+  glb('microwave', ['kn_kitchenMicrowave'], 'Microwave', 'ميكروويف', 'appliance', INT, ['microwave', 'kitchen'], 'floor', 0.3, { rooms: ['kitchen'], maxCount: 3 }),
+  glb('bed-double', ['kn_bedDouble'], 'Double bed', 'سرير مزدوج', 'furniture', INT, ['bed', 'double bed', 'bedroom', 'sleep'], 'wall', 0.75, { rooms: ['bedroom'], maxCount: 4, accessible: true }),
+  glb('bed-single', ['kn_bedSingle'], 'Single bed', 'سرير مفرد', 'furniture', INT, ['bed', 'single bed', 'bedroom', 'sleep', 'child'], 'wall', 0.7, { rooms: ['bedroom', 'exam'], maxCount: 6, accessible: true }),
+  glb('wardrobe', ['kn_bookcaseClosedDoors'], 'Wardrobe', 'خزانة ملابس', 'furniture', INT, ['wardrobe', 'closet', 'clothes', 'storage', 'bedroom'], 'wall', 1.9, { rooms: ['bedroom'], maxCount: 4 }),
+  glb('sofa-long', ['kn_loungeSofaLong'], 'Long sofa', 'أريكة طويلة', 'furniture', INT, ['sofa', 'couch', 'living room', 'seating'], 'wall', 0.9, { rooms: ['living', 'waiting', 'play', 'reception'], maxCount: 6 }),
+  glb('lounge-chair', ['kn_loungeChair'], 'Lounge chair', 'كرسي استرخاء', 'furniture', INT, ['chair', 'lounge', 'armchair', 'seating'], 'floor', 0.85, { rooms: ['living', 'waiting', 'bedroom', 'play'], maxCount: 12 }),
+  glb('tv-cabinet', ['kn_cabinetTelevision'], 'TV unit', 'وحدة تلفاز', 'furniture', INT, ['tv', 'television', 'media', 'cabinet', 'living room'], 'wall', 0.8, { rooms: ['living', 'waiting', 'bedroom'], maxCount: 4 }),
+  glb('table-round', ['kn_tableRound'], 'Round table', 'طاولة مستديرة', 'furniture', INT, ['table', 'round table', 'dining', 'family', 'play', 'activity'], 'floor', 0.65, { rooms: ['dining', 'kitchen', 'play', 'waiting', 'living'], maxCount: 8, accessible: true }),
+  glb('chair-simple', ['kn_chair'], 'Chair', 'كرسي', 'furniture', INT, ['chair', 'seat', 'dining'], 'table-set', 0.8, { rooms: ['dining', 'kitchen', 'office', 'waiting', 'play'], maxCount: 40 }),
+  glb('floor-lamp', ['kn_lampRoundFloor'], 'Floor lamp', 'مصباح أرضي', 'decor', INT, ['lamp', 'floor lamp', 'lighting'], 'floor', 1.5, { rooms: ['living', 'bedroom', 'waiting', 'reception'], maxCount: 12 }),
+  glb('table-lamp', ['kn_lampRoundTable'], 'Table lamp', 'مصباح طاولة', 'decor', INT, ['lamp', 'table lamp', 'bedside', 'lighting'], 'floor', 0.45, { rooms: ['living', 'bedroom', 'waiting'], maxCount: 12 }),
+  glb('rug-rect', ['kn_rugRectangle'], 'Rectangular rug', 'سجادة مستطيلة', 'decor', INT, ['rug', 'carpet', 'living room', 'bedroom'], 'floor', 0.02, { rooms: ['living', 'bedroom', 'waiting', 'play'], maxCount: 8 }),
+  glb('rug-round', ['kn_rugRound'], 'Round rug', 'سجادة مستديرة', 'decor', INT, ['rug', 'round rug', 'play', 'waiting'], 'floor', 0.02, { rooms: ['living', 'bedroom', 'waiting', 'play'], maxCount: 8 }),
+  glb('coat-rack', ['kn_coatRackStanding'], 'Coat stand', 'حامل معاطف', 'decor', INT, ['coat', 'hall', 'entry', 'hooks'], 'floor', 1.7, { rooms: ['entry', 'reception', 'corridor'], maxCount: 4 }),
+  glb('teddy-bear', ['kn_bear'], 'Teddy bear', 'دب محشو', 'toy', INT, ['toy', 'teddy', 'bear', 'child', 'comfort'], 'floor', 0.4, { rooms: ['play', 'waiting', 'bedroom', 'exam'], maxCount: 12 }),
+  glb('waste-bin', ['kn_trashcan'], 'Waste bin', 'سلة نفايات', 'decor', INT, ['bin', 'trash', 'waste'], 'floor', 0.45, { rooms: ['kitchen', 'bathroom', 'exam', 'office', 'waiting'], maxCount: 12 }),
+  // ---- accessibility fixtures and architecture (procedural, src/render/engine-archetypes.ts)
+  proc('grab-bar', 'Grab bar', 'مقبض دعم', 'accessibility', INT, ['grab bar', 'grab rail', 'support rail', 'handrail', 'accessible bathroom'], 'wall', 0.05, [0.8, 0.08], { rooms: ['bathroom', 'corridor', 'exam'], maxCount: 12, accessible: true }),
+  proc('wall-basin', 'Wall-hung accessible basin', 'حوض معلّق', 'accessibility', INT, ['basin', 'sink', 'accessible sink', 'wall hung', 'knee space', 'wheelchair'], 'wall', 0.85, [0.6, 0.5], { rooms: ['bathroom', 'exam'], maxCount: 6, accessible: true }),
+  proc('lowered-worktop', 'Lowered kitchen worktop', 'سطح عمل منخفض', 'accessibility', INT, ['kitchen', 'accessible', 'lowered', 'worktop', 'counter', 'knee space', 'wheelchair'], 'wall', 0.8, [1.2, 0.62], { rooms: ['kitchen'], maxCount: 4, accessible: true }),
+  proc('pwall', 'Wall', 'جدار', 'surface', INT, ['wall'], 'surface', 2.7, [1, 0.2], { maxCount: 80 }),
+  proc('slab', 'Floor and ceiling', 'أرضية وسقف', 'surface', INT, ['floor', 'ceiling'], 'surface', 2.7, [4, 4], { maxCount: 40 }),
   proc('bathroom-fixtures', 'Accessible bathroom fixtures', 'تجهيزات حمام', 'furniture', INT, ['toilet', 'washbasin', 'sink', 'shower', 'bathroom', 'grab rail', 'accessible bathroom'], 'wall', 1.0, [2.4, 0.8], { rooms: ['bathroom'], maxCount: 6, accessible: true }),
 ];
 

@@ -42,6 +42,8 @@ export interface BuildOptions {
   readonly generator: GeneratorInfo;
   readonly studioSeaLevel: number;
   readonly source?: EventSource;
+  /** A layout produced elsewhere (the shared engine, src/engine); the plan then only supplies title, mood and time. */
+  readonly layout?: SceneLayout;
 }
 
 const MAX_TAGS = 16;
@@ -117,25 +119,27 @@ function entityFor(p: Placed, index: number, groundY: number, idPrefix: string):
   const tags = [SCENE_TAG, ...(p.dims ? [`${DIMS_TAG}${p.dims[0]},${p.dims[1]}`] : []), ...p.tags].slice(0, MAX_TAGS).map((t) => t.slice(0, 40));
   const name = p.name.trim().slice(0, NAME_MAX_LENGTH) || asset.label;
   const slug = p.assetId.replace(/[^a-z0-9]/gi, '');
+  // Forward rendering pays for every point light in every material, so an engine room gets one only when the layout asks (tag lt:1).
+  const hasRoomLight = p.assetId === 'room' || (p.assetId === 'slab' && p.tags.includes('lt:1'));
   return {
     id: asEntityId(`${idPrefix}${String(index).padStart(3, '0')}-${slug}`),
     name,
-    kind: asset.category === 'surface' ? (p.assetId === 'room' ? 'room' : 'surface') : asset.category,
+    kind: asset.category === 'surface' ? (p.assetId === 'room' || p.assetId === 'slab' || p.assetId === 'pwall' ? 'room' : 'surface') : asset.category,
     parentId: null,
     tags,
     pinned: false,
     components: {
       transform: { position: [p.x, Math.round((groundY + p.y) * 1000) / 1000, p.z], rotation: [0, p.yaw, 0], scale: [p.scale, p.scale, p.scale] },
       // A room carries one warm ceiling light; the renderer scales it by glow/4, so glow 4 = full strength.
-      visual: { archetype: asset.archetype, color: (p.color as `#${string}` | undefined) ?? (p.assetId === 'lawn' ? '#7dbb55' : '#ffffff'), emissive: p.assetId === 'room' ? '#ffe3bd' : '#000000', emissiveIntensity: p.assetId === 'room' ? 4 : 0, visible: true },
-      ...(p.assetId === 'room' ? { light: { color: '#ffe3bd' as const, intensity: ROOM_LIGHT_INTENSITY, range: ROOM_LIGHT_RANGE } } : {}),
+      visual: { archetype: asset.archetype, color: (p.color as `#${string}` | undefined) ?? (p.assetId === 'lawn' ? '#7dbb55' : '#ffffff'), emissive: hasRoomLight ? '#ffe3bd' : '#000000', emissiveIntensity: hasRoomLight ? 4 : 0, visible: true },
+      ...(hasRoomLight ? { light: { color: '#ffe3bd' as const, intensity: ROOM_LIGHT_INTENSITY, range: ROOM_LIGHT_RANGE } } : {}),
     },
   };
 }
 
 export function buildScene(plan: ScenePlan, options: BuildOptions): BuiltScene {
   const seed = options.seed ?? defaultSeed(options.prompt);
-  const layout = sceneLayout(plan, seed);
+  const layout = options.layout ?? sceneLayout(plan, seed);
   const blueprint = sceneBlueprint(plan, layout, options.prompt, seed, options.generator);
   const dy = worldgenYOffset(blueprint, options.studioSeaLevel);
   const groundY = heightAt(blueprint.terrain, 0, 0) + dy;

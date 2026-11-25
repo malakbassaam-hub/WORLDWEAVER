@@ -9,13 +9,14 @@
  * - Verdant Village: the deterministic WorldGen showcase.
  * - Your worlds: Restore the last local save, or describe a new one.
  *
- * HUMANOVA will be listed here only after it is built and accepted.
+ * HUMANOVA exhibits are listed here as each one is built and reviewed.
  */
 import { h, icon } from './dom';
 
 export interface GalleryDeps {
   readonly loadCrystalKingdom: () => void;
   readonly loadVerdant: () => void;
+  readonly loadAdaptiveLiving: () => void;
   readonly restoreSaved: () => void;
   readonly describeNew: () => void;
   /** Called with true when the Alpine viewer opens and false when it closes (pause/resume the studio renderer). */
@@ -52,6 +53,7 @@ export class Gallery {
     const cards: Card[] = [
       { id: 'new', title: 'Describe a new world', kind: 'Your words', text: 'Type a sentence in the box at the bottom. Realistic scenes are the default.', action: 'Write', run: () => { this.toggle(false); deps.describeNew(); } },
       { id: 'saved', title: 'My saved world', kind: 'Your world', text: 'Restore the world you last saved in this browser.', action: 'Restore', run: () => { this.toggle(false); deps.restoreSaved(); } },
+      { id: 'adaptive-living', title: 'HUMANOVA: Adaptive Living', kind: 'HUMANOVA exhibit', text: 'An accessible home you can walk through: wide doorways, a roll-in shower, a lowered kitchen worktop. Built by the shared engine from a written specification (not AI).', action: 'Enter', run: () => { this.toggle(false); deps.confirmReplace(deps.loadAdaptiveLiving); } },
       { id: 'alpine', title: 'Alpine Village', kind: 'Photoreal showcase', text: 'A village on a river in the Alps with real-scale architecture. A viewer (not editable).', action: 'Open', run: () => { this.toggle(false); this.openViewer(); } },
       { id: 'crystal', title: 'Crystal Kingdom', kind: 'Hand-built showcase', text: 'The floating crystal citadel at dusk. Fully editable.', action: 'Load', run: () => { this.toggle(false); deps.confirmReplace(deps.loadCrystalKingdom); } },
       { id: 'verdant', title: 'Verdant Village', kind: 'Generated showcase', text: 'A deterministic landscape village at golden hour. Not AI.', action: 'Load', run: () => { this.toggle(false); deps.confirmReplace(deps.loadVerdant); } },
