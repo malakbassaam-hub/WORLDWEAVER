@@ -67,7 +67,7 @@ export function sceneBlueprint(plan: ScenePlan, layout: SceneLayout, prompt: str
   const extent = Math.max(DEFAULT_EXTENT, Math.ceil(layout.extent * 1.7));
   const E = layout.extent;
   const eyeHeight = plan.kind === 'neighborhood' ? Math.max(40, E * 0.5) : Math.max(14, E * 0.3);
-  const position: Vec3 = plan.kind === 'neighborhood' ? [E * 0.62, groundY + eyeHeight, E * 0.78] : [E * 0.18, groundY + eyeHeight * 0.9, E * 0.55];
+  const position: Vec3 = plan.kind === 'neighborhood' ? [E * 0.62, groundY + eyeHeight, E * 0.78] : [E * 0.1, groundY + Math.max(20, E * 0.62), E * 0.5];
   const lookAt: Vec3 = [0, groundY, 0];
   const id = `wg-composition-first-${hashString(`scenekit:${prompt}:${seed}:${plan.title}`).toString(16).padStart(8, '0')}`;
   return {

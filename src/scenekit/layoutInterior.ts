@@ -164,7 +164,8 @@ export function layoutInterior(plan: ScenePlan, seed: number): SceneLayout {
     const t = rng.next();
     const x = side < 2 ? -pad + 1 + t * (L + 2 * pad - 2) : side === 2 ? -pad + 1.5 : L + pad - 1.5;
     const z = side === 0 ? -dN - corridorW / 2 - pad + 1.5 : side === 1 ? dS + corridorW / 2 + pad - 1.5 : -dN - corridorW / 2 + t * totalDepth;
-    const id = k % 5 === 0 ? 'tree-broadleaf' : k % 3 === 0 ? 'flowers' : 'shrub';
+    // no trees on the south side: that is where the opening camera looks from
+    const id = k % 5 === 0 && side !== 1 ? 'tree-broadleaf' : k % 3 === 0 ? 'flowers' : 'shrub';
     emit(id, x, z, rng.range(0, Math.PI * 2), 'ground', { scale: jitter(rng, 0.2), counted: false });
   }
 

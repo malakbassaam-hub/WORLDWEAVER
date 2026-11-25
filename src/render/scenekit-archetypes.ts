@@ -295,9 +295,9 @@ function room(): ArchetypeFactory {
     const floorKind = tagValue(tags, 'floor:') ?? 'wood';
     const openings = parseOpenings(tags);
     const g = new THREE.Group();
-    const floorMat = floorKind === 'tile' ? textured('floor_tiles_06', 1.6, { roughness: 1 }) : textured('wood_floor', 2.2, { roughness: 1 });
+    const floorMat = floorKind === 'tile' ? textured('floor_tiles_06', 3.2, { roughness: 1 }) : textured('wood_floor', 2.2, { roughness: 1 });
     g.add(mesh(metricBox(w, 0.1, d), floorMat, 0, 0.05 - 0.04, 0, { shadow: false }));
-    const wallMat = tinted(textured('painted_plaster_wall', 2.4, { roughness: 1 }), '#ffffff');
+    const wallMat = new THREE.MeshStandardMaterial({ color: '#f1eee7', roughness: 0.92, name: 'interior-wall' });
     const skirt = plain('#f3f3f0', 0.5);
     const frame = plain('#f6f6f3', 0.5);
     const wallBox = (len: number, along: 'x' | 'z', cx: number, cz: number, y0: number, y1: number, mat: THREE.Material = wallMat) => {
