@@ -117,7 +117,7 @@ export function buildWorld(spec: WorldSpec, options: EngineOptions = {}): Engine
     extent: Math.ceil(spec.environment.lawnHalf),
     warnings,
     focus: [0, 0],
-    walk: { x: round2(spec.walk.x - sx), z: round2(spec.walk.z - sz), lookX: round2(spec.walk.lookX - sx), lookZ: round2(spec.walk.lookZ - sz) },
+    walk: { x: round2(quality.walkStart.x - sx), z: round2(quality.walkStart.z - sz), lookX: round2(spec.walk.lookX - sx), lookZ: round2(spec.walk.lookZ - sz) },
     stats: { requested, placed: placedCount },
   };
   return { spec, layout, arch, coord, quality, providers: { architecture: arch.provider, fellBack, reason }, millis: Date.now() - t0 };

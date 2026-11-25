@@ -18,6 +18,7 @@ import type { Interpretation } from '../worldgen/interpret';
 import type { GeneratorInfo, WorldBlueprint } from '../worldgen/types';
 import { assetOf } from './layoutCommon';
 import { layoutInterior } from './layoutInterior';
+import { planLayout } from '../engine/planLayout';
 import { layoutNeighborhood } from './layoutNeighborhood';
 import type { Placed, SceneLayout } from './layoutCommon';
 import type { ScenePlan } from './plan';
@@ -52,7 +53,14 @@ export const ROOM_LIGHT_INTENSITY = 26;
 export const ROOM_LIGHT_RANGE = 9;
 
 export function sceneLayout(plan: ScenePlan, seed: number): SceneLayout {
-  return plan.kind === 'neighborhood' ? layoutNeighborhood(plan, seed) : layoutInterior(plan, seed);
+  if (plan.kind === 'neighborhood') return layoutNeighborhood(plan, seed);
+  // Interiors go through the shared engine (src/engine). The older room-box layout stays only as a last resort if the engine throws.
+  try {
+    return planLayout(plan, seed).layout;
+  } catch (e) {
+    const layout = layoutInterior(plan, seed);
+    return { ...layout, warnings: [`The shared engine could not lay this plan out (${e instanceof Error ? e.message : 'unknown error'}); the older simple layout was used.`, ...layout.warnings] };
+  }
 }
 
 /** A flat-ground blueprint carrying sky, sun and fog for the plan's time of day and weather. */

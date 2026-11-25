@@ -231,6 +231,34 @@ export function coordinate(requests: readonly FurnitureRequest[], runs: readonly
       }
       why = r;
     }
+    // A wall request that cannot stay where it was asked for may use another wall of the same room.
+    if (!pose && req.anchor.kind === 'wall' && !ceiling && !flat) {
+      const first = req.anchor.wall;
+      search: for (const wall of (['n', 's', 'e', 'w'] as WallSide[]).filter((s) => s !== first)) {
+        const len = wall === 'n' || wall === 's' ? room.ix1 - room.ix0 : room.iz1 - room.iz0;
+        for (const f of [0.5, 0.25, 0.75, 0.15, 0.85]) {
+          const alt: FurnitureRequest = { ...req, anchor: { kind: 'wall', wall, at: Math.round(f * len * 100) / 100 } };
+          const p = poseFor(alt, room, w, d, 0);
+          if (p && !reasonFor(room, p, asset, y0, y1)) {
+            pose = p;
+            break search;
+          }
+        }
+      }
+    }
+    // A seat beside a table may take another side of it, turned to face the table.
+    if (!pose && req.anchor.kind === 'beside' && !flat) {
+      const facing = { back: 0, front: Math.PI, left: Math.PI / 2, right: -Math.PI / 2 } as const;
+      for (const side of ['back', 'front', 'left', 'right'] as const) {
+        if (side === req.anchor.side) continue;
+        const alt: FurnitureRequest = { ...req, anchor: { ...req.anchor, side }, turn: facing[side] };
+        const p = poseFor(alt, room, w, d, 0);
+        if (p && !reasonFor(room, p, asset, y0, y1)) {
+          pose = p;
+          break;
+        }
+      }
+    }
     if (!pose) {
       rejected.push({ requestId: req.id, concept: req.concept, reason: `${asset.label} ${why}.` });
       continue;

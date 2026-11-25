@@ -111,6 +111,8 @@ function flood(g: Grid, free: Uint8Array, si: number, sj: number): Uint8Array {
 export interface WorldQuality extends QualityReport {
   readonly turning: Readonly<Record<string, boolean>>;
   readonly narrowestDoor: number | null;
+  /** Where the walk should start: the requested place, or the nearest free spot when that was blocked. */
+  readonly walkStart: { readonly x: number; readonly z: number; readonly moved: boolean };
 }
 
 const WHEELCHAIR_ROOMS = new Set(['living', 'kitchen', 'bedroom', 'bathroom', 'exam', 'reception', 'waiting', 'play']);
@@ -129,8 +131,30 @@ export function validateWorld(spec: WorldSpec, arch: ArchitectureResult, coord: 
 
   const grid = buildGrid(arch, coord);
   const route = erode(grid, ROUTE_RADIUS);
-  const si = Math.floor((spec.walk.x - grid.x0) / CELL);
-  const sj = Math.floor((spec.walk.z - grid.z0) / CELL);
+  let si = Math.floor((spec.walk.x - grid.x0) / CELL);
+  let sj = Math.floor((spec.walk.z - grid.z0) / CELL);
+  let moved = false;
+  if (!route[sj * grid.nx + si]) {
+    // the requested start is blocked: use the nearest free cell within 3 m instead of failing the whole world
+    let best = -1;
+    let bestD = Infinity;
+    for (let j = 0; j < grid.nz; j++) {
+      for (let i = 0; i < grid.nx; i++) {
+        if (!route[j * grid.nx + i]) continue;
+        const dd = (i - si) ** 2 + (j - sj) ** 2;
+        if (dd < bestD) {
+          bestD = dd;
+          best = j * grid.nx + i;
+        }
+      }
+    }
+    if (best >= 0 && Math.sqrt(bestD) * CELL <= 3) {
+      si = best % grid.nx;
+      sj = Math.floor(best / grid.nx);
+      moved = true;
+      add('info', 'walk-start-moved', 'The walk start was blocked by furniture and was moved to the nearest free spot.');
+    }
+  }
   const reach = flood(grid, route, si, sj);
   if (!reach[sj * grid.nx + si]) add('error', 'walk-start', 'The walk start is blocked or in a space narrower than 0.8 m.');
   for (const r of arch.rooms) {
@@ -168,5 +192,6 @@ export function validateWorld(spec: WorldSpec, arch: ArchitectureResult, coord: 
     turning[r.spec.id] = ok;
     if (!ok) add('warning', 'turning-space', `${r.spec.label}: no free 1.5 m circle for turning (design heuristic only).`);
   }
-  return { ok: !issues.some((i) => i.level === 'error'), issues, turning, narrowestDoor };
+  const walkStart = { x: Math.round((grid.x0 + (si + 0.5) * CELL) * 100) / 100, z: Math.round((grid.z0 + (sj + 0.5) * CELL) * 100) / 100, moved };
+  return { ok: !issues.some((i) => i.level === 'error'), issues, turning, narrowestDoor, walkStart };
 }
