@@ -76,7 +76,7 @@ export class StudioShell {
       h('div', { class: 'ww-brand' }, [
         icon('logo', 'ww-icon is-brand'),
         h('span', { class: 'ww-brand-name', text: 'WORLDWEAVER' }),
-        h('span', { class: 'ww-brand-sub', text: 'Studio' }),
+        h('span', { class: 'ww-brand-sub', text: 'Experience before you commit.' }),
       ]),
       h('div', { class: 'ww-topbar-world' }, [
         h('span', { class: 'ww-world-title', text: world.name }),

@@ -274,7 +274,7 @@ async function boot(
     notify: (message, tone) => shell.toast(message, tone),
   });
 
-  const livingCharacters = new LivingCharacters(actions);
+  const livingCharacters = new LivingCharacters({ actions, characterClient: null });
   const timeline = new TimelinePanel(actions, { seq: genesis.seq, entities: genesis.order.length, seed: genesis.seed, restored: start.restored });
 
   lf = mountLedgerFutures({
