@@ -372,6 +372,21 @@ export class SceneRenderer {
     this.flyTo(sphere.center.clone().addScaledVector(direction, distance), sphere.center, 1.1);
   }
 
+  /** Move the camera smoothly to a position looking at a target. Used by the HUMANOVA tour. */
+  flyToPosition(position: THREE.Vector3, target: THREE.Vector3, seconds: number): void {
+    this.flyTo(position, target, seconds);
+  }
+
+  /** Add a presentation-only object (e.g. NOVA) to the render scene. */
+  addPresentationObject(obj: THREE.Object3D): void {
+    this.scene.add(obj);
+  }
+
+  /** Remove a presentation-only object from the render scene. */
+  removePresentationObject(obj: THREE.Object3D): void {
+    this.scene.remove(obj);
+  }
+
   resetCamera(): void {
     this.flyTo(this.homePosition, this.homeTarget, 1.4);
   }
