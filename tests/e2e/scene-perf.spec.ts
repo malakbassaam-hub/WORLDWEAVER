@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-/** Opt-in performance probe: SCENE_PERF=1 npx playwright test tests/e2e/scene-perf.spec.ts. Prints draw calls, triangles, fps (software GPU) and per-model triangles. */\ntest.skip(!process.env.SCENE_PERF, 'set SCENE_PERF=1 to run');\ntest.setTimeout(600_000);
+/** Opt-in performance probe: SCENE_PERF=1 npx playwright test tests/e2e/scene-perf.spec.ts. Prints draw calls, triangles, fps (software GPU) and per-model triangles. */
+test.skip(!process.env.SCENE_PERF, 'set SCENE_PERF=1 to run');
+test.setTimeout(600_000);
 test.use({ viewport: { width: 800, height: 450 } });
 for (const [id, prompt] of [['A','A realistic modern residential neighborhood with two-story houses, paved roads, gardens, sidewalks, trees and a community park.'],['B','An elegant realistic furnished interior with a living room, accessible kitchen, windows, ceiling, natural lighting and walkable spaces.']] as const) {
   test('probe ' + id, async ({ page }) => {
