@@ -30,7 +30,7 @@ export function planStub(spec: WorldSpec): ScenePlan {
   };
 }
 
-export function engineScene(spec: WorldSpec, studioSeaLevel: number, generator: GeneratorInfo = deterministicGenerator('Built by the shared WORLDWEAVER engine from a developer-authored specification (not AI).'), options: EngineOptions = {}): EngineSceneResult {
+export function engineScene(spec: WorldSpec, studioSeaLevel: number, generator: GeneratorInfo = { ...deterministicGenerator('Developer-authored exhibit built by the shared WORLDWEAVER engine from a written specification. No AI model was used.'), providerId: 'developer-authored' }, options: EngineOptions = {}): EngineSceneResult {
   const result = buildWorld(spec, options);
   if (!result.quality.ok) return { ok: false, reason: result.quality.issues.filter((i) => i.level === 'error').map((i) => i.message).join(' '), result };
   const built = buildSceneWorld(planStub(spec), { prompt: spec.summary, seed: spec.seed, generator, studioSeaLevel, layout: result.layout });

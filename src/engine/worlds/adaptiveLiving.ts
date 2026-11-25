@@ -32,7 +32,7 @@ export const adaptiveLiving: WorldSpec = {
   architecture: {
     wallHeight: 2.7,
     wallThickness: 0.15,
-    interiorColor: '#f3efe6',
+    interiorColor: '#f6f3ec',
     exteriorColor: '#e6dccb',
     rooms: [
       { id: 'living', type: 'living', label: 'Living room', x0: 0, z0: 0, x1: 6.4, z1: 5.0, floor: 'oak' },
@@ -93,7 +93,7 @@ export const adaptiveLiving: WorldSpec = {
     { id: 'sofa', concept: 'sofa-long', room: 'living', anchor: { kind: 'center', dx: 1.0, dz: 0 }, turn: -Math.PI / 2, essential: true },
     { id: 'coffee', concept: 'coffee-table', room: 'living', anchor: { kind: 'center', dx: -0.3, dz: 0 }, turn: Math.PI / 2 },
     { id: 'chair', concept: 'lounge-chair', room: 'living', anchor: { kind: 'wall', wall: 'n', at: 3.4 }, clearFront: 0.6 },
-    { id: 'rug', concept: 'rug-rect', room: 'living', anchor: { kind: 'center', dx: 0.35, dz: 0 }, turn: Math.PI / 2 },
+    { id: 'rug', concept: 'rug', room: 'living', anchor: { kind: 'center', dx: 0.35, dz: 0 }, turn: Math.PI / 2 },
     { id: 'lamp', concept: 'floor-lamp', room: 'living', anchor: { kind: 'corner', corner: 'ne' } },
     { id: 'books', concept: 'bookshelf', room: 'living', anchor: { kind: 'wall', wall: 'n', at: 5.4 } },
     { id: 'plant1', concept: 'potted-plant', room: 'living', anchor: { kind: 'corner', corner: 'nw' } },
@@ -118,7 +118,7 @@ export const adaptiveLiving: WorldSpec = {
     { id: 'bedlamp', concept: 'table-lamp', room: 'bed1', anchor: { kind: 'wall', wall: 's', at: 3.45 }, elevation: 0.55 },
     { id: 'chairb', concept: 'wheelchair', room: 'bed1', anchor: { kind: 'wall', wall: 'w', at: 2.3 } },
     { id: 'ward', concept: 'wardrobe', room: 'bed1', anchor: { kind: 'wall', wall: 'e', at: 1.2 }, clearFront: 0.9 },
-    { id: 'rugb', concept: 'rug-rect', room: 'bed1', anchor: { kind: 'center', dx: 0.2, dz: 0.6 } },
+    { id: 'rugb', concept: 'rug', room: 'bed1', anchor: { kind: 'center', dx: 0.2, dz: 0.6 } },
     { id: 'light4', concept: 'ceiling-lamp', room: 'bed1', anchor: { kind: 'center', dx: 0, dz: 0 } },
     // ---- bathroom: level-access shower, toilet with transfer space and grab bars, wall-hung basin with knee space
     { id: 'shower', concept: 'roll-in-shower', room: 'bath', anchor: { kind: 'wall', wall: 'e', at: 'end' }, essential: true },

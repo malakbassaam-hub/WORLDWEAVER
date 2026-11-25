@@ -1,0 +1,47 @@
+﻿{
+  "version": "1.0.0",
+  "project": "WORLDWEAVER-HUMANOVA",
+  "generated": "2026-11-25",
+  "status": "BLOCKED",
+  "note": "Manifest-only deliverable: no binary GLBs committed. Sources are CC0/CC-BY candidates to be acquired by owner. Kiro consumes this manifest.",
+  "rooms": {
+    "adaptive-living": {
+      "modern-living-room": [
+        {"id":"sofa_modern_3seat","category":"furniture.seating","aliases":["couch","lounge sofa"],"attach":"floor","dimensions_m":{"w":2.1,"d":0.9,"h":0.85},"clearance_m":0.6,"room_types":["living-room"],"license":"CC0","source":"https://polyhaven.com/models","creator":"Poly Haven","status":"candidate"}
+      ],
+      "accessible-kitchen": [
+        {"id":"counter_adjustable_height","category":"accessibility.counter","aliases":["adjustable counter","sit-stand counter"],"attach":"floor","dimensions_m":{"w":1.2,"d":0.6,"h":0.75},"clearance_m":1.5,"room_types":["kitchen"],"license":"CC0","source":"https://polyhaven.com/models","creator":"Poly Haven","status":"candidate"}
+      ],
+      "bedroom": [
+        {"id":"bed_queen_platform","category":"furniture.bed","aliases":["queen bed"],"attach":"floor","dimensions_m":{"w":1.6,"d":2.0,"h":0.55},"clearance_m":0.7,"room_types":["bedroom"],"license":"CC0","source":"https://polyhaven.com/models","creator":"Poly Haven","status":"candidate"}
+      ],
+      "accessible-bathroom": [
+        {"id":"grab_bar_wall","category":"accessibility.grab-bar","aliases":["support bar"],"attach":"wall","dimensions_m":{"w":0.6,"d":0.05,"h":0.05},"clearance_m":0.0,"room_types":["bathroom"],"license":"CC0","source":"https://polyhaven.com/models","creator":"Poly Haven","status":"candidate"},
+        {"id":"shower_seat_fold","category":"accessibility.shower-seat","aliases":["shower chair"],"attach":"wall","dimensions_m":{"w":0.5,"d":0.4,"h":0.45},"clearance_m":0.9,"room_types":["bathroom"],"license":"CC0","source":"https://polyhaven.com/models","creator":"Poly Haven","status":"candidate"}
+      ]
+    },
+    "courage-pavilion": {
+      "pediatric-reception": [
+        {"id":"reception_desk_pediatric","category":"furniture.desk","aliases":["front desk"],"attach":"floor","dimensions_m":{"w":2.4,"d":0.7,"h":1.1},"clearance_m":1.2,"room_types":["reception"],"license":"CC0","source":"https://polyhaven.com/models","creator":"Poly Haven","status":"candidate"}
+      ],
+      "waiting-family": [],
+      "examination-room": [],
+      "medical-beds": [],
+      "pediatric-play": [],
+      "quiet-sensory-retreat": []
+    }
+  },
+  "nova_licensing": {
+  "status": "PARTIAL",
+    "question": "Claudia/Carla rigged character license for public web deployment",
+    "resolution": "No verified public-web permission found. Recommended alternative: Quaternius CC0 rigged character (CC0, redistribution permitted) with Mixamo retargeting.",
+    "alternative_url": "https://quaternius.com/"
+  },
+  "integration": {
+    "manifest_path": "assets/humanova/manifest.json",
+    "asset_root": "assets/humanova/",
+    "format": "GLB",
+    "coordinate_system": "Y-up, meters",
+    "kilo_consumes": "manifest.json only"
+  }
+}

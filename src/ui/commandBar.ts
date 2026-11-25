@@ -159,7 +159,11 @@ export class CommandBar {
     const bp = this.deps.currentBlueprint;
     if (!bp) return;
     const g = bp.identity.generator;
-    this.setStatus({ chip: g.aiInference ? 'Gemini plan' : 'Offline plan · not AI', ai: g.aiInference, text: `${bp.identity.title}: ${g.aiInference ? 'planned by Gemini, laid out deterministically.' : 'built from a keyword plan, not by an AI model.'}`, actions: [] });
+    if (g.providerId === 'developer-authored') {
+      this.setStatus({ chip: 'HUMANOVA exhibit', ai: false, text: `${bp.identity.title}: written by the developers and built by the shared engine. No AI model was used.`, actions: [] });
+      return;
+    }
+    this.setStatus({ chip: g.aiInference ? 'Gemini plan · shared engine' : 'Offline plan · not AI', ai: g.aiInference, text: `${bp.identity.title}: ${g.aiInference ? 'planned by Gemini, built by the shared engine.' : 'built from an offline keyword plan, not by an AI model (the shared engine did the layout).'}`, actions: [] });
   }
 
   private setStatus(s: { chip?: string; ai?: boolean; text: string; tone?: 'info' | 'warn' | 'error'; actions: { label: string; run: () => void; primary?: boolean; testid?: string }[] }): void {

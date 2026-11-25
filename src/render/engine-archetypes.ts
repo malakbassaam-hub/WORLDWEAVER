@@ -37,7 +37,7 @@ function openingsOf(entity: Entity): Opening[] {
   return out.sort((a, b) => a.at - b.at);
 }
 
-const FOOT = 0.15;
+const FOOT = 0.4;
 const BASE = -0.004;
 
 /** Elevation of the wall: a slab with rectangular holes, centred on the wall's local origin. */
@@ -90,8 +90,9 @@ function pwall(): ArchetypeFactory {
     const ext = tag(entity, 'ext:') ?? '';
     const g = new THREE.Group();
 
-    const inner = tinted(textured('white_plaster_02', 2.4, { roughness: 0.9, normal: 0.5 }), colorOf(entity, 'ic:', '#f3efe6'));
-    const outer = tinted(textured('painted_plaster_wall', 2.0, { roughness: 0.95 }), colorOf(entity, 'xc:', '#e6dccb'));
+    // Plain painted plaster: the scanned plaster textures are dark and read as dirt once tinted.
+    const inner = tinted(plain('#ffffff', 0.92), colorOf(entity, 'ic:', '#f3efe6'));
+    const outer = tinted(plain('#ffffff', 0.95), colorOf(entity, 'xc:', '#e6dccb'));
     const shape = wallShape(length, height, openings);
     g.add(mesh(extrude(shape, thickness, -thickness / 2), inner, 0, 0, 0));
     // exterior cladding: a thin skin over the outside face, with the same holes
@@ -174,7 +175,8 @@ function slab(): ArchetypeFactory {
     const [w, d] = readDims(entity, [4, 4]);
     const height = Number(tag(entity, 'ph:')) || 2.7;
     const g = new THREE.Group();
-    g.add(mesh(metricBox(w, 0.1, d), floorMaterial(tag(entity, 'fl:') ?? 'oak'), 0, -0.05, 0, false));
+    // The floor top sits 4 cm above the ground plane so the two never share a depth (that z-fighting showed as green patches).
+    g.add(mesh(metricBox(w, 0.1, d), floorMaterial(tag(entity, 'fl:') ?? 'oak'), 0, -0.01, 0, false));
     // The ceiling is a downward-facing plane. Unlit, so the outdoor image-based light (green from the grass
     // below) cannot tint it; it is kept slightly darker than the walls so rooms read as enclosed.
     const ceilMat = new THREE.MeshBasicMaterial({ color: '#e4e1da', name: 'ceiling' });
