@@ -45,6 +45,9 @@ export interface BuildOptions {
 }
 
 const MAX_TAGS = 16;
+/** One warm point light per room, under the ceiling (candela-scale units of three.js physical lights). */
+export const ROOM_LIGHT_INTENSITY = 26;
+export const ROOM_LIGHT_RANGE = 9;
 
 export function sceneLayout(plan: ScenePlan, seed: number): SceneLayout {
   return plan.kind === 'neighborhood' ? layoutNeighborhood(plan, seed) : layoutInterior(plan, seed);
@@ -88,7 +91,16 @@ export function sceneBlueprint(plan: ScenePlan, layout: SceneLayout, prompt: str
     motion: [],
     composition: {
       focalPoints: [],
-      cameraPaths: [{ id: 'scene-establishing', kind: 'establishing', durationSec: 8, keyframes: [{ t: 0, position, lookAt, fovDeg: 50 }] }],
+      cameraPaths: [
+        { id: 'scene-establishing', kind: 'establishing', durationSec: 8, keyframes: [{ t: 0, position, lookAt, fovDeg: 50 }] },
+        // Eye-level walk start (the renderer's Walk mode begins here): 1.65 m above the ground.
+        {
+          id: 'scene-walk',
+          kind: 'dolly',
+          durationSec: 1,
+          keyframes: [{ t: 0, position: [layout.walk.x, groundY + 1.65, layout.walk.z] as Vec3, lookAt: [layout.walk.lookX, groundY + 1.5, layout.walk.lookZ] as Vec3, fovDeg: 60 }],
+        },
+      ],
       sightlines: [],
       basis: 'derived-after-layout',
     },
@@ -114,7 +126,9 @@ function entityFor(p: Placed, index: number, groundY: number, idPrefix: string):
     pinned: false,
     components: {
       transform: { position: [p.x, Math.round((groundY + p.y) * 1000) / 1000, p.z], rotation: [0, p.yaw, 0], scale: [p.scale, p.scale, p.scale] },
-      visual: { archetype: asset.archetype, color: (p.color as `#${string}` | undefined) ?? (p.assetId === 'lawn' ? '#7dbb55' : '#ffffff'), emissive: '#000000', emissiveIntensity: 0, visible: true },
+      // A room carries one warm ceiling light; the renderer scales it by glow/4, so glow 4 = full strength.
+      visual: { archetype: asset.archetype, color: (p.color as `#${string}` | undefined) ?? (p.assetId === 'lawn' ? '#7dbb55' : '#ffffff'), emissive: p.assetId === 'room' ? '#ffe3bd' : '#000000', emissiveIntensity: p.assetId === 'room' ? 4 : 0, visible: true },
+      ...(p.assetId === 'room' ? { light: { color: '#ffe3bd' as const, intensity: ROOM_LIGHT_INTENSITY, range: ROOM_LIGHT_RANGE } } : {}),
     },
   };
 }

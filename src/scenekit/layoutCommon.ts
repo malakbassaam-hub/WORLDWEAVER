@@ -30,6 +30,8 @@ export interface SceneLayout {
   readonly warnings: readonly string[];
   /** Where the opening camera should look (x, z). */
   readonly focus: readonly [number, number];
+  /** Eye-level start for walking: stand at (x, z) and face (lookX, lookZ). */
+  readonly walk: { readonly x: number; readonly z: number; readonly lookX: number; readonly lookZ: number };
   /** Counts of items by plan asset id, for honest reporting. */
   readonly stats: { readonly requested: Readonly<Record<string, number>>; readonly placed: Readonly<Record<string, number>> };
 }

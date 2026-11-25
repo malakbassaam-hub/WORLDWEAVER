@@ -1,0 +1,397 @@
+/**
+ * The one creation and editing control: a sentence box and one button.
+ *
+ * - The sentence is routed by `routeIntent` (create a realistic scene, create a
+ *   landscape, or edit the current world). The decision is shown, not asked.
+ * - Creation builds immediately (it asks first only when that would discard
+ *   unsaved work). Edits are applied immediately and can be undone (Ctrl+Z or
+ *   the Undo button in the result line).
+ * - Honesty: the result line names who produced the plan. If Gemini was tried
+ *   and failed, nothing is built until the user picks "Retry" or "Use offline
+ *   plan (not AI)". If Gemini is not configured on the server, the offline plan
+ *   is built and labelled "not AI".
+ * - Technical detail (pipeline, model, warnings, generator note) lives in the
+ *   collapsed "Details" section, not in the normal flow.
+ *
+ * Text is set with textContent only.
+ */
+import type { WorldStore } from '../core/store';
+import type { DirectorController } from '../director/controller';
+import type { EntityId } from '../core/types';
+import type { WorldBlueprint } from '../worldgen/types';
+import { h } from './dom';
+import { actionLabel, INTENT_LABEL, routeIntent, type Intent, type IntentContext, type IntentDecision } from './intent';
+import { runSceneAi, runSceneDeterministic, type BuildableScene, type SceneInterpreter, type SceneRun } from './sceneModel';
+import { runAiGeneration, runGeneration, type AiInterpreter, type GenerationRun } from './worldgenModel';
+
+export const COMMAND_MAX_LENGTH = 1000;
+
+export interface CommandBarDeps {
+  readonly store: WorldStore;
+  readonly director: DirectorController;
+  /** True when the server reports live Gemini is configured. */
+  readonly aiAvailable: boolean;
+  readonly model: string;
+  readonly studioSeaLevel: number;
+  readonly sceneInterpret: SceneInterpreter;
+  readonly landscapeInterpret: AiInterpreter;
+  readonly buildScene: (scene: BuildableScene) => void;
+  readonly buildLandscape: (blueprint: WorldBlueprint) => void;
+  /** Runs `proceed` now, or after the user confirms when the current world has unsaved work. */
+  readonly confirmReplace: (proceed: () => void) => void;
+  /** The blueprint of the world on screen (null for hand-built worlds). */
+  readonly currentBlueprint: WorldBlueprint | null;
+  readonly onApplied: (ids: readonly EntityId[], label: string) => void;
+  readonly undo: () => void;
+  readonly notify: (message: string, tone?: 'info' | 'warn') => void;
+}
+
+type Phase = 'idle' | 'working' | 'result' | 'failed';
+
+export class CommandBar {
+  readonly element: HTMLElement;
+  private readonly input: HTMLTextAreaElement;
+  private readonly button: HTMLButtonElement;
+  private readonly cancelBtn: HTMLButtonElement;
+  private readonly hint: HTMLElement;
+  private readonly statusRow: HTMLElement;
+  private readonly statusText: HTMLElement;
+  private readonly statusChip: HTMLElement;
+  private readonly actions: HTMLElement;
+  private readonly detailsBody: HTMLElement;
+  private phase: Phase = 'idle';
+  private abort: AbortController | null = null;
+  private timer: number | undefined;
+  private startedAt = 0;
+  private lastPrompt = '';
+  private disposed = false;
+
+  constructor(private readonly deps: CommandBarDeps) {
+    this.input = h('textarea', {
+      class: 'ww-cmd-input',
+      attrs: {
+        id: 'ww-cmd-input',
+        rows: '1',
+        maxlength: String(COMMAND_MAX_LENGTH),
+        dir: 'auto',
+        spellcheck: 'true',
+        'aria-label': 'Describe a world to create, or a change to make',
+        placeholder: this.placeholder(),
+      },
+      on: {
+        input: () => this.refresh(),
+        keydown: (e) => {
+          e.stopPropagation(); // typing must not trigger studio shortcuts
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            void this.submit();
+          }
+        },
+      },
+    });
+    this.button = h('button', { class: 'ww-btn is-primary ww-cmd-go', attrs: { type: 'submit', 'data-testid': 'cmd-go' }, text: 'Create' });
+    this.cancelBtn = h('button', { class: 'ww-btn is-ghost ww-cmd-cancel', attrs: { type: 'button', 'data-testid': 'cmd-cancel' }, text: 'Cancel', on: { click: () => this.cancel() } });
+    this.cancelBtn.hidden = true;
+    this.hint = h('span', { class: 'ww-cmd-hint', attrs: { 'aria-live': 'polite' } });
+    this.statusText = h('span', { class: 'ww-cmd-status-text' });
+    this.statusChip = h('span', { class: 'ww-chip ww-cmd-chip' });
+    this.actions = h('span', { class: 'ww-cmd-actions' });
+    this.statusRow = h('div', { class: 'ww-cmd-status', attrs: { role: 'status', 'aria-live': 'polite', 'data-testid': 'cmd-status' } }, [this.statusChip, this.statusText, this.actions]);
+    this.statusRow.hidden = true;
+    this.detailsBody = h('div', { class: 'ww-cmd-details-body' });
+    const details = h('details', { class: 'ww-cmd-details', attrs: { 'data-testid': 'cmd-details' } }, [h('summary', { text: 'Details' }), this.detailsBody]);
+    const form = h('form', { class: 'ww-cmd-form', attrs: { 'aria-label': 'Create or edit with a sentence' }, on: { submit: (e) => { e.preventDefault(); void this.submit(); } } }, [
+      this.input,
+      this.cancelBtn,
+      this.button,
+    ]);
+    this.element = h('section', { class: 'ww-cmd ww-glass', attrs: { 'aria-label': 'Create or edit', 'data-testid': 'cmd-bar' } }, [this.statusRow, form, h('div', { class: 'ww-cmd-foot' }, [this.hint, details])]);
+    // Pointer events here must never reach the camera controls underneath.
+    for (const t of ['pointerdown', 'wheel', 'mousedown', 'touchstart'] as const) this.element.addEventListener(t, (e) => e.stopPropagation(), { passive: true });
+    this.showProvenance();
+    this.restoreDetails();
+    this.refresh();
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    this.abort?.abort();
+    window.clearInterval(this.timer);
+    this.element.remove();
+  }
+
+  /** Focuses the sentence box (used by the gallery and the keyboard shortcut). */
+  focus(): void {
+    this.input.focus();
+  }
+
+  // ------------------------------------------------------------------ state
+  private context(): IntentContext {
+    const world = this.deps.store.getState();
+    return { hasEditableWorld: world.order.length > 0, isSceneWorld: this.deps.currentBlueprint !== null };
+  }
+
+  private placeholder(): string {
+    return this.deps.store.getState().order.length > 0 && this.deps.currentBlueprint
+      ? 'Change this world ("add two benches near the first house") or describe a new one'
+      : 'Describe a world: "a realistic modern neighborhood with houses, streets, trees and a park"';
+  }
+
+  private decision(): IntentDecision {
+    return routeIntent(this.input.value, this.context());
+  }
+
+  private refresh(): void {
+    const text = this.input.value.trim();
+    const working = this.phase === 'working';
+    const d = this.decision();
+    this.button.textContent = working ? 'Working…' : actionLabel(d.intent);
+    this.button.disabled = working || text.length === 0;
+    this.input.readOnly = working;
+    this.cancelBtn.hidden = !working;
+    this.hint.textContent = text ? `${INTENT_LABEL[d.intent]}${d.intent === 'edit' ? '' : this.deps.aiAvailable ? ` · Gemini ${this.deps.model}` : ' · offline plan (Gemini not configured)'}` : this.deps.aiAvailable ? 'Gemini is connected' : 'Gemini is not configured: creation uses an offline plan, editing is unavailable';
+    this.input.style.height = 'auto';
+    this.input.style.height = `${Math.min(this.input.scrollHeight, 120)}px`;
+    this.detailsBody.replaceChildren(h('p', { class: 'ww-note', text: text ? `Routing: ${d.reason}` : 'Type a sentence to see how it will be handled.' }));
+  }
+
+  private showProvenance(): void {
+    const bp = this.deps.currentBlueprint;
+    if (!bp) return;
+    const g = bp.identity.generator;
+    this.setStatus({ chip: g.aiInference ? 'Gemini plan' : 'Offline plan · not AI', ai: g.aiInference, text: `${bp.identity.title}: ${g.aiInference ? 'planned by Gemini, laid out deterministically.' : 'built from a keyword plan, not by an AI model.'}`, actions: [] });
+  }
+
+  private setStatus(s: { chip?: string; ai?: boolean; text: string; tone?: 'info' | 'warn' | 'error'; actions: { label: string; run: () => void; primary?: boolean; testid?: string }[] }): void {
+    this.statusRow.hidden = false;
+    this.statusRow.dataset.tone = s.tone ?? 'info';
+    this.statusChip.hidden = !s.chip;
+    this.statusChip.textContent = s.chip ?? '';
+    this.statusChip.className = `ww-chip ww-cmd-chip${s.ai === true ? ' is-live' : ''}`;
+    this.statusText.textContent = s.text;
+    this.actions.replaceChildren(
+      ...s.actions.map((a) =>
+        h('button', { class: `ww-btn is-small${a.primary ? ' is-primary' : ''}`, attrs: { type: 'button', ...(a.testid ? { 'data-testid': a.testid } : {}) }, text: a.label, on: { click: a.run } }),
+      ),
+    );
+  }
+
+  private setPhase(phase: Phase): void {
+    this.phase = phase;
+    this.element.dataset.phase = phase;
+    this.refresh();
+  }
+
+  private tick(label: string): void {
+    this.startedAt = Date.now();
+    window.clearInterval(this.timer);
+    const paint = () => this.setStatus({ text: `${label} ${Math.max(0, Math.round((Date.now() - this.startedAt) / 1000))} s`, actions: [] });
+    paint();
+    this.timer = window.setInterval(paint, 1000);
+  }
+
+  private stopTick(): void {
+    window.clearInterval(this.timer);
+    this.timer = undefined;
+  }
+
+  private cancel(): void {
+    if (this.phase !== 'working') return;
+    this.abort?.abort();
+    if (this.deps.director.isBusy()) this.deps.director.cancel();
+    this.stopTick();
+    this.setPhase('idle');
+    this.setStatus({ text: 'Cancelled. Nothing changed.', actions: [] });
+  }
+
+  // ----------------------------------------------------------------- submit
+  async submit(prompt?: string, forced?: Intent): Promise<void> {
+    if (this.phase === 'working') return;
+    const text = (prompt ?? this.input.value).trim();
+    if (!text) return;
+    this.lastPrompt = text;
+    const intent = forced ?? routeIntent(text, this.context()).intent;
+    this.setPhase('working');
+    this.abort = new AbortController();
+    try {
+      if (intent === 'edit') await this.edit(text);
+      else if (intent === 'create-scene') await this.createScene(text, false);
+      else await this.createLandscape(text, false);
+    } finally {
+      this.stopTick();
+      if (!this.disposed && (this.phase as Phase) === 'working') this.setPhase('idle');
+    }
+  }
+
+  private fail(text: string, retry: () => void, offline?: () => void): void {
+    this.setPhase('failed');
+    this.setStatus({
+      chip: 'Gemini failed',
+      text,
+      tone: 'error',
+      actions: [
+        { label: 'Retry', run: retry, primary: true, testid: 'cmd-retry' },
+        ...(offline ? [{ label: 'Use offline plan (not AI)', run: offline, testid: 'cmd-offline' }] : []),
+      ],
+    });
+  }
+
+  // ------------------------------------------------------------ create scene
+  private async createScene(prompt: string, offlineOnly: boolean): Promise<void> {
+    const signal = (this.abort as AbortController).signal;
+    let run: SceneRun;
+    if (offlineOnly || !this.deps.aiAvailable) {
+      run = runSceneDeterministic(prompt, '', this.deps.studioSeaLevel);
+    } else {
+      this.tick('Planning your scene with Gemini…');
+      run = await runSceneAi(prompt, '', this.deps.sceneInterpret, signal, this.deps.studioSeaLevel);
+    }
+    this.stopTick();
+    if (signal.aborted || this.disposed) return;
+    this.showDetails(run.view.state === 'ready' ? run.view.warnings : [], run.view.state === 'ready' ? run.view.note : '');
+    if (run.view.state === 'error') {
+      this.setPhase('failed');
+      this.setStatus({ chip: 'Cannot create', text: run.view.message, tone: 'error', actions: [] });
+      return;
+    }
+    const aiTried = this.deps.aiAvailable && !offlineOnly;
+    if (aiTried && (run.status.state === 'api-error' || run.status.state === 'validation-failure')) {
+      // Gemini was tried and failed: do not silently build something else.
+      const why = run.status.state === 'api-error' ? run.status.message.replace(/ Showing the deterministic.*$/s, '') : run.status.message.replace(/ Showing the deterministic.*$/s, '');
+      this.fail(why, () => void this.submit(prompt, 'create-scene'), run.buildable ? () => void this.createScene(prompt, true) : undefined);
+      return;
+    }
+    if (!run.buildable) {
+      this.setPhase('failed');
+      this.setStatus({ chip: 'Cannot create', text: 'The scene could not be built.', tone: 'error', actions: [] });
+      return;
+    }
+    const buildable = run.buildable;
+    const view = run.view;
+    if (view.state === 'ready') this.rememberDetails(buildable.blueprint.identity.id, view.warnings, view.note);
+    this.deps.confirmReplace(() => {
+      this.deps.buildScene(buildable);
+      if (view.state === 'ready') this.deps.notify(`${view.label}: ${view.title}, ${view.objectCount} objects.`);
+    });
+  }
+
+  // -------------------------------------------------------- create landscape
+  private async createLandscape(prompt: string, offlineOnly: boolean): Promise<void> {
+    const signal = (this.abort as AbortController).signal;
+    let run: GenerationRun;
+    let aiState: string | null = null;
+    let message = '';
+    if (offlineOnly || !this.deps.aiAvailable) {
+      run = runGeneration(prompt, '');
+    } else {
+      this.tick('Interpreting your description with Gemini…');
+      const r = await runAiGeneration(prompt, '', this.deps.landscapeInterpret, signal);
+      run = r;
+      aiState = r.status.state;
+      message = r.status.message;
+    }
+    this.stopTick();
+    if (signal.aborted || this.disposed) return;
+    if (aiState === 'api-error' || aiState === 'validation-failure') {
+      this.fail(message.replace(/ Showing deterministic.*$/s, ''), () => void this.submit(prompt, 'create-landscape'), run.buildable.size > 0 ? () => void this.createLandscape(prompt, true) : undefined);
+      return;
+    }
+    const view = run.view;
+    const preferred = view.state === 'ready' ? (view.candidates.find((c) => c.preferred) ?? view.candidates[0]) : undefined;
+    const bp = preferred ? run.buildable.get(preferred.strategy) : undefined;
+    if (!bp) {
+      this.setPhase('failed');
+      this.setStatus({ chip: 'Cannot create', text: view.state === 'error' ? view.message : 'No valid world could be planned from this description.', tone: 'error', actions: [] });
+      return;
+    }
+    this.showDetails(view.state === 'ready' ? view.warnings : [], view.state === 'ready' ? view.note : '');
+    if (view.state === 'ready') this.rememberDetails(bp.identity.id, view.warnings, view.note);
+    this.deps.confirmReplace(() => this.deps.buildLandscape(bp));
+  }
+
+  // -------------------------------------------------------------------- edit
+  private async edit(prompt: string): Promise<void> {
+    const d = this.deps.director;
+    this.tick('Asking Gemini to change the world…');
+    await d.generate(prompt, 'edit');
+    this.stopTick();
+    if (this.disposed) return;
+    const state = d.getState();
+    if (state.status === 'error' && state.error) {
+      const e = state.error;
+      this.setPhase('failed');
+      this.setStatus({
+        chip: e.code === 'NOT_LIVE' || e.code === 'NO_KEY' ? 'Needs Gemini' : 'Edit failed',
+        text: e.code === 'NOT_LIVE' || e.code === 'NO_KEY' ? 'Editing in words needs live Gemini, which is not configured on this server.' : e.message,
+        tone: 'error',
+        actions: e.retryable ? [{ label: 'Retry', run: () => void d.retry().then(() => this.afterEdit()), primary: true, testid: 'cmd-retry' }] : [],
+      });
+      return;
+    }
+    await this.afterEdit();
+  }
+
+  private async afterEdit(): Promise<void> {
+    const d = this.deps.director;
+    const state = d.getState();
+    const p = state.preview;
+    if (state.status !== 'preview' || !p) return;
+    const t = p.translation;
+    this.showDetails(t.outcomes.filter((o) => o.status === 'rejected').map((o) => `${o.op}: ${o.reason ?? 'rejected'}`), p.proposal.summary);
+    if (!t.applicable) {
+      const why = t.outcomes.find((o) => o.status === 'rejected')?.reason ?? 'The change could not be applied.';
+      d.discard();
+      this.setPhase('failed');
+      this.setStatus({ chip: 'Not applied', text: `${p.proposal.summary} — but ${why} Nothing changed.`, tone: 'warn', actions: [] });
+      return;
+    }
+    if (!d.apply()) {
+      this.setPhase('failed');
+      this.setStatus({ chip: 'Not applied', text: 'The world changed while the edit was being prepared. Try again.', tone: 'warn', actions: [{ label: 'Retry', run: () => void this.submit(this.lastPrompt, 'edit'), primary: true }] });
+      return;
+    }
+    const applied = d.getState().lastApplied;
+    this.setPhase('result');
+    this.input.value = '';
+    this.refresh();
+    this.setStatus({
+      chip: 'Gemini edit',
+      ai: true,
+      text: `${applied?.label ?? p.proposal.summary}`,
+      actions: [{ label: 'Undo', run: () => { this.deps.undo(); this.setStatus({ text: 'Undone.', actions: [] }); }, testid: 'cmd-undo' }],
+    });
+    if (applied) this.deps.onApplied(applied.entityIds, applied.label);
+  }
+
+  /** The studio restarts after a build, so the plan's warnings are kept for the next boot of the same world. */
+  private restoreDetails(): void {
+    const id = this.deps.currentBlueprint?.identity.id;
+    if (!id) return;
+    try {
+      const raw = sessionStorage.getItem('ww.cmd.details');
+      const saved = raw ? (JSON.parse(raw) as { id?: string; warnings?: unknown; note?: unknown }) : null;
+      if (saved?.id === id && Array.isArray(saved.warnings)) this.showDetails(saved.warnings.filter((w): w is string => typeof w === 'string'), typeof saved.note === 'string' ? saved.note : '');
+    } catch {
+      /* details are optional */
+    }
+  }
+
+  private rememberDetails(id: string, warnings: readonly string[], note: string): void {
+    try {
+      sessionStorage.setItem('ww.cmd.details', JSON.stringify({ id, warnings: warnings.slice(0, 12), note: note.slice(0, 300) }));
+    } catch {
+      /* optional */
+    }
+  }
+
+  private showDetails(warnings: readonly string[], note: string): void {
+    const d = this.decision();
+    const parts: HTMLElement[] = [h('p', { class: 'ww-note', text: `Routing: ${d.reason}` })];
+    if (note) parts.push(h('p', { class: 'ww-note', text: note }));
+    if (warnings.length) {
+      parts.push(h('p', { class: 'ww-card-title', text: 'Not shown or adjusted' }));
+      parts.push(h('ul', { class: 'ww-issue-list', attrs: { 'data-testid': 'cmd-warnings' } }, warnings.slice(0, 12).map((w) => h('li', { text: w }))));
+    }
+    this.detailsBody.replaceChildren(...parts);
+  }
+}

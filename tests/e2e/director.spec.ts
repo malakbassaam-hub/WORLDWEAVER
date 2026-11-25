@@ -63,7 +63,7 @@ async function holdDirector(page: Page) {
  * (clicking the active tab would close it again).
  */
 const TOOL_ID: Record<string, string> = {
-  'AI World Studio': 'aiWorldStudio',
+  'Advanced generator': 'aiWorldStudio',
   'Living Characters': 'livingCharacters',
   'Parallel Futures': 'parallelFutures',
   'Causal Ledger': 'causalLedger',
@@ -85,7 +85,7 @@ async function closeTools(page: Page) {
 }
 
 async function ask(page: Page, text: string, task: 'Create' | 'Edit' = 'Create') {
-  await openTool(page, 'AI World Studio');
+  await openTool(page, 'Advanced generator');
   await page.locator('.ww-ai-world-studio .ww-seg-btn[data-mode="edit"]').click();
   await page.locator('.ww-seg-btn[data-task="' + task.toLowerCase() + '"]').click();
   await prompt(page).fill(text);
@@ -93,7 +93,7 @@ async function ask(page: Page, text: string, task: 'Create' | 'Edit' = 'Create')
 }
 
 async function openMorphMode(page: Page) {
-  await openTool(page, 'AI World Studio');
+  await openTool(page, 'Advanced generator');
   await page.locator('.ww-ai-world-studio .ww-seg-btn[data-mode="edit"]').click();
 }
 
@@ -104,7 +104,7 @@ test.describe('studio baseline', () => {
     await expect(page.locator('.ww-mode-note')).toContainText('not live AI');
     await expect(page.locator('.ww-mode-badge')).toHaveAttribute('title', /not live AI/);
     await expect(entityCount(page)).toContainText(`${KINGDOM_ENTITIES} entities`);
-    await openTool(page, 'AI World Studio');
+    await openTool(page, 'Advanced generator');
     await page.locator('.ww-ai-world-studio .ww-seg-btn[data-mode="edit"]').click();
     await expect(page.locator('.ww-ai-world-studio .ww-director')).toBeVisible();
     // WW-011: no runtime, shader or deprecated-shadow-map messages.
@@ -477,7 +477,7 @@ test.describe('studio integration: ledger and futures', () => {
 
   test('director create appears as a Director batch in the ledger', async ({ page }) => {
     await openLedger(page);
-    await openTool(page, 'AI World Studio');
+    await openTool(page, 'Advanced generator');
     await page.locator('.ww-ai-world-studio .ww-seg-btn[data-mode="edit"]').click();
     await ask(page, 'Grow a crystal garden on the main isle');
     await expect(card(page, 'preview')).toBeVisible();

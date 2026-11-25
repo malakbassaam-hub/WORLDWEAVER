@@ -46,6 +46,10 @@ export interface WorldgenSceneEnvironment {
   readonly home: { readonly position: Vec3; readonly target: Vec3 };
   /** Sky, sun, fog and ambient particles for this world's time of day and weather. */
   readonly atmosphere: AtmosphereLook;
+  /** True for photoreal scene worlds: image-based daylight, no bloom. */
+  readonly realistic: boolean;
+  /** Eye-level start for Walk mode (world space, yOffset applied), when the blueprint defines one. */
+  readonly walk: { readonly position: Vec3; readonly target: Vec3 } | null;
 }
 
 export type AtmospherePreset = 'dawn' | 'day' | 'golden-hour' | 'night';
@@ -210,11 +214,14 @@ const WATER: Readonly<Record<BiomeId, ColorHex>> = {
 
 const lift = (p: Vec3, dy: number): Vec3 => [p[0], p[1] + dy, p[2]];
 
+/** Natural, slightly desaturated meadow for photoreal scenes (the stylised palette reads as flat green). */
+const REALISTIC_GROUND: GroundColors = { low: '#5d6a44', high: '#74804f', rock: '#6b6458', shore: '#b9a77a', peak: '#d9dde2' };
 export function buildSceneEnvironment(bp: WorldBlueprint, options: SceneEnvironmentOptions): WorldgenSceneEnvironment {
   const { yOffset } = options;
   if (!Number.isFinite(yOffset)) throw new RangeError('yOffset must be a finite number');
   const hf = sampleHeightfield(bp, options.resolution ?? 145);
   const biome = bp.theme.biome;
+  const realistic = bp.planning.stages.some((st) => st.name === 'scene-plan');
 
   const falls = bp.water.waterfalls.flatMap((w) => {
     const river = bp.water.rivers.find((r) => r.id === w.riverId);
@@ -227,6 +234,7 @@ export function buildSceneEnvironment(bp: WorldBlueprint, options: SceneEnvironm
   // high three-quarter view of the whole map.
   const cam = bp.composition.cameraPaths.find((c) => c.kind === 'establishing') ?? bp.composition.cameraPaths[0];
   const key = cam?.keyframes[0];
+  const walkKey = bp.composition.cameraPaths.find((c) => c.kind === 'dolly')?.keyframes[0];
   const E = bp.space.extent;
   const home = key
     ? { position: lift(key.position, yOffset), target: lift(key.lookAt, yOffset) }
@@ -239,7 +247,7 @@ export function buildSceneEnvironment(bp: WorldBlueprint, options: SceneEnvironm
     seaLevel: hf.seaLevel,
     resolution: hf.resolution,
     heights: hf.heights,
-    ground: GROUND[biome],
+    ground: realistic ? REALISTIC_GROUND : GROUND[biome],
     water: WATER[biome],
     path: biome === 'arctic' ? '#9aa6b2' : biome === 'desert' ? '#b88a5a' : '#a8916a',
     lakes: bp.water.lakes.map((l) => ({ x: l.center[0], z: l.center[1], radius: l.radius, surfaceY: l.surfaceY })),
@@ -248,5 +256,7 @@ export function buildSceneEnvironment(bp: WorldBlueprint, options: SceneEnvironm
     paths: bp.paths.map((p) => ({ points: p.points, width: p.width })),
     home,
     atmosphere: atmosphereFor(bp),
+    realistic,
+    walk: walkKey ? { position: lift(walkKey.position, yOffset), target: lift(walkKey.lookAt, yOffset) } : null,
   };
 }

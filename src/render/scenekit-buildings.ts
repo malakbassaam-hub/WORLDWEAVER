@@ -24,12 +24,14 @@ export interface BuildingSpec {
   readonly chimney?: boolean;
   /** Timber cladding on the upper storey front (modern houses). */
   readonly cladding?: boolean;
+  /** Covered front porch with columns and a railing. */
+  readonly porch?: boolean;
 }
 
 export const BUILDINGS: Readonly<Record<string, BuildingSpec>> = {
   'house-modern': { w: 13, d: 11, storeys: 2, storeyH: 3.1, roof: 'flat', wall: 'painted_plaster_wall', roofTex: 'grey_roof_tiles_02', window: 'modern', cladding: true },
-  'house-gable': { w: 11, d: 9, storeys: 2, storeyH: 2.9, roof: 'gable', wall: 'painted_plaster_wall', roofTex: 'grey_roof_tiles_02', window: 'classic', chimney: true },
-  'house-villa': { w: 14, d: 12, storeys: 2, storeyH: 3.0, roof: 'hip', wall: 'painted_plaster_wall', roofTex: 'clay_roof_tiles_02', window: 'classic' },
+  'house-gable': { w: 11, d: 9, storeys: 2, storeyH: 2.9, roof: 'gable', wall: 'painted_plaster_wall', roofTex: 'grey_roof_tiles_02', window: 'classic', chimney: true, porch: true },
+  'house-villa': { w: 14, d: 12, storeys: 2, storeyH: 3.0, roof: 'hip', wall: 'painted_plaster_wall', roofTex: 'clay_roof_tiles_02', window: 'classic', porch: true },
   townhouse: { w: 7, d: 11, storeys: 3, storeyH: 3.0, roof: 'gable', wall: 'red_brick_03', roofTex: 'grey_roof_tiles_02', window: 'classic', chimney: true },
   'apartment-block': { w: 26, d: 15, storeys: 5, storeyH: 3.1, roof: 'flat', wall: 'red_brick_03', roofTex: 'grey_roof_tiles_02', window: 'ribbon', balconies: true },
 };
@@ -202,6 +204,27 @@ function facade(into: THREE.Group, spec: BuildingSpec, len: number, front: boole
     for (let k = 0; k < n; k++) {
       const cx = -len / 2 + ((k + 0.5) * len) / n;
       if (front && s === 0 && k === doorSlot) {
+        if (spec.porch) {
+          const pdw = 1.05;
+          // covered porch: deck, two columns, a roof slab and a railing on three sides
+          const pw = pdw + 3.2;
+          bx(pw, 0.28, 2.1, m.stone, cx, y0 + 0, 1.1);
+          for (const sx of [-1, 1]) bx(0.2, 2.45, 0.2, m.white, cx + sx * (pw / 2 - 0.2), y0 + 0.28, 2.0);
+          bx(pw + 0.3, 0.16, 2.5, m.white, cx, y0 + 2.73, 1.2);
+          for (const sx of [-1, 1]) bx(pw / 2 - 0.8, 0.05, 0.06, m.white, cx + sx * (0.8 + (pw / 2 - 0.8) / 2 - 0.1), y0 + 1.15, 2.0);
+          for (const sx of [-1, 1]) {
+            bx(0.05, 0.05, 1.7, m.white, cx + sx * (pw / 2 - 0.2), y0 + 1.15, 1.2);
+            for (let b = 0; b < 4; b++) bx(0.035, 0.85, 0.035, m.white, cx + sx * (pw / 2 - 0.2), y0 + 0.3, 0.5 + b * 0.5);
+          }
+          for (let b = 0; b < Math.floor(pw / 0.5); b++) {
+            const px = cx - pw / 2 + 0.35 + b * 0.5;
+            if (Math.abs(px - cx) > 0.8) bx(0.035, 0.85, 0.035, m.white, px, y0 + 0.3, 2.0);
+          }
+          bx(pdw + 0.25, 2.25, 0.08, m.white, cx, y0 + 0.42, 0.045);
+          bx(pdw, 2.1, 0.1, m.wood, cx, y0 + 0.42, 0.07);
+          bx(0.08, 0.1, 0.1, plain('#caa24a', 0.3, 0.9), cx + 0.35, y0 + 1.35, 0.14);
+          continue;
+        }
         // front door with canopy and a step
         const dw = 1.05;
         bx(dw + 0.25, 2.25, 0.08, m.white, cx, y0 + 0.42, 0.045);

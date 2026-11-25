@@ -31,6 +31,11 @@ interface Loaded {
 let gltfLoader: GLTFLoader | null = null;
 const models = new Map<string, Promise<Loaded | null>>();
 const failed = new Set<string>();
+/** Triangles and meshes of each loaded model, for performance reports. */
+const modelCost = new Map<string, { triangles: number; meshes: number }>();
+export function modelCosts(): Record<string, { triangles: number; meshes: number }> {
+  return Object.fromEntries(modelCost);
+}
 
 function loader(): GLTFLoader {
   if (!gltfLoader) {
@@ -51,8 +56,10 @@ function loadModel(id: string): Promise<Loaded | null> {
   if (hit) return hit;
   pending++;
   publish();
+  // Prefer the laptop-friendly `.scene.glb` (scripts/prepare-scene-models.mjs); fall back to the full `.opt.glb`.
   const p = loader()
-    .loadAsync(`${MODEL_BASE}/${id}/${id}.opt.glb`)
+    .loadAsync(`${MODEL_BASE}/${id}/${id}.scene.glb`)
+    .catch(() => loader().loadAsync(`${MODEL_BASE}/${id}/${id}.opt.glb`))
     .then((g) => {
       const scene = g.scene;
       // Shared by every instance: never let one entity's disposal free them.
@@ -66,6 +73,15 @@ function loadModel(id: string): Promise<Loaded | null> {
           mat.dispose = () => undefined;
         }
       });
+      let triangles = 0;
+      let meshes = 0;
+      scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh) return;
+        meshes++;
+        triangles += (m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position').count) / 3;
+      });
+      modelCost.set(id, { triangles: Math.round(triangles), meshes });
       const box = new THREE.Box3().setFromObject(scene);
       const size = box.getSize(new THREE.Vector3());
       return { scene, size, min: box.min.clone(), center: box.getCenter(new THREE.Vector3()) } satisfies Loaded;
@@ -295,10 +311,11 @@ function room(): ArchetypeFactory {
     const floorKind = tagValue(tags, 'floor:') ?? 'wood';
     const openings = parseOpenings(tags);
     const g = new THREE.Group();
-    const floorMat = floorKind === 'tile' ? textured('floor_tiles_06', 3.2, { roughness: 1 }) : textured('wood_floor', 2.2, { roughness: 1 });
+    const floorMat = floorKind === 'tile' ? textured('concrete_floor_01', 2.6, { roughness: 0.55, color: '#d8d2c8' }) : textured('wood_floor', 2.2, { roughness: 1 });
     g.add(mesh(metricBox(w, 0.1, d), floorMat, 0, 0.05 - 0.04, 0, { shadow: false }));
-    const wallMat = new THREE.MeshStandardMaterial({ color: '#f1eee7', roughness: 0.92, name: 'interior-wall' });
+    const wallMat = new THREE.MeshStandardMaterial({ color: '#dcd8cf', roughness: 0.92, name: 'interior-wall' });
     const skirt = plain('#f3f3f0', 0.5);
+    const doorMat = textured('brown_planks_05', 1.2, { roughness: 0.85 });
     const frame = plain('#f6f6f3', 0.5);
     const wallBox = (len: number, along: 'x' | 'z', cx: number, cz: number, y0: number, y1: number, mat: THREE.Material = wallMat) => {
       if (y1 - y0 < 0.01 || len < 0.01) return;
@@ -325,6 +342,12 @@ function room(): ArchetypeFactory {
           // door frame jambs
           put(a0 - 0.04, a0, 0, 2.1, frame);
           put(a1, a1 + 0.04, 0, 2.1, frame);
+          // an open door leaf, hinged at the start jamb and swung into the room
+          const w2 = a1 - a0;
+          const into = side === 'n' || side === 'w' ? 1 : -1;
+          const hingeAlong = a0 - len / 2;
+          const leafGeo = horizontal ? new THREE.BoxGeometry(0.04, 2.04, w2 - 0.04) : new THREE.BoxGeometry(w2 - 0.04, 2.04, 0.04);
+          g.add(mesh(leafGeo, doorMat, horizontal ? hingeAlong : fixed + into * (w2 / 2), 1.02 + 0.06, horizontal ? fixed + into * (w2 / 2) : hingeAlong));
         } else {
           const sill = 0.62;
           const head = 2.3;
@@ -348,8 +371,28 @@ function room(): ArchetypeFactory {
       const sk = horizontal ? new THREE.BoxGeometry(len - 0.2, 0.1, 0.02) : new THREE.BoxGeometry(0.02, 0.1, len - 0.2);
       g.add(mesh(sk, skirt, horizontal ? 0 : inner, 0.11, horizontal ? inner : 0, { shadow: false }));
     }
+    // ceiling: a downward-facing plane, so it is visible from inside and culled when the camera looks down from above
+    const ceilMat = new THREE.MeshStandardMaterial({ color: '#f5f3ee', roughness: 0.95, name: 'ceiling' });
+    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(0.5, w - 2 * WALL_T), Math.max(0.5, d - 2 * WALL_T)), ceilMat);
+    ceiling.rotation.x = Math.PI / 2;
+    ceiling.position.set(0, WALL_H + 0.06, 0);
+    ceiling.castShadow = true;
+    ceiling.receiveShadow = true;
+    g.add(ceiling);
     bakeByMaterial(g);
-    return finish(g, [wallMat]);
+    // the room's light hangs just below the ceiling (added after baking, which drops empty helper nodes)
+    const lightAnchor = new THREE.Object3D();
+    lightAnchor.position.set(0, WALL_H - 0.25, 0);
+    g.add(lightAnchor);
+    return {
+      body: g,
+      lightAnchor,
+      applyVisual(v) {
+        // tint only: the glow colour drives the room light, not the plaster
+        const base = (wallMat.userData.baseColor as THREE.Color | undefined) ?? (wallMat.userData.baseColor = wallMat.color.clone());
+        wallMat.color.copy(base).multiply(new THREE.Color(v.color));
+      },
+    };
   };
 }
 

@@ -37,7 +37,7 @@ async function waitForSession(page: Page) {
 }
 
 const TOOL_ID: Record<string, string> = {
-  'AI World Studio': 'aiWorldStudio',
+  'Advanced generator': 'aiWorldStudio',
   'World Generator': 'aiWorldStudio',
   'Living Characters': 'livingCharacters',
   'Scene Hierarchy': 'livingCharacters',

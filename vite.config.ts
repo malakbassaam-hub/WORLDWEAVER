@@ -17,6 +17,8 @@ export default defineConfig({
     strictPort: false,
   },
   build: {
+    // Two pages: the studio, and the Alpine Village viewer the studio's gallery opens inside itself.
+    rollupOptions: { input: { main: 'index.html', photoreal: 'photoreal.html' } },
     target: 'es2022',
     sourcemap: true,
     chunkSizeWarningLimit: 900,

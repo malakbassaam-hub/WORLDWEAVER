@@ -115,7 +115,7 @@ const baselineRow = (page: Page) => page.locator('.ww-causal-ledger .ww-ledger-r
 const row = (page: Page, name: string) => page.locator('.ww-tree-row').filter({ has: page.locator('.ww-tree-name').getByText(name, { exact: true }) });
 
 const TOOL_ID: Record<string, string> = {
-  'AI World Studio': 'aiWorldStudio',
+  'Advanced generator': 'aiWorldStudio',
   'Living Characters': 'livingCharacters',
   'Parallel Futures': 'parallelFutures',
   'Causal Ledger': 'causalLedger',

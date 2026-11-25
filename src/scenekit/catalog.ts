@@ -148,7 +148,7 @@ export const SCENE_ASSETS: readonly SceneAsset[] = [
   proc('plaza', 'Paved plaza', 'ساحة', 'surface', EXT, ['plaza', 'square', 'paved', 'path', 'garden path'], 'surface', 0.06, [6, 6], { maxCount: 40 }),
   // ---- vegetation (glTF)
   glb('tree-broadleaf', ['tree_small_02'], 'Broadleaf tree', 'شجرة عريضة الأوراق', 'vegetation', EXT, ['tree', 'street tree', 'shade', 'park', 'garden', 'leafy'], 'street-tree', 7.5, { footprint: [5, 5], maxCount: 80 }),
-  glb('tree-fir', ['fir_tree_01'], 'Fir tree', 'شجرة التنوب', 'vegetation', EXT, ['tree', 'fir', 'conifer', 'evergreen', 'spruce', 'pine'], 'garden', 11, { footprint: [4.5, 4.5], maxCount: 60 }),
+  glb('tree-fir', ['fir_tree_01'], 'Fir tree (sparse when simplified)', 'شجرة التنوب', 'vegetation', EXT, ['fir', 'conifer', 'evergreen', 'spruce', 'pine'], 'garden', 11, { footprint: [4.5, 4.5], maxCount: 60 }),
   glb('shrub', ['shrub_02'], 'Shrub', 'شجيرة', 'vegetation', EXT, ['shrub', 'bush', 'hedge', 'garden', 'greenery'], 'yard', 1.4, { footprint: [1.8, 1.8], maxCount: 120 }),
   glb('flowers', ['flower_gazania', 'flower_ursinia'], 'Flower bed', 'زهور', 'vegetation', EXT, ['flowers', 'flower bed', 'garden', 'colourful', 'blossom'], 'garden', 0.45, { footprint: [1.2, 1.2], maxCount: 120 }),
   glb('grass-tuft', ['grass_medium_02'], 'Tall grass', 'عشب طويل', 'vegetation', EXT, ['grass', 'meadow', 'tuft'], 'yard', 0.6, { footprint: [1, 1], maxCount: 120 }),

@@ -267,7 +267,7 @@ export function planFromKeywords(prompt: string): ScenePlan {
       weather,
       buildings: [item('house-modern', 4), item('house-gable', 4), item('townhouse', 4), item('house-villa', 2), item('apartment-block', 1)],
       streetItems: [item('tree-broadleaf', 44), item('street-lamp', 16), item('fire-hydrant', 4), item('trash-can', 6), item('car-parked', 10), item('shrub', 30), item('flowers', 20), item('planter-box', 6)],
-      gardens: [{ name: 'Public garden', items: [item('bench', 8), item('tree-broadleaf', 10), item('tree-fir', 5), item('flowers', 24), item('fern', 8), item('rock', 4), item('picnic-table', 2), item('pavilion', 1)] }],
+      gardens: [{ name: 'Public garden', items: [item('bench', 8), item('tree-broadleaf', 14), item('flowers', 24), item('fern', 8), item('rock', 4), item('picnic-table', 2), item('pavilion', 1)] }],
       rooms: [],
       accessible: false,
       unsupported: warnings,

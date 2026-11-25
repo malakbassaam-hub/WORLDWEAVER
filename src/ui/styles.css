@@ -1064,3 +1064,112 @@ kbd {
 .ww-chat-input-row .ww-director-input { flex: 1; min-width: 0; resize: none; }
 .ww-chat-status { margin: 0 -8px 8px; padding: 8px; }
 .ww-chat-proposal { margin: 0 -8px 8px; padding: 10px 12px; }
+
+/* ---------------------------------------------------------------------------
+   Command bar: the one sentence box for creating and editing (src/ui/commandBar.ts)
+   --------------------------------------------------------------------------- */
+.ww-cmd {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(760px, calc(100% - 32px));
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 8px;
+  border-radius: 14px;
+  box-sizing: border-box;
+}
+.ww-studio.has-active-tool .ww-cmd { left: calc(50% - 190px); width: min(760px, calc(100% - 440px)); }
+.ww-studio.is-immersive .ww-cmd,
+.ww-studio.is-walking .ww-cmd { display: none; }
+.ww-cmd-form { display: flex; gap: 8px; align-items: flex-end; }
+.ww-cmd-input {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  overflow-y: auto;
+  max-height: 120px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-edge, rgba(255, 255, 255, 0.14));
+  background: rgba(8, 10, 24, 0.55);
+  color: inherit;
+  font: inherit;
+  line-height: 1.35;
+}
+.ww-cmd-input:focus { outline: 2px solid rgba(120, 200, 255, 0.7); outline-offset: 1px; }
+.ww-cmd-go { min-width: 92px; justify-content: center; }
+.ww-cmd-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; line-height: 1.3; }
+.ww-cmd-status[data-tone='error'] .ww-cmd-status-text { color: #ffb4b4; }
+.ww-cmd-status[data-tone='warn'] .ww-cmd-status-text { color: #ffe0a3; }
+.ww-cmd-status-text { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.ww-cmd-actions { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.ww-cmd-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; opacity: 0.85; }
+.ww-cmd-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ww-cmd-details { position: relative; flex: none; }
+.ww-cmd-details > summary { cursor: pointer; list-style: none; padding: 2px 8px; border-radius: 8px; }
+.ww-cmd-details > summary::-webkit-details-marker { display: none; }
+.ww-cmd-details[open] > .ww-cmd-details-body {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  width: min(460px, 86vw);
+  max-height: 40vh;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(10, 12, 28, 0.94);
+  border: 1px solid var(--glass-edge, rgba(255, 255, 255, 0.14));
+  box-sizing: border-box;
+}
+@media (max-width: 720px) {
+  .ww-cmd { bottom: 8px; width: calc(100% - 16px); }
+  .ww-studio.has-active-tool .ww-cmd { display: none; }
+}
+
+/* Walk mode: only the exit control stays; the camera is at eye level */
+.ww-studio.is-walking .ww-immersive-controls .ww-btn:not(.is-primary) { display: none; }
+.ww-studio.is-walking::after {
+  content: 'W A S D move  ·  Shift hurry  ·  drag to look  ·  Esc leave';
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: rgba(8, 10, 24, 0.55);
+  color: rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+  z-index: 20;
+}
+.ww-cmd [hidden] { display: none !important; }
+
+/* World gallery (src/ui/gallery.ts) */
+.ww-gallery {
+  position: absolute;
+  top: 64px;
+  right: 16px;
+  width: min(560px, calc(100% - 32px));
+  max-height: calc(100% - 140px);
+  overflow-y: auto;
+  z-index: 40;
+  padding: 14px;
+  border-radius: 14px;
+  box-sizing: border-box;
+}
+.ww-gallery[hidden] { display: none; }
+.ww-gallery-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.ww-gallery-head h2 { margin: 0; font-size: 16px; }
+.ww-gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ww-gallery-card { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 10px; border: 1px solid var(--glass-edge, rgba(255, 255, 255, 0.14)); background: rgba(8, 10, 24, 0.4); }
+.ww-gallery-card h3 { margin: 0; font-size: 14px; }
+.ww-gallery-card .ww-note { flex: 1; margin: 0; }
+.ww-gallery-viewer { position: absolute; inset: 0; z-index: 60; background: #0b0d1a; }
+.ww-gallery-frame { width: 100%; height: 100%; border: 0; display: block; }
+.ww-gallery-close { position: absolute; left: 16px; top: 16px; }
+.ww-studio.is-immersive .ww-gallery { display: none; }
+@media (max-width: 720px) { .ww-gallery-grid { grid-template-columns: 1fr; } }

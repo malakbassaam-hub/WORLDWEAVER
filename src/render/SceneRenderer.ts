@@ -8,6 +8,8 @@ import type { Entity, EntityId, VisualComponent, World } from '../core/types';
 import { createArchetype, type ArchetypeInstance } from './archetypes';
 import { createEnvironment, disposeObject, FOG_COLOR, FOG_DENSITY, type Environment } from './environment';
 import { createWorldgenLayer, type WorldgenLayer } from './worldgen-layer';
+import { forgetDaylightIbl, loadDaylightIbl } from './scenekit-ibl';
+import { WalkController } from './walk';
 import type { WorldgenSceneEnvironment } from '../worldgen/sceneEnvironment';
 import { disposeSharedTextures } from './textures';
 import { gpuInfoOf, type GpuInfo } from './gpu';
@@ -188,6 +190,11 @@ export class SceneRenderer {
   /** WorldGen terrain/water/paths (null for hand-built worlds such as the Crystal Kingdom). */
   private worldgenEnv: WorldgenSceneEnvironment | null = null;
   private worldgenLayer: WorldgenLayer | null = null;
+  /** Photoreal scene worlds: image-based daylight, no bloom, Walk mode available. */
+  private realistic = false;
+  private iblRequest = 0;
+  private bloomPass: UnrealBloomPass | null = null;
+  private readonly walkCtl: WalkController;
   /** Where Reset view and the intro flight go. Defaults to the Crystal Kingdom framing. */
   private readonly homePosition = HOME_POSITION.clone();
   private readonly homeTarget = HOME_TARGET.clone();
@@ -292,6 +299,7 @@ export class SceneRenderer {
     this.controls.screenSpacePanning = true;
     this.controls.target.copy(HOME_TARGET);
     this.controls.addEventListener('start', this.cancelTween);
+    this.walkCtl = new WalkController(this.camera, renderer.domElement, { colliders: () => this.collectColliders(), groundY: (x, z) => this.groundHeight(x, z) });
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     this.camera.position.copy(reducedMotion ? HOME_POSITION : INTRO_POSITION);
@@ -416,7 +424,9 @@ export class SceneRenderer {
       (this.scene.background as THREE.Color).set(look.fogColor);
       this.renderer.toneMappingExposure = look.exposure;
       this.controls.maxDistance = Math.max(220, env.extent * 2.4);
+      this.setRealistic(env.realistic, env.atmosphere.preset);
     } else {
+      this.setRealistic(false, 'day');
       this.homePosition.copy(HOME_POSITION);
       this.homeTarget.copy(HOME_TARGET);
       this.environment.setAtmosphere(null);
@@ -426,6 +436,92 @@ export class SceneRenderer {
       this.renderer.toneMappingExposure = DEFAULT_EXPOSURE;
       this.controls.maxDistance = 220;
     }
+  }
+
+  /** Switches the photoreal look (daylight IBL, no bloom) on or off. */
+  private setRealistic(on: boolean, preset: string): void {
+    this.realistic = on;
+    if (this.bloomPass) this.bloomPass.enabled = !on;
+    const request = ++this.iblRequest;
+    if (!on) {
+      this.scene.environment = null;
+      return;
+    }
+    void loadDaylightIbl(this.renderer).then((texture) => {
+      if (this.disposed || request !== this.iblRequest || !texture || !this.realistic) return;
+      this.scene.environment = texture;
+      this.scene.environmentIntensity = preset === 'night' ? 0.12 : preset === 'day' ? 0.55 : 0.4;
+    });
+  }
+
+  // ---------------------------------------------------------------- walking (eye level)
+
+  /** Pauses (true) or resumes (false) rendering, e.g. while a full-screen viewer covers the studio. */
+  setSuspended(on: boolean): void {
+    if (this.disposed || this.contextLost) return;
+    this.renderer.setAnimationLoop(on ? null : this.frame);
+  }
+
+  /** True when the world on screen has a ground to walk on. */
+  canWalk(): boolean {
+    return this.worldgenEnv !== null;
+  }
+
+  isWalking(): boolean {
+    return this.walkCtl.active;
+  }
+
+  /** Starts eye-level walking at the world's walk start. Returns false when there is no ground. */
+  enterWalk(): boolean {
+    const env = this.worldgenEnv;
+    if (!env || this.walkCtl.active) return this.walkCtl.active;
+    this.cancelTween();
+    this.controls.enabled = false;
+    const w = env.walk;
+    const eye = new THREE.Vector3(...(w?.position ?? [env.home.target[0] + 14, 0, env.home.target[2] + 14]));
+    const look = new THREE.Vector3(...(w?.target ?? env.home.target));
+    this.walkCtl.start(eye, look);
+    return true;
+  }
+
+  exitWalk(): void {
+    if (!this.walkCtl.active) return;
+    this.walkCtl.stop();
+    this.controls.enabled = true;
+  }
+
+  /** Test and scripting hooks (presentation only). */
+  walkStep(forward: number, right = 0): void {
+    this.walkCtl.step(forward, right);
+  }
+  walkTurn(radians: number): void {
+    this.walkCtl.turn(radians);
+  }
+
+  private static readonly SOLID_KINDS = new Set(['building', 'room', 'furniture', 'appliance', 'vehicle', 'street', 'accessibility', 'tower', 'castle', 'temple', 'house', 'ruins', 'windmill', 'lighthouse', 'monument', 'bridge']);
+
+  private collectColliders(): THREE.Object3D[] {
+    const out: THREE.Object3D[] = [];
+    for (const b of this.bindings.values()) if (b.root.visible && SceneRenderer.SOLID_KINDS.has(b.entity.kind)) out.push(b.root);
+    return out;
+  }
+
+  /** Ground height (world y) from the environment heightfield; flat scenes are constant. */
+  private groundHeight(x: number, z: number): number {
+    const env = this.worldgenEnv;
+    if (!env) return 0;
+    const n = env.resolution;
+    const E = env.extent;
+    const fx = Math.min(n - 1.001, Math.max(0, ((x + E) / (2 * E)) * (n - 1)));
+    const fz = Math.min(n - 1.001, Math.max(0, ((z + E) / (2 * E)) * (n - 1)));
+    const x0 = Math.floor(fx);
+    const z0 = Math.floor(fz);
+    const tx = fx - x0;
+    const tz = fz - z0;
+    const h = (xi: number, zi: number) => env.heights[zi * n + xi] ?? 0;
+    const top = h(x0, z0) * (1 - tx) + h(x0 + 1, z0) * tx;
+    const bottom = h(x0, z0 + 1) * (1 - tx) + h(x0 + 1, z0 + 1) * tx;
+    return top * (1 - tz) + bottom * tz + env.yOffset;
   }
 
   /**
@@ -499,6 +595,7 @@ export class SceneRenderer {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.walkCtl.stop();
     this.cancelTransition();
     this.cancelFuture();
     this.renderer.setAnimationLoop(null);
@@ -736,7 +833,8 @@ export class SceneRenderer {
       this.controls.target.lerpVectors(this.tween.fromTarget, this.tween.toTarget, e);
       if (k >= 1) this.tween = null;
     }
-    this.controls.update(dt);
+    if (this.walkCtl.active) this.walkCtl.update(dt);
+    else this.controls.update(dt);
     this.environment.update(time, this.camera);
     this.worldgenLayer?.update(time, dt, this.camera);
     for (const binding of this.bindings.values()) binding.instance.tick?.(time);
@@ -779,7 +877,10 @@ export class SceneRenderer {
     const composer = new EffectComposer(this.renderer, target);
     composer.addPass(new RenderPass(this.scene, this.camera));
     // Controlled bloom: lower strength, tighter radius, higher threshold to avoid sky washout.
-    composer.addPass(new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.55, 0.4, 0.92));
+    const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.55, 0.4, 0.92);
+    bloom.enabled = !this.realistic;
+    this.bloomPass = bloom;
+    composer.addPass(bloom);
     composer.addPass(new OutputPass());
     return composer;
   }
@@ -832,7 +933,10 @@ export class SceneRenderer {
       this.environment = createEnvironment(this.seed);
       this.scene.add(this.environment.group);
       // Rebuild the WorldGen layer (its buffers lost their GL objects too).
-      if (this.worldgenEnv) this.setWorldgenEnvironment(this.worldgenEnv);
+      // The daylight texture lived in the lost context: drop it and let the scene request it again.
+    forgetDaylightIbl(this.renderer);
+    this.scene.environment = null;
+    if (this.worldgenEnv) this.setWorldgenEnvironment(this.worldgenEnv);
       // Rebuild the selection marker (meshes/materials lost their GL objects).
       this.marker.traverse(disposeObject);
       this.scene.remove(this.marker);

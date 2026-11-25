@@ -257,8 +257,7 @@ export function layoutNeighborhood(plan: ScenePlan, seed: number): SceneLayout {
   // ---- gardens and pocket parks ----------------------------------------
   gardenCells.forEach((cell, k) => fillGarden(cell, gardens[k] as PlanGarden, `garden:${(gardens[k] as PlanGarden).name}`, rng, occ, add, requested, warnings));
   const pocketItems: PlanItem[] = [
-    { assetId: 'tree-broadleaf', count: 7 },
-    { assetId: 'tree-fir', count: 3 },
+    { assetId: 'tree-broadleaf', count: 10 },
     { assetId: 'shrub', count: 8 },
     { assetId: 'flowers', count: 10 },
     { assetId: 'bench', count: 2 },
@@ -267,7 +266,7 @@ export function layoutNeighborhood(plan: ScenePlan, seed: number): SceneLayout {
 
   // ---- margin planting (context, not counted against the plan) ----------
   const bandInner = Math.max(outerX, outerZ);
-  const trees = ['tree-broadleaf', 'tree-fir'];
+  const trees = ['tree-broadleaf'];
   let tries = 0;
   let planted = 0;
   const ringTarget = Math.round(10 + (nx + nz) * 8);
@@ -290,7 +289,9 @@ export function layoutNeighborhood(plan: ScenePlan, seed: number): SceneLayout {
   for (const [id, n] of Object.entries(requested)) if ((placed[id] ?? 0) < n && !warnings.some((w) => w.startsWith(assetOf(id).label))) warnings.push(`${assetOf(id).label}: placed ${placed[id] ?? 0} of ${n} requested.`);
   if (out.length > MAX_ITEMS) warnings.push(`The scene has ${out.length} objects; some editing tools may feel slow.`);
   const extent = Math.ceil(Math.max(outerX, outerZ) + MARGIN);
-  return { items: out, extent, warnings, focus: [0, 0], stats: { requested, placed } };
+  // Eye-level start: on the first street, just inside the west end, looking east along it.
+  const walk = { x: round2(-halfX + 14), z: round2(-halfZ + 2.2), lookX: round2(halfX), lookZ: round2(-halfZ + 2.2) };
+  return { items: out, extent, warnings, focus: [0, 0], walk, stats: { requested, placed } };
 }
 
 type AddFn = (assetId: string, x: number, z: number, yaw: number, group: string, o?: { scale?: number; y?: number; dims?: readonly [number, number]; color?: string; tags?: string[]; name?: string; count?: boolean }) => void;

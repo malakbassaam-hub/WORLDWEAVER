@@ -46,7 +46,7 @@ export function layoutInterior(plan: ScenePlan, seed: number): SceneLayout {
   const doorW = acc ? 1.1 : 0.95;
 
   const rooms = plan.rooms.filter((r) => r.type !== 'corridor');
-  if (rooms.length === 0) return { items: [], extent: 10, warnings: ['The plan has no rooms.'], focus: [0, 0], stats: { requested, placed } };
+  if (rooms.length === 0) return { items: [], extent: 10, warnings: ['The plan has no rooms.'], focus: [0, 0], walk: { x: 0, z: 0, lookX: 1, lookZ: 0 }, stats: { requested, placed } };
 
   // groups of open-plan rooms stay together in one row
   const groups: PlanRoom[][] = [];
@@ -170,7 +170,16 @@ export function layoutInterior(plan: ScenePlan, seed: number): SceneLayout {
   }
 
   const extent = Math.ceil(Math.max(L, totalDepth) / 2 + pad + 22);
-  return { items: out, extent, warnings, focus: [0, 0], stats: { requested, placed } };
+  // Eye-level start: in the first living room (else the first room), facing the far end of the plan.
+  const start = rects.find((q) => q.room.type === 'living') ?? (rects[0] as RoomRect);
+  // Stand just inside the west wall of the room and look east along its length (through an open-plan seam when there is one).
+  const walk = {
+    x: shiftX(start.x0 + 0.9),
+    z: shiftZ(start.z0 + (start.z1 - start.z0) / 2),
+    lookX: shiftX(start.x1 + (start.open.has('e') ? 4 : -0.3)),
+    lookZ: shiftZ(start.z0 + (start.z1 - start.z0) / 2),
+  };
+  return { items: out, extent, warnings, focus: [0, 0], walk, stats: { requested, placed } };
 
   // ======================================================================
   function furnish(r: RoomRect): void {
@@ -455,7 +464,7 @@ export function layoutInterior(plan: ScenePlan, seed: number): SceneLayout {
       for (let a = 0; a < rowsN && k < lamps; a++) for (let b = 0; b < cols && k < lamps; b++, k++) {
         const lx = x0 + ((b + 0.5) * (x1 - x0)) / cols;
         const lz = z0 + ((a + 0.5) * (z1 - z0)) / rowsN;
-        emit('ceiling-lamp', lx, lz, 0, group, { y: round2(WALL_H - assetOf('ceiling-lamp').height) });
+        emit('ceiling-lamp', lx, lz, 0, group, { y: round2(WALL_H - assetOf('ceiling-lamp').height * 0.6), scale: 0.6 });
       }
     }
 

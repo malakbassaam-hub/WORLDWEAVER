@@ -8,7 +8,7 @@ import { pinClosure } from './director/morph';
 import { fetchHealth, requestProposal } from './director/client';
 import { DirectorController } from './director/controller';
 import type { StudioActions } from './ui/actions';
-import { h, isTypingTarget } from './ui/dom';
+import { h, icon, isTypingTarget } from './ui/dom';
 import { SelectionModel } from './ui/selection';
 import { StudioShell, type ViewMode } from './ui/shell';
 import { TimelinePanel } from './ui/timeline';
@@ -25,6 +25,9 @@ import { BlueprintStore } from './worldgen/blueprintStore';
 import { requestAiInterpretation } from './worldgen/aiClient';
 import { requestAiScene } from './scenekit/aiClient';
 import type { BuildableScene } from './ui/sceneModel';
+import { CommandBar } from './ui/commandBar';
+import { Gallery } from './ui/gallery';
+import { modelCosts } from './render/scenekit-archetypes';
 import { buildShowcase } from './worldgen/showcase';
 import { buildSceneEnvironment } from './worldgen/sceneEnvironment';
 import { buildGeneratedWorld, groundFor, resolveGeneratedSession, worldgenYOffset } from './worldgen/session';
@@ -95,6 +98,7 @@ async function boot(
     },
     toggleMode: () => {
       const nextMode: ViewMode = shell.getMode() === 'studio' ? 'immersive' : 'studio';
+      if (nextMode === 'studio') stopWalk();
       shell.setMode(nextMode);
       if (nextMode === 'studio') {
         actions.select(null);
@@ -200,6 +204,28 @@ async function boot(
     blueprintFor: (world) => (generated.blueprint && generated.blueprint.identity.id === world.id ? generated.blueprint : null),
     openFutures: () => lf?.manager.list().length ?? 0,
   });
+  // Eye-level walking (WASD + drag to look). Leaves immersive mode when it ends.
+  const stopWalk = () => {
+    if (renderer?.isWalking()) renderer.exitWalk();
+    shell.root.classList.remove('is-walking');
+  };
+  const toggleWalk = () => {
+    if (!renderer) return;
+    if (renderer.isWalking()) {
+      stopWalk();
+      shell.setMode('studio');
+      return;
+    }
+    if (!renderer.canWalk()) {
+      shell.toast('Walking needs a generated world with ground. Create a scene first.', 'warn');
+      return;
+    }
+    shell.setMode('immersive');
+    if (renderer.enterWalk()) {
+      shell.root.classList.add('is-walking');
+      shell.toast('Walking: W A S D to move, Shift to hurry, drag to look, Esc to leave.');
+    }
+  };
   const onBeforeUnload = (e: BeforeUnloadEvent) => {
     if (persistence.status().dirty) e.preventDefault();
   };
@@ -325,11 +351,60 @@ async function boot(
 
   const causalLedger = new CausalLedgerPanel(lf.ledger.element, timeline.element);
 
-  shell.registerTool({ id: 'aiWorldStudio', label: 'AI World Studio', iconName: 'spark', element: aiWorldStudio.element });
   shell.registerTool({ id: 'livingCharacters', label: 'Living Characters', iconName: 'hierarchy', element: livingCharacters.element });
   shell.registerTool({ id: 'parallelFutures', label: 'Parallel Futures', iconName: 'futures', element: lf.futures.element });
   shell.registerTool({ id: 'causalLedger', label: 'Causal Ledger', iconName: 'ledger', element: causalLedger.element });
+  // Technical generator (manual source/strategy selection, plan then build). Secondary on purpose.
+  shell.registerTool({ id: 'aiWorldStudio', label: 'Advanced generator', iconName: 'spark', element: aiWorldStudio.element });
 
+  // Replacing the world asks first only when that would lose unsaved work or open futures.
+  const confirmReplace = (proceed: () => void) => {
+    if (persistence.status().dirty || (lf?.manager.list().length ?? 0) > 0) showConfirm('Replace the current world? Unsaved changes and open futures will be lost.', 'Replace', proceed);
+    else proceed();
+  };
+
+  // The one primary control: a sentence box that creates or edits.
+  const commandBar = new CommandBar({
+    store,
+    director,
+    aiAvailable: health?.liveReady === true,
+    model: health?.model ?? 'unknown',
+    studioSeaLevel: SEA_LEVEL,
+    sceneInterpret: (prompt, signal) => requestAiScene(prompt, { signal }),
+    landscapeInterpret: (prompt, signal) => requestAiInterpretation(prompt, { signal }),
+    buildScene: buildSceneSession,
+    buildLandscape: (bp) => buildBlueprint(bp, bp.identity.generator.aiInference ? 'Gemini interpretation, deterministic layout' : 'deterministic planner, not AI'),
+    confirmReplace,
+    currentBlueprint: generated.blueprint,
+    onApplied: (entityIds, label) => {
+      const first = entityIds.find((id) => store.getState().entities[id]);
+      if (first) actions.select(first);
+      shell.toast(`${label} ? Undo with Ctrl+Z.`);
+    },
+    undo: () => actions.undo(),
+    notify: (message, tone) => shell.toast(message, tone),
+  });
+  shell.root.append(commandBar.element);
+
+  // World gallery: Crystal Kingdom, Alpine Village (viewer), Verdant Village, saved world.
+  const gallery = new Gallery({
+    host: shell.root,
+    loadCrystalKingdom: () => replaceSession({ world: buildCrystalKingdom(), restored: false, notice: 'Crystal Kingdom loaded. Undo history, the ledger and futures start fresh.' }, store.getState()),
+    loadVerdant: () => {
+      const showcase = buildShowcase();
+      if (!showcase.ok) shell.toast(showcase.message, 'warn');
+      else buildBlueprint(showcase.blueprint, 'showcase, deterministic planner, not AI');
+    },
+    restoreSaved: () => {
+      const c = persistence.confirmation();
+      if (!c.required) return void persistence.restoreLocal();
+      showConfirm(`Restore the local save? ${c.reason}`, 'Restore', () => persistence.restoreLocal());
+    },
+    describeNew: () => commandBar.focus(),
+    onViewerChange: (open) => renderer?.setSuspended(open),
+    confirmReplace,
+  });
+  shell.root.querySelector('.ww-topbar-actions')?.prepend(gallery.button);
   const render = () => {
     const world = store.getState();
     renderer?.sync(world);
@@ -364,6 +439,10 @@ async function boot(
       genesis.seed,
     );
     shell.setQualityLabel(renderer.getQuality());
+    const walkBtn = h('button', { class: 'ww-btn is-ghost', title: 'Walk at eye level (G)', attrs: { type: 'button', 'aria-label': 'Walk at eye level', 'data-testid': 'walk-btn' }, on: { click: toggleWalk } }, [icon('camera'), h('span', { text: 'Walk' })]);
+    shell.root.querySelector('.ww-topbar-actions')?.prepend(walkBtn);
+    // Exposed for browser tests: the renderer's walk hooks (presentation only).
+    (window as unknown as { __ww?: unknown }).__ww = { walk: toggleWalk, step: (f: number, r = 0) => renderer?.walkStep(f, r), turn: (a: number) => renderer?.walkTurn(a), stats: () => renderer?.getStats(), models: () => modelCosts(), setQuality: (q: 'cinematic' | 'performance') => { renderer?.setQuality(q); shell.setQualityLabel(q); } };
     // Not shown in the UI: lets tests and reports say whether WebGL is software (SwiftShader) or a real GPU.
     document.documentElement.dataset.wwGpu = renderer.getGpuInfo().class;
     shell.setStats(`WebGL ${renderer.getWebGLVersion()} · ${renderer.getQuality()} quality`);
@@ -412,6 +491,7 @@ async function boot(
         actions.redo();
       } else if (!mod && key === 'escape') {
         if (shell.getMode() === 'immersive') {
+          stopWalk();
           shell.setMode('studio');
         } else if (shell.getActiveTool()) {
           shell.setActiveTool(null);
@@ -425,6 +505,11 @@ async function boot(
         actions.resetCamera();
       } else if (!mod && key === 't') {
         shell.setToolsVisible(!shell.getToolsVisible());
+      } else if (!mod && key === 'g') {
+        toggleWalk();
+      } else if (!mod && key === '/') {
+        event.preventDefault();
+        commandBar.focus();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -448,6 +533,8 @@ async function boot(
       disposePersistence();
       lf?.dispose();
       aiWorldStudio.dispose();
+      commandBar.dispose();
+      gallery.dispose();
       livingCharacters.dispose();
       causalLedger.dispose();
       director.dispose();
@@ -477,6 +564,8 @@ async function boot(
       disposePersistence();
       lf?.dispose();
       aiWorldStudio.dispose();
+      commandBar.dispose();
+      gallery.dispose();
       livingCharacters.dispose();
       causalLedger.dispose();
       director.dispose();
