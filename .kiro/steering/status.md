@@ -25,6 +25,27 @@ Phase 1 against the document when it becomes available.
 
 ---
 
+## Sprint 2026-11-24 (branch `integration/worldgen-ux-1122`, not merged)
+
+Live Gemini is **BLOCKED** in the agent's terminal (no key). It must be run in
+the user's terminal: `tests/live/worldgen.live.test.ts` (3 prompts) and
+`tests/live/character.live.test.ts` (1 turn).
+
+| Area | Status | Evidence |
+|---|---|---|
+| Bounded retry for 500/502/503/504 and network errors; sanitized Google status and message | DONE (mocked) | `server/director/gemini.ts`, `handler.test.ts` |
+| Vocabulary: "golden hour"; warnings for unsupported words | DONE | `interpret.test.ts` |
+| Futures and Morph placement on generated terrain | DONE | `futuresGround.test.ts` |
+| Director `scale` op; UNSUPPORTED replies for environment edits | DONE (recorded/mocked) | `editing.test.ts` |
+| WorldGen quality: no uphill rivers, gentle routes, requested roads, bridges and lakes built | DONE | `worldQuality.test.ts`; 96/96 valid on an 8×6 matrix |
+| Living Characters: ledger-grounded memory, `/api/director/character` | PARTIAL | Engine and proxy done and mocked; live not verified; no UI |
+| Ledger and persistence regressions | DONE | `ledger.sprint.test.ts`, `persistence/sprint.test.ts`; history, ledger and futures are still not saved |
+| Software vs hardware WebGL label | DONE | `src/render/gpu.ts`, `<html data-ww-gpu>` |
+| UX capability contracts | DONE | `docs/ux/CAPABILITY_CONTRACTS.md` |
+| Viewport-layout e2e failures | FAIL (pre-existing) | Reproduced at baseline `73d37d2` |
+
+---
+
 ## Repository
 
 | Item | Status | Notes |

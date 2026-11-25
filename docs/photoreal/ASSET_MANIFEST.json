@@ -1,0 +1,1279 @@
+{
+  "generated": "2026-11-24T14:18:41.879Z",
+  "source": "Poly Haven (https://polyhaven.com)",
+  "license": {
+    "id": "CC0-1.0",
+    "url": "https://polyhaven.com/license",
+    "attribution": "Not required (Poly Haven, CC0). Credited in docs/photoreal/ASSET_MANIFEST.json."
+  },
+  "assets": [
+    {
+      "id": "alps_field",
+      "type": "hdri",
+      "resolution": "4k",
+      "purpose": "Sky, sun direction and image-based lighting (alpine meadow, daylight)",
+      "page": "https://polyhaven.com/a/alps_field",
+      "files": [
+        {
+          "path": "/assets/photoreal/hdri/alps_field_4k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/alps_field_4k.hdr",
+          "bytes": 26520861
+        }
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "painted_plaster_wall",
+      "type": "texture",
+      "resolution": "2k",
+      "purpose": "House walls (white lime plaster)",
+      "page": "https://polyhaven.com/a/painted_plaster_wall",
+      "files": [
+        {
+          "map": "diff",
+          "path": "/assets/photoreal/textures/painted_plaster_wall/diff.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_plaster_wall/painted_plaster_wall_diff_2k.jpg",
+          "bytes": 3132937
+        },
+        {
+          "map": "nor",
+          "path": "/assets/photoreal/textures/painted_plaster_wall/nor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_plaster_wall/painted_plaster_wall_nor_gl_2k.jpg",
+          "bytes": 4048392
+        },
+        {
+          "map": "rough",
+          "path": "/assets/photoreal/textures/painted_plaster_wall/rough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_plaster_wall/painted_plaster_wall_rough_2k.jpg",
+          "bytes": 1595466
+        },
+        {
+          "map": "ao",
+          "path": "/assets/photoreal/textures/painted_plaster_wall/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_plaster_wall/painted_plaster_wall_ao_2k.jpg",
+          "bytes": 2176195
+        },
+        {
+          "map": "disp",
+          "path": "/assets/photoreal/textures/painted_plaster_wall/disp.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_plaster_wall/painted_plaster_wall_disp_2k.jpg",
+          "bytes": 1565195
+        }
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "dark_wooden_planks",
+      "type": "texture",
+      "resolution": "2k",
+      "purpose": "Chalet upper storey timber cladding",
+      "page": "https://polyhaven.com/a/dark_wooden_planks",
+      "files": [
+        {
+          "map": "diff",
+          "path": "/assets/photoreal/textures/dark_wooden_planks/diff.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wooden_planks/dark_wooden_planks_diff_2k.jpg",
+          "bytes": 2884395
+        },
+        {
+          "map": "nor",
+          "path": "/assets/photoreal/textures/dark_wooden_planks/nor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wooden_planks/dark_wooden_planks_nor_gl_2k.jpg",
+          "bytes": 2930852
+        },
+        {
+          "map": "rough",
+          "path": "/assets/photoreal/textures/dark_wooden_planks/rough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wooden_planks/dark_wooden_planks_rough_2k.jpg",
+          "bytes": 2737535
+        },
+        {
+          "map": "ao",
+          "path": "/assets/photoreal/textures/dark_wooden_planks/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wooden_planks/dark_wooden_planks_ao_2k.jpg",
+          "bytes": 1185013
+        },
+        {
+          "map": "disp",
+          "path": "/assets/photoreal/textures/dark_wooden_planks/disp.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wooden_planks/dark_wooden_planks_disp_2k.jpg",
+          "bytes": 505826
+        }
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "brown_planks_05",
+      "type": "texture",
+      "resolution": "1k",
+      "purpose": "Balconies, shutters, beams",
+      "page": "https://polyhaven.com/a/brown_planks_05",
+      "files": [
+        {
+          "map": "diff",
+          "path": "/assets/photoreal/textures/brown_planks_05/diff.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_planks_05/brown_planks_05_diff_1k.jpg",
+          "bytes": 298909
+        },
+        {
+          "map": "nor",
+          "path": "/assets/photoreal/textures/brown_planks_05/nor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_planks_05/brown_planks_05_nor_gl_1k.jpg",
+          "bytes": 467650
+        },
+        {
+          "map": "rough",
+          "path": "/assets/photoreal/textures/brown_planks_05/rough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_planks_05/brown_planks_05_rough_1k.jpg",
+          "bytes": 92792
+        },
+        {
+          "map": "ao",
+          "path": "/assets/photoreal/textures/brown_planks_05/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_planks_05/brown_planks_05_ao_1k.jpg",
+          "bytes": 418121
+        },
+        {
+          "map": "disp",
+          "path": "/assets/photoreal/textures/brown_planks_05/disp.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_planks_05/brown_planks_05_disp_1k.jpg",
+          "bytes": 124082
+        }
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "grey_roof_tiles_02",
+      "type": "texture",
+      "resolution": "2k",
+      "purpose": "Roof tiles",
+      "page": "https://polyhaven.com/a/grey_roof_tiles_02",
+      "files": [
+        {
+          "map": "diff",
+          "path": "/assets/photoreal/textures/grey_roof_tiles_02/diff.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_roof_tiles_02/grey_roof_tiles_02_diff_2k.jpg",
+          "bytes": 1530646
+        },
+        {
+          "map": "nor",
+          "path": "/assets/photoreal/textures/grey_roof_tiles_02/nor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_roof_tiles_02/grey_roof_tiles_02_nor_gl_2k.jpg",
+          "bytes": 2553079
+        },
+        {
+          "map": "rough",
+          "path": "/assets/photoreal/textures/grey_roof_tiles_02/rough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_roof_tiles_02/grey_roof_tiles_02_rough_2k.jpg",
+          "bytes": 1410010
+        },
+        {
+          "map": "ao",
+          "path": "/assets/photoreal/textures/grey_roof_tiles_02/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_roof_tiles_02/grey_roof_tiles_02_ao_2k.jpg",
+          "bytes": 1320080
+        },
+        {
+          "map": "disp",
+          "path": "/assets/photoreal/textures/grey_roof_tiles_02/disp.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_roof_tiles_02/grey_roof_tiles_02_disp_2k.jpg",
+          "bytes": 398755
+        }
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "clay_roof_tiles_02",
+      "type": "texture",
+      "resolution": "1k",
+      "purpose": "Alternative roof tiles (church, variation)",
+      "page": "https://polyhaven.com/a/clay_roof_tiles_02",
+      "files": [
+        {
+          "map": "diff",
+          "path": "/assets/photoreal/textures/clay_roof_tiles_02/diff.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_02/clay_roof_tiles_02_diff_1k.jpg",
+          "bytes": 903929
+        },
+        {
+          "map": "nor",
+          "path": "/assets/photoreal/textures/clay_roof_tiles_02/nor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_02/clay_roof_tiles_02_nor_gl_1k.jpg",
+          "bytes": 990101
+        },
+        {
+          "map": "rough",
+          "path": "/assets/photoreal/textures/clay_roof_tiles_02/rough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_02/clay_roof_tiles_02_rough_1k.jpg",
+          "bytes": 341520
+        },
+        {
+          "map": "ao",
+          "path": "/assets/photoreal/textures/clay_roof_tiles_02/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_02/clay_roof_tiles_02_ao_1k.jpg",
+          "bytes": 577838
+        },
+        {
+          "map": "disp",
+          "path": "/assets/photoreal/textures/clay_roof_tiles_02/disp.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_02/clay_roof_tiles_02_disp_1k.jpg",
+          "bytes": 343139
+        }
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "rustic_stone_wall",
+      "type": "texture",
+      "resolution": "2k",
+      "purpose": "Stone plinths, church tower, bridge",
+      "page": "https://polyhaven.com/a/rustic_stone_wall",
+      "files": [
+        {
+          "map": "diff",
+          "path": "/assets/photoreal/textures/rustic_stone_wall/diff.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rustic_stone_wall/rustic_stone_wall_diff_2k.jpg",
+          "bytes": 3525377
+        },
+        {
+          "map": "nor",
+          "path": "/assets/photoreal/textures/rustic_stone_wall/nor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rustic_stone_wall/rustic_stone_wall_nor_gl_2k.jpg",
+          "bytes": 4739942
+        },
+        {
+          "map": "rough",
+          "path": "/assets/photoreal/textures/rustic_stone_wall/rough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rustic_stone_wall/rustic_stone_wall_rough_2k.jpg",
+          "bytes": 2649266
+        },
+        {
+          "map": "ao",
+          "path": "/assets/photoreal/textures/rustic_stone_wall/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rustic_stone_wall/rustic_stone_wall_ao_2k.jpg",
+          "bytes": 2254805
+        },
+        {
+          "map": "disp",
+          "path": "/assets/photoreal/textures/rustic_stone_wall/disp.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rustic_stone_wall/rustic_stone_wall_disp_2k.jpg",
+          "bytes": 815975
+        }
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cobblestone_floor_01",
+      "type": "texture",
+      "resolution": "2k",
+      "purpose": "Village street",
+      "page": "https://polyhaven.com/a/cobblestone_floor_01",
+      "files": [
+        {
+          "map": "diff",
+          "path": "/assets/photoreal/textures/cobblestone_floor_01/diff.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_floor_01/cobblestone_floor_01_diff_2k.jpg",
+          "bytes": 1911840
+        },
+        {
+          "map": "nor",
+          "path": "/assets/photoreal/textures/cobblestone_floor_01/nor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_floor_01/cobblestone_floor_01_nor_gl_2k.jpg",
+          "bytes": 3169257
+        },
+        {
+          "map": "rough",
+          "path": "/assets/photoreal/textures/cobblestone_floor_01/rough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_floor_01/cobblestone_floor_01_rough_2k.jpg",
+          "bytes": 1397413
+        },
+        {
+          "map": "ao",
+          "path": "/assets/photoreal/textures/cobblestone_floor_01/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_floor_01/cobblestone_floor_01_ao_2k.jpg",
+          "bytes": 1567477
+        },
+        {
+          "map": "disp",
+          "path": "/assets/photoreal/textures/cobblestone_floor_01/disp.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_floor_01/cobblestone_floor_01_disp_2k.jpg",
+          "bytes": 508287
+        }
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "aerial_grass_rock",
+      "type": "texture",
+      "resolution": "2k",
+      "purpose": "Meadow terrain",
+      "page": "https://polyhaven.com/a/aerial_grass_rock",
+      "files": [
+        {
+          "map": "diff",
+          "path": "/assets/photoreal/textures/aerial_grass_rock/diff.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_diff_2k.jpg",
+          "bytes": 2624635
+        },
+        {
+          "map": "nor",
+          "path": "/assets/photoreal/textures/aerial_grass_rock/nor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_nor_gl_2k.jpg",
+          "bytes": 3799025
+        },
+        {
+          "map": "rough",
+          "path": "/assets/photoreal/textures/aerial_grass_rock/rough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_rough_2k.jpg",
+          "bytes": 1495844
+        },
+        {
+          "map": "ao",
+          "path": "/assets/photoreal/textures/aerial_grass_rock/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_ao_2k.jpg",
+          "bytes": 2162395
+        },
+        {
+          "map": "disp",
+          "path": "/assets/photoreal/textures/aerial_grass_rock/disp.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_disp_2k.jpg",
+          "bytes": 530342
+        }
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "aerial_rocks_02",
+      "type": "texture",
+      "resolution": "2k",
+      "purpose": "Mountain rock faces",
+      "page": "https://polyhaven.com/a/aerial_rocks_02",
+      "files": [
+        {
+          "map": "diff",
+          "path": "/assets/photoreal/textures/aerial_rocks_02/diff.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_rocks_02/aerial_rocks_02_diff_2k.jpg",
+          "bytes": 2914545
+        },
+        {
+          "map": "nor",
+          "path": "/assets/photoreal/textures/aerial_rocks_02/nor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_rocks_02/aerial_rocks_02_nor_gl_2k.jpg",
+          "bytes": 4300188
+        },
+        {
+          "map": "rough",
+          "path": "/assets/photoreal/textures/aerial_rocks_02/rough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_rocks_02/aerial_rocks_02_rough_2k.jpg",
+          "bytes": 1475961
+        },
+        {
+          "map": "ao",
+          "path": "/assets/photoreal/textures/aerial_rocks_02/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_rocks_02/aerial_rocks_02_ao_2k.jpg",
+          "bytes": 1342810
+        },
+        {
+          "map": "disp",
+          "path": "/assets/photoreal/textures/aerial_rocks_02/disp.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_rocks_02/aerial_rocks_02_disp_2k.jpg",
+          "bytes": 320733
+        }
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "snow_02",
+      "type": "texture",
+      "resolution": "1k",
+      "purpose": "Snow on peaks",
+      "page": "https://polyhaven.com/a/snow_02",
+      "files": [
+        {
+          "map": "diff",
+          "path": "/assets/photoreal/textures/snow_02/diff.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_diff_1k.jpg",
+          "bytes": 325497
+        },
+        {
+          "map": "nor",
+          "path": "/assets/photoreal/textures/snow_02/nor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_nor_gl_1k.jpg",
+          "bytes": 1081858
+        },
+        {
+          "map": "rough",
+          "path": "/assets/photoreal/textures/snow_02/rough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_rough_1k.jpg",
+          "bytes": 146089
+        },
+        {
+          "map": "ao",
+          "path": "/assets/photoreal/textures/snow_02/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_ao_1k.jpg",
+          "bytes": 289832
+        },
+        {
+          "map": "disp",
+          "path": "/assets/photoreal/textures/snow_02/disp.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_disp_1k.jpg",
+          "bytes": 143888
+        }
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "coast_sand_rocks_02",
+      "type": "texture",
+      "resolution": "1k",
+      "purpose": "River bed",
+      "page": "https://polyhaven.com/a/coast_sand_rocks_02",
+      "files": [
+        {
+          "map": "diff",
+          "path": "/assets/photoreal/textures/coast_sand_rocks_02/diff.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_rocks_02/coast_sand_rocks_02_diff_1k.jpg",
+          "bytes": 839184
+        },
+        {
+          "map": "nor",
+          "path": "/assets/photoreal/textures/coast_sand_rocks_02/nor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_rocks_02/coast_sand_rocks_02_nor_gl_1k.jpg",
+          "bytes": 1265458
+        },
+        {
+          "map": "rough",
+          "path": "/assets/photoreal/textures/coast_sand_rocks_02/rough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_rocks_02/coast_sand_rocks_02_rough_1k.jpg",
+          "bytes": 627223
+        },
+        {
+          "map": "ao",
+          "path": "/assets/photoreal/textures/coast_sand_rocks_02/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_rocks_02/coast_sand_rocks_02_ao_1k.jpg",
+          "bytes": 809377
+        },
+        {
+          "map": "disp",
+          "path": "/assets/photoreal/textures/coast_sand_rocks_02/disp.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_rocks_02/coast_sand_rocks_02_disp_1k.jpg",
+          "bytes": 344134
+        }
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "forest_ground_04",
+      "type": "texture",
+      "resolution": "1k",
+      "purpose": "Terrain under trees",
+      "page": "https://polyhaven.com/a/forest_ground_04",
+      "files": [
+        {
+          "map": "diff",
+          "path": "/assets/photoreal/textures/forest_ground_04/diff.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_diff_1k.jpg",
+          "bytes": 1113899
+        },
+        {
+          "map": "nor",
+          "path": "/assets/photoreal/textures/forest_ground_04/nor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_nor_gl_1k.jpg",
+          "bytes": 1326812
+        },
+        {
+          "map": "rough",
+          "path": "/assets/photoreal/textures/forest_ground_04/rough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_rough_1k.jpg",
+          "bytes": 627507
+        },
+        {
+          "map": "ao",
+          "path": "/assets/photoreal/textures/forest_ground_04/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_ao_1k.jpg",
+          "bytes": 831864
+        },
+        {
+          "map": "disp",
+          "path": "/assets/photoreal/textures/forest_ground_04/disp.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_disp_1k.jpg",
+          "bytes": 223545
+        }
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "fir_tree_01",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Spruce/fir forest",
+      "page": "https://polyhaven.com/a/fir_tree_01",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/fir_tree_01/fir_tree_01.opt.glb",
+        "bytes": 6750844
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.03,
+        "geometry": "meshopt",
+        "textures": "webp, max 1024",
+        "rawBytes": 487358833,
+        "reduction": "98.6%"
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/fir_tree_01/fir_tree_01.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/fir_tree_01/fir_tree_01_1k.gltf",
+          "bytes": 30279
+        },
+        {
+          "path": "assets-src/photoreal/models/fir_tree_01/textures/fir_tree_01_bark_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_bark_nor_gl_1k.jpg",
+          "bytes": 1137533
+        },
+        {
+          "path": "assets-src/photoreal/models/fir_tree_01/textures/fir_tree_01_bark_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_bark_diff_1k.jpg",
+          "bytes": 776567
+        },
+        {
+          "path": "assets-src/photoreal/models/fir_tree_01/textures/fir_tree_01_bark_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_bark_arm_1k.jpg",
+          "bytes": 789264
+        },
+        {
+          "path": "assets-src/photoreal/models/fir_tree_01/textures/fir_tree_01_trunk_a_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_trunk_a_nor_gl_1k.jpg",
+          "bytes": 997355
+        },
+        {
+          "path": "assets-src/photoreal/models/fir_tree_01/textures/fir_tree_01_trunk_a_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_trunk_a_diff_1k.jpg",
+          "bytes": 789806
+        },
+        {
+          "path": "assets-src/photoreal/models/fir_tree_01/textures/fir_tree_01_trunk_a_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_trunk_a_arm_1k.jpg",
+          "bytes": 788967
+        },
+        {
+          "path": "assets-src/photoreal/models/fir_tree_01/textures/fir_tree_01_twig_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_twig_nor_gl_1k.jpg",
+          "bytes": 472604
+        },
+        {
+          "path": "assets-src/photoreal/models/fir_tree_01/textures/fir_tree_01_twig_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_twig_diff_1k.jpg",
+          "bytes": 371741
+        },
+        {
+          "path": "assets-src/photoreal/models/fir_tree_01/textures/fir_tree_01_twig_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_twig_arm_1k.jpg",
+          "bytes": 407309
+        },
+        {
+          "path": "assets-src/photoreal/models/fir_tree_01/textures/fir_tree_01_trunk_b_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_trunk_b_nor_gl_1k.jpg",
+          "bytes": 915273
+        },
+        {
+          "path": "assets-src/photoreal/models/fir_tree_01/textures/fir_tree_01_trunk_b_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_trunk_b_diff_1k.jpg",
+          "bytes": 687662
+        },
+        {
+          "path": "assets-src/photoreal/models/fir_tree_01/textures/fir_tree_01_trunk_b_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_trunk_b_arm_1k.jpg",
+          "bytes": 732269
+        },
+        {
+          "path": "assets-src/photoreal/models/fir_tree_01/fir_tree_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fir_tree_01/fir_tree_01.bin",
+          "bytes": 478462204
+        }
+      ]
+    },
+    {
+      "id": "shrub_01",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Shrubs",
+      "page": "https://polyhaven.com/a/shrub_01",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/shrub_01/shrub_01.opt.glb",
+        "bytes": 846236
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "geometry": "meshopt",
+        "textures": "webp, max 1024",
+        "rawBytes": 6877527,
+        "reduction": "87.7%"
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/shrub_01/shrub_01.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/shrub_01/shrub_01_1k.gltf",
+          "bytes": 2895
+        },
+        {
+          "path": "assets-src/photoreal/models/shrub_01/textures/shrub_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_01/shrub_01_nor_gl_1k.jpg",
+          "bytes": 746497
+        },
+        {
+          "path": "assets-src/photoreal/models/shrub_01/shrub_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/shrub_01/shrub_01.bin",
+          "bytes": 5239664
+        },
+        {
+          "path": "assets-src/photoreal/models/shrub_01/textures/shrub_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_01/shrub_01_arm_1k.jpg",
+          "bytes": 386309
+        },
+        {
+          "path": "assets-src/photoreal/models/shrub_01/textures/shrub_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_01/shrub_01_diff_1k.jpg",
+          "bytes": 502162
+        }
+      ]
+    },
+    {
+      "id": "shrub_02",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Shrubs",
+      "page": "https://polyhaven.com/a/shrub_02",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/shrub_02/shrub_02.opt.glb",
+        "bytes": 280072
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "geometry": "meshopt",
+        "textures": "webp, max 1024",
+        "rawBytes": 1966425,
+        "reduction": "85.8%"
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/shrub_02/shrub_02.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/shrub_02/shrub_02_1k.gltf",
+          "bytes": 8083
+        },
+        {
+          "path": "assets-src/photoreal/models/shrub_02/textures/shrub_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_02/shrub_02_arm_1k.jpg",
+          "bytes": 313715
+        },
+        {
+          "path": "assets-src/photoreal/models/shrub_02/textures/shrub_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_02/shrub_02_nor_gl_1k.jpg",
+          "bytes": 490815
+        },
+        {
+          "path": "assets-src/photoreal/models/shrub_02/shrub_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/shrub_02/shrub_02.bin",
+          "bytes": 758692
+        },
+        {
+          "path": "assets-src/photoreal/models/shrub_02/textures/shrub_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_02/shrub_02_diff_1k.jpg",
+          "bytes": 395120
+        }
+      ]
+    },
+    {
+      "id": "shrub_03",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Shrubs",
+      "page": "https://polyhaven.com/a/shrub_03",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/shrub_03/shrub_03.opt.glb",
+        "bytes": 234352
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "geometry": "meshopt",
+        "textures": "webp, max 1024",
+        "rawBytes": 1628793,
+        "reduction": "85.6%"
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/shrub_03/shrub_03.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/shrub_03/shrub_03_1k.gltf",
+          "bytes": 7296
+        },
+        {
+          "path": "assets-src/photoreal/models/shrub_03/shrub_03.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/shrub_03/shrub_03.bin",
+          "bytes": 238684
+        },
+        {
+          "path": "assets-src/photoreal/models/shrub_03/textures/shrub_03_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_03/shrub_03_arm_1k.jpg",
+          "bytes": 396238
+        },
+        {
+          "path": "assets-src/photoreal/models/shrub_03/textures/shrub_03_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_03/shrub_03_diff_1k.jpg",
+          "bytes": 481841
+        },
+        {
+          "path": "assets-src/photoreal/models/shrub_03/textures/shrub_03_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_03/shrub_03_nor_gl_1k.jpg",
+          "bytes": 504734
+        }
+      ]
+    },
+    {
+      "id": "shrub_04",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Shrubs",
+      "page": "https://polyhaven.com/a/shrub_04",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/shrub_04/shrub_04.opt.glb",
+        "bytes": 265720
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "geometry": "meshopt",
+        "textures": "webp, max 1024",
+        "rawBytes": 1907514,
+        "reduction": "86.1%"
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/shrub_04/shrub_04.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/shrub_04/shrub_04_1k.gltf",
+          "bytes": 2882
+        },
+        {
+          "path": "assets-src/photoreal/models/shrub_04/textures/shrub_04_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_04/shrub_04_nor_gl_1k.jpg",
+          "bytes": 449241
+        },
+        {
+          "path": "assets-src/photoreal/models/shrub_04/textures/shrub_04_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_04/shrub_04_diff_1k.jpg",
+          "bytes": 373350
+        },
+        {
+          "path": "assets-src/photoreal/models/shrub_04/textures/shrub_04_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_04/shrub_04_arm_1k.jpg",
+          "bytes": 332957
+        },
+        {
+          "path": "assets-src/photoreal/models/shrub_04/shrub_04.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/shrub_04/shrub_04.bin",
+          "bytes": 749084
+        }
+      ]
+    },
+    {
+      "id": "boulder_01",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Boulders on banks",
+      "page": "https://polyhaven.com/a/boulder_01",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/boulder_01/boulder_01.opt.glb",
+        "bytes": 1277948
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.1,
+        "geometry": "meshopt",
+        "textures": "webp, max 1024",
+        "rawBytes": 5771986,
+        "reduction": "77.9%"
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/boulder_01/boulder_01.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/boulder_01/boulder_01_1k.gltf",
+          "bytes": 2773
+        },
+        {
+          "path": "assets-src/photoreal/models/boulder_01/textures/boulder_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boulder_01/boulder_01_arm_1k.jpg",
+          "bytes": 659386
+        },
+        {
+          "path": "assets-src/photoreal/models/boulder_01/textures/boulder_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boulder_01/boulder_01_diff_1k.jpg",
+          "bytes": 987467
+        },
+        {
+          "path": "assets-src/photoreal/models/boulder_01/boulder_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/boulder_01/boulder_01.bin",
+          "bytes": 2938808
+        },
+        {
+          "path": "assets-src/photoreal/models/boulder_01/textures/boulder_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boulder_01/boulder_01_nor_gl_1k.jpg",
+          "bytes": 1183552
+        }
+      ]
+    },
+    {
+      "id": "coast_rocks_01",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "River rocks",
+      "page": "https://polyhaven.com/a/coast_rocks_01",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/coast_rocks_01/coast_rocks_01.opt.glb",
+        "bytes": 816392
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.1,
+        "geometry": "meshopt",
+        "textures": "webp, max 1024",
+        "rawBytes": 21684204,
+        "reduction": "96.2%"
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/coast_rocks_01/coast_rocks_01.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/coast_rocks_01/coast_rocks_01_1k.gltf",
+          "bytes": 2810
+        },
+        {
+          "path": "assets-src/photoreal/models/coast_rocks_01/coast_rocks_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/coast_rocks_01/coast_rocks_01.bin",
+          "bytes": 19320352
+        },
+        {
+          "path": "assets-src/photoreal/models/coast_rocks_01/textures/coast_rocks_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/coast_rocks_01/coast_rocks_01_nor_gl_1k.jpg",
+          "bytes": 918464
+        },
+        {
+          "path": "assets-src/photoreal/models/coast_rocks_01/textures/coast_rocks_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/coast_rocks_01/coast_rocks_01_arm_1k.jpg",
+          "bytes": 602817
+        },
+        {
+          "path": "assets-src/photoreal/models/coast_rocks_01/textures/coast_rocks_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/coast_rocks_01/coast_rocks_01_diff_1k.jpg",
+          "bytes": 839761
+        }
+      ]
+    },
+    {
+      "id": "grass_medium_01",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Grass clumps",
+      "page": "https://polyhaven.com/a/grass_medium_01",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/grass_medium_01/grass_medium_01.opt.glb",
+        "bytes": 694488
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "geometry": "meshopt",
+        "textures": "webp, max 1024",
+        "rawBytes": 3065099,
+        "reduction": "77.3%"
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/grass_medium_01/grass_medium_01.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/grass_medium_01/grass_medium_01_1k.gltf",
+          "bytes": 27110
+        },
+        {
+          "path": "assets-src/photoreal/models/grass_medium_01/textures/grass_medium_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_01/grass_medium_01_nor_gl_1k.jpg",
+          "bytes": 956166
+        },
+        {
+          "path": "assets-src/photoreal/models/grass_medium_01/textures/grass_medium_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_01/grass_medium_01_diff_1k.jpg",
+          "bytes": 395673
+        },
+        {
+          "path": "assets-src/photoreal/models/grass_medium_01/textures/grass_medium_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_01/grass_medium_01_arm_1k.jpg",
+          "bytes": 679518
+        },
+        {
+          "path": "assets-src/photoreal/models/grass_medium_01/grass_medium_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/grass_medium_01/grass_medium_01.bin",
+          "bytes": 1006632
+        }
+      ]
+    },
+    {
+      "id": "grass_medium_02",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Grass clumps",
+      "page": "https://polyhaven.com/a/grass_medium_02",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/grass_medium_02/grass_medium_02.opt.glb",
+        "bytes": 134408
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "geometry": "meshopt",
+        "textures": "webp, max 1024",
+        "rawBytes": 801474,
+        "reduction": "83.2%"
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/grass_medium_02/grass_medium_02.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/grass_medium_02/grass_medium_02_1k.gltf",
+          "bytes": 8864
+        },
+        {
+          "path": "assets-src/photoreal/models/grass_medium_02/textures/grass_medium_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_02/grass_medium_02_nor_gl_1k.jpg",
+          "bytes": 118146
+        },
+        {
+          "path": "assets-src/photoreal/models/grass_medium_02/textures/grass_medium_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_02/grass_medium_02_diff_1k.jpg",
+          "bytes": 161235
+        },
+        {
+          "path": "assets-src/photoreal/models/grass_medium_02/textures/grass_medium_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_02/grass_medium_02_arm_1k.jpg",
+          "bytes": 241181
+        },
+        {
+          "path": "assets-src/photoreal/models/grass_medium_02/grass_medium_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/grass_medium_02/grass_medium_02.bin",
+          "bytes": 272048
+        }
+      ]
+    },
+    {
+      "id": "flower_gazania",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Flowers along banks",
+      "page": "https://polyhaven.com/a/flower_gazania",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/flower_gazania/flower_gazania.opt.glb",
+        "bytes": 483420
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "geometry": "meshopt",
+        "textures": "webp, max 1024",
+        "rawBytes": 2848844,
+        "reduction": "83.0%"
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/flower_gazania/flower_gazania.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/flower_gazania/flower_gazania_1k.gltf",
+          "bytes": 19686
+        },
+        {
+          "path": "assets-src/photoreal/models/flower_gazania/flower_gazania.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/flower_gazania/flower_gazania.bin",
+          "bytes": 848136
+        },
+        {
+          "path": "assets-src/photoreal/models/flower_gazania/textures/flower_gazania_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flower_gazania/flower_gazania_nor_gl_1k.jpg",
+          "bytes": 874324
+        },
+        {
+          "path": "assets-src/photoreal/models/flower_gazania/textures/flower_gazania_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flower_gazania/flower_gazania_diff_1k.jpg",
+          "bytes": 435784
+        },
+        {
+          "path": "assets-src/photoreal/models/flower_gazania/textures/flower_gazania_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flower_gazania/flower_gazania_arm_1k.jpg",
+          "bytes": 670914
+        }
+      ]
+    },
+    {
+      "id": "flower_ursinia",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Flowers along banks",
+      "page": "https://polyhaven.com/a/flower_ursinia",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/flower_ursinia/flower_ursinia.opt.glb",
+        "bytes": 323676
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "geometry": "meshopt",
+        "textures": "webp, max 1024",
+        "rawBytes": 2095182,
+        "reduction": "84.6%"
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/flower_ursinia/flower_ursinia.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/flower_ursinia/flower_ursinia_1k.gltf",
+          "bytes": 8902
+        },
+        {
+          "path": "assets-src/photoreal/models/flower_ursinia/flower_ursinia.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/flower_ursinia/flower_ursinia.bin",
+          "bytes": 768644
+        },
+        {
+          "path": "assets-src/photoreal/models/flower_ursinia/textures/flower_ursinia_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flower_ursinia/flower_ursinia_arm_1k.jpg",
+          "bytes": 352183
+        },
+        {
+          "path": "assets-src/photoreal/models/flower_ursinia/textures/flower_ursinia_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flower_ursinia/flower_ursinia_nor_gl_1k.jpg",
+          "bytes": 582788
+        },
+        {
+          "path": "assets-src/photoreal/models/flower_ursinia/textures/flower_ursinia_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flower_ursinia/flower_ursinia_diff_1k.jpg",
+          "bytes": 382665
+        }
+      ]
+    },
+    {
+      "id": "planter_box_01",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Balcony flower boxes",
+      "page": "https://polyhaven.com/a/planter_box_01",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/planter_box_01/planter_box_01.opt.glb",
+        "bytes": 329532
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "geometry": "meshopt",
+        "textures": "webp, max 1024",
+        "rawBytes": 2339417,
+        "reduction": "85.9%"
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/planter_box_01/planter_box_01.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/planter_box_01/planter_box_01_1k.gltf",
+          "bytes": 2787
+        },
+        {
+          "path": "assets-src/photoreal/models/planter_box_01/textures/planter_box_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/planter_box_01/planter_box_01_nor_gl_1k.jpg",
+          "bytes": 707323
+        },
+        {
+          "path": "assets-src/photoreal/models/planter_box_01/textures/planter_box_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/planter_box_01/planter_box_01_arm_1k.jpg",
+          "bytes": 745610
+        },
+        {
+          "path": "assets-src/photoreal/models/planter_box_01/planter_box_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/planter_box_01/planter_box_01.bin",
+          "bytes": 250580
+        },
+        {
+          "path": "assets-src/photoreal/models/planter_box_01/textures/planter_box_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/planter_box_01/planter_box_01_diff_1k.jpg",
+          "bytes": 633117
+        }
+      ]
+    },
+    {
+      "id": "outdoor_table_chair_set_01",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Riverside café seating",
+      "page": "https://polyhaven.com/a/outdoor_table_chair_set_01",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/outdoor_table_chair_set_01/outdoor_table_chair_set_01.opt.glb",
+        "bytes": 395732
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "geometry": "meshopt",
+        "textures": "webp, max 1024",
+        "rawBytes": 1242380,
+        "reduction": "68.1%"
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/outdoor_table_chair_set_01/outdoor_table_chair_set_01.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/outdoor_table_chair_set_01/outdoor_table_chair_set_01_1k.gltf",
+          "bytes": 6826
+        },
+        {
+          "path": "assets-src/photoreal/models/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_table_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/outdoor_table_chair_set_01/outdoor_table_chair_set_01_table_nor_gl_1k.jpg",
+          "bytes": 43095
+        },
+        {
+          "path": "assets-src/photoreal/models/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_chair_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/outdoor_table_chair_set_01/outdoor_table_chair_set_01_chair_arm_1k.jpg",
+          "bytes": 179920
+        },
+        {
+          "path": "assets-src/photoreal/models/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_table_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/outdoor_table_chair_set_01/outdoor_table_chair_set_01_table_arm_1k.jpg",
+          "bytes": 201642
+        },
+        {
+          "path": "assets-src/photoreal/models/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_table_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/outdoor_table_chair_set_01/outdoor_table_chair_set_01_table_diff_1k.jpg",
+          "bytes": 151897
+        },
+        {
+          "path": "assets-src/photoreal/models/outdoor_table_chair_set_01/outdoor_table_chair_set_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/outdoor_table_chair_set_01/outdoor_table_chair_set_01.bin",
+          "bytes": 456856
+        },
+        {
+          "path": "assets-src/photoreal/models/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_chair_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/outdoor_table_chair_set_01/outdoor_table_chair_set_01_chair_nor_gl_1k.jpg",
+          "bytes": 46772
+        },
+        {
+          "path": "assets-src/photoreal/models/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_chair_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/outdoor_table_chair_set_01/outdoor_table_chair_set_01_chair_diff_1k.jpg",
+          "bytes": 155372
+        }
+      ]
+    },
+    {
+      "id": "street_lamp_02",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Street lamps",
+      "page": "https://polyhaven.com/a/street_lamp_02",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/street_lamp_02/street_lamp_02.opt.glb",
+        "bytes": 243056
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.03,
+        "geometry": "meshopt",
+        "textures": "webp, max 1024",
+        "rawBytes": 1870246,
+        "reduction": "87.0%"
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/street_lamp_02/street_lamp_02.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/street_lamp_02/street_lamp_02_1k.gltf",
+          "bytes": 6429
+        },
+        {
+          "path": "assets-src/photoreal/models/street_lamp_02/textures/street_lamp_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_02/street_lamp_02_diff_1k.jpg",
+          "bytes": 303714
+        },
+        {
+          "path": "assets-src/photoreal/models/street_lamp_02/textures/street_lamp_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_02/street_lamp_02_arm_1k.jpg",
+          "bytes": 657710
+        },
+        {
+          "path": "assets-src/photoreal/models/street_lamp_02/street_lamp_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/street_lamp_02/street_lamp_02.bin",
+          "bytes": 530092
+        },
+        {
+          "path": "assets-src/photoreal/models/street_lamp_02/textures/street_lamp_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/street_lamp_02/street_lamp_02_nor_gl_1k.jpg",
+          "bytes": 372301
+        }
+      ]
+    },
+    {
+      "id": "painted_wooden_bench",
+      "type": "model",
+      "resolution": "1k",
+      "purpose": "Benches",
+      "page": "https://polyhaven.com/a/painted_wooden_bench",
+      "license": "CC0-1.0",
+      "deployed": {
+        "path": "/assets/photoreal/models/painted_wooden_bench/painted_wooden_bench.opt.glb",
+        "bytes": 256548
+      },
+      "optimisation": {
+        "tool": "@gltf-transform/cli@4 optimize",
+        "simplifyRatio": 0.5,
+        "geometry": "meshopt",
+        "textures": "webp, max 1024",
+        "rawBytes": 1989639,
+        "reduction": "87.1%"
+      },
+      "sources": [
+        {
+          "path": "assets-src/photoreal/models/painted_wooden_bench/painted_wooden_bench.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf",
+          "bytes": 2835
+        },
+        {
+          "path": "assets-src/photoreal/models/painted_wooden_bench/textures/painted_wooden_bench_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_diff_1k.jpg",
+          "bytes": 545216
+        },
+        {
+          "path": "assets-src/photoreal/models/painted_wooden_bench/textures/painted_wooden_bench_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_nor_gl_1k.jpg",
+          "bytes": 830104
+        },
+        {
+          "path": "assets-src/photoreal/models/painted_wooden_bench/textures/painted_wooden_bench_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_arm_1k.jpg",
+          "bytes": 586040
+        },
+        {
+          "path": "assets-src/photoreal/models/painted_wooden_bench/painted_wooden_bench.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/painted_wooden_bench/painted_wooden_bench.bin",
+          "bytes": 25444
+        }
+      ]
+    }
+  ],
+  "rejected": [
+    {
+      "id": "pine_tree_01",
+      "page": "https://polyhaven.com/a/pine_tree_01",
+      "reason": "Raw 905 MB; gltf-transform simplify ran out of WASM memory (memory access out of bounds) on a 7.7 GB machine. Not used."
+    }
+  ],
+  "deployedBytes": 127888026
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WORLDWEAVER · Alpine village (photoreal slice)</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #9fb8cf; font: 13px/1.4 system-ui, sans-serif; }
+      #view { display: block; width: 100vw; height: 100vh; }
+      #status { position: fixed; left: 16px; bottom: 14px; padding: 6px 10px; border-radius: 8px; background: rgba(10, 14, 20, 0.55); color: #eef3f7; transition: opacity 1s; }
+      #views { position: fixed; right: 14px; top: 14px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 60vw; }
+      #views button { border: 0; border-radius: 999px; padding: 6px 12px; background: rgba(10, 14, 20, 0.5); color: #eef3f7; cursor: pointer; }
+      #views button:hover { background: rgba(10, 14, 20, 0.75); }
+      body.shot #views, body.shot #status { display: none; }
+    </style>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="views">
+      <button id="replay">Opening flight</button>
+      <button data-view="opening">River</button>
+      <button data-view="street">Street</button>
+      <button data-view="bridge">Bridge</button>
+      <button data-view="waterfall">Waterfall</button>
+      <button data-view="aerial">Above</button>
+    </div>
+    <div id="status">Loading…</div>
+    <script type="module" src="/src/photoreal/main.ts"></script>
+  </body>
+</html>
