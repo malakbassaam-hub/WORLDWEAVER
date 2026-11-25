@@ -28,7 +28,7 @@ const INTERPRETATION = {
 
 const gen = (page: Page) => page.locator('.ww-worldgen');
 const status = (page: Page) => gen(page).locator('.ww-worldgen-status');
-const entityCount = (page: Page) => page.locator('.ww-hierarchy .ww-panel-head .ww-panel-meta');
+const entityCount = (page: Page) => page.locator('.ww-living-characters .ww-panel-head .ww-panel-meta');
 
 function watchErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -68,8 +68,8 @@ async function open(page: Page) {
   await page.goto('/');
   await expect(page.locator('canvas.ww-canvas')).toBeVisible();
   await expect(page.locator('.ww-loader')).toHaveCount(0);
-  const tab = page.getByRole('tab', { name: 'World Generator', exact: true });
-  if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.click();
+  const tab = page.locator('.ww-tool-btn[data-tool="aiWorldStudio"]');
+  if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.evaluate((btn: HTMLElement) => btn.click());
   await expect(gen(page)).toBeVisible();
 }
 

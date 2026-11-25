@@ -45,25 +45,18 @@ for (const { name, width, height } of RESOLUTIONS) {
 
       const panelArea = page.locator('.ww-panel-area');
       const panelTransform = await panelArea.evaluate(el => window.getComputedStyle(el).transform);
-      // When closed, panel is at translateX(100%) which renders as matrix(1, 0, 0, 1, width, 0)
       const panelX = parseFloat(panelTransform.split(',')[4] || '0');
       expect(panelX).toBeGreaterThan(0);
-
-      const bottomDrawer = page.locator('.ww-bottom-drawer');
-      const drawerTransform = await bottomDrawer.evaluate(el => window.getComputedStyle(el).transform);
-      // When closed, drawer is at translateY(100%) which renders as matrix(1, 0, 0, 1, 0, height)
-      const drawerY = parseFloat(drawerTransform.split(',')[5] || '0');
-      expect(drawerY).toBeGreaterThan(0);
 
       await page.screenshot({ path: `test-results/screenshots/studio-default-${name}.png`, fullPage: true });
     });
 
-    test('One side panel open (AI World Director)', async ({ page }) => {
+    test('One side panel open (AI World Studio)', async ({ page }) => {
       await page.goto(BASE_URL);
       await page.waitForSelector('.ww-studio:not(.is-immersive)', { state: 'visible', timeout: 60000 });
       await page.waitForTimeout(500);
 
-      await page.click('.ww-tool-btn[data-tool="director"]');
+      await page.click('.ww-tool-btn[data-tool="aiWorldStudio"]');
       await page.waitForTimeout(500);
 
       const panelArea = page.locator('.ww-panel-area');
@@ -76,32 +69,8 @@ for (const { name, width, height } of RESOLUTIONS) {
 
       const pct = viewportPercent(viewportBox!, width, height);
       console.log(`${name}: viewport with panel open = ${pct.toFixed(1)}%`);
-      // With panel open, viewport should still be substantial (though less than 70%)
-      // Panel is 320px, so at 1920px viewport should be ~1600px = 83%
 
-      await page.screenshot({ path: `test-results/screenshots/panel-director-${name}.png`, fullPage: true });
-    });
-
-    test('Bottom drawer open (Timeline + Ledger)', async ({ page }) => {
-      await page.goto(BASE_URL);
-      await page.waitForSelector('.ww-studio:not(.is-immersive)', { state: 'visible', timeout: 60000 });
-      await page.waitForTimeout(500);
-
-      await page.keyboard.press('b');
-      await page.waitForTimeout(500);
-
-      const bottomDrawer = page.locator('.ww-bottom-drawer');
-      await expect(bottomDrawer).toHaveClass(/is-open/);
-
-      const viewport = page.locator('.ww-viewport');
-      const viewportBox = await viewport.boundingBox();
-      expect(viewportBox).not.toBeNull();
-      if (!viewportBox) throw new Error('Viewport not found');
-
-      const pct = viewportPercent(viewportBox!, width, height);
-      console.log(`${name}: viewport with drawer open = ${pct.toFixed(1)}%`);
-
-      await page.screenshot({ path: `test-results/screenshots/drawer-open-${name}.png`, fullPage: true });
+      await page.screenshot({ path: `test-results/screenshots/panel-ai-world-studio-${name}.png`, fullPage: true });
     });
 
     test('Explore World (Immersive Mode)', async ({ page }) => {
@@ -115,11 +84,9 @@ for (const { name, width, height } of RESOLUTIONS) {
       const studio = page.locator('.ww-studio');
       await expect(studio).toHaveClass(/is-immersive/);
 
-      // Topbar and tool dock should be hidden
-      await expect(page.locator('.ww-topbar')).toBeHidden();
-      await expect(page.locator('.ww-tool-dock')).toBeHidden();
+      // Topbar should be hidden
+      await expect(page.locator('.ww-top-toolbar')).toBeHidden();
       await expect(page.locator('.ww-panel-area')).toBeHidden();
-      await expect(page.locator('.ww-bottom-drawer')).toBeHidden();
 
       // Immersive controls should be visible
       await expect(page.locator('.ww-immersive-controls')).toBeVisible();
@@ -150,9 +117,8 @@ for (const { name, width, height } of RESOLUTIONS) {
       const studio = page.locator('.ww-studio');
       await expect(studio).not.toHaveClass(/is-immersive/);
 
-      // Topbar and tool dock should be visible again
-      await expect(page.locator('.ww-topbar')).toBeVisible();
-      await expect(page.locator('.ww-tool-dock')).toBeVisible();
+      // Topbar should be visible again
+      await expect(page.locator('.ww-top-toolbar')).toBeVisible();
 
       const viewport = page.locator('.ww-viewport');
       const viewportBox = await viewport.boundingBox();

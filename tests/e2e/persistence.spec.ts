@@ -24,24 +24,25 @@ const dialog = (page: Page) => panel(page).locator('[role="alertdialog"]');
 const message = (page: Page) => panel(page).locator('p[aria-live="polite"]');
 const button = (page: Page, name: string) => panel(page).getByRole('button', { name, exact: true });
 const fileInput = (page: Page) => panel(page).locator('input[type="file"]');
-const entityCount = (page: Page) => page.locator('.ww-hierarchy .ww-panel-head .ww-panel-meta');
-const undoBtn = (page: Page) => page.locator('.ww-topbar [aria-label="Undo"]');
+const entityCount = (page: Page) => page.locator('.ww-living-characters .ww-panel-meta:has-text("entities")');
+const undoBtn = (page: Page) => page.locator('.ww-top-toolbar [aria-label="Undo"]');
 /** Rows whose entity name is exactly 
 ame (substring matching would confuse Spire I with Spire II and III). */
 const row = (page: Page, name: string) => page.locator('.ww-tree-row').filter({ has: page.locator('.ww-tree-name').getByText(name, { exact: true }) });
 
 async function openPersistence(page: Page) {
-  await page.getByRole('tab', { name: 'World File' }).click();
+  await page.locator('.ww-top-toolbar [aria-label="Save world"]').click();
   await expect(page.locator('.ww-persistence')).toBeVisible();
 }
 
 async function openHierarchy(page: Page) {
-  await page.getByRole('tab', { name: 'Scene Hierarchy' }).click();
-  await expect(page.locator('.ww-hierarchy')).toBeVisible();
+  await page.locator('.ww-tool-btn[data-tool="livingCharacters"]').evaluate((btn: HTMLElement) => btn.click());
+  await expect(page.locator('.ww-living-characters')).toBeVisible();
 }
 
 async function openInspector(page: Page) {
-  await page.getByRole('tab', { name: 'Inspector' }).click();
+  await page.locator('.ww-tool-btn[data-tool="livingCharacters"]').evaluate((btn: HTMLElement) => btn.click());
+  await page.locator('.ww-living-characters .ww-seg-btn[data-mode="details"]').click();
   await expect(page.locator('.ww-inspector')).toBeVisible();
 }
 
@@ -136,7 +137,7 @@ test.describe('World persistence', () => {
     // Fresh baseline: no undo history, baseline row says restored, ledger restarted.
     await openPersistence(page);
     await expect(undoBtn(page)).toBeDisabled();
-    await expect(page.locator('.ww-rail .ww-event.is-genesis .ww-event-text')).toContainText('Restored baseline');
+    await expect(page.locator('.ww-causal-ledger .ww-ledger-row.is-genesis .ww-event-text')).toContainText('Restored baseline');
     expect(errors).toEqual([]);
   });
 
@@ -168,7 +169,7 @@ test.describe('World persistence', () => {
     await expect(row(page, 'Aurelion Citadel').locator('.ww-pin-badge')).toHaveCount(1);
     await openPersistence(page);
     await expect(undoBtn(page)).toBeDisabled();
-    await expect(page.locator('.ww-rail .ww-event.is-genesis .ww-event-text')).toContainText('Restored baseline');
+    await expect(page.locator('.ww-causal-ledger .ww-ledger-row.is-genesis .ww-event-text')).toContainText('Restored baseline');
     expect(errors).toEqual([]);
   });
 

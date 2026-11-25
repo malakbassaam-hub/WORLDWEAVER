@@ -32,6 +32,17 @@ import {
 export type WorldgenSource = 'ai' | 'deterministic';
 export type WorldgenMode = 'landscape' | 'scene';
 
+/** Compact optional prompt examples. Each is a concrete world description the
+ *  user can one-click into the prompt. Never presented as AI output. */
+const EXAMPLE_PROMPTS: ReadonlyArray<{ readonly key: string; readonly label: string; readonly prompt: string }> = [
+  { key: 'accessible-living', label: 'Accessible living', prompt: 'A step-free community garden with wide paved paths, raised planters at several heights, shaded seating and tactile signage.' },
+  { key: 'pediatric-healthcare', label: 'Pediatric healthcare familiarization', prompt: 'A bright, welcoming clinic waiting area with a play nook, soft colours, a fish tank and clear wayfinding to examination rooms.' },
+  { key: 'sensory-friendly', label: 'Sensory-friendly environments', prompt: 'A calm sensory room with dimmable warm lighting, soft floor mats, a quiet corner, muted colours and minimal background noise.' },
+  { key: 'immersive-education', label: 'Immersive education', prompt: 'An outdoor amphitheatre with tiered seating, a demonstration garden, interpretive signage and a covered teaching pavilion.' },
+  { key: 'community-reconstruction', label: 'Conceptual community reconstruction', prompt: 'A neighbourhood square being rebuilt with a market hall, shared workshops, co-working spaces and a central fountain.' },
+  { key: 'senior-friendly', label: 'Senior-friendly environments', prompt: 'A senior-friendly plaza with abundant seating, level walkways, good lighting, a community kitchen and easy access to health services.' },
+];
+
 export interface WorldgenAiOptions {
   /** True when the server reports live Gemini is configured (health.liveReady). */
   readonly available: boolean;
@@ -183,6 +194,17 @@ export class WorldgenPanel {
       h('div', { class: 'ww-btn-row', attrs: { role: 'group', 'aria-label': 'Interpretation source' } }, [this.sourceBtns.ai, this.sourceBtns.deterministic]),
       h('label', { class: 'ww-sr-only', text: 'World description', attrs: { for: 'ww-worldgen-prompt' } }),
       this.prompt,
+      h('div', { class: 'ww-worldgen-examples', attrs: { role: 'group', 'aria-label': 'Example prompts' } }, [
+        h('span', { class: 'ww-note', text: 'Try:' }),
+        ...EXAMPLE_PROMPTS.map((ex) =>
+          h('button', {
+            class: 'ww-btn is-small ww-worldgen-example',
+            attrs: { type: 'button', 'aria-label': `Example: ${ex.label}` },
+            text: ex.label,
+            on: { click: () => { this.prompt.value = ex.prompt; this.updateControls(); } },
+          }),
+        ),
+      ]),
       h('div', { class: 'ww-field' }, [h('label', { class: 'ww-field-label', text: 'Seed', attrs: { for: 'ww-worldgen-seed' } }), this.seed]),
       h('div', { class: 'ww-btn-row' }, [this.generateBtn, this.cancelBtn]),
       this.status,
