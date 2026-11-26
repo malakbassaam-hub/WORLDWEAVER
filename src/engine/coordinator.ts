@@ -69,6 +69,56 @@ interface Pose {
   readonly clear?: Box;
 }
 
+/**
+ * Candidate positions inside one zone anchor's rectangle, room-local metres converted to world
+ * coordinates. Ordered so the search tries the most natural spot first (the zone's own preference)
+ * and widens outward, instead of a hand-picked single point: this is the actual Holodeck-style
+ * "generate candidates, then let the constraint check decide" search, reused by every zone anchor
+ * (open-plan slices and functional zones alike) instead of one-off corner arithmetic per caller.
+ */
+function zoneCandidates(room: RoomGeom, a: { x0: number; z0: number; x1: number; z1: number; prefer?: 'wall' | 'center' }, w: number, d: number): [number, number][] {
+  const zx0 = room.ix0 + a.x0;
+  const zz0 = room.iz0 + a.z0;
+  const zx1 = room.ix0 + a.x1;
+  const zz1 = room.iz0 + a.z1;
+  const pad = 0.08;
+  const lo = (v: number, half: number, zlo: number) => Math.max(v, zlo + half + pad);
+  const hi = (v: number, half: number, zhi: number) => Math.min(v, zhi - half - pad);
+  const cx0 = lo(zx0 + w / 2, w / 2, zx0);
+  const cx1 = hi(zx1 - w / 2, w / 2, zx1);
+  const cz0 = lo(zz0 + d / 2, d / 2, zz0);
+  const cz1 = hi(zz1 - d / 2, d / 2, zz1);
+  const step = Math.max(0.3, Math.min(w, d) / 3);
+  const xs: number[] = [];
+  for (let x = cx0; x <= cx1 + 1e-6; x += step) xs.push(x);
+  if (xs.length === 0 || xs[xs.length - 1]! < cx1 - 1e-6) xs.push(cx1);
+  const zs: number[] = [];
+  for (let z = cz0; z <= cz1 + 1e-6; z += step) zs.push(z);
+  if (zs.length === 0 || zs[zs.length - 1]! < cz1 - 1e-6) zs.push(cz1);
+  const zoneCx = (zx0 + zx1) / 2;
+  const zoneCz = (zz0 + zz1) / 2;
+  const points: [number, number][] = [];
+  for (const x of xs) for (const z of zs) points.push([x, z]);
+  const preferWall = a.prefer === 'wall';
+  points.sort((p, q) => {
+    const score = (pt: [number, number]) => {
+      if (preferWall) {
+        // Closer to one of the zone's own four edges scores better (a sofa backed into its zone).
+        const distToEdge = Math.min(pt[0] - zx0, zx1 - pt[0], pt[1] - zz0, zz1 - pt[1]);
+        return distToEdge;
+      }
+      return Math.hypot(pt[0] - zoneCx, pt[1] - zoneCz);
+    };
+    return score(p) - score(q);
+  });
+  return points.length > 0 ? points : [[zoneCx, zoneCz]];
+}
+
+function zoneCandidatePoint(room: RoomGeom, a: { x0: number; z0: number; x1: number; z1: number; prefer?: 'wall' | 'center' }, w: number, d: number, index: number): [number, number] {
+  const pts = zoneCandidates(room, a, w, d);
+  return pts[Math.min(index, pts.length - 1)] ?? pts[0]!;
+}
+
 function footprintBox(cx: number, cz: number, w: number, d: number, yaw: number): Box {
   const quarter = Math.abs(Math.round(yaw / (Math.PI / 2))) % 2 === 1;
   const hx = (quarter ? d : w) / 2;
@@ -176,6 +226,13 @@ export function coordinate(requests: readonly FurnitureRequest[], runs: readonly
     } else if (a.kind === 'center') {
       cx = (room.ix0 + room.ix1) / 2 + (a.dx ?? 0) + nudge;
       cz = (room.iz0 + room.iz1) / 2 + (a.dz ?? 0);
+    } else if (a.kind === 'zone') {
+      // nudge selects one candidate point out of the zone's own search grid (see zoneCandidates);
+      // it is not a small jitter here, it is the actual chosen position.
+      const [zx, zz] = zoneCandidatePoint(room, a, w, d, nudge);
+      cx = zx;
+      cz = zz;
+      if (a.faceInward) yaw = Math.atan2((room.ix0 + room.ix1) / 2 - cx, (room.iz0 + room.iz1) / 2 - cz) + turn;
     } else {
       const t = byRequest.get(a.target);
       if (!t) return null;
@@ -222,7 +279,15 @@ export function coordinate(requests: readonly FurnitureRequest[], runs: readonly
     const elevation = ceiling ? opt.wallHeight - height - 0.02 : (req.elevation ?? asset.lift ?? 0);
     const y0 = elevation;
     const y1 = elevation + height;
-    const offsets = req.anchor.kind === 'wall' && typeof req.anchor.at === 'number' ? [0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3, 0.5, -0.5] : req.anchor.kind === 'center' ? [0, 0.15, -0.15, 0.3, -0.3] : [0];
+    const zoneCandidateCount = req.anchor.kind === 'zone' ? zoneCandidates(room, req.anchor, w, d).length : 0;
+    const offsets =
+      req.anchor.kind === 'wall' && typeof req.anchor.at === 'number'
+        ? [0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3, 0.5, -0.5]
+        : req.anchor.kind === 'center'
+          ? [0, 0.15, -0.15, 0.3, -0.3]
+          : req.anchor.kind === 'zone'
+            ? Array.from({ length: zoneCandidateCount }, (_, i) => i)
+            : [0];
     let pose: Pose | null = null;
     let why = 'anchor target not placed';
     for (const n of offsets) {
@@ -253,12 +318,29 @@ export function coordinate(requests: readonly FurnitureRequest[], runs: readonly
     // A seat beside a table may take another side of it, turned to face the table.
     if (!pose && req.anchor.kind === 'beside' && !flat) {
       const facing = { back: 0, front: Math.PI, left: Math.PI / 2, right: -Math.PI / 2 } as const;
-      for (const side of ['back', 'front', 'left', 'right'] as const) {
-        if (side === req.anchor.side) continue;
-        const alt: FurnitureRequest = { ...req, anchor: { ...req.anchor, side }, turn: facing[side] };
-        const p = poseFor(alt, room, w, d, 0);
+      search: for (const gapBoost of [0, 0.25, 0.5, 0.9]) {
+        for (const side of ['back', 'front', 'left', 'right'] as const) {
+          const alt: FurnitureRequest = { ...req, anchor: { ...req.anchor, side, gap: (req.anchor.gap ?? 0.05) + gapBoost }, turn: facing[side] };
+          const p = poseFor(alt, room, w, d, 0);
+          if (p && !reasonFor(room, p, asset, y0, y1)) {
+            pose = p;
+            break search;
+          }
+        }
+      }
+    }
+    // Automatic repair (Holodeck-style "reconsider available space"): a zone too tight for this
+    // item retries against the whole room instead of its own sub-rectangle, so a chunky item is
+    // still placed somewhere real rather than dropped the moment its own zone cannot fit it.
+    if (!pose && req.anchor.kind === 'zone' && !ceiling && !flat) {
+      const wholeRoom = { kind: 'zone' as const, x0: 0, z0: 0, x1: room.ix1 - room.ix0, z1: room.iz1 - room.iz0, prefer: req.anchor.prefer };
+      const count = zoneCandidates(room, wholeRoom, w, d).length;
+      for (let n = 0; n < count; n++) {
+        const alt: FurnitureRequest = { ...req, anchor: wholeRoom };
+        const p = poseFor(alt, room, w, d, n);
         if (p && !reasonFor(room, p, asset, y0, y1)) {
           pose = p;
+          why = 'placed in the room after its own zone had no free space';
           break;
         }
       }

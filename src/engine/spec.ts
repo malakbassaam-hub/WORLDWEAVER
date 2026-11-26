@@ -64,7 +64,17 @@ export type Anchor =
   /** Offset from the room centre. */
   | { readonly kind: 'center'; readonly dx?: number; readonly dz?: number }
   /** Directly relative to another request already placed: `side` of it, `gap` metres apart. */
-  | { readonly kind: 'beside'; readonly target: string; readonly side: 'front' | 'back' | 'left' | 'right'; readonly gap?: number };
+  | { readonly kind: 'beside'; readonly target: string; readonly side: 'front' | 'back' | 'left' | 'right'; readonly gap?: number }
+  /**
+   * Anywhere inside a named rectangular sub-region of the room (an open-plan slice, a functional
+   * zone). The coordinator runs real candidate search within `[x0,z0,x1,z1]` (room-local metres,
+   * relative to the room's own x0/z0) instead of one hand-picked point, so the final position is
+   * whichever free candidate best satisfies the room's actual doors, windows and other furniture.
+   * `prefer` nudges the search without constraining it: 'wall' tries positions against the zone's
+   * own edges first (so a sofa still reads as backed into a corner), 'center' tries the zone's
+   * middle first.
+   */
+  | { readonly kind: 'zone'; readonly x0: number; readonly z0: number; readonly x1: number; readonly z1: number; readonly prefer?: 'wall' | 'center'; readonly faceInward?: boolean };
 
 export interface FurnitureRequest {
   readonly id: string;

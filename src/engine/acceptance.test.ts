@@ -7,11 +7,13 @@
  * the live Director would. This checks the engine/geometry side only; it says nothing about whether
  * Gemini would actually produce plans shaped like these.
  *
- * Status as written (2026-11-26): D, E and F build with zero rejected items and zero quality
- * errors. A, B and C place the large majority of requested furniture (A: 33/35, B: 11/13, C: 11/12)
- * but each has one or two remaining placement conflicts in a deliberately dense room (too much
- * furniture requested for the room's size). These are asserted explicitly below as known, not
- * hidden: a future fix that reduces rejections should update the expected counts down, never up.
+ * Status as written (2026-11-26, after the generalized zone-anchor spatial solver): all six
+ * scenarios build with zero rejected items and zero quality errors. The three scenarios that
+ * previously had one or two residual placement conflicts (A, B, C) were fixed by replacing
+ * hand-tuned corner/offset arithmetic in fromPlan.ts with a real candidate-search `zone` anchor in
+ * the coordinator (src/engine/coordinator.ts), plus a gap-widening repair for `beside` anchors —
+ * not by special-casing these specific prompts. D, E and F (unchanged by that rewrite) continue to
+ * pass, which is the generalization evidence: the same mechanism, not per-prompt rules.
  */
 import { describe, expect, it } from 'vitest';
 import { specFromPlan } from './fromPlan';
@@ -115,6 +117,49 @@ const dentalReception: ScenePlan = {
   ],
 };
 
+// Two genuinely new categories for this sprint, not previously tested in any prior checkpoint:
+// a small open-plan office, and a wellness studio with a reception and a reading/waiting zone.
+// No special-case code exists for either; they exercise the same generalized solver as A-F.
+const office: ScenePlan = {
+  ...base,
+  title: 'Small co-working office',
+  summary: 'A small open-plan office with desks for four people, a meeting corner and a kitchenette.',
+  style: { building: 'office', glazing: 'standard', lighting: 'bright', wallColor: '#e8e4da', floor: 'concrete' },
+  layout: 'open-plan',
+  rooms: [
+    {
+      type: 'office',
+      label: 'Open office',
+      width: 7,
+      depth: 5.5,
+      openToPrevious: false,
+      items: [{ assetId: 'office-desk', count: 4 }, { assetId: 'dining-chair', count: 4 }, { assetId: 'bookshelf', count: 1 }],
+      zones: [{ label: 'Meeting corner', items: [{ assetId: 'coffee-table', count: 1 }, { assetId: 'armchair', count: 2 }] }],
+    },
+    { type: 'kitchen', label: 'Kitchenette', width: 2.2, depth: 5.5, openToPrevious: true, connection: 'none', items: [{ assetId: 'kitchen-base', count: 2 }, { assetId: 'refrigerator', count: 1 }] },
+  ],
+};
+
+const wellnessStudio: ScenePlan = {
+  ...base,
+  title: 'Wellness studio',
+  summary: 'A calm wellness studio with a reception, an open waiting lounge with a reading corner, and large windows.',
+  style: { building: 'other', glazing: 'large', lighting: 'soft', wallColor: 'sage', floor: 'softmat' },
+  layout: 'rooms',
+  rooms: [
+    { type: 'reception', label: 'Reception', width: 4, depth: 4, openToPrevious: false, items: [{ assetId: 'reception-counter', count: 1 }] },
+    {
+      type: 'waiting',
+      label: 'Lounge',
+      width: 6.5,
+      depth: 5.5,
+      openToPrevious: true,
+      items: [{ assetId: 'sofa', count: 2 }, { assetId: 'coffee-table', count: 1 }, { assetId: 'potted-plant', count: 3 }],
+      zones: [{ label: 'Reading corner', items: [{ assetId: 'armchair', count: 1 }, { assetId: 'bookshelf', count: 1 }, { assetId: 'side-table', count: 1 }] }],
+    },
+  ],
+};
+
 function build(plan: ScenePlan) {
   const { spec, notes } = specFromPlan(plan, 42);
   const result = buildWorld(spec);
@@ -122,25 +167,25 @@ function build(plan: ScenePlan) {
 }
 
 describe('engine: owner acceptance prompts build without reachability errors or architecture fallback', () => {
-  it('family home (prompt A): reachable, no fallback; nearly all furniture placed', () => {
+  it('family home (prompt A): reachable, no fallback, every requested item placed', () => {
     const { result } = build(familyHome);
     expect(result.quality.issues.filter((i) => i.level === 'error')).toEqual([]);
     expect(result.providers.fellBack).toBe(false);
-    expect(result.coord.rejected.length).toBeLessThanOrEqual(2);
+    expect(result.coord.rejected).toEqual([]);
   });
-  it('studio apartment (prompt B): open-plan merge produces one room, no fallback', () => {
+  it('studio apartment (prompt B): open-plan merge produces one room, no fallback, nothing rejected', () => {
     const { spec, result } = build(studio);
     expect(spec.architecture.rooms.length).toBe(1);
     expect(result.quality.issues.filter((i) => i.level === 'error')).toEqual([]);
     expect(result.providers.fellBack).toBe(false);
-    expect(result.coord.rejected.length).toBeLessThanOrEqual(2);
+    expect(result.coord.rejected).toEqual([]);
   });
-  it('pediatric exam room (prompt C): one room, a play-corner zone, no fallback', () => {
+  it('pediatric exam room (prompt C): one room, a play-corner zone, no fallback, nothing rejected', () => {
     const { spec, result } = build(examRoom);
     expect(spec.architecture.rooms.length).toBe(1);
     expect(result.quality.issues.filter((i) => i.level === 'error')).toEqual([]);
     expect(result.providers.fellBack).toBe(false);
-    expect(result.coord.rejected.length).toBeLessThanOrEqual(1);
+    expect(result.coord.rejected).toEqual([]);
   });
   it('art museum (prompt D): glass walls built, warm lighting, no rejected items', () => {
     const { result } = build(museum);
@@ -157,6 +202,22 @@ describe('engine: owner acceptance prompts build without reachability errors or 
   });
   it('dental clinic reception (unseen prompt F): builds clean with a children\'s-corner zone', () => {
     const { result } = build(dentalReception);
+    expect(result.quality.issues.filter((i) => i.level === 'error')).toEqual([]);
+    expect(result.providers.fellBack).toBe(false);
+    expect(result.coord.rejected).toEqual([]);
+  });
+});
+
+describe('engine: generalization — two new categories, no special-case code written for either', () => {
+  it('small co-working office: open-plan desks, a meeting-corner zone and a kitchenette, all placed', () => {
+    const { spec, result } = build(office);
+    expect(spec.architecture.rooms.length).toBe(1);
+    expect(result.quality.issues.filter((i) => i.level === 'error')).toEqual([]);
+    expect(result.providers.fellBack).toBe(false);
+    expect(result.coord.rejected).toEqual([]);
+  });
+  it('wellness studio: reception opens onto a lounge with a reading-corner zone, all placed', () => {
+    const { result } = build(wellnessStudio);
     expect(result.quality.issues.filter((i) => i.level === 'error')).toEqual([]);
     expect(result.providers.fellBack).toBe(false);
     expect(result.coord.rejected).toEqual([]);
