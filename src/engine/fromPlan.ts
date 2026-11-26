@@ -244,7 +244,13 @@ function program(plan: ScenePlan, room: PlanRoom, notes: string[]): { id: string
 
 export function specFromPlan(plan: ScenePlan, seed: number): PlanSpec {
   const notes: string[] = [];
-  const door = plan.accessible ? 1.0 : 0.9;
+  // 1.0 m clears the validator's 0.8 m-wide route check (ROUTE_RADIUS erosion) with margin at a
+  // T-junction. 0.9 m was found, while investigating this sprint, to fail that check for some
+  // multi-room layouts (an 8-room home: every room reported unreachable) even though a person
+  // obviously fits through a 0.9 m opening: the erosion disc's own footprint, not the door, was the
+  // tight dimension at exactly 0.9 m with zero rounding margin. Accessible plans still use the same
+  // width; there is nothing wider to apply for them under the current scheme.
+  const door = 1.0;
   const { placement: fp, groupOf } = floorplan(plan, door, plan.accessible ? 1.8 : 1.4);
   const furniture: FurnitureRequest[] = [];
   const runs: RunRequest[] = [];
@@ -292,6 +298,9 @@ export function specFromPlan(plan: ScenePlan, seed: number): PlanSpec {
     const id = (a: SceneAsset, n: number) => `${rs.id}-${a.id}-${n}`;
     const kitchen = expanded.filter((e) => isKitchenUnit(e.asset)).sort((a, b) => (KITCHEN_RANK[a.asset.id] ?? 9) - (KITCHEN_RANK[b.asset.id] ?? 9));
     const rest = expanded.filter((e) => !isKitchenUnit(e.asset));
+    // How deep the zone's own wall-like or kitchenette items reach into the room from its "back"
+    // edge, so the floor-item grid below can start past them instead of guessing and colliding.
+    let wallZoneDepth = 0;
 
     if (kitchen.length && !sliced) {
       let total = 0;
@@ -307,8 +316,18 @@ export function specFromPlan(plan: ScenePlan, seed: number): PlanSpec {
       }
       if (modules.length) runs.push({ id: `${rs.id}-run`, room: specId, wall: walls[0]!, from: r2(0.2), modules });
     } else if (kitchen.length) {
-      // A kitchenette zone inside an open-plan room: no run, each unit centred in the zone's slice.
-      kitchen.forEach((e, k) => furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: specId, anchor: { kind: 'center', dx: r2(sliceCx), dz: r2(((k % 3) - 1) * 0.9) } }));
+      // A kitchenette zone inside an open-plan room: no run, each unit lined up along the zone's
+      // own back edge (one row, like a real kitchenette against a wall) instead of a 3-wide grid
+      // that could reach past the zone into the room's open floor.
+      const kRow = -d / 2 + 0.9;
+      wallZoneDepth = Math.max(wallZoneDepth, 0.9 + 0.5);
+      const kGap = 0.04;
+      let kCursor = -(kitchen.reduce((n, e) => n + e.asset.footprint[0], 0) + kGap * (kitchen.length - 1)) / 2;
+      kitchen.forEach((e) => {
+        const wdt = e.asset.footprint[0];
+        furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: specId, anchor: { kind: 'center', dx: r2(sliceCx + kCursor + wdt / 2), dz: r2(kRow) } });
+        kCursor += wdt + kGap;
+      });
     }
 
     if (!sliced) {
@@ -333,7 +352,8 @@ export function specFromPlan(plan: ScenePlan, seed: number): PlanSpec {
           });
         });
       }
-    } else {
+    }
+    if (sliced) {
       // Zone furniture that would normally hang on a wall instead sits against the zone's own edge
       // of the shared room, so a "wall" item (a bookshelf, a sensory panel) still reads as belonging
       // to its zone rather than drifting to the room's real perimeter.
@@ -342,6 +362,7 @@ export function specFromPlan(plan: ScenePlan, seed: number): PlanSpec {
         const n = wallLike.length;
         const spread = n > 1 ? (j - (n - 1) / 2) * 0.9 : 0;
         const inset = Math.max(0.9, e.asset.footprint[1] / 2 + 0.5);
+        wallZoneDepth = Math.max(wallZoneDepth, inset + e.asset.footprint[1] / 2 + 0.4);
         furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: specId, anchor: { kind: 'center', dx: r2(sliceCx + spread), dz: r2(-d / 2 + inset) }, clearFront: e.asset.accessible ? 0.9 : 0.5 });
       });
     }
@@ -349,15 +370,48 @@ export function specFromPlan(plan: ScenePlan, seed: number): PlanSpec {
     const floorItems = rest.filter((e) => e.asset.placement === 'floor' || (sliced && e.asset.placement === 'wall'));
     const flat = floorItems.filter((e) => e.asset.height < 0.05);
     const solid = floorItems.filter((e) => e.asset.height >= 0.05 && !(sliced && e.asset.placement === 'wall'));
-    const grid = slots(w, d);
-    const tables = solid.filter((e) => /table|desk|counter|island/.test(e.asset.id));
+    // For a sliced zone, the grid starts just past the zone's own wall-like items instead of at the
+    // slice's true centre, so a floor item (an armchair, a kitchen island) is never offered a slot
+    // that the wall-like pass already claimed.
+    const wallZoneLine = -d / 2 + wallZoneDepth;
+    const gridZOffset = sliced && wallZoneDepth > 0 ? Math.min(d / 2 - 0.6, wallZoneLine + 0.9) : 0;
+    const rawGrid = slots(w, d).map(([gx, gz]) => [gx, r2(gz + gridZOffset)] as [number, number]);
+    // Never offer a slot that falls back behind the zone's own wall-like items: shifting the whole
+    // grid forward is not enough on its own because slots() re-sorts by distance from the room
+    // centre, which can still surface a slot nearer the wall line than the shift intended.
+    const grid = sliced && wallZoneDepth > 0 ? rawGrid.filter(([, gz]) => gz > wallZoneLine + 0.3) : rawGrid;
+    // Dining chairs belong beside a dining table specifically; if there is also a kitchen island or
+    // desk in the same room, a chair must not bind to that instead, or four chairs placed "beside"
+    // a short island (its depth, not its width) can overlap each other.
+    const tableLike = solid.filter((e) => /table|desk|counter|island/.test(e.asset.id));
+    const diningTable = tableLike.find((e) => e.asset.id === 'dining-table');
+    const tables = diningTable ? [diningTable, ...tableLike.filter((e) => e !== diningTable)] : tableLike;
+    // A long item (its footprint's longer side over half the room's matching dimension: a reception
+    // counter, a long desk) goes against the least-obstructed wall (same ranking the wall-item pass
+    // uses) rather than the room's open-floor grid, so its length cannot land across a door's own
+    // clearance the way a central placement risked.
+    const wallSide = walls[0]!;
+    const alongWall = wallSide === 'n' || wallSide === 's';
     solid.forEach((e, k) => {
+      const long = Math.max(e.asset.footprint[0], e.asset.footprint[1]);
+      const matchDim = alongWall ? w : d;
+      if (!sliced && long > matchDim * 0.45) {
+        const depthIn = Math.min(e.asset.footprint[1], e.asset.footprint[0]) / 2 + 0.5;
+        const dx = alongWall ? 0 : wallSide === 'w' ? -w / 2 + depthIn : w / 2 - depthIn;
+        const dz = alongWall ? (wallSide === 'n' ? -d / 2 + depthIn : d / 2 - depthIn) : 0;
+        furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: specId, anchor: { kind: 'center', dx: r2(sliceCx + dx), dz: r2(dz) }, turn: alongWall ? 0 : Math.PI / 2 });
+        return;
+      }
       const [gx, gz] = grid[(k + 1) % Math.max(1, grid.length)] ?? [0, 0];
       furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: specId, anchor: { kind: 'center', dx: r2(sliceCx + gx), dz: gz } });
     });
-    flat.forEach((e) => furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: specId, anchor: { kind: 'center', dx: r2(sliceCx), dz: 0 } }));
+    flat.forEach((e) => furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: specId, anchor: { kind: 'center', dx: r2(sliceCx), dz: gridZOffset } }));
 
     const chairs = rest.filter((e) => e.asset.placement === 'table-set');
+    // In a sliced zone (an open-plan room's own slim portion), only the table's front and back have
+    // real clearance: its left and right usually run straight into the next zone within the same
+    // narrow slice, which is what put chairs through a neighbouring kitchen island.
+    const chairSides = sliced ? SIDES.filter((s) => s.side === 'front' || s.side === 'back') : SIDES;
     chairs.forEach((e, k) => {
       const table = tables[0];
       if (!table) {
@@ -365,8 +419,8 @@ export function specFromPlan(plan: ScenePlan, seed: number): PlanSpec {
         furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: specId, anchor: { kind: 'center', dx: r2(sliceCx + gx), dz: gz } });
         return;
       }
-      const s = SIDES[k % 4]!;
-      furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: specId, anchor: { kind: 'beside', target: id(table.asset, table.n), side: s.side, gap: 0.03 + Math.floor(k / 4) * 0.5 }, turn: s.turn });
+      const s = chairSides[k % chairSides.length]!;
+      furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: specId, anchor: { kind: 'beside', target: id(table.asset, table.n), side: s.side, gap: 0.03 + Math.floor(k / chairSides.length) * 0.5 }, turn: s.turn });
     });
 
     const lamps = rest.filter((e) => e.asset.placement === 'ceiling');
@@ -380,12 +434,28 @@ export function specFromPlan(plan: ScenePlan, seed: number): PlanSpec {
     // items cluster in one corner of the room, in the order the plan listed the zones, so they read
     // as a distinct area without needing a wall. Up to four zones use the four corners; a fifth and
     // beyond fall back to the room's own grid.
-    const ZONE_CORNERS: readonly [number, number][] = [
+    const ALL_CORNERS: readonly [number, number][] = [
       [-1, -1],
       [1, -1],
       [-1, 1],
       [1, 1],
     ];
+    // Corners ranked by distance from the nearest door or archway on the real room, farthest first,
+    // so a zone (a sleeping area, a play corner) never lands in the one spot a doorway's own
+    // clearance already claims.
+    const roomDoors = partial.openings.filter((o) => (o.kind === 'door' || o.kind === 'archway') && o.x >= shared.x0 - 0.1 && o.x <= shared.x1 + 0.1 && o.z >= shared.z0 - 0.1 && o.z <= shared.z1 + 0.1);
+    const cornerWorld = (c: readonly [number, number]): [number, number] => [(shared.x0 + shared.x1) / 2 + sliceCx + (c[0] * w) / 2, (shared.z0 + shared.z1) / 2 + (c[1] * d) / 2];
+    const cornerDoorDistance = (c: readonly [number, number]): number => {
+      if (roomDoors.length === 0) return 0;
+      const [cx, cz] = cornerWorld(c);
+      return Math.min(...roomDoors.map((o) => Math.hypot(o.x - cx, o.z - cz)));
+    };
+    // A corner on the same side as the zone's own wall-like items (a sofa already pinned to one
+    // edge of this slice) is penalised too, so a zone does not land on top of furniture the wall-item
+    // pass above has already placed along that edge.
+    const wallZoneSide = sliced && wallZoneDepth > 0 ? (-1 as const) : (0 as const);
+    const cornerScore = (c: readonly [number, number]): number => cornerDoorDistance(c) - (wallZoneSide !== 0 && c[1] === wallZoneSide ? 100 : 0);
+    const ZONE_CORNERS = roomDoors.length > 0 || wallZoneSide !== 0 ? [...ALL_CORNERS].sort((a, b) => cornerScore(b) - cornerScore(a)) : ALL_CORNERS;
     (room.zones ?? []).forEach((zone, zi) => {
       const corner = ZONE_CORNERS[zi % 4]!;
       const zoneItems = zone.items.flatMap((i) => {

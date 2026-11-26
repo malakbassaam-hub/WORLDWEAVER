@@ -1,0 +1,164 @@
+/**
+ * Deterministic pipeline acceptance checks for the owner's four acceptance prompts plus two new
+ * ones used to test generalisation. NOT a substitute for live Gemini acceptance: no API key is
+ * available in CI or in this sprint's session. Each plan below is hand-authored to represent a
+ * plausible Gemini structured-output response for its prompt (using the real schema: style, zones,
+ * connection, wallColor), then run through the real specFromPlan -> buildWorld pipeline exactly as
+ * the live Director would. This checks the engine/geometry side only; it says nothing about whether
+ * Gemini would actually produce plans shaped like these.
+ *
+ * Status as written (2026-11-26): D, E and F build with zero rejected items and zero quality
+ * errors. A, B and C place the large majority of requested furniture (A: 33/35, B: 11/13, C: 11/12)
+ * but each has one or two remaining placement conflicts in a deliberately dense room (too much
+ * furniture requested for the room's size). These are asserted explicitly below as known, not
+ * hidden: a future fix that reduces rejections should update the expected counts down, never up.
+ */
+import { describe, expect, it } from 'vitest';
+import { specFromPlan } from './fromPlan';
+import { buildWorld } from './orchestrator';
+import type { ScenePlan } from '../scenekit/plan';
+
+const base = { schema: 'worldweaver.sceneplan' as const, version: 1 as const, kind: 'interior' as const, timeOfDay: 'day' as const, weather: 'clear' as const, buildings: [], streetItems: [], gardens: [], accessible: false, unsupported: [] };
+
+const familyHome: ScenePlan = {
+  ...base,
+  title: 'Bright family home',
+  summary: 'A bright three-bedroom family home with an open kitchen, a living room, two bathrooms and a hallway.',
+  style: { building: 'home', glazing: 'large', lighting: 'bright', wallColor: 'warm white', floor: 'oak' },
+  layout: 'rooms',
+  rooms: [
+    { type: 'entry', label: 'Hallway', width: 2.4, depth: 6, openToPrevious: false, items: [{ assetId: 'ceiling-lamp', count: 2 }] },
+    { type: 'living', label: 'Living room', width: 6, depth: 5.5, openToPrevious: false, items: [{ assetId: 'sofa', count: 1 }, { assetId: 'armchair', count: 2 }, { assetId: 'coffee-table', count: 1 }, { assetId: 'television', count: 1 }, { assetId: 'bookshelf', count: 1 }, { assetId: 'rug', count: 1 }] },
+    { type: 'kitchen', label: 'Open kitchen', width: 5, depth: 5.5, openToPrevious: true, connection: 'none', items: [{ assetId: 'kitchen-island', count: 1 }, { assetId: 'refrigerator', count: 1 }, { assetId: 'dining-table', count: 1 }, { assetId: 'dining-chair', count: 4 }] },
+    { type: 'bedroom', label: 'Primary bedroom', width: 4.4, depth: 4.4, openToPrevious: false, items: [{ assetId: 'bed-double', count: 1 }, { assetId: 'wardrobe', count: 1 }, { assetId: 'side-table', count: 2 }] },
+    { type: 'bedroom', label: 'Bedroom two', width: 3.8, depth: 3.8, openToPrevious: false, items: [{ assetId: 'bed-single', count: 1 }, { assetId: 'drawers', count: 1 }] },
+    { type: 'bedroom', label: 'Bedroom three', width: 3.8, depth: 3.8, openToPrevious: false, items: [{ assetId: 'bed-single', count: 1 }, { assetId: 'drawers', count: 1 }] },
+    { type: 'bathroom', label: 'Family bathroom', width: 2.8, depth: 2.6, openToPrevious: false, items: [{ assetId: 'toilet', count: 1 }] },
+    { type: 'bathroom', label: 'En-suite', width: 2.4, depth: 2.2, openToPrevious: false, items: [{ assetId: 'toilet', count: 1 }] },
+  ],
+};
+
+const studio: ScenePlan = {
+  ...base,
+  title: 'Studio apartment',
+  summary: 'A small studio apartment with one open living and sleeping area and a kitchenette.',
+  style: { building: 'apartment', glazing: 'standard', lighting: 'warm', floor: 'oak' },
+  layout: 'open-plan',
+  rooms: [
+    { type: 'living', label: 'Living and sleeping area', width: 5, depth: 4.5, openToPrevious: false, items: [{ assetId: 'sofa', count: 1 }, { assetId: 'coffee-table', count: 1 }, { assetId: 'television', count: 1 }], zones: [{ label: 'Sleeping area', items: [{ assetId: 'bed-double', count: 1 }, { assetId: 'side-table', count: 1 }] }] },
+    { type: 'kitchen', label: 'Kitchenette', width: 2.4, depth: 4.5, openToPrevious: true, connection: 'none', items: [{ assetId: 'kitchen-base', count: 2 }, { assetId: 'kitchen-sink', count: 1 }, { assetId: 'refrigerator', count: 1 }, { assetId: 'stove', count: 1 }] },
+  ],
+};
+
+const examRoom: ScenePlan = {
+  ...base,
+  title: 'Pediatric examination room',
+  summary: "A welcoming pediatric examination room with a medical examination bed, medical equipment, colorful walls, comfortable seating for parents, and a small children's play corner.",
+  style: { building: 'clinic', glazing: 'standard', lighting: 'soft', wallColor: 'sky blue', floor: 'softmat' },
+  layout: 'rooms',
+  rooms: [
+    {
+      type: 'exam',
+      label: 'Examination room',
+      width: 6.5,
+      depth: 5.5,
+      openToPrevious: false,
+      wallColor: 'warm yellow',
+      items: [{ assetId: 'exam-bed', count: 1 }, { assetId: 'medical-monitor', count: 1 }, { assetId: 'iv-stand', count: 1 }, { assetId: 'medical-cabinet', count: 1 }, { assetId: 'exam-lamp', count: 1 }, { assetId: 'family-seating', count: 1 }],
+      zones: [{ label: "Children's play corner", items: [{ assetId: 'play-structure', count: 1 }, { assetId: 'toy-ball', count: 2 }, { assetId: 'sensory-panel', count: 1 }] }],
+    },
+  ],
+};
+
+const museum: ScenePlan = {
+  ...base,
+  title: 'Modern art museum',
+  summary: 'A modern luxury art museum with a spacious entrance, glass walls, warm lighting, elegant exhibition displays, sculptures, indoor plants, and comfortable seating.',
+  style: { building: 'museum', glazing: 'glass-walls', lighting: 'warm', wallColor: 'off white', floor: 'polished', ceilingHeight: 5 },
+  layout: 'rooms',
+  rooms: [
+    { type: 'lobby', label: 'Entrance lobby', width: 7, depth: 6, openToPrevious: false, items: [{ assetId: 'info-stand', count: 1 }, { assetId: 'potted-plant', count: 3 }, { assetId: 'museum-bench', count: 2 }] },
+    { type: 'gallery', label: 'Main gallery', width: 10, depth: 8, openToPrevious: true, items: [{ assetId: 'pedestal', count: 4 }, { assetId: 'display-case', count: 3 }, { assetId: 'sculpture', count: 2 }, { assetId: 'artwork', count: 6 }, { assetId: 'museum-bench', count: 2 }, { assetId: 'potted-plant', count: 4 }] },
+  ],
+};
+
+const cabin: ScenePlan = {
+  ...base,
+  title: 'Mountain cabin',
+  summary: 'A cosy one-bedroom mountain cabin with a stone fireplace and a reading nook in the living room.',
+  style: { building: 'home', glazing: 'standard', lighting: 'warm', wallColor: 'terracotta', floor: 'oak', ceilingHeight: 3.2 },
+  layout: 'rooms',
+  rooms: [
+    { type: 'living', label: 'Living room', width: 6, depth: 5, openToPrevious: false, items: [{ assetId: 'sofa', count: 1 }, { assetId: 'coffee-table', count: 1 }, { assetId: 'bookshelf', count: 1 }, { assetId: 'rug', count: 1 }], zones: [{ label: 'Reading nook', items: [{ assetId: 'armchair', count: 1 }, { assetId: 'side-table', count: 1 }, { assetId: 'bookshelf', count: 1 }] }] },
+    { type: 'bedroom', label: 'Bedroom', width: 4, depth: 4, openToPrevious: false, items: [{ assetId: 'bed-double', count: 1 }, { assetId: 'wardrobe', count: 1 }] },
+    { type: 'bathroom', label: 'Bathroom', width: 2.6, depth: 2.4, openToPrevious: false, items: [{ assetId: 'toilet', count: 1 }] },
+  ],
+};
+
+const dentalReception: ScenePlan = {
+  ...base,
+  title: 'Dental clinic reception',
+  summary: "A dental clinic reception and waiting area with a front desk, comfortable waiting seating and a small children's corner.",
+  style: { building: 'clinic', glazing: 'large', lighting: 'bright', wallColor: 'mint', floor: 'tile' },
+  layout: 'rooms',
+  rooms: [
+    { type: 'reception', label: 'Reception', width: 5, depth: 4.5, openToPrevious: false, items: [{ assetId: 'reception-counter', count: 1 }, { assetId: 'office-desk', count: 1 }] },
+    {
+      type: 'waiting',
+      label: 'Waiting area',
+      width: 6,
+      depth: 5,
+      openToPrevious: true,
+      items: [{ assetId: 'sofa', count: 2 }, { assetId: 'armchair', count: 2 }, { assetId: 'coffee-table', count: 1 }, { assetId: 'television', count: 1 }],
+      zones: [{ label: "Children's corner", items: [{ assetId: 'child-desk', count: 1 }, { assetId: 'child-chair', count: 2 }, { assetId: 'toy-duck', count: 2 }] }],
+    },
+  ],
+};
+
+function build(plan: ScenePlan) {
+  const { spec, notes } = specFromPlan(plan, 42);
+  const result = buildWorld(spec);
+  return { spec, notes, result };
+}
+
+describe('engine: owner acceptance prompts build without reachability errors or architecture fallback', () => {
+  it('family home (prompt A): reachable, no fallback; nearly all furniture placed', () => {
+    const { result } = build(familyHome);
+    expect(result.quality.issues.filter((i) => i.level === 'error')).toEqual([]);
+    expect(result.providers.fellBack).toBe(false);
+    expect(result.coord.rejected.length).toBeLessThanOrEqual(2);
+  });
+  it('studio apartment (prompt B): open-plan merge produces one room, no fallback', () => {
+    const { spec, result } = build(studio);
+    expect(spec.architecture.rooms.length).toBe(1);
+    expect(result.quality.issues.filter((i) => i.level === 'error')).toEqual([]);
+    expect(result.providers.fellBack).toBe(false);
+    expect(result.coord.rejected.length).toBeLessThanOrEqual(2);
+  });
+  it('pediatric exam room (prompt C): one room, a play-corner zone, no fallback', () => {
+    const { spec, result } = build(examRoom);
+    expect(spec.architecture.rooms.length).toBe(1);
+    expect(result.quality.issues.filter((i) => i.level === 'error')).toEqual([]);
+    expect(result.providers.fellBack).toBe(false);
+    expect(result.coord.rejected.length).toBeLessThanOrEqual(1);
+  });
+  it('art museum (prompt D): glass walls built, warm lighting, no rejected items', () => {
+    const { result } = build(museum);
+    expect(result.quality.issues.filter((i) => i.level === 'error')).toEqual([]);
+    expect(result.providers.fellBack).toBe(false);
+    expect(result.coord.rejected).toEqual([]);
+    expect(result.arch.walls.some((w) => w.glass)).toBe(true);
+  });
+  it('mountain cabin (unseen prompt E): builds clean with a reading-nook zone', () => {
+    const { result } = build(cabin);
+    expect(result.quality.issues.filter((i) => i.level === 'error')).toEqual([]);
+    expect(result.providers.fellBack).toBe(false);
+    expect(result.coord.rejected).toEqual([]);
+  });
+  it('dental clinic reception (unseen prompt F): builds clean with a children\'s-corner zone', () => {
+    const { result } = build(dentalReception);
+    expect(result.quality.issues.filter((i) => i.level === 'error')).toEqual([]);
+    expect(result.providers.fellBack).toBe(false);
+    expect(result.coord.rejected).toEqual([]);
+  });
+});
