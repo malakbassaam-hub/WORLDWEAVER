@@ -229,3 +229,10 @@ OS-locale digits (switched to text inputs); removed three.js
 Gemini World Director through a server-side proxy, with review-before-apply of
 proposed events (`source: 'director'`); then World Morph using pins; committed
 end-to-end browser tests.
+
+## Shared world engine (2026-11-26, branch integration/quality-gate-1125)
+
+- DONE (recorded mode): src/engine/ (spec, Pascal wall provider + fallback, resolver, coordinator, validator, environment, fromPlan, Character Provider contract). Interior ScenePlans from Gemini or the offline planner are built by it. Adaptive Living is a written WorldSpec (draft; NOT visually accepted, awaits owner reference images).
+- NOT TESTED: live Gemini through the engine (no key in the agent environment). Run docs/LIVE_ACCEPTANCE.md.
+- BLOCKED: characters (no licensed realistic asset), hospital equipment (unsupported, reported honestly), final HUMANOVA visuals (reference images).
+- Courage Pavilion: specification only (docs/engine/COURAGE_PAVILION_SPEC.md).

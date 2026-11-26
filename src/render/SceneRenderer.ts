@@ -450,8 +450,40 @@ export class SceneRenderer {
     void loadDaylightIbl(this.renderer).then((texture) => {
       if (this.disposed || request !== this.iblRequest || !texture || !this.realistic) return;
       this.scene.environment = texture;
-      this.scene.environmentIntensity = preset === 'night' ? 0.12 : preset === 'day' ? 0.55 : 0.4;
+      this.baseEnvIntensity = preset === 'night' ? 0.12 : preset === 'day' ? 0.55 : 0.4;
+      this.scene.environmentIntensity = this.baseEnvIntensity * this.indoorK;
     });
+  }
+
+  /** Sky and ground bounce light is unoccluded image-based light, so it is dimmed while the camera is inside a room. */
+  private baseEnvIntensity = 0.55;
+  private indoorK = 1;
+  private indoorFill: THREE.AmbientLight | null = null;
+  private cameraIndoors(): boolean {
+    const p = this.camera.position;
+    for (const b of this.bindings.values()) {
+      const e = b.entity;
+      if (e.kind !== 'room') continue;
+      const tag = e.tags.find((t) => t.startsWith('wg-dims:'));
+      const t = e.components.transform;
+      if (!tag || !t) continue;
+      const [w, d] = tag.slice(8).split(',').map(Number);
+      if (!Number.isFinite(w) || !Number.isFinite(d)) continue;
+      if (Math.abs(p.x - t.position[0]) < (w as number) / 2 && Math.abs(p.z - t.position[2]) < (d as number) / 2 && p.y > t.position[1] && p.y < t.position[1] + 2.7) return true;
+    }
+    return false;
+  }
+  private updateIndoorLight(dt: number): void {
+    if (!this.realistic || !this.scene.environment) return;
+    const target = this.cameraIndoors() ? 0.5 : 1;
+    this.indoorK += (target - this.indoorK) * Math.min(1, dt * 3);
+    this.scene.environmentIntensity = this.baseEnvIntensity * this.indoorK;
+    // The sky light is blue-grey; indoors a warm ambient fill replaces the part that was dimmed.
+    if (!this.indoorFill) {
+      this.indoorFill = new THREE.AmbientLight('#ffe9d2', 0);
+      this.scene.add(this.indoorFill);
+    }
+    this.indoorFill.intensity = Math.max(0, 1 - this.indoorK) * 1.1;
   }
 
   // ---------------------------------------------------------------- walking (eye level)
@@ -838,6 +870,7 @@ export class SceneRenderer {
     }
     if (this.walkCtl.active) this.walkCtl.update(dt);
     else this.controls.update(dt);
+    this.updateIndoorLight(dt);
     this.environment.update(time, this.camera);
     this.worldgenLayer?.update(time, dt, this.camera);
     for (const binding of this.bindings.values()) binding.instance.tick?.(time);

@@ -36,7 +36,7 @@ One engine builds both the developer-written HUMANOVA exhibits and the worlds us
 | Item | Source | Licence | Use |
 |---|---|---|---|
 | Wall mitering and footprint (4 files) | https://github.com/pascalorg/editor, `@pascal-app/core` 1.1.6 | MIT, (c) 2026 Pascal Group Inc. | vendored in `src/vendor/pascal-wall/` (see NOTICE.md). The npm package needs React, react-three-fiber and drei, so only dependency-free files were taken. |
-| Furniture Pack (OBJ) | Kenney, https://www.kenney.nl, via https://opengameart.org/content/furniture-kit | CC0 | `scripts/convert-kenney.mjs` -> `public/assets/kenney/*.glb`. **Development placeholder only**: flat-coloured and visibly cartoon-like. Not for final realistic exhibits. |
+| Furniture Pack (OBJ) | Kenney, https://www.kenney.nl | CC0 | **Removed from the product on 2026-11-26** (flat, cartoon-like). `scripts/convert-kenney.mjs` stays as a development-only converter; no Kenney model is in the catalog, the public assets or the Gemini vocabulary (unit-tested). |
 | Poly Haven models and textures | https://polyhaven.com | CC0 | existing catalog |
 | Holodeck, Infinigen, SceneCraft, Stage, VisuWorld | papers and hackathon pages | not reused | design references only; no source was copied |
 
@@ -50,4 +50,4 @@ One engine builds both the developer-written HUMANOVA exhibits and the worlds us
 
 ## Known visual limits (owner reference images pending)
 
-Kenney fixtures are placeholders. Realistic bathroom fixtures, kitchen cabinets and beds need either procedural PBR recipes or licensed models whose exact URL, licence and preview are checked first. Door-head trim picks up green bounce from the sky image. Interiors are lit by image-based daylight without occlusion, so they are as bright as the outdoors.
+Cabinetry, toilet, roll-in shower, wall basin, grab bars, beds and wardrobe are procedural PBR recipes (src/render/engine-archetypes.ts). They are convincing at walking distance but simple; a licensed model could replace any of them once its exact URL, licence, preview and dimensions are verified. Door-head trim picks up green bounce from the sky image. Interiors are lit by image-based daylight without occlusion, so they are as bright as the outdoors.

@@ -58,13 +58,9 @@ function loadModel(id: string): Promise<Loaded | null> {
   pending++;
   publish();
   // Prefer the laptop-friendly `.scene.glb` (scripts/prepare-scene-models.mjs); fall back to the full `.opt.glb`.
-  // Kenney Furniture Pack models (CC0, scripts/convert-kenney.mjs) are single small files under /assets/kenney.
-  const first = id.startsWith('kn_')
-    ? loader().loadAsync(`/assets/kenney/${id}.glb`)
-    : loader()
-        .loadAsync(`${MODEL_BASE}/${id}/${id}.scene.glb`)
-        .catch(() => loader().loadAsync(`${MODEL_BASE}/${id}/${id}.opt.glb`));
-  const p = first
+  const p = loader()
+    .loadAsync(`${MODEL_BASE}/${id}/${id}.scene.glb`)
+    .catch(() => loader().loadAsync(`${MODEL_BASE}/${id}/${id}.opt.glb`))
     .then((g) => {
       const scene = g.scene;
       // Shared by every instance: never let one entity's disposal free them.

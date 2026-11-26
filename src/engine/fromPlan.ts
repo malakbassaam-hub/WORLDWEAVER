@@ -130,7 +130,7 @@ function addWindows(rooms: readonly RoomSpec[], openings: OpeningSpec[], width: 
 
 // ---- furniture -------------------------------------------------------------------------------
 
-const KITCHEN_RANK: Record<string, number> = { fridge: 0, refrigerator: 0, 'kitchen-base': 1, 'kitchen-counter': 1, 'kitchen-drawers': 2, 'kitchen-sink': 3, 'kitchen-stove': 4, stove: 4 };
+const KITCHEN_RANK: Record<string, number> = { refrigerator: 0, 'kitchen-base': 1, 'kitchen-counter': 1, 'kitchen-drawers': 2, 'kitchen-sink': 3, stove: 4 };
 const isKitchenUnit = (a: SceneAsset) => a.id in KITCHEN_RANK;
 
 function countOn(spec: { rooms: RoomSpec[]; openings: OpeningSpec[] }, r: RoomSpec, side: WallSide): number {
@@ -173,16 +173,16 @@ function program(plan: ScenePlan, room: PlanRoom, notes: string[]): { id: string
   }
   if (room.type === 'bathroom' && !has((id) => id === 'bathroom-fixtures' || id === 'toilet')) {
     add('toilet');
-    add(plan.accessible ? 'wall-basin' : 'washbasin');
-    add(plan.accessible ? 'roll-in-shower' : 'bathtub');
-    note('a toilet, basin and shower or bath');
+    add('wall-basin');
+    add('roll-in-shower');
+    note('a toilet, wall-hung basin and level-access shower');
   }
   if (plan.accessible && room.type === 'bathroom' && !has((id) => id === 'grab-bar')) {
     add('grab-bar', 2);
     note('two grab bars');
   }
   if (room.type === 'kitchen' && !has((id) => id in KITCHEN_RANK || id === 'kitchen-island')) {
-    for (const id of ['fridge', 'kitchen-base', 'kitchen-sink', 'kitchen-stove', 'kitchen-base']) add(id);
+    for (const id of ['refrigerator', 'kitchen-base', 'kitchen-sink', 'stove', 'kitchen-base']) add(id);
     note('a kitchen run (fridge, units, sink, cooker)');
   }
   if (!has((id) => id === 'ceiling-lamp')) add('ceiling-lamp', room.width * room.depth > 20 ? 2 : 1);
@@ -238,7 +238,15 @@ export function specFromPlan(plan: ScenePlan, seed: number): PlanSpec {
     for (const [side, list2] of bySide) {
       list2.forEach((e, j) => {
         const len = wallLen(side);
-        furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: rs.id, anchor: { kind: 'wall', wall: side, at: r2(((j + 1) / (list2.length + 1)) * len) }, clearFront: e.asset.accessible ? 0.9 : 0.5 });
+        furniture.push({
+          id: id(e.asset, e.n),
+          concept: e.asset.id,
+          room: rs.id,
+          anchor: { kind: 'wall', wall: side, at: r2(((j + 1) / (list2.length + 1)) * len) },
+          clearFront: e.asset.accessible ? 0.9 : 0.5,
+          ...(e.asset.id === 'kitchen-upper' ? { elevation: 1.45 } : {}),
+          ...(e.asset.id === 'television' ? { elevation: 0.9 } : {}),
+        });
       });
     }
 

@@ -185,8 +185,12 @@ export function coordinate(requests: readonly FurnitureRequest[], runs: readonly
       const tw = t.asset.footprint[0] * t.item.scale;
       const td = t.asset.footprint[1] * t.item.scale;
       const gap = a.gap ?? 0.05;
+      // A seat turned a quarter turn towards the table presents its depth, not its width, to the table's side.
+      const quarter = Math.abs(Math.round(turn / (Math.PI / 2))) % 2 === 1;
+      const along = quarter ? d : w;
+      const across = quarter ? w : d;
       const [vx, vz, dist] =
-        a.side === 'front' ? [fwd[0], fwd[1], td / 2 + gap + d / 2] : a.side === 'back' ? [-fwd[0], -fwd[1], td / 2 + gap + d / 2] : a.side === 'right' ? [right[0], right[1], tw / 2 + gap + w / 2] : [-right[0], -right[1], tw / 2 + gap + w / 2];
+        a.side === 'front' ? [fwd[0], fwd[1], td / 2 + gap + across / 2] : a.side === 'back' ? [-fwd[0], -fwd[1], td / 2 + gap + across / 2] : a.side === 'right' ? [right[0], right[1], tw / 2 + gap + along / 2] : [-right[0], -right[1], tw / 2 + gap + along / 2];
       cx = t.item.x + vx * dist;
       cz = t.item.z + vz * dist;
       yaw = ty + turn;

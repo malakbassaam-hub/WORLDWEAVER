@@ -45,8 +45,8 @@ test('HUMANOVA Adaptive Living: opens from the gallery and can be photographed f
   await h.walk();
   await page.waitForTimeout(2500);
   const views: [string, [number, number, number, number]][] = [
-    ['01-entry', [1.0, 5.9, 3.2, 3.0]],
-    ['02-living-sofa', [1.2, 4.4, 4.4, 2.0]],
+    ['01-entry', [1.0, 5.9, 5.0, 5.9]],
+    ['02-living-sofa', [1.0, 4.4, 4.4, 2.0]],
     ['03-living-kitchen', [2.2, 1.0, 9.0, 3.0]],
     ['04-kitchen-run', [7.4, 4.3, 10.5, 0.4]],
     ['05-kitchen-table', [11.2, 1.0, 7.5, 3.2]],

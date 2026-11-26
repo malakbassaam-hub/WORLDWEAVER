@@ -15,6 +15,7 @@ import { round2, type Placed, type SceneLayout } from '../scenekit/layoutCommon'
 import { boxProvider, pascalProvider } from './architecture';
 import { coordinate } from './coordinator';
 import { environmentItems } from './environment';
+import { noCharacterProvider } from './characters';
 import { catalogResolver } from './resolver';
 import type { ArchitectureResult, AssetResolver, CoordinatorResult, WorldSpec } from './spec';
 import { validateWorld, type WorldQuality } from './validator';
@@ -111,6 +112,10 @@ export function buildWorld(spec: WorldSpec, options: EngineOptions = {}): Engine
   for (const p of coord.placed) placedCount[p.asset.id] = (placedCount[p.asset.id] ?? 0) + 1;
 
   const warnings = [...arch.warnings, ...quality.issues.filter((i) => i.level !== 'info').map((i) => `${i.level === 'error' ? 'Problem: ' : ''}${i.message}`)];
+  for (const c of spec.characters ?? []) {
+    const r = noCharacterProvider.resolve(c);
+    if (!r.ok) warnings.push(`Not shown: ${c.name ?? c.role}. ${r.reason}`);
+  }
   if (fellBack) warnings.unshift(`The primary architecture provider failed (${reason}); the fallback was used.`);
   const layout: SceneLayout = {
     items: shifted,

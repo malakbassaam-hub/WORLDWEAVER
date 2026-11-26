@@ -102,6 +102,8 @@ export interface EnvironmentSpec {
   readonly timeOfDay: 'dawn' | 'day' | 'sunset' | 'night';
 }
 
+import type { CharacterRequest } from './characters';
+
 export interface WorldSpec {
   readonly id: string;
   readonly title: string;
@@ -110,6 +112,8 @@ export interface WorldSpec {
   readonly architecture: ArchitectureSpec;
   readonly furniture: readonly FurnitureRequest[];
   readonly runs: readonly RunRequest[];
+  /** People by role. Shown only when a Character Provider has a verified asset (none today). */
+  readonly characters?: readonly CharacterRequest[];
   readonly environment: EnvironmentSpec;
   /** Eye-level start for walking: stand at (x, z) and face (lookX, lookZ). */
   readonly walk: { readonly x: number; readonly z: number; readonly lookX: number; readonly lookZ: number };

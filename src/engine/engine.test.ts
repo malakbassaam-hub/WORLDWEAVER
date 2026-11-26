@@ -3,6 +3,7 @@ import { boxProvider, deriveSegments, pascalProvider } from './architecture';
 import { buildWorld } from './orchestrator';
 import { engineScene } from './session';
 import { adaptiveLiving } from './worlds/adaptiveLiving';
+import { SCENE_ASSETS, vocabulary } from '../scenekit/catalog';
 
 describe('engine: architecture providers', () => {
   it('derives shared walls once and splits them at T-junctions', () => {
@@ -48,5 +49,17 @@ describe('engine: Adaptive Living', () => {
       expect(s.scene.world.order.length).toBeGreaterThan(80);
       expect(s.scene.world.order.length).toBeLessThan(400);
     }
+  });
+});
+
+describe('engine: realism guards', () => {
+  it('no cartoon development placeholder (Kenney) model is in the catalog or the live vocabulary', () => {
+    expect(SCENE_ASSETS.flatMap((a) => a.models).filter((m) => m.startsWith('kn_'))).toEqual([]);
+    expect(vocabulary().map((v) => v.id)).toContain('kitchen-base');
+  });
+  it('requested characters are reported as not shown, never faked', () => {
+    const r = buildWorld({ ...adaptiveLiving, characters: [{ id: 'c1', role: 'elderly-person', room: 'living', dx: 0, dz: 0, yaw: 0, pose: 'sit' }] });
+    expect(r.layout.warnings.some((w) => /Not shown: elderly-person/.test(w))).toBe(true);
+    expect(r.layout.items.some((i) => /person|character/i.test(i.assetId))).toBe(false);
   });
 });
