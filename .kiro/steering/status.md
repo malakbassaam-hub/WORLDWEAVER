@@ -236,3 +236,39 @@ end-to-end browser tests.
 - NOT TESTED: live Gemini through the engine (no key in the agent environment). Run docs/LIVE_ACCEPTANCE.md.
 - BLOCKED: characters (no licensed realistic asset), hospital equipment (unsupported, reported honestly), final HUMANOVA visuals (reference images).
 - Courage Pavilion: specification only (docs/engine/COURAGE_PAVILION_SPEC.md).
+
+## Intelligent engine sprint (2026-11-27, branch integration/quality-gate-1125, commits a2f352c..f6a3abf)
+
+- DONE (unit/integration-tested, no live Gemini key available this session):
+  - Generalized spatial solver: a `zone` anchor + real candidate-search placement in
+    `src/engine/coordinator.ts` replaces ~120 lines of hand-tuned per-prompt furniture offset
+    arithmetic in `src/engine/fromPlan.ts`. All six prior acceptance scenarios plus two genuinely
+    new unseen categories (office, wellness studio) place every requested item with zero rejections
+    and zero quality errors, same mechanism, no special-case code (`src/engine/acceptance.test.ts`).
+  - Root cause found and fixed: the validator's own 0.8 m route-reachability check failed for every
+    room in an 8-room home because the standard 0.9 m door left zero rounding margin against the
+    0.4 m erosion kernel; widened to 1.0 m.
+  - Context Engineering + lightweight retrieval for scene planning: `src/scenekit/catalog.ts`
+    (`retrieveCatalog`, lexical, environment-scoped) and `src/scenekit/typology.ts` (7 hand-verified
+    architectural typologies: museum, pediatric clinic, studio, family home, office, wellness
+    studio, dental reception). `server/director/scene.ts`'s system instruction now explains
+    style/glazing/lighting/zones/connection field-by-field instead of omitting them entirely, which
+    was the actual root cause behind "museum looks residential" and "exam room split into rooms."
+  - HumanLens pipeline components: `src/director/humanlens.ts` (findings schema, strict validation,
+    repair-as-validated-ProposalOperation), `server/director/humanlens.ts` (`/api/director/humanlens`
+    endpoint, request/response validation, Gemini body with image parts), wired into
+    `server/director/handler.ts` with the same supersede/rate-limit/NOT_LIVE machinery every other
+    endpoint uses.
+  - Vendored (unmodified, attributed) Kilo's `src/ui/humanLensProgress.ts` (8-phase progress UI,
+    15/15 tests) and `src/ui/walkMode.ts` from `ux-sprint-1124` @ `5b2b8d4`.
+- BLOCKED: HumanLens live visual-review quality — no `GEMINI_API_KEY` in this session. The request/
+  response/validation pipeline is implemented and tested with the upstream call mocked; whether
+  `gemini-3.5-flash-lite` actually returns useful findings from real screenshots is unverified. See
+  `docs/engine/HUMANLENS_FEASIBILITY.md` for the exact smallest owner-assisted test to run next.
+- NOT DONE: the end-to-end HumanLens orchestration loop (capture → review → repair → revalidate,
+  driving Kilo's `HumanLensProgress` events) — the components exist, the sequencing function does
+  not yet. Image capture itself belongs in `src/render/**` (Kilo's ownership area) and does not
+  exist yet either; `HumanLensImage { label, mimeType, data }` is the contract capture must produce.
+- Full suite at commit `f6a3abf`: 899/899 (3 consecutive runs). Typecheck clean (client, server,
+  tests). Build clean, no secrets in the bundle. Browser acceptance: 3/3
+  (`engine-generation.spec.ts` x2, `humanova.spec.ts` x1) against `playwright.integration.config.ts`.
