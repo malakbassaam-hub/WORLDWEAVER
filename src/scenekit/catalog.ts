@@ -30,8 +30,8 @@ export type AssetCategory = 'building' | 'vegetation' | 'street' | 'vehicle' | '
  */
 export type Placement = 'lot' | 'street-tree' | 'street-furniture' | 'curb-parked' | 'yard' | 'garden' | 'garden-feature' | 'wall' | 'floor' | 'table-set' | 'ceiling' | 'surface';
 
-export type RoomType = 'living' | 'kitchen' | 'dining' | 'bedroom' | 'bathroom' | 'corridor' | 'reception' | 'waiting' | 'exam' | 'play' | 'office' | 'entry' | 'gallery' | 'lobby';
-export const ROOM_TYPES: readonly RoomType[] = ['living', 'kitchen', 'dining', 'bedroom', 'bathroom', 'corridor', 'reception', 'waiting', 'exam', 'play', 'office', 'entry', 'gallery', 'lobby'];
+export type RoomType = 'living' | 'kitchen' | 'dining' | 'bedroom' | 'bathroom' | 'corridor' | 'reception' | 'waiting' | 'exam' | 'play' | 'office' | 'entry' | 'gallery' | 'lobby' | 'possibility-lab';
+export const ROOM_TYPES: readonly RoomType[] = ['living', 'kitchen', 'dining', 'bedroom', 'bathroom', 'corridor', 'reception', 'waiting', 'exam', 'play', 'office', 'entry', 'gallery', 'lobby', 'possibility-lab'];
 
 export interface SceneAsset {
   /** Short stable id used in plans, e.g. "tree-broadleaf". */
@@ -222,6 +222,12 @@ export const SCENE_ASSETS: readonly SceneAsset[] = [
   proc('play-structure', 'Soft play structure', 'هيكل لعب', 'toy', INT, ['play structure', 'play equipment', 'climbing', 'soft play', 'play corner', 'children', 'play'], 'floor', 1.0, [1.2, 1.2], { rooms: ['play', 'waiting', 'exam'], maxCount: 6 }),
   proc('family-seating', 'Family seating', 'مقاعد عائلية', 'furniture', INT, ['family seating', 'waiting seats', 'parents seating', 'comfortable seating', 'bench', 'waiting'], 'wall', 0.8, [1.6, 0.6], { rooms: ['waiting', 'reception', 'exam', 'lobby'], maxCount: 12 }),
   proc('sensory-panel', 'Sensory panel', 'لوحة حسية', 'decor', INT, ['sensory', 'sensory panel', 'calming', 'light panel', 'children'], 'wall', 1.2, [1.0, 0.08], { rooms: ['play', 'waiting', 'exam'], maxCount: 8 }),
+  // ---- Possibility Lab (simple procedural models vendored from src/render/kilo/possibility-lab-components.ts)
+  proc('tech-desk', 'Curved tech desk', 'مكتب تقني منحني', 'furniture', INT, ['desk', 'curved desk', 'tech', 'workstation', 'futuristic', 'possibility lab'], 'floor', 0.75, [2.0, 0.8], { rooms: ['possibility-lab'], maxCount: 6, accessible: true }),
+  proc('display-frame', 'Futuristic display frame', 'شاشة عرض مستقبلية', 'decor', INT, ['display', 'screen', 'futuristic', 'frame', 'tech', 'possibility lab'], 'wall', 1.0, [1.6, 0.1], { rooms: ['possibility-lab'], maxCount: 10 }),
+  proc('circular-platform', 'Circular platform', 'منصة دائرية', 'furniture', INT, ['platform', 'circular platform', 'stage', 'tech', 'possibility lab'], 'floor', 0.15, [2.0, 2.0], { rooms: ['possibility-lab'], maxCount: 4, accessible: true }),
+  proc('tech-glass-panel', 'Glass partition panel', 'لوحة زجاجية', 'decor', INT, ['glass panel', 'partition', 'divider', 'tech', 'possibility lab'], 'floor', 1.5, [2.0, 0.05], { rooms: ['possibility-lab'], maxCount: 8 }),
+  proc('screen-mount', 'Wall screen mount', 'حامل شاشة جداري', 'appliance', INT, ['screen', 'screen mount', 'monitor', 'tech', 'possibility lab'], 'wall', 0.7, [1.2, 0.05], { rooms: ['possibility-lab'], maxCount: 10 }),
   // ---- accessibility fixtures and architecture (procedural, src/render/engine-archetypes.ts)
   proc('grab-bar', 'Grab bar', 'مقبض دعم', 'accessibility', INT, ['grab bar', 'grab rail', 'support rail', 'handrail', 'accessible bathroom'], 'wall', 0.05, [0.8, 0.08], { rooms: ['bathroom', 'corridor', 'exam'], maxCount: 12, accessible: true }),
   proc('wall-basin', 'Wall-hung accessible basin', 'حوض معلّق', 'accessibility', INT, ['basin', 'sink', 'accessible sink', 'wall hung', 'knee space', 'wheelchair'], 'wall', 0.85, [0.6, 0.5], { rooms: ['bathroom', 'exam'], maxCount: 6, accessible: true }),
