@@ -37,6 +37,7 @@ describe('director safety', () => {
       './futureRequest.ts',
       './futures.ts',
       './humanlens.ts',
+      './humanlensOrchestrator.ts',
       './index.ts',
       './morph.ts',
       './schema.ts',
@@ -61,10 +62,12 @@ describe('director safety', () => {
     expect(client).toMatch(/HEALTH_ENDPOINT = '\/api\/director\/health'/);
     expect(client).not.toMatch(/https?:\/\//);
     expect(client).toMatch(/CHARACTER_ENDPOINT = '\/api\/director\/character'/);
-    // fetch is called with the health constant, or with `endpoint` inside post(), whose
-    // parameter type allows only the Director and character constants.
+    expect(client).toMatch(/HUMANLENS_ENDPOINT = '\/api\/director\/humanlens'/);
+    // fetch is called with the health constant, with HUMANLENS_ENDPOINT directly (its response
+    // shape differs from post()'s, so it has its own small request function), or with `endpoint`
+    // inside post(), whose parameter type allows only the Director and character constants.
     const calls = [...client.matchAll(/fetchImpl\(\s*([A-Za-z_]+)/g)].map((m) => m[1]);
-    expect(calls.sort()).toEqual(['HEALTH_ENDPOINT', 'endpoint']);
+    expect(calls.sort()).toEqual(['HEALTH_ENDPOINT', 'HUMANLENS_ENDPOINT', 'endpoint']);
     expect(client).toMatch(/endpoint: typeof DIRECTOR_ENDPOINT \| typeof CHARACTER_ENDPOINT/);
     const posts = [...client.matchAll(/\bpost\(\s*([A-Z_]+)/g)].map((m) => m[1]);
     expect(posts.sort()).toEqual(['CHARACTER_ENDPOINT', 'DIRECTOR_ENDPOINT']);

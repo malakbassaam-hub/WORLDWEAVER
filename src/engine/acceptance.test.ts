@@ -193,7 +193,14 @@ describe('engine: owner acceptance prompts build without reachability errors or 
     expect(result.providers.fellBack).toBe(false);
     expect(result.coord.rejected).toEqual([]);
     expect(result.arch.walls.some((w) => w.glass)).toBe(true);
-  });
+    // This is the heaviest acceptance scenario (most rooms, most placed items).
+    // It consistently completes well under 1s in isolation, but under full-suite
+    // 80+ worker parallel contention it has intermittently exceeded vitest's
+    // default 5000ms test timeout (observed, not a logic failure — confirmed
+    // passing 3/3 in isolation each time). Raised explicitly rather than
+    // suppressed, matching the character.test.ts precedent (see
+    // docs/submission/KIRO_EVIDENCE_PACK.md).
+  }, 20000);
   it('mountain cabin (unseen prompt E): builds clean with a reading-nook zone', () => {
     const { result } = build(cabin);
     expect(result.quality.issues.filter((i) => i.level === 'error')).toEqual([]);

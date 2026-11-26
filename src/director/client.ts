@@ -10,7 +10,10 @@ import type { ValidationIssue } from './validate';
 export const DIRECTOR_ENDPOINT = '/api/director';
 export const HEALTH_ENDPOINT = '/api/director/health';
 export const CHARACTER_ENDPOINT = '/api/director/character';
+export const HUMANLENS_ENDPOINT = '/api/director/humanlens';
 const MAX_RESPONSE_CHARS = 256 * 1024;
+/** The HumanLens response carries images in the request and a structured review in the response; both are much larger than a proposal's text. */
+const MAX_HUMANLENS_RESPONSE_CHARS = 512 * 1024;
 
 export type ProxyMode = 'live' | 'recorded';
 
@@ -75,6 +78,69 @@ export interface CharacterRequestBody {
 /** One character turn. On success `text` is the model's JSON turn; validate it with `admitCharacterTurn`. */
 export function requestCharacterTurn(body: CharacterRequestBody, options: { signal?: AbortSignal; fetchImpl?: FetchFn } = {}): Promise<ClientResult> {
   return post(CHARACTER_ENDPOINT, body, options);
+}
+
+/** Body of a HumanLens review request (`/api/director/humanlens`, live mode only). */
+export interface HumanLensRequestBody {
+  readonly prompt: string;
+  readonly requirements: readonly string[];
+  readonly world: DirectorRequestBody['world'];
+  readonly images: ReadonlyArray<{ readonly label: string; readonly mimeType: 'image/png' | 'image/jpeg'; readonly data: string }>;
+}
+
+export type HumanLensClientResult =
+  | { readonly ok: true; readonly mode: ProxyMode; readonly requestId: string; readonly reviewRaw: unknown; readonly model?: string }
+  | { readonly ok: false; readonly code: string; readonly message: string; readonly mode?: ProxyMode; readonly requestId?: string; readonly retryAfterSec?: number };
+
+/**
+ * One HumanLens review call. On success, `reviewRaw` is the unparsed `review` field: the caller
+ * MUST still run it through `validateHumanLensReview` (src/director/humanlens.ts) before trusting
+ * any of it — the proxy validates server-side too, but the browser never trusts the network either,
+ * matching every other Director response in this file.
+ */
+export async function requestHumanLensReview(body: HumanLensRequestBody, options: { signal?: AbortSignal; fetchImpl?: FetchFn } = {}): Promise<HumanLensClientResult> {
+  const fetchImpl = options.fetchImpl ?? defaultFetch;
+  let response: Response;
+  try {
+    response = await fetchImpl(HUMANLENS_ENDPOINT, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+      credentials: 'same-origin',
+      cache: 'no-store',
+      ...(options.signal ? { signal: options.signal } : {}),
+    });
+  } catch (error) {
+    if (options.signal?.aborted || (error instanceof DOMException && error.name === 'AbortError')) return { ok: false, code: 'CANCELLED', message: 'The request was cancelled.' };
+    return { ok: false, code: 'NETWORK', message: 'Could not reach the Director proxy. Is the WORLDWEAVER server running?' };
+  }
+  let raw: string;
+  try {
+    raw = await response.text();
+  } catch {
+    if (options.signal?.aborted) return { ok: false, code: 'CANCELLED', message: 'The request was cancelled.' };
+    return { ok: false, code: 'NETWORK', message: 'The connection to the Director proxy was interrupted.' };
+  }
+  if (raw.length > MAX_HUMANLENS_RESPONSE_CHARS) return { ok: false, code: 'MALFORMED_RESPONSE', message: 'The Director proxy returned an unexpectedly large response.' };
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return { ok: false, code: 'MALFORMED_RESPONSE', message: `The Director proxy returned an unreadable response (HTTP ${response.status}).` };
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return { ok: false, code: 'MALFORMED_RESPONSE', message: `Unexpected response from the Director proxy (HTTP ${response.status}).` };
+  const d = data as Record<string, unknown>;
+  const mode = d.mode === 'live' || d.mode === 'recorded' ? d.mode : undefined;
+  const requestId = str(d.requestId, 64);
+  if (d.ok === true) {
+    if (!mode || !requestId || d.review === undefined) return { ok: false, code: 'MALFORMED_RESPONSE', message: 'The Director proxy response is missing required fields.' };
+    const model = str(d.model, 80);
+    return { ok: true, mode, requestId, reviewRaw: d.review, ...(model ? { model } : {}) };
+  }
+  const code = typeof d.code === 'string' && /^[A-Z_]{2,40}$/.test(d.code) ? d.code : 'UPSTREAM';
+  const message = str(d.message, 300) ?? `The Director proxy reported an error (HTTP ${response.status}).`;
+  const retryAfterSec = typeof d.retryAfterSec === 'number' && Number.isFinite(d.retryAfterSec) && d.retryAfterSec >= 0 ? Math.min(3600, Math.ceil(d.retryAfterSec)) : undefined;
+  return { ok: false, code, message, ...(mode ? { mode } : {}), ...(requestId ? { requestId } : {}), ...(retryAfterSec !== undefined ? { retryAfterSec } : {}) };
 }
 
 async function post(endpoint: typeof DIRECTOR_ENDPOINT | typeof CHARACTER_ENDPOINT, body: unknown, options: { signal?: AbortSignal; fetchImpl?: FetchFn }): Promise<ClientResult> {
