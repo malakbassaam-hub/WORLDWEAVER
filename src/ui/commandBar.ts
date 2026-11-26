@@ -151,7 +151,9 @@ export class CommandBar {
     this.cancelBtn.hidden = !working;
     this.hint.textContent = text ? `${INTENT_LABEL[d.intent]}${d.intent === 'edit' ? '' : this.deps.aiAvailable ? ` · Gemini ${this.deps.model}` : ' · offline plan (Gemini not configured)'}` : this.deps.aiAvailable ? 'Gemini is connected' : 'Gemini is not configured: creation uses an offline plan, editing is unavailable';
     this.input.style.height = 'auto';
-    this.input.style.height = `${Math.min(this.input.scrollHeight, 120)}px`;
+    // scrollHeight excludes the border; the box is border-box, so add it back or the last line is clipped
+    const border = this.input.offsetHeight - this.input.clientHeight;
+    this.input.style.height = `${Math.min(Math.max(44, this.input.scrollHeight + border), 120)}px`;
     this.detailsBody.replaceChildren(h('p', { class: 'ww-note', text: text ? `Routing: ${d.reason}` : 'Type a sentence to see how it will be handled.' }));
   }
 

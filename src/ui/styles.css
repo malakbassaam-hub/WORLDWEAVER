@@ -1091,8 +1091,10 @@ kbd {
   min-width: 0;
   resize: none;
   overflow-y: auto;
+  box-sizing: border-box;
+  min-height: 44px;
   max-height: 120px;
-  padding: 9px 12px;
+  padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid var(--glass-edge, rgba(255, 255, 255, 0.14));
   background: rgba(8, 10, 24, 0.55);
