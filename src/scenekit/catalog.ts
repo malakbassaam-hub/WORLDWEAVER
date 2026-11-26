@@ -30,8 +30,8 @@ export type AssetCategory = 'building' | 'vegetation' | 'street' | 'vehicle' | '
  */
 export type Placement = 'lot' | 'street-tree' | 'street-furniture' | 'curb-parked' | 'yard' | 'garden' | 'garden-feature' | 'wall' | 'floor' | 'table-set' | 'ceiling' | 'surface';
 
-export type RoomType = 'living' | 'kitchen' | 'dining' | 'bedroom' | 'bathroom' | 'corridor' | 'reception' | 'waiting' | 'exam' | 'play' | 'office' | 'entry';
-export const ROOM_TYPES: readonly RoomType[] = ['living', 'kitchen', 'dining', 'bedroom', 'bathroom', 'corridor', 'reception', 'waiting', 'exam', 'play', 'office', 'entry'];
+export type RoomType = 'living' | 'kitchen' | 'dining' | 'bedroom' | 'bathroom' | 'corridor' | 'reception' | 'waiting' | 'exam' | 'play' | 'office' | 'entry' | 'gallery' | 'lobby';
+export const ROOM_TYPES: readonly RoomType[] = ['living', 'kitchen', 'dining', 'bedroom', 'bathroom', 'corridor', 'reception', 'waiting', 'exam', 'play', 'office', 'entry', 'gallery', 'lobby'];
 
 export interface SceneAsset {
   /** Short stable id used in plans, e.g. "tree-broadleaf". */
@@ -205,14 +205,65 @@ export const SCENE_ASSETS: readonly SceneAsset[] = [
   proc('bed-double', 'Double bed', 'سرير مزدوج', 'furniture', INT, ['bed', 'double bed', 'bedroom', 'sleep'], 'wall', 0.95, [1.7, 2.1], { rooms: ['bedroom'], maxCount: 4, accessible: true }),
   proc('bed-single', 'Single bed', 'سرير مفرد', 'furniture', INT, ['bed', 'single bed', 'bedroom', 'sleep', 'child'], 'wall', 0.95, [1.05, 2.1], { rooms: ['bedroom', 'exam'], maxCount: 6, accessible: true }),
   proc('wardrobe', 'Wardrobe', 'خزانة ملابس', 'furniture', INT, ['wardrobe', 'closet', 'clothes', 'storage', 'bedroom'], 'wall', 2.1, [1.2, 0.55], { rooms: ['bedroom'], maxCount: 4 }),
+  // ---- museum and exhibition (simple procedural models vendored from src/render/kilo/museum-equipment.ts)
+  proc('pedestal', 'Exhibition pedestal', 'قاعدة عرض', 'decor', INT, ['pedestal', 'plinth', 'exhibit stand', 'museum', 'gallery', 'sculpture stand'], 'floor', 1.05, [0.62, 0.62], { rooms: ['gallery', 'lobby'], maxCount: 30 }),
+  proc('display-case', 'Glass display case', 'خزانة عرض زجاجية', 'furniture', INT, ['display case', 'vitrine', 'showcase', 'glass case', 'museum', 'exhibition display', 'exhibit'], 'floor', 1.1, [1.25, 0.65], { rooms: ['gallery', 'lobby'], maxCount: 24 }),
+  proc('museum-bench', 'Gallery bench', 'مقعد معرض', 'furniture', INT, ['bench', 'seating', 'museum', 'gallery', 'comfortable seating'], 'floor', 0.5, [1.8, 0.5], { rooms: ['gallery', 'lobby', 'waiting'], maxCount: 20 }),
+  proc('artwork', 'Framed artwork', 'لوحة فنية', 'decor', INT, ['painting', 'artwork', 'picture', 'canvas', 'museum', 'gallery', 'wall art', 'exhibit'], 'wall', 1.2, [1.0, 0.05], { rooms: ['gallery', 'lobby', 'living', 'reception', 'waiting', 'corridor'], maxCount: 40 }),
+  proc('sculpture', 'Abstract sculpture', 'منحوتة تجريدية', 'decor', INT, ['sculpture', 'statue', 'art piece', 'modern art', 'museum', 'gallery', 'exhibit'], 'floor', 1.5, [0.8, 0.8], { rooms: ['gallery', 'lobby'], maxCount: 20 }),
+  proc('info-stand', 'Information stand', 'حامل معلومات', 'furniture', INT, ['information', 'info stand', 'label', 'museum', 'kiosk'], 'floor', 1.3, [0.4, 0.3], { rooms: ['gallery', 'lobby', 'reception'], maxCount: 12 }),
+  proc('space-exhibit', 'Interactive exhibit', 'معروضة تفاعلية', 'furniture', INT, ['interactive exhibit', 'science exhibit', 'planetarium', 'space', 'museum'], 'floor', 1.5, [1.0, 1.0], { rooms: ['gallery'], maxCount: 6 }),
+  // ---- clinic and paediatric (simple procedural models vendored from src/render/kilo/medical-equipment.ts)
+  proc('medical-monitor', 'Patient monitor', 'شاشة مراقبة', 'appliance', INT, ['monitor', 'patient monitor', 'vital signs', 'medical equipment', 'medical'], 'floor', 1.2, [0.5, 0.5], { rooms: ['exam'], maxCount: 6 }),
+  proc('iv-stand', 'IV stand', 'حامل محلول', 'appliance', INT, ['iv stand', 'drip stand', 'infusion', 'medical equipment', 'medical'], 'floor', 1.8, [0.6, 0.6], { rooms: ['exam'], maxCount: 6 }),
+  proc('medical-cabinet', 'Medical cabinet', 'خزانة طبية', 'furniture', INT, ['medical cabinet', 'supplies', 'storage', 'medical equipment', 'medical'], 'wall', 1.8, [1.2, 0.5], { rooms: ['exam', 'office'], maxCount: 8 }),
+  proc('exam-lamp', 'Examination lamp', 'مصباح فحص', 'appliance', INT, ['exam light', 'examination lamp', 'medical light', 'medical equipment', 'medical'], 'floor', 1.6, [0.4, 0.4], { rooms: ['exam'], maxCount: 6 }),
+  proc('pediatric-bed', 'Paediatric bed', 'سرير أطفال', 'furniture', INT, ['pediatric bed', 'paediatric bed', 'child bed', 'cot', 'medical bed', 'children', 'ward'], 'wall', 0.75, [1.5, 0.85], { rooms: ['exam', 'bedroom'], maxCount: 8, accessible: true }),
+  proc('play-structure', 'Soft play structure', 'هيكل لعب', 'toy', INT, ['play structure', 'play equipment', 'climbing', 'soft play', 'play corner', 'children', 'play'], 'floor', 1.0, [1.2, 1.2], { rooms: ['play', 'waiting', 'exam'], maxCount: 6 }),
+  proc('family-seating', 'Family seating', 'مقاعد عائلية', 'furniture', INT, ['family seating', 'waiting seats', 'parents seating', 'comfortable seating', 'bench', 'waiting'], 'wall', 0.8, [1.6, 0.6], { rooms: ['waiting', 'reception', 'exam', 'lobby'], maxCount: 12 }),
+  proc('sensory-panel', 'Sensory panel', 'لوحة حسية', 'decor', INT, ['sensory', 'sensory panel', 'calming', 'light panel', 'children'], 'wall', 1.2, [1.0, 0.08], { rooms: ['play', 'waiting', 'exam'], maxCount: 8 }),
   // ---- accessibility fixtures and architecture (procedural, src/render/engine-archetypes.ts)
   proc('grab-bar', 'Grab bar', 'مقبض دعم', 'accessibility', INT, ['grab bar', 'grab rail', 'support rail', 'handrail', 'accessible bathroom'], 'wall', 0.05, [0.8, 0.08], { rooms: ['bathroom', 'corridor', 'exam'], maxCount: 12, accessible: true }),
   proc('wall-basin', 'Wall-hung accessible basin', 'حوض معلّق', 'accessibility', INT, ['basin', 'sink', 'accessible sink', 'wall hung', 'knee space', 'wheelchair'], 'wall', 0.85, [0.6, 0.5], { rooms: ['bathroom', 'exam'], maxCount: 6, accessible: true }),
   proc('lowered-worktop', 'Lowered kitchen worktop', 'سطح عمل منخفض', 'accessibility', INT, ['kitchen', 'accessible', 'lowered', 'worktop', 'counter', 'knee space', 'wheelchair'], 'wall', 0.8, [1.2, 0.62], { rooms: ['kitchen'], maxCount: 4, accessible: true }),
   proc('pwall', 'Wall', 'جدار', 'surface', INT, ['wall'], 'surface', 2.7, [1, 0.2], { maxCount: 80 }),
+  proc('opening-marker', 'Opening marker', 'علامة فتحة', 'surface', INT, ['window', 'door'], 'surface', 0.1, [0.3, 0.3], { maxCount: 120 }),
   proc('slab', 'Floor and ceiling', 'أرضية وسقف', 'surface', INT, ['floor', 'ceiling'], 'surface', 2.7, [4, 4], { maxCount: 40 }),
   proc('bathroom-fixtures', 'Accessible bathroom fixtures', 'تجهيزات حمام', 'furniture', INT, ['toilet', 'washbasin', 'sink', 'shower', 'bathroom', 'grab rail', 'accessible bathroom'], 'wall', 1.0, [2.4, 0.8], { rooms: ['bathroom'], maxCount: 6, accessible: true }),
 ];
+
+/** Marker entities (one per window and doorway) so an edit can point at an opening. They draw nothing. */
+export const MARKER_ASSET_ID = 'opening-marker';
+
+/**
+ * What an asset looks like, in plain words. Shown to the model in edit mode so a request such as
+ * "remove the black sofas" can be matched to entities. Only assets with a fixed, known look are listed.
+ */
+export const LOOKS: Readonly<Record<string, string>> = {
+  sofa: 'black tufted leather',
+  armchair: 'white upholstery with dark carved wood',
+  'dining-chair': 'brown tufted leather',
+  'dining-table': 'wood with a checked cloth',
+  'coffee-table': 'wood and metal',
+  'side-table': 'dark wood',
+  bookshelf: 'worn brown wood',
+  cabinet: 'painted wood',
+  drawers: 'wood',
+  television: 'black screen',
+  wheelchair: 'dark frame, green seat',
+  'potted-plant': 'green leaves in a pot',
+  'ceiling-lamp': 'white glass globe',
+  'kitchen-base': 'white cabinet, dark worktop',
+  'kitchen-drawers': 'white drawers, dark worktop',
+  'kitchen-sink': 'white cabinet, steel sink',
+  'kitchen-upper': 'white wall cabinet',
+  toilet: 'white ceramic',
+  'roll-in-shower': 'grey tiles, glass screen, teak seat',
+  'bed-double': 'grey duvet, white pillows',
+  'bed-single': 'grey duvet, white pillow',
+  wardrobe: 'cream wardrobe',
+};
+export const lookOf = (archetype: string | null | undefined): string => (archetype ? (ASSET_BY_ARCHETYPE.get(archetype) ? (LOOKS[ASSET_BY_ARCHETYPE.get(archetype)!.id] ?? '') : '') : '');
 
 export const ASSET_BY_ID: ReadonlyMap<string, SceneAsset> = new Map(SCENE_ASSETS.map((a) => [a.id, a]));
 export const ASSET_BY_ARCHETYPE: ReadonlyMap<string, SceneAsset> = new Map(SCENE_ASSETS.map((a) => [a.archetype, a]));
