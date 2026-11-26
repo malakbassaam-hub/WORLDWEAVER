@@ -271,7 +271,8 @@ export function coordinate(requests: readonly FurnitureRequest[], runs: readonly
       assetId: asset.id,
       x: round2(pose.cx),
       z: round2(pose.cz),
-      y: round2(asset.lift !== undefined ? y0 - asset.lift : y0),
+      // Rugs and mats sit 2 cm above the floor so their texture never z-fights with it.
+      y: round2(flat ? Math.max(y0, 0.02) : asset.lift !== undefined ? y0 - asset.lift : y0),
       yaw: round2(pose.yaw),
       scale,
       name: (req.name ?? asset.label).slice(0, 60),
