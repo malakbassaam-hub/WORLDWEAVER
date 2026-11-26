@@ -32,6 +32,8 @@ const FLOOR: Record<RoomType, FloorKind> = {
   waiting: 'oak',
   exam: 'tile',
   play: 'softmat',
+  gallery: 'polished',
+  lobby: 'polished',
 };
 
 export interface PlanSpec {
@@ -54,7 +56,7 @@ function floorplan(plan: ScenePlan, door: number, hallWidth: number): Placement 
   const rooms: RoomSpec[] = [];
   const openings: OpeningSpec[] = [];
   const mk = (i: number, r: PlanRoom, x0: number, z0: number, x1: number, z1: number) =>
-    rooms.push({ id: `r${i}`, type: r.type, label: r.label, x0: r2(x0), z0: r2(z0), x1: r2(x1), z1: r2(z1), floor: FLOOR[r.type] });
+    rooms.push({ id: `r${i}`, type: r.type, label: r.label, x0: r2(x0), z0: r2(z0), x1: r2(x1), z1: r2(z1), floor: r.floor ?? plan.style?.floor ?? FLOOR[r.type] });
 
   if (src.length <= 3) {
     const depth = r1(Math.max(...src.map((r) => r.depth)));

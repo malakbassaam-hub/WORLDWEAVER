@@ -9,6 +9,7 @@
  */
 import { ASSET_BY_ID, ASSET_IDS, ROOM_TYPES, SCENE_ASSETS, unsupportedWarnings, type RoomType } from './catalog';
 import { TIMES_OF_DAY, type TimeOfDay } from '../worldgen/types';
+import { parseColor } from './color';
 
 export const SCENE_PLAN_SCHEMA = 'worldweaver.sceneplan' as const;
 export const SCENE_KINDS = ['neighborhood', 'interior'] as const;
@@ -38,7 +39,42 @@ export interface PlanGarden {
   readonly name: string;
   readonly items: readonly PlanItem[];
 }
+export const BUILDING_STYLES = ['home', 'apartment', 'clinic', 'hospital', 'museum', 'gallery', 'office', 'school', 'shop', 'restaurant', 'other'] as const;
+export type BuildingStyle = (typeof BUILDING_STYLES)[number];
+export const GLAZING = ['standard', 'large', 'glass-walls'] as const;
+export type Glazing = (typeof GLAZING)[number];
+export const LIGHTING = ['bright', 'warm', 'soft', 'dramatic'] as const;
+export type LightingMood = (typeof LIGHTING)[number];
+export const FLOOR_KINDS = ['oak', 'tile', 'concrete', 'polished', 'stone', 'carpet', 'softmat'] as const;
+export type PlanFloor = (typeof FLOOR_KINDS)[number];
+export const CONNECTIONS = ['open', 'door', 'none'] as const;
+export type Connection = (typeof CONNECTIONS)[number];
+
+/** Whole-building character. Every field is optional; absent fields fall back to what the building type implies. */
+export interface PlanStyle {
+  readonly building: BuildingStyle;
+  readonly glazing: Glazing;
+  /** Ceiling height in metres (2.4 to 8), absent = by building type. */
+  readonly ceilingHeight?: number;
+  readonly lighting: LightingMood;
+  /** `#rrggbb` after parsing (the model may write a colour word). */
+  readonly wallColor?: string;
+  readonly accentColor?: string;
+  readonly floor?: PlanFloor;
+}
+/** A functional area inside one room (a play corner, a sleeping area). It has no walls of its own. */
+export interface PlanZone {
+  readonly label: string;
+  readonly items: readonly PlanItem[];
+}
 export interface PlanRoom {
+  /** Functional zones inside this room; their items are placed in separate parts of the same space. */
+  readonly zones?: readonly PlanZone[];
+  /** Colours and floor for this room only (`#rrggbb`). */
+  readonly wallColor?: string;
+  readonly floor?: PlanFloor;
+  /** How this room joins the previous one: open (no door, wide opening), door, or none (no wall at all). */
+  readonly connection?: Connection;
   readonly type: RoomType;
   readonly label: string;
   /** Metres, x extent. */
@@ -65,6 +101,10 @@ export interface ScenePlan {
   readonly rooms: readonly PlanRoom[];
   /** Wider corridors and doors, accessible furniture clearances. */
   readonly accessible: boolean;
+  /** Building character; absent for plans from before this field existed. */
+  readonly style?: PlanStyle;
+  /** open-plan: rooms that can share space do; rooms: separate rooms joined by doors and openings. */
+  readonly layout?: 'rooms' | 'open-plan';
   /** What was asked for but cannot be shown with the catalog. */
   readonly unsupported: readonly string[];
 }
@@ -89,6 +129,20 @@ export const SCENE_RESPONSE_SCHEMA = {
     timeOfDay: { type: 'string', enum: [...TIMES_OF_DAY] },
     weather: { type: 'string', enum: [...SCENE_WEATHER] },
     accessible: { type: 'boolean' },
+    layout: { type: 'string', enum: ['rooms', 'open-plan'] },
+    style: {
+      type: 'object',
+      properties: {
+        building: { type: 'string', enum: [...BUILDING_STYLES] },
+        glazing: { type: 'string', enum: [...GLAZING] },
+        ceilingHeight: { type: 'number' },
+        lighting: { type: 'string', enum: [...LIGHTING] },
+        wallColor: { type: 'string' },
+        accentColor: { type: 'string' },
+        floor: { type: 'string', enum: [...FLOOR_KINDS] },
+      },
+      required: ['building'],
+    },
     buildings: { type: 'array', items: itemSchema },
     streetItems: { type: 'array', items: itemSchema },
     gardens: {
@@ -105,6 +159,13 @@ export const SCENE_RESPONSE_SCHEMA = {
           width: { type: 'number' },
           depth: { type: 'number' },
           openToPrevious: { type: 'boolean' },
+          connection: { type: 'string', enum: [...CONNECTIONS] },
+          wallColor: { type: 'string' },
+          floor: { type: 'string', enum: [...FLOOR_KINDS] },
+          zones: {
+            type: 'array',
+            items: { type: 'object', properties: { label: { type: 'string' }, items: { type: 'array', items: itemSchema } }, required: ['label', 'items'] },
+          },
           items: { type: 'array', items: itemSchema },
         },
         required: ['type', 'label', 'width', 'depth', 'items'],
@@ -197,13 +258,38 @@ export function parseScenePlan(raw: unknown): PlanParse {
         const n = typeof v === 'number' && Number.isFinite(v) ? v : fallback;
         return Math.round(Math.min(PLAN_LIMITS.roomMax, Math.max(PLAN_LIMITS.roomMin, n)) * 10) / 10;
       };
+      const roomLabel = clean(r.label, 24) || type;
+      const connection = CONNECTIONS.find((c) => c === r.connection);
+      if (r.connection !== undefined && !connection) warnings.push(`room "${roomLabel}": unknown connection "${clean(r.connection, 20)}" was ignored.`);
+      const wallColor = r.wallColor !== undefined ? parseColor(r.wallColor) : null;
+      if (r.wallColor !== undefined && !wallColor) warnings.push(`room "${roomLabel}": wallColor "${clean(r.wallColor, 20)}" was not recognised and was ignored.`);
+      const floor = FLOOR_KINDS.find((f) => f === r.floor);
+      if (r.floor !== undefined && !floor) warnings.push(`room "${roomLabel}": unknown floor "${clean(r.floor, 20)}" was ignored.`);
+      const zones: PlanZone[] = [];
+      if (Array.isArray(r.zones)) {
+        for (const z of r.zones.slice(0, 6)) {
+          if (!isObj(z)) continue;
+          const zoneLabel = clean(z.label, 32);
+          if (!zoneLabel) {
+            warnings.push(`room "${roomLabel}": a zone without a label was ignored.`);
+            continue;
+          }
+          const zoneItems = parseItems(z.items, 'interior', `zone "${zoneLabel}" in room "${roomLabel}"`, warnings, PLAN_LIMITS.roomItems);
+          if (zoneItems.length === 0) continue;
+          zones.push({ label: zoneLabel, items: zoneItems });
+        }
+      }
       rooms.push({
         type,
         label: clean(r.label, 40) || type,
         width: num(r.width, 4.5),
         depth: num(r.depth, 4.2),
         openToPrevious: r.openToPrevious === true,
-        items: parseItems(r.items, 'interior', `room "${clean(r.label, 24) || type}"`, warnings, PLAN_LIMITS.roomItems),
+        ...(connection ? { connection } : {}),
+        ...(wallColor ? { wallColor } : {}),
+        ...(floor ? { floor } : {}),
+        ...(zones.length > 0 ? { zones } : {}),
+        items: parseItems(r.items, 'interior', `room "${roomLabel}"`, warnings, PLAN_LIMITS.roomItems),
       });
     }
   }
@@ -214,6 +300,42 @@ export function parseScenePlan(raw: unknown): PlanParse {
 
   const unsupported = (Array.isArray(raw.unsupported) ? raw.unsupported : []).slice(0, PLAN_LIMITS.warnings).map((u) => clean(u, PLAN_LIMITS.text)).filter(Boolean);
   void env;
+
+  let style: PlanStyle | undefined;
+  if (kind === 'interior' && isObj(raw.style)) {
+    const s = raw.style;
+    const building = BUILDING_STYLES.find((b) => b === s.building);
+    if (!building) {
+      warnings.push(`style: unknown building "${clean(s.building, 24)}" was ignored.`);
+    } else {
+      const glazing = GLAZING.find((g) => g === s.glazing) ?? 'standard';
+      if (s.glazing !== undefined && !GLAZING.some((g) => g === s.glazing)) warnings.push('style: unknown glazing was ignored; standard was used.');
+      const lighting = LIGHTING.find((l) => l === s.lighting) ?? 'warm';
+      if (s.lighting !== undefined && !LIGHTING.some((l) => l === s.lighting)) warnings.push('style: unknown lighting mood was ignored; warm was used.');
+      const ceilingHeight = typeof s.ceilingHeight === 'number' && Number.isFinite(s.ceilingHeight) ? Math.round(Math.min(8, Math.max(2.4, s.ceilingHeight)) * 10) / 10 : undefined;
+      const wallColor = s.wallColor !== undefined ? parseColor(s.wallColor) : null;
+      if (s.wallColor !== undefined && !wallColor) warnings.push(`style: wallColor "${clean(s.wallColor, 20)}" was not recognised and was ignored.`);
+      const accentColor = s.accentColor !== undefined ? parseColor(s.accentColor) : null;
+      if (s.accentColor !== undefined && !accentColor) warnings.push(`style: accentColor "${clean(s.accentColor, 20)}" was not recognised and was ignored.`);
+      const floor = FLOOR_KINDS.find((f) => f === s.floor);
+      if (s.floor !== undefined && !floor) warnings.push('style: unknown floor was ignored.');
+      style = {
+        building,
+        glazing,
+        lighting,
+        ...(ceilingHeight !== undefined ? { ceilingHeight } : {}),
+        ...(wallColor ? { wallColor } : {}),
+        ...(accentColor ? { accentColor } : {}),
+        ...(floor ? { floor } : {}),
+      };
+    }
+  } else if (kind === 'interior' && raw.style !== undefined) {
+    warnings.push('style was not an object and was ignored.');
+  }
+
+  const layout = kind === 'interior' && (raw.layout === 'rooms' || raw.layout === 'open-plan') ? raw.layout : undefined;
+  if (kind === 'interior' && raw.layout !== undefined && !layout) warnings.push('layout was not recognised; rooms was used.');
+
   const plan: ScenePlan = {
     schema: SCENE_PLAN_SCHEMA,
     version: 1,
@@ -227,6 +349,8 @@ export function parseScenePlan(raw: unknown): PlanParse {
     gardens,
     rooms,
     accessible: raw.accessible === true,
+    ...(style ? { style } : {}),
+    ...(layout ? { layout } : {}),
     unsupported,
   };
   return { ok: true, plan, warnings: warnings.slice(0, 30) };

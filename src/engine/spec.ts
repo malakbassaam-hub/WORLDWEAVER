@@ -18,7 +18,7 @@
 import type { RoomType, SceneAsset } from '../scenekit/catalog';
 import type { Placed } from '../scenekit/layoutCommon';
 
-export type FloorKind = 'oak' | 'tile' | 'concrete' | 'softmat';
+export type FloorKind = 'oak' | 'tile' | 'concrete' | 'softmat' | 'polished' | 'stone' | 'carpet';
 export type WallSide = 'n' | 's' | 'e' | 'w';
 
 /** Axis-aligned rectangular room; x grows east, z grows south, metres. */
