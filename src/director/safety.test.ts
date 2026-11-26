@@ -36,6 +36,7 @@ describe('director safety', () => {
       './describe.ts',
       './futureRequest.ts',
       './futures.ts',
+      './humanlens.ts',
       './index.ts',
       './morph.ts',
       './schema.ts',

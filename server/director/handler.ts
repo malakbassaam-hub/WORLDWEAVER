@@ -26,6 +26,7 @@ import { buildGeminiBody } from './prompt';
 import { RECORDINGS, selectRecording, SIMULATED_BODIES, simulatedError } from './recordings';
 import { REQUEST_LIMITS, validateDirectorRequest, type DirectorRequest } from './request';
 import { CHARACTER_PATH, buildCharacterGeminiBody, checkCharacterText, validateCharacterRequest } from './character';
+import { HUMANLENS_PATH, HUMANLENS_REQUEST_LIMITS, buildHumanLensGeminiBody, checkHumanLensText, validateHumanLensRequest } from './humanlens';
 import { SCENE_PATH, buildSceneGeminiBody, checkSceneText, validateSceneRequest } from './scene';
 import { WORLDGEN_PATH, buildWorldgenGeminiBody, checkInterpretationText, validateWorldgenRequest } from './worldgen';
 
@@ -172,6 +173,7 @@ export function createDirectorHandler(options: HandlerOptions): DirectorHandler 
   let currentWorldgen: { readonly abort: AbortController; superseded: boolean } | null = null;
   let currentScene: { readonly abort: AbortController; superseded: boolean } | null = null;
   let currentCharacter: { readonly abort: AbortController; superseded: boolean } | null = null;
+  let currentHumanLens: { readonly abort: AbortController; superseded: boolean } | null = null;
   /** Shared by Director and World Generator: the live-call spacing protects one quota. */
   let lastUpstreamAt = Number.NEGATIVE_INFINITY;
 
@@ -222,13 +224,14 @@ export function createDirectorHandler(options: HandlerOptions): DirectorHandler 
       sendJson(res, 200, health());
       return;
     }
-    if (path !== DIRECTOR_PATH && path !== WORLDGEN_PATH && path !== CHARACTER_PATH && path !== SCENE_PATH) return fail('NOT_FOUND', 'Unknown Director endpoint.');
+    if (path !== DIRECTOR_PATH && path !== WORLDGEN_PATH && path !== CHARACTER_PATH && path !== SCENE_PATH && path !== HUMANLENS_PATH) return fail('NOT_FOUND', 'Unknown Director endpoint.');
     if (req.method !== 'POST') return fail('METHOD_NOT_ALLOWED', path === WORLDGEN_PATH ? 'Use POST to request an interpretation.' : 'Use POST to request a proposal.');
     const type = (req.headers['content-type'] ?? '').split(';')[0]?.trim().toLowerCase();
     if (type !== 'application/json') return fail('UNSUPPORTED_MEDIA_TYPE', 'Content-Type must be application/json.');
     if (path === WORLDGEN_PATH) return handleWorldgen(req, res, requestId, started, fail);
     if (path === SCENE_PATH) return handleScene(req, res, requestId, started, fail);
     if (path === CHARACTER_PATH) return handleCharacter(req, res, requestId, started, fail);
+    if (path === HUMANLENS_PATH) return handleHumanLens(req, res, requestId, started, fail);
 
     const body = await readBody(req, REQUEST_LIMITS.maxBodyBytes);
     if (!body.ok) return fail(body.code, body.message);
@@ -441,6 +444,54 @@ export function createDirectorHandler(options: HandlerOptions): DirectorHandler 
       logger.info({ event: 'director.request', requestId, mode: config.mode, status: 200, ms: now() - started, ...logBase });
     } finally {
       if (currentCharacter === mine) currentCharacter = null;
+      res.off('close', onClose);
+    }
+  }
+
+  /**
+   * POST /api/director/humanlens: one visual review call (live only). Recorded mode never
+   * fabricates a review (NOT_LIVE), matching every other Director endpoint's honesty rule.
+   */
+  async function handleHumanLens(req: IncomingMessage, res: ServerResponse, requestId: string, started: number, fail: Fail): Promise<void> {
+    const body = await readBody(req, HUMANLENS_REQUEST_LIMITS.maxBodyBytes);
+    if (!body.ok) return fail(body.code, body.message);
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(body.text);
+    } catch {
+      return fail('BAD_REQUEST', 'Request body is not valid JSON.');
+    }
+    const valid = validateHumanLensRequest(parsed);
+    if (!valid.ok) return fail('BAD_REQUEST', valid.message);
+    const logBase = { endpoint: 'humanlens', promptChars: valid.request.prompt.length, images: valid.request.images.length };
+    if (config.mode !== 'live') return fail('NOT_LIVE', 'Live Gemini is not configured on this server, so no visual review is available.', {}, logBase);
+    if (!config.keyConfigured) return fail('NO_KEY', 'Live mode needs GEMINI_API_KEY in the server environment.', {}, logBase);
+    const wait = lastUpstreamAt + config.minIntervalMs - now();
+    if (wait > 0) return fail('LOCAL_RATE_LIMITED', 'Please wait before sending another live request.', { retryAfterSec: Math.ceil(wait / 1000) }, logBase);
+    if (currentHumanLens) {
+      currentHumanLens.superseded = true;
+      currentHumanLens.abort.abort();
+    }
+    const mine = { abort: new AbortController(), superseded: false };
+    currentHumanLens = mine;
+    const onClose = () => {
+      if (!res.writableEnded) mine.abort.abort();
+    };
+    res.on('close', onClose);
+    try {
+      const result = await callGeminiWithRetry(config, buildHumanLensGeminiBody(valid.request), { fetchImpl, signal: mine.abort.signal, onAttempt: () => (lastUpstreamAt = now()), ...(sleep ? { sleep } : {}) });
+      if (mine.superseded) return fail('SUPERSEDED', 'A newer HumanLens review replaced this one.', {}, logBase);
+      if (!result.ok) {
+        const extra = upstreamExtras(result);
+        return fail(result.code, result.message, extra, { ...logBase, ...logExtras(extra) });
+      }
+      const checked = checkHumanLensText(result.text);
+      if (!checked.ok) return fail('INVALID_INTERPRETATION', 'The HumanLens review did not pass validation.', { issues: checked.issues.map((message) => ({ path: '', code: 'invalid_type' as const, message })) }, { ...logBase, issues: checked.issues.length });
+      const success = { ok: true, mode: config.mode, requestId, review: checked.review, model: result.modelVersion ?? config.model, finishReason: result.finishReason };
+      if (!res.writableEnded && !res.destroyed) sendJson(res, 200, success);
+      logger.info({ event: 'director.request', requestId, mode: config.mode, status: 200, ms: now() - started, findings: checked.review.findings.length, ...logBase });
+    } finally {
+      if (currentHumanLens === mine) currentHumanLens = null;
       res.off('close', onClose);
     }
   }
