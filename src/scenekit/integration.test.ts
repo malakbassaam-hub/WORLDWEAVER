@@ -10,7 +10,7 @@ import { groundFor } from '../worldgen/session';
 import { deterministicGenerator } from '../worldgen/provider';
 import { SCENE_ASSETS } from './catalog';
 import { buildSceneWorld } from './build';
-import { planFromKeywords } from './plan';
+import { planFromKeywords, type ScenePlan } from './plan';
 
 const PROMPT_A = 'Create a realistic modern residential neighborhood with varied buildings, streets, trees, and public gardens.';
 const PROMPT_B = 'Create a realistic contemporary home for a wheelchair user, with spacious corridors, accessible furniture, an open kitchen, and natural interior lighting.';
@@ -78,4 +78,42 @@ describe('save and restore of generated realistic scenes', () => {
       expect(loaded.blueprint?.identity.id).toBe(built.blueprint.identity.id);
     });
   }
+
+  it('a plan using style, open-plan merging and a zone round-trips exactly (save/restore, import/export)', () => {
+    const plan: ScenePlan = {
+      schema: 'worldweaver.sceneplan',
+      version: 1,
+      title: 'Styled studio',
+      summary: 'A styled open-plan studio with a sleeping zone.',
+      kind: 'interior',
+      timeOfDay: 'day',
+      weather: 'clear',
+      buildings: [],
+      streetItems: [],
+      gardens: [],
+      accessible: false,
+      unsupported: [],
+      style: { building: 'apartment', glazing: 'glass-walls', lighting: 'bright', wallColor: '#e4d6bd', floor: 'polished', ceilingHeight: 3.4 },
+      layout: 'open-plan',
+      rooms: [
+        { type: 'living', label: 'Living area', width: 5, depth: 4.5, openToPrevious: false, items: [{ assetId: 'sofa', count: 1 }], zones: [{ label: 'Sleeping nook', items: [{ assetId: 'bed-single', count: 1 }] }] },
+        { type: 'kitchen', label: 'Kitchenette', width: 2.4, depth: 4.5, openToPrevious: true, connection: 'none', items: [{ assetId: 'refrigerator', count: 1 }] },
+      ],
+    };
+    const r = buildSceneWorld(plan, { prompt: 'styled studio', generator: deterministicGenerator(), studioSeaLevel: -17 });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const saved = serializeWorld(r.world, { savedAt: '2026-11-26T20:00:00.000Z', blueprint: r.built.blueprint });
+    expect(saved.ok, saved.ok ? '' : saved.message).toBe(true);
+    if (!saved.ok) return;
+    // Export is the same text a save produces; import is parseSaveFile. Round-trip through both.
+    const loaded = parseSaveFile(saved.text);
+    expect(loaded.ok).toBe(true);
+    if (!loaded.ok) return;
+    expect(sameWorld(loaded.world, r.world)).toBe(true);
+    expect(loaded.blueprint?.identity.id).toBe(r.built.blueprint.identity.id);
+    // The glass wall and style-driven colour/ceiling-height tags survive the round-trip on the actual entities.
+    const glassWall = Object.values(loaded.world.entities).find((e) => e.components.visual?.archetype === 'arch.pwall' && e.tags.includes('gl:1'));
+    expect(glassWall).toBeDefined();
+  });
 });
