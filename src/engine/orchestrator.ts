@@ -98,6 +98,24 @@ export function buildWorld(spec: WorldSpec, options: EngineOptions = {}): Engine
     });
   }
   for (const p of coord.placed) items.push(p.item);
+  // An invisible handle at every window and doorway, 0.5 m inside the room, so an edit can say "near the windows".
+  const roomAtPoint = (x: number, z: number) => arch.rooms.find((r) => x > r.spec.x0 && x < r.spec.x1 && z > r.spec.z0 && z < r.spec.z1);
+  for (const w of arch.walls) {
+    const fx = Math.sin(w.yaw);
+    const fz = Math.cos(w.yaw);
+    for (const o of w.openings) {
+      if (o.kind === 'archway') continue;
+      for (const s of w.exterior === 'front' ? [-1] : w.exterior === 'back' ? [1] : [1, -1]) {
+        if (o.kind === 'door' && w.exterior !== 'none') continue; // the entrance door: not a place to put things near
+        if (o.kind === 'door') continue;
+        const x = o.x + fx * s * 0.5;
+        const z = o.z + fz * s * 0.5;
+        const room = roomAtPoint(x, z);
+        if (!room) continue;
+        items.push({ assetId: 'opening-marker', x: round2(x), z: round2(z), y: 0, yaw: 0, scale: 1, name: `Window - ${room.spec.label}`, group: `room:${room.spec.label}`, tags: ['marker'] });
+      }
+    }
+  }
   items.push(...env);
 
   // centre the world on the origin (the scene camera and blueprint expect that)

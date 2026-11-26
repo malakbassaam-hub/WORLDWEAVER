@@ -13,6 +13,8 @@ import { applyEvent } from '../core/reducer';
 import { createIdFactory, createRng, hashString, type Rng } from '../core/random';
 import type { Entity, EntityDraft, EntityId, Vec3, World, WorldEvent } from '../core/types';
 import { buildWorldContext, type WorldContext } from './context';
+import { findSpots, isPlaceableInterior, type Spot } from '../engine/editPlace';
+import { isEngineWorld } from '../engine/worldQuery';
 import {
   ARCHETYPE_DEFAULTS,
   PROPOSAL_LIMITS as L,
@@ -215,9 +217,17 @@ function buildOperation(op: ProposalOperation, ctx: BuildContext): Built {
     const baseAngle = ctx.rng.range(0, Math.PI * 2);
     const events: WorldEvent[] = [];
     const ids: EntityId[] = [];
+    // In a built interior, new objects stand on free floor inside a room (see src/engine/editPlace.ts).
+    let spots: readonly Spot[] | null = null;
+    if (isEngineWorld(ctx.preview) && isPlaceableInterior(op.archetype)) {
+      const found = findSpots(ctx.preview, op.archetype, count, target, op.placement, ctx.rng, op.name);
+      if (!found.ok) return { reason: found.reason };
+      spots = found.spots;
+    }
     for (let i = 0; i < count; i++) {
       const id = freshId(ctx, op.archetype, ids);
-      const { parentId, position } = layout(op.placement, ctx.rng, baseAngle, i, count, target, ctx.ground);
+      const spot = spots?.[i];
+      const { parentId, position } = spot ? { parentId: null, position: spot.position } : layout(op.placement, ctx.rng, baseAngle, i, count, target, ctx.ground);
       const light = defaults.light && lights < L.maxWorldLights ? defaults.light : undefined;
       if (light) lights += 1;
       const color = look?.color ?? defaults.color;
@@ -230,7 +240,7 @@ function buildOperation(op: ProposalOperation, ctx: BuildContext): Built {
         tags: ['director', op.archetype],
         pinned: false,
         components: {
-          transform: { position, rotation: [0, round(ctx.rng.range(0, Math.PI * 2)), 0], scale: defaults.scale },
+          transform: { position, rotation: [0, spot ? spot.yaw : round(ctx.rng.range(0, Math.PI * 2)), 0], scale: defaults.scale },
           visual: {
             archetype: op.archetype,
             color,

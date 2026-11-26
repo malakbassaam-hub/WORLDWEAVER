@@ -132,7 +132,7 @@ function entityFor(p: Placed, index: number, groundY: number, idPrefix: string):
   return {
     id: asEntityId(`${idPrefix}${String(index).padStart(3, '0')}-${slug}`),
     name,
-    kind: asset.category === 'surface' ? (p.assetId === 'room' || p.assetId === 'slab' || p.assetId === 'pwall' ? 'room' : 'surface') : asset.category,
+    kind: asset.category === 'surface' ? (p.assetId === 'room' || p.assetId === 'slab' || p.assetId === 'pwall' ? 'room' : p.assetId === 'opening-marker' ? 'opening' : 'surface') : asset.category,
     parentId: null,
     tags,
     pinned: false,

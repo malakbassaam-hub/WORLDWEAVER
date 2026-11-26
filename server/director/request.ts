@@ -28,6 +28,9 @@ export interface ContextEntityInput {
   readonly visible: boolean;
   readonly pinned: boolean;
   readonly parentRef: string | null;
+  /** Plain-words appearance and containing room; optional on the wire, default empty text. */
+  readonly look: string;
+  readonly room: string;
 }
 
 export interface DirectorRequest {
@@ -51,6 +54,7 @@ const LONE_SURROGATE = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[
 const ROOT_KEYS = ['mode', 'prompt', 'world'];
 const WORLD_KEYS = ['worldName', 'biome', 'entityCount', 'entities'];
 const ENTITY_KEYS = ['ref', 'name', 'kind', 'archetype', 'palette', 'visible', 'pinned', 'parentRef'];
+const ENTITY_OPTIONAL_KEYS = ['look', 'room'];
 
 class Invalid extends Error {}
 
@@ -102,7 +106,8 @@ export function validateDirectorRequest(input: unknown, options: RequestValidati
     const entities = world.entities.map((raw, i): ContextEntityInput => {
       const what = `world.entities[${i}]`;
       const e = plain(raw, what);
-      exactKeys(e, ENTITY_KEYS, what);
+      for (const key of Object.keys(e)) if (!ENTITY_KEYS.includes(key) && !ENTITY_OPTIONAL_KEYS.includes(key)) throw new Invalid(`${what} has an unknown property.`);
+      for (const key of ENTITY_KEYS) if (!Object.prototype.hasOwnProperty.call(e, key)) throw new Invalid(`${what} is missing "${key}".`);
       const r = ref(e.ref, `${what}.ref`, false) as string;
       if (seen.has(r)) throw new Invalid(`${what}.ref is duplicated.`);
       seen.add(r);
@@ -116,6 +121,8 @@ export function validateDirectorRequest(input: unknown, options: RequestValidati
         visible: e.visible,
         pinned: e.pinned,
         parentRef: ref(e.parentRef, `${what}.parentRef`, true),
+        look: e.look === undefined ? '' : text(e.look, `${what}.look`, 80, UNSAFE_TEXT, true),
+        room: e.room === undefined ? '' : text(e.room, `${what}.room`, 80, UNSAFE_TEXT, true),
       };
     });
     return { ok: true, request: { mode: root.mode, prompt, world: { worldName, biome, entityCount: entities.length, entities } } };

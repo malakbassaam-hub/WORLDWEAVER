@@ -2,6 +2,10 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { Entity } from '../core/types';
 import { metricBox } from '../photoreal/pbr';
+import * as museum from './kilo/museum-equipment';
+import * as medical from './kilo/medical-equipment';
+import { hashString } from '../core/random';
+
 import type { ArchetypeFactory, ArchetypeInstance } from './archetypes';
 import { GLASS, plain, textured, tinted } from './scenekit-materials';
 import { readDims } from './worldgen-archetypes';
@@ -170,6 +174,12 @@ function floorMaterial(kind: string): THREE.Material {
       return textured('concrete_floor_01', 2.6, { roughness: 0.6, color: '#cfcac1' });
     case 'softmat':
       return plain('#8cc3d4', 0.85);
+    case 'polished':
+      return textured('floor_tiles_06', 2.4, { roughness: 0.18, color: '#efece6' });
+    case 'stone':
+      return textured('concrete_floor_01', 2.2, { roughness: 0.7, color: '#b9b4ab' });
+    case 'carpet':
+      return plain('#7d7262', 0.95);
     default:
       return textured('wood_floor', 2.2, { roughness: 0.62 });
   }
@@ -427,7 +437,68 @@ function wardrobe(): ArchetypeFactory {
   };
 }
 
+
+// ---- adapters for the simple procedural models in src/render/kilo (museum and clinic) -----------------------
+/** Wraps a plain `createX(): Group` factory: shadows on, and the heavy transmission glass swapped for the shared glass. */
+function fromKilo(create: () => THREE.Group): ArchetypeFactory {
+  return () => {
+    const g = create();
+    g.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      m.castShadow = true;
+      m.receiveShadow = true;
+      const list = Array.isArray(m.material) ? m.material : [m.material];
+      if (list.some((x) => (x as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial)) m.material = GLASS;
+    });
+    return { body: g, applyVisual() {} };
+  };
+}
+
+/** A framed abstract painting: the canvas is drawn from the entity id, so each piece differs and stays the same after a reload. */
+function artwork(): ArchetypeFactory {
+  return (entity) => {
+    const g = new THREE.Group();
+    const seed = hashString(entity.id);
+    const rnd = (n: number) => ((Math.imul(seed ^ (n * 2654435761), 2246822519) >>> 0) % 1000) / 1000;
+    const palettes = [['#1f3a5f', '#e0b04a', '#f2efe6', '#a63d40'], ['#2b2d42', '#8d99ae', '#edf2f4', '#ef233c'], ['#264653', '#2a9d8f', '#e9c46a', '#e76f51'], ['#3d405b', '#e07a5f', '#f4f1de', '#81b29a']];
+    const pal = palettes[seed % palettes.length] as string[];
+    let canvasMat: THREE.Material;
+    if (typeof document !== 'undefined') {
+      const cv = document.createElement('canvas');
+      cv.width = 256;
+      cv.height = 320;
+      const ctx = cv.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = pal[2] as string;
+        ctx.fillRect(0, 0, 256, 320);
+        for (let i = 0; i < 6; i++) {
+          ctx.fillStyle = pal[i % 4] as string;
+          ctx.globalAlpha = 0.85;
+          const w = 40 + rnd(i * 3) * 150;
+          const h = 40 + rnd(i * 3 + 1) * 190;
+          if (i % 2) ctx.fillRect(rnd(i * 5) * (256 - w), rnd(i * 7) * (320 - h), w, h);
+          else {
+            ctx.beginPath();
+            ctx.arc(30 + rnd(i * 5) * 196, 30 + rnd(i * 7) * 260, 20 + rnd(i) * 70, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+      const tex = new THREE.CanvasTexture(cv);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      canvasMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 });
+    } else canvasMat = plain(pal[2] as string, 0.8);
+    put(g, rbox(1.0, 1.2, 0.04, 0.01), plain('#2b2622', 0.5), 0, 0.6, 0);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.1), canvasMat);
+    face.position.set(0, 0.6, 0.022);
+    g.add(face);
+    return { body: g, applyVisual() {} };
+  };
+}
 export const ENGINE_ARCHETYPES: Readonly<Record<string, ArchetypeFactory>> = {
+  'opening-marker': () => ({ body: new THREE.Group(), applyVisual() {} }),
   pwall: pwall(),
   slab: slab(),
   'grab-bar': grabBar(),
@@ -442,4 +513,19 @@ export const ENGINE_ARCHETYPES: Readonly<Record<string, ArchetypeFactory>> = {
   'bed-double': bed(1.6),
   'bed-single': bed(0.95),
   wardrobe: wardrobe(),
+  pedestal: fromKilo(museum.createExhibitionPedestal),
+  'display-case': fromKilo(museum.createGlassDisplayCase),
+  'museum-bench': fromKilo(museum.createMuseumBench),
+  artwork: artwork(),
+  sculpture: fromKilo(museum.createAbstractSculpture),
+  'info-stand': fromKilo(museum.createInfoStand),
+  'space-exhibit': fromKilo(museum.createSpaceExhibit),
+  'medical-monitor': fromKilo(medical.createMedicalMonitor),
+  'iv-stand': fromKilo(medical.createIVStand),
+  'medical-cabinet': fromKilo(medical.createMedicalCabinet),
+  'exam-lamp': fromKilo(medical.createExamLight),
+  'pediatric-bed': fromKilo(medical.createPediatricBed),
+  'play-structure': fromKilo(medical.createPlayEquipment),
+  'family-seating': fromKilo(medical.createFamilySeating),
+  'sensory-panel': fromKilo(medical.createSensoryPanel),
 };

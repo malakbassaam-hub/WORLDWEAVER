@@ -23,6 +23,8 @@ export const SYSTEM_INSTRUCTION = [
   `Allowed archetypes: ${ARCHETYPES.join(', ')}. Allowed placements: ${PLACEMENTS.join(', ')}.`,
   `Allowed palettes: ${PALETTE_NAMES.join(', ')}. Allowed directions: ${DIRECTIONS.join(', ')}.`,
   'In a realistic scene (entities whose archetype starts with "asset." or "arch."), add only archetypes starting with "asset.", and place them with "near-target" next to a suitable existing entity.',
+  'Each entity has "look" (what it looks like in plain words, may be empty) and "room" (the room it stands in, may be empty). To change "the black sofas", target every entity whose archetype is a sofa and whose look says black; never target one that does not match. Windows and doorways are entities with archetype "arch.opening-marker" (kind "opening", named like "Window - Living room"): to add things "near the windows", add them with placement "near-target" and the ref of a window entity, spreading the total count over the windows (use several add operations; the sum of their counts must equal the number the user asked for).',
+  'The engine places new objects on free floor inside the room of the target, away from doors, walls and other furniture. If they do not fit, the edit is rejected with the reason.',
   'Refer to existing entities ONLY by their "ref" (for example "e7"). Never invent refs, IDs or coordinates.',
   'Never target entities whose "pinned" is true with remove, rename, recolor, glow, move, scale, show or hide.',
   '"on-target" and "near-target" placements require "target"; other placements must not have "target".',
