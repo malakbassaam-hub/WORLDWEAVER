@@ -122,6 +122,14 @@ export function sceneBlueprint(plan: ScenePlan, layout: SceneLayout, prompt: str
   };
 }
 
+/** Ceiling light colour and intensity multiplier per lighting mood (`lm:<mood>` tag from the engine). */
+const LIGHT_MOOD: Readonly<Record<string, { readonly color: `#${string}`; readonly scale: number; readonly range: number }>> = {
+  bright: { color: '#fff6e6', scale: 1.25, range: 10 },
+  warm: { color: '#ffe3bd', scale: 1, range: 9 },
+  soft: { color: '#ffe9cf', scale: 0.65, range: 8 },
+  dramatic: { color: '#ffd9a8', scale: 1.6, range: 11 },
+};
+
 function entityFor(p: Placed, index: number, groundY: number, idPrefix: string): EntityDraft {
   const asset = assetOf(p.assetId);
   const tags = [SCENE_TAG, ...(p.dims ? [`${DIMS_TAG}${p.dims[0]},${p.dims[1]}`] : []), ...p.tags].slice(0, MAX_TAGS).map((t) => t.slice(0, 40));
@@ -129,6 +137,8 @@ function entityFor(p: Placed, index: number, groundY: number, idPrefix: string):
   const slug = p.assetId.replace(/[^a-z0-9]/gi, '');
   // Forward rendering pays for every point light in every material, so an engine room gets one only when the layout asks (tag lt:1).
   const hasRoomLight = p.assetId === 'room' || (p.assetId === 'slab' && p.tags.includes('lt:1'));
+  const moodKey = p.tags.find((t) => t.startsWith('lm:'))?.slice(3);
+  const mood = (moodKey && LIGHT_MOOD[moodKey]) || LIGHT_MOOD.warm!;
   return {
     id: asEntityId(`${idPrefix}${String(index).padStart(3, '0')}-${slug}`),
     name,
@@ -138,12 +148,14 @@ function entityFor(p: Placed, index: number, groundY: number, idPrefix: string):
     pinned: false,
     components: {
       transform: { position: [p.x, Math.round((groundY + p.y) * 1000) / 1000, p.z], rotation: [0, p.yaw, 0], scale: [p.scale, p.scale, p.scale] },
-      // A room carries one warm ceiling light; the renderer scales it by glow/4, so glow 4 = full strength.
-      visual: { archetype: asset.archetype, color: (p.color as `#${string}` | undefined) ?? (p.assetId === 'lawn' ? '#7dbb55' : '#ffffff'), emissive: hasRoomLight ? '#ffe3bd' : '#000000', emissiveIntensity: hasRoomLight ? 4 : 0, visible: true },
-      ...(hasRoomLight ? { light: { color: '#ffe3bd' as const, intensity: ROOM_LIGHT_INTENSITY, range: ROOM_LIGHT_RANGE } } : {}),
+      // A room carries one ceiling light tinted and scaled by the plan's lighting mood; the renderer
+      // scales it by glow/4, so glow 4 = full strength.
+      visual: { archetype: asset.archetype, color: (p.color as `#${string}` | undefined) ?? (p.assetId === 'lawn' ? '#7dbb55' : '#ffffff'), emissive: hasRoomLight ? mood.color : '#000000', emissiveIntensity: hasRoomLight ? 4 : 0, visible: true },
+      ...(hasRoomLight ? { light: { color: mood.color, intensity: round1(ROOM_LIGHT_INTENSITY * mood.scale), range: mood.range } } : {}),
     },
   };
 }
+const round1 = (n: number) => Math.round(n * 10) / 10;
 
 export function buildScene(plan: ScenePlan, options: BuildOptions): BuiltScene {
   const seed = options.seed ?? defaultSeed(options.prompt);

@@ -97,6 +97,9 @@ describe('POST /api/director/character', () => {
     }
   });
 
+  // Six sequential HTTP round-trips against a real server on one port: under full-suite worker
+  // contention (73 isolated vitest workers) this can exceed the 5 s default. Raised, not removed:
+  // the case-by-case BAD_REQUEST assertions below are the actual behaviour under test.
   it('rejects malformed requests before any upstream call', async () => {
     const g = gemini('{}');
     const s = await start({ GEMINI_API_KEY: FAKE_KEY, DIRECTOR_MODE: 'live' }, g.impl);
@@ -110,5 +113,5 @@ describe('POST /api/director/character', () => {
     ];
     for (const c of cases) expect((await post(s, c)).status).toBe(400);
     expect(g.calls).toHaveLength(0);
-  });
+  }, 20_000);
 });

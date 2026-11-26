@@ -59,8 +59,13 @@ export function buildWorld(spec: WorldSpec, options: EngineOptions = {}): Engine
 
   const H = spec.architecture.wallHeight;
   const items: Placed[] = [];
-  // Point lights are costly in forward rendering: only the two largest rooms get one (the rest use image-based daylight).
-  const lit = new Set([...arch.rooms].sort((a, b) => (b.spec.x1 - b.spec.x0) * (b.spec.z1 - b.spec.z0) - (a.spec.x1 - a.spec.x0) * (a.spec.z1 - a.spec.z0)).slice(0, 2).map((r) => r.spec.id));
+  // Point lights are costly in forward rendering: how many rooms get one depends on the lighting
+  // mood. "dramatic" lights only the single largest room, leaving the rest to IBL and contrast;
+  // "bright" lights every room so nothing reads as dim; the rest keep the original two-room cap.
+  const mood = spec.environment.lighting ?? 'warm';
+  const roomsByArea = [...arch.rooms].sort((a, b) => (b.spec.x1 - b.spec.x0) * (b.spec.z1 - b.spec.z0) - (a.spec.x1 - a.spec.x0) * (a.spec.z1 - a.spec.z0));
+  const litCount = mood === 'bright' ? arch.rooms.length : mood === 'dramatic' ? 1 : 2;
+  const lit = new Set(roomsByArea.slice(0, litCount).map((r) => r.spec.id));
   for (const r of arch.rooms) {
     const s = r.spec;
     items.push({
@@ -73,7 +78,7 @@ export function buildWorld(spec: WorldSpec, options: EngineOptions = {}): Engine
       name: s.label,
       group: `room:${s.label}`,
       dims: [round2(s.x1 - s.x0), round2(s.z1 - s.z0)],
-      tags: [`fl:${s.floor}`, `ph:${H}`, `rm:${s.type}`, ...(lit.has(s.id) ? ['lt:1'] : [])],
+      tags: [`fl:${s.floor}`, `ph:${H}`, `rm:${s.type}`, `lm:${mood}`, ...(lit.has(s.id) ? ['lt:1'] : [])],
     });
   }
   for (const w of arch.walls) {
@@ -91,8 +96,9 @@ export function buildWorld(spec: WorldSpec, options: EngineOptions = {}): Engine
       tags: [
         `ph:${H}`,
         ...(ext ? [`ext:${ext}`] : []),
-        `ic:${hex(spec.architecture.interiorColor)}`,
+        `ic:${w.roomColor ? hex(w.roomColor) : hex(spec.architecture.interiorColor)}`,
         `xc:${hex(spec.architecture.exteriorColor)}`,
+        ...(w.glass ? ['gl:1'] : []),
         ...w.openings.map((o) => `o:${o.kind}:${o.at}:${o.width}:${o.height}:${o.sill}`.slice(0, 40)),
       ],
     });

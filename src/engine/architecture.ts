@@ -97,9 +97,17 @@ function assemble(provider: string, spec: ArchitectureSpec, extent: Extent): Arc
     const nx = Math.sin(yaw);
     const nz = Math.cos(yaw);
     const probe = 0.3;
-    const front = spec.rooms.some((r) => inside(r, cx + nx * probe, cz + nz * probe));
-    const back = spec.rooms.some((r) => inside(r, cx - nx * probe, cz - nz * probe));
+    const frontRoom = spec.rooms.find((r) => inside(r, cx + nx * probe, cz + nz * probe));
+    const backRoom = spec.rooms.find((r) => inside(r, cx - nx * probe, cz - nz * probe));
+    const front = frontRoom !== undefined;
+    const back = backRoom !== undefined;
     const exterior = !front && !back ? 'both' : !front ? 'front' : !back ? 'back' : 'none';
+    // An exterior wall takes its colour and glazing from the one room it borders; an interior
+    // partition between two rooms with different wall colours keeps the building default (no
+    // single room owns it) so a repainted room never bleeds colour into its neighbour's wall.
+    const ownerRoom = exterior !== 'none' ? (frontRoom ?? backRoom) : front && back && frontRoom === backRoom ? frontRoom : undefined;
+    const roomColor = ownerRoom?.wallColor;
+    const glass = exterior !== 'none' && ownerRoom?.glassWalls === true;
     const openings: WallOpening[] = [];
     for (let i = openingsLeft.length - 1; i >= 0; i--) {
       const o = openingsLeft[i]!;
@@ -127,7 +135,7 @@ function assemble(provider: string, spec: ArchitectureSpec, extent: Extent): Arc
     }
     const a: [number, number] = seg.horizontal ? [seg.a, seg.c] : [seg.c, seg.a];
     const b: [number, number] = seg.horizontal ? [seg.b, seg.c] : [seg.c, seg.b];
-    walls.push({ id: seg.id, cx: r3(cx), cz: r3(cz), yaw, length, thickness: t, height: spec.wallHeight, exterior, openings, a, b });
+    walls.push({ id: seg.id, cx: r3(cx), cz: r3(cz), yaw, length, thickness: t, height: spec.wallHeight, exterior, openings, a, b, ...(roomColor ? { roomColor } : {}), ...(glass ? { glass: true } : {}) });
   }
   for (const o of openingsLeft) warnings.push(`No wall segment holds the ${o.kind} at (${o.x}, ${o.z}); it was not built.`);
   const xs = spec.rooms.flatMap((r) => [r.x0, r.x1]);

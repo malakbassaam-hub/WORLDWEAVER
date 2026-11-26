@@ -31,6 +31,10 @@ export interface RoomSpec {
   readonly x1: number;
   readonly z1: number;
   readonly floor: FloorKind;
+  /** `#rrggbb` paint colour for this room's walls; absent = the building's interior colour. */
+  readonly wallColor?: string;
+  /** Exterior walls of this room are floor-to-ceiling glass instead of plastered with punched windows. */
+  readonly glassWalls?: boolean;
 }
 
 /** An opening is addressed by a point on the wall's centre line, so specs stay readable. */
@@ -100,6 +104,8 @@ export interface EnvironmentSpec {
   /** World x, z where a paved path should start (usually in front of the entrance door). */
   readonly entrance?: { readonly x: number; readonly z: number; readonly facing: WallSide };
   readonly timeOfDay: 'dawn' | 'day' | 'sunset' | 'night';
+  /** How interior rooms should read, from the plan's style; absent = the current warm default. */
+  readonly lighting?: 'bright' | 'warm' | 'soft' | 'dramatic';
 }
 
 import type { CharacterRequest } from './characters';
@@ -150,6 +156,10 @@ export interface WallGeom {
   /** Centre-line end points in world metres (before miter extension). */
   readonly a: readonly [number, number];
   readonly b: readonly [number, number];
+  /** `#rrggbb` override from the one room this wall borders; absent = the building's interior colour. */
+  readonly roomColor?: string;
+  /** This wall is floor-to-ceiling glass (the bordering room asked for glass walls) and exterior. */
+  readonly glass?: boolean;
 }
 
 export interface RoomGeom {

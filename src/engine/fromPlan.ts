@@ -34,6 +34,7 @@ const FLOOR: Record<RoomType, FloorKind> = {
   play: 'softmat',
   gallery: 'polished',
   lobby: 'polished',
+  'possibility-lab': 'polished',
 };
 
 export interface PlanSpec {
@@ -51,28 +52,66 @@ interface Placement {
   readonly depth: number;
 }
 
-function floorplan(plan: ScenePlan, door: number, hallWidth: number): Placement {
+/** How room `i` joins the one before it: 'none' means no wall at all (true open-plan, same space). */
+function joinKind(r: PlanRoom): 'none' | 'open' | 'door' {
+  if (r.connection) return r.connection === 'none' ? 'none' : r.connection === 'open' ? 'open' : 'door';
+  return r.openToPrevious ? 'open' : 'door';
+}
+
+/** Maps each `PlanRoom` index to the id of the `RoomSpec` it ends up sharing (its merge group's first member). */
+export type RoomGroupMap = ReadonlyMap<number, string>;
+
+function floorplan(plan: ScenePlan, door: number, hallWidth: number): { placement: Placement; groupOf: RoomGroupMap } {
   const src = plan.rooms;
   const rooms: RoomSpec[] = [];
   const openings: OpeningSpec[] = [];
+  const glassWalls = plan.style?.glazing === 'glass-walls';
+  const groupOf = new Map<number, string>();
+  // groups[j] = plan-room indices sharing one RoomSpec (consecutive rooms joined by 'none')
+  const groups: number[][] = [];
+  src.forEach((r, i) => {
+    if (i > 0 && joinKind(r) === 'none') groups[groups.length - 1]!.push(i);
+    else groups.push([i]);
+  });
   const mk = (i: number, r: PlanRoom, x0: number, z0: number, x1: number, z1: number) =>
-    rooms.push({ id: `r${i}`, type: r.type, label: r.label, x0: r2(x0), z0: r2(z0), x1: r2(x1), z1: r2(z1), floor: r.floor ?? plan.style?.floor ?? FLOOR[r.type] });
+    rooms.push({
+      id: `r${i}`,
+      type: r.type,
+      label: r.label,
+      x0: r2(x0),
+      z0: r2(z0),
+      x1: r2(x1),
+      z1: r2(z1),
+      floor: r.floor ?? plan.style?.floor ?? FLOOR[r.type],
+      ...((r.wallColor ?? plan.style?.wallColor) ? { wallColor: r.wallColor ?? plan.style?.wallColor } : {}),
+      ...(glassWalls ? { glassWalls: true } : {}),
+    });
+  /** Places one merge group as a single RoomSpec spanning all its members' widths; registers groupOf. */
+  const mkGroup = (group: readonly number[], x0: number, z0: number, x1: number, z1: number) => {
+    const first = src[group[0]!]!;
+    mk(group[0]!, first, x0, z0, x1, z1);
+    const specId = `r${group[0]}`;
+    for (const idx of group) groupOf.set(idx, specId);
+  };
 
   if (src.length <= 3) {
     const depth = r1(Math.max(...src.map((r) => r.depth)));
     let x = 0;
-    src.forEach((r, i) => {
-      mk(i, r, x, 0, x + r.width, depth);
-      if (i > 0) {
-        const wide = r.openToPrevious;
+    for (const group of groups) {
+      const groupWidth = group.reduce((n, idx) => n + src[idx]!.width, 0);
+      const first = group[0]!;
+      mkGroup(group, x, 0, x + groupWidth, depth);
+      if (first > 0) {
+        const kind = joinKind(src[first]!);
+        const wide = kind === 'open';
         openings.push({ kind: wide ? 'archway' : 'door', x: r2(x), z: r2(depth / 2), width: wide ? Math.min(2.2, depth - 1) : door });
       }
-      x += r.width;
-    });
+      x += groupWidth;
+    }
     const width = r1(x);
     openings.push({ kind: 'door', x: 0, z: r2(depth / 2), width: door });
     addWindows(rooms, openings, width, depth, [], { x: 0, z: depth / 2 });
-    return { rooms, openings, entrance: { x: 0, z: r2(depth / 2) }, hall: false, width, depth };
+    return { placement: { rooms, openings, entrance: { x: 0, z: r2(depth / 2) }, hall: false, width, depth }, groupOf };
   }
 
   const k = Math.ceil(src.length / 2);
@@ -87,14 +126,26 @@ function floorplan(plan: ScenePlan, door: number, hallWidth: number): Placement 
   const place = (row: readonly PlanRoom[], offset: number, z0: number, z1: number, doorZ: number) => {
     const total = rowWidth(row);
     let x = 0;
-    row.forEach((r, j) => {
-      const w = (r.width / total) * L;
+    let j = 0;
+    while (j < row.length) {
+      const group: number[] = [offset + j];
+      let w = (row[j]!.width / total) * L;
+      while (j + 1 < row.length && joinKind(row[j + 1]!) === 'none') {
+        j++;
+        group.push(offset + j);
+        w += (row[j]!.width / total) * L;
+      }
+      const first = group[0]!;
       const x1 = j === row.length - 1 ? L : x + w;
-      mk(offset + j, r, x, z0, x1, z1);
-      if (j > 0 && r.openToPrevious) openings.push({ kind: 'archway', x: r2(x), z: r2((z0 + z1) / 2), width: Math.min(2.2, z1 - z0 - 1) });
+      mkGroup(group, x, z0, x1, z1);
+      if (first > offset) {
+        const kind = joinKind(src[first]!);
+        if (kind === 'open') openings.push({ kind: 'archway', x: r2(x), z: r2((z0 + z1) / 2), width: Math.min(2.2, z1 - z0 - 1) });
+      }
       openings.push({ kind: 'door', x: r2((x + x1) / 2), z: doorZ, width: door });
       x = x1;
-    });
+      j++;
+    }
   };
   place(north, 0, 0, hz0, hz0);
   rooms.push({ id: 'hall', type: 'corridor', label: 'Hall', x0: 0, z0: hz0, x1: L, z1: hz1, floor: 'oak' });
@@ -103,7 +154,7 @@ function floorplan(plan: ScenePlan, door: number, hallWidth: number): Placement 
   openings.push({ kind: 'door', x: 0, z: entranceZ, width: door });
   const depth = r2(hz1 + Ds);
   addWindows(rooms, openings, L, depth, ['hall'], { x: 0, z: entranceZ });
-  return { rooms, openings, entrance: { x: 0, z: entranceZ }, hall: true, width: L, depth };
+  return { placement: { rooms, openings, entrance: { x: 0, z: entranceZ }, hall: true, width: L, depth }, groupOf };
 }
 
 /** One window per ~3.2 m of exterior wall (a small high one in a bathroom); nothing beside the entrance. */
@@ -194,17 +245,44 @@ function program(plan: ScenePlan, room: PlanRoom, notes: string[]): { id: string
 export function specFromPlan(plan: ScenePlan, seed: number): PlanSpec {
   const notes: string[] = [];
   const door = plan.accessible ? 1.0 : 0.9;
-  const fp = floorplan(plan, door, plan.accessible ? 1.8 : 1.4);
+  const { placement: fp, groupOf } = floorplan(plan, door, plan.accessible ? 1.8 : 1.4);
   const furniture: FurnitureRequest[] = [];
   const runs: RunRequest[] = [];
   const partial = { rooms: fp.rooms, openings: fp.openings };
 
-  const planRooms: { room: PlanRoom; spec: RoomSpec }[] = plan.rooms.map((room, i) => ({ room, spec: fp.rooms.find((r) => r.id === `r${i}`)! }));
+  // Open-plan members share one RoomSpec. Each plan room still gets its own x-slice of that shared
+  // rectangle (in plan order, proportional to its own width) so its items land in its own part of the
+  // merged space instead of piling into the shared rectangle's centre.
+  const sharedWidth = new Map<string, number>();
+  for (let i = 0; i < plan.rooms.length; i++) sharedWidth.set(groupOf.get(i)!, (sharedWidth.get(groupOf.get(i)!) ?? 0) + plan.rooms[i]!.width);
+  const sliceCursor = new Map<string, number>();
+  const planRooms: { room: PlanRoom; spec: RoomSpec }[] = plan.rooms.map((room, i) => {
+    const specId = groupOf.get(i)!;
+    const shared = fp.rooms.find((r) => r.id === specId)!;
+    const members = [...groupOf.entries()].filter(([, g]) => g === specId).length;
+    if (members === 1) return { room, spec: shared };
+    const total = sharedWidth.get(specId)!;
+    const used = sliceCursor.get(specId) ?? 0;
+    const frac0 = used / total;
+    const frac1 = (used + room.width) / total;
+    sliceCursor.set(specId, used + room.width);
+    const fullW = shared.x1 - shared.x0;
+    const slice: RoomSpec = { ...shared, id: `${specId}#${i}`, label: room.label, x0: r2(shared.x0 + frac0 * fullW), x1: r2(shared.x0 + frac1 * fullW) };
+    return { room, spec: slice };
+  });
   for (const { room, spec: rs } of planRooms) {
+    // A sliced sub-room (one member of an open-plan merge group) has no walls of its own: it is a
+    // zone within the shared room. Its items are centred inside its own slice of the shared
+    // rectangle, biased toward the real walls only when the slice happens to touch them, instead of
+    // being anchored to walls that may belong to a different zone of the same open space.
+    const sliced = rs.id.includes('#');
+    const specId = sliced ? rs.id.split('#')[0]! : rs.id;
+    const shared = fp.rooms.find((r) => r.id === specId)!;
+    const sliceCx = sliced ? (rs.x0 + rs.x1) / 2 - (shared.x0 + shared.x1) / 2 : 0;
     const w = rs.x1 - rs.x0 - T;
     const d = rs.z1 - rs.z0 - T;
     const list = program(plan, room, notes);
-    const walls = (['n', 's', 'e', 'w'] as WallSide[]).sort((a, b) => countOn(partial, rs, a) - countOn(partial, rs, b) || Number(b === 'n') - Number(a === 'n'));
+    const walls = (['n', 's', 'e', 'w'] as WallSide[]).sort((a, b) => countOn(partial, shared, a) - countOn(partial, shared, b) || Number(b === 'n') - Number(a === 'n'));
     const wallLen = (s: WallSide) => (s === 'n' || s === 's' ? w : d);
     const expanded: { asset: SceneAsset; n: number }[] = [];
     for (const it of list) {
@@ -215,7 +293,7 @@ export function specFromPlan(plan: ScenePlan, seed: number): PlanSpec {
     const kitchen = expanded.filter((e) => isKitchenUnit(e.asset)).sort((a, b) => (KITCHEN_RANK[a.asset.id] ?? 9) - (KITCHEN_RANK[b.asset.id] ?? 9));
     const rest = expanded.filter((e) => !isKitchenUnit(e.asset));
 
-    if (kitchen.length) {
+    if (kitchen.length && !sliced) {
       let total = 0;
       const modules: RunRequest['modules'][number][] = [];
       for (const e of kitchen) {
@@ -227,59 +305,109 @@ export function specFromPlan(plan: ScenePlan, seed: number): PlanSpec {
         total += wdt;
         modules.push({ concept: e.asset.id, ...(e.asset.id === 'kitchen-sink' ? { clearFront: 1.0 } : {}) });
       }
-      if (modules.length) runs.push({ id: `${rs.id}-run`, room: rs.id, wall: walls[0]!, from: r2(0.2), modules });
+      if (modules.length) runs.push({ id: `${rs.id}-run`, room: specId, wall: walls[0]!, from: r2(0.2), modules });
+    } else if (kitchen.length) {
+      // A kitchenette zone inside an open-plan room: no run, each unit centred in the zone's slice.
+      kitchen.forEach((e, k) => furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: specId, anchor: { kind: 'center', dx: r2(sliceCx), dz: r2(((k % 3) - 1) * 0.9) } }));
     }
 
-    const wallItems = rest.filter((e) => e.asset.placement === 'wall' && e.asset.rooms !== undefined);
-    const wallItemsAny = rest.filter((e) => e.asset.placement === 'wall' && e.asset.rooms === undefined);
-    const bySide = new Map<WallSide, typeof wallItems>();
-    [...wallItems, ...wallItemsAny].forEach((e, k) => {
-      const side = walls[(k + (kitchen.length ? 1 : 0)) % 4]!;
-      bySide.set(side, [...(bySide.get(side) ?? []), e]);
-    });
-    for (const [side, list2] of bySide) {
-      list2.forEach((e, j) => {
-        const len = wallLen(side);
-        furniture.push({
-          id: id(e.asset, e.n),
-          concept: e.asset.id,
-          room: rs.id,
-          anchor: { kind: 'wall', wall: side, at: r2(((j + 1) / (list2.length + 1)) * len) },
-          clearFront: e.asset.accessible ? 0.9 : 0.5,
-          ...(e.asset.id === 'kitchen-upper' ? { elevation: 1.45 } : {}),
-          ...(e.asset.id === 'television' ? { elevation: 0.9 } : {}),
+    if (!sliced) {
+      const wallItems = rest.filter((e) => e.asset.placement === 'wall' && e.asset.rooms !== undefined);
+      const wallItemsAny = rest.filter((e) => e.asset.placement === 'wall' && e.asset.rooms === undefined);
+      const bySide = new Map<WallSide, typeof wallItems>();
+      [...wallItems, ...wallItemsAny].forEach((e, k) => {
+        const side = walls[(k + (kitchen.length ? 1 : 0)) % 4]!;
+        bySide.set(side, [...(bySide.get(side) ?? []), e]);
+      });
+      for (const [side, list2] of bySide) {
+        list2.forEach((e, j) => {
+          const len = wallLen(side);
+          furniture.push({
+            id: id(e.asset, e.n),
+            concept: e.asset.id,
+            room: specId,
+            anchor: { kind: 'wall', wall: side, at: r2(((j + 1) / (list2.length + 1)) * len) },
+            clearFront: e.asset.accessible ? 0.9 : 0.5,
+            ...(e.asset.id === 'kitchen-upper' ? { elevation: 1.45 } : {}),
+            ...(e.asset.id === 'television' ? { elevation: 0.9 } : {}),
+          });
         });
+      }
+    } else {
+      // Zone furniture that would normally hang on a wall instead sits against the zone's own edge
+      // of the shared room, so a "wall" item (a bookshelf, a sensory panel) still reads as belonging
+      // to its zone rather than drifting to the room's real perimeter.
+      const wallLike = rest.filter((e) => e.asset.placement === 'wall');
+      wallLike.forEach((e, j) => {
+        const n = wallLike.length;
+        const spread = n > 1 ? (j - (n - 1) / 2) * 0.9 : 0;
+        const inset = Math.max(0.9, e.asset.footprint[1] / 2 + 0.5);
+        furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: specId, anchor: { kind: 'center', dx: r2(sliceCx + spread), dz: r2(-d / 2 + inset) }, clearFront: e.asset.accessible ? 0.9 : 0.5 });
       });
     }
 
-    const floorItems = rest.filter((e) => e.asset.placement === 'floor');
+    const floorItems = rest.filter((e) => e.asset.placement === 'floor' || (sliced && e.asset.placement === 'wall'));
     const flat = floorItems.filter((e) => e.asset.height < 0.05);
-    const solid = floorItems.filter((e) => e.asset.height >= 0.05);
+    const solid = floorItems.filter((e) => e.asset.height >= 0.05 && !(sliced && e.asset.placement === 'wall'));
     const grid = slots(w, d);
     const tables = solid.filter((e) => /table|desk|counter|island/.test(e.asset.id));
     solid.forEach((e, k) => {
-      const [dx, dz] = grid[(k + 1) % Math.max(1, grid.length)] ?? [0, 0];
-      furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: rs.id, anchor: { kind: 'center', dx, dz } });
+      const [gx, gz] = grid[(k + 1) % Math.max(1, grid.length)] ?? [0, 0];
+      furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: specId, anchor: { kind: 'center', dx: r2(sliceCx + gx), dz: gz } });
     });
-    flat.forEach((e) => furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: rs.id, anchor: { kind: 'center', dx: 0, dz: 0 } }));
+    flat.forEach((e) => furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: specId, anchor: { kind: 'center', dx: r2(sliceCx), dz: 0 } }));
 
     const chairs = rest.filter((e) => e.asset.placement === 'table-set');
     chairs.forEach((e, k) => {
       const table = tables[0];
       if (!table) {
-        const [dx, dz] = grid[(k + 3) % Math.max(1, grid.length)] ?? [0, 0];
-        furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: rs.id, anchor: { kind: 'center', dx, dz } });
+        const [gx, gz] = grid[(k + 3) % Math.max(1, grid.length)] ?? [0, 0];
+        furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: specId, anchor: { kind: 'center', dx: r2(sliceCx + gx), dz: gz } });
         return;
       }
       const s = SIDES[k % 4]!;
-      furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: rs.id, anchor: { kind: 'beside', target: id(table.asset, table.n), side: s.side, gap: 0.03 + Math.floor(k / 4) * 0.5 }, turn: s.turn });
+      furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: specId, anchor: { kind: 'beside', target: id(table.asset, table.n), side: s.side, gap: 0.03 + Math.floor(k / 4) * 0.5 }, turn: s.turn });
     });
 
     const lamps = rest.filter((e) => e.asset.placement === 'ceiling');
     lamps.forEach((e, k) => {
       const n = lamps.length;
       const [dx, dz] = n === 1 ? [0, 0] : [(k - (n - 1) / 2) * Math.min(2.5, w / n), 0];
-      furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: rs.id, anchor: { kind: 'center', dx: r2(dx), dz } });
+      furniture.push({ id: id(e.asset, e.n), concept: e.asset.id, room: specId, anchor: { kind: 'center', dx: r2(sliceCx + dx), dz } });
+    });
+
+    // Zones: functional areas inside this one room (a play corner in an exam room). Each zone's
+    // items cluster in one corner of the room, in the order the plan listed the zones, so they read
+    // as a distinct area without needing a wall. Up to four zones use the four corners; a fifth and
+    // beyond fall back to the room's own grid.
+    const ZONE_CORNERS: readonly [number, number][] = [
+      [-1, -1],
+      [1, -1],
+      [-1, 1],
+      [1, 1],
+    ];
+    (room.zones ?? []).forEach((zone, zi) => {
+      const corner = ZONE_CORNERS[zi % 4]!;
+      const zoneItems = zone.items.flatMap((i) => {
+        const asset = ASSET_BY_ID.get(i.assetId);
+        return asset ? Array.from({ length: Math.min(i.count, 8) }, (_, n) => ({ asset, n })) : [];
+      });
+      // Margin from the room edge big enough for the largest item in the zone, so a corner bias
+      // never pushes a chunky item (a play structure) through the wall it is meant to sit near.
+      const margin = Math.max(1.1, ...zoneItems.map((e) => Math.max(e.asset.footprint[0], e.asset.footprint[1]) / 2 + 0.5));
+      const cornerDx = corner[0] * Math.max(0, w / 2 - margin);
+      const cornerDz = corner[1] * Math.max(0, d / 2 - margin);
+      zoneItems.forEach((e, k) => {
+        // The zone's first (usually largest) item anchors the corner itself; later items step
+        // outward from it towards the room centre, never further from centre than the anchor.
+        const spread = Math.max(0.7, e.asset.footprint[0] + 0.2);
+        const stepX = corner[0] < 0 ? 1 : -1;
+        const stepZ = corner[1] < 0 ? 1 : -1;
+        const jx = k === 0 ? 0 : stepX * spread * Math.ceil(k / 2);
+        const jz = k === 0 ? 0 : k % 2 === 1 ? 0 : stepZ * spread * Math.ceil(k / 2);
+        const zoneId = `${rs.id}-z${zi}-${e.asset.id}-${e.n}`;
+        furniture.push({ id: zoneId, concept: e.asset.id, room: specId, anchor: { kind: 'center', dx: r2(sliceCx + cornerDx + jx), dz: r2(cornerDz + jz) }, name: zone.label });
+      });
     });
   }
 
@@ -292,10 +420,10 @@ export function specFromPlan(plan: ScenePlan, seed: number): PlanSpec {
     title: plan.title,
     summary: plan.summary || plan.title,
     seed,
-    architecture: { wallHeight: 2.7, wallThickness: T, interiorColor: '#f4f1ea', exteriorColor: '#e3d9c8', rooms: fp.rooms, openings: fp.openings },
+    architecture: { wallHeight: plan.style?.ceilingHeight ?? 2.7, wallThickness: T, interiorColor: plan.style?.wallColor ?? '#f4f1ea', exteriorColor: '#e3d9c8', rooms: fp.rooms, openings: fp.openings },
     furniture: fixed,
     runs,
-    environment: { lawnHalf: Math.max(30, Math.ceil(Math.max(fp.width, fp.depth) * 1.6)), treeCount: 12, shrubCount: 12, entrance: { x: fp.entrance.x, z: fp.entrance.z, facing: 'w' }, timeOfDay: plan.timeOfDay },
+    environment: { lawnHalf: Math.max(30, Math.ceil(Math.max(fp.width, fp.depth) * 1.6)), treeCount: 12, shrubCount: 12, entrance: { x: fp.entrance.x, z: fp.entrance.z, facing: 'w' }, timeOfDay: plan.timeOfDay, ...(plan.style?.lighting ? { lighting: plan.style.lighting } : {}) },
     walk: { x: 1.0, z: fp.entrance.z, lookX: fp.hall ? fp.width / 2 : (first.x0 + first.x1) / 2, lookZ: fp.hall ? fp.entrance.z : (first.z0 + first.z1) / 2 },
   };
   return { spec, notes };

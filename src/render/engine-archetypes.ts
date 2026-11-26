@@ -4,6 +4,7 @@ import type { Entity } from '../core/types';
 import { metricBox } from '../photoreal/pbr';
 import * as museum from './kilo/museum-equipment';
 import * as medical from './kilo/medical-equipment';
+import * as possibilityLab from './kilo/possibility-lab-components';
 import { hashString } from '../core/random';
 
 import type { ArchetypeFactory, ArchetypeInstance } from './archetypes';
@@ -89,12 +90,64 @@ const REVEAL = new THREE.MeshBasicMaterial({ color: '#d9d5cb', name: 'reveal' })
 const DOOR = plain('#d9c3a3', 0.55);
 const SKIRT = plain('#f7f5f0', 0.5);
 
+/**
+ * A floor-to-ceiling glazed curtain wall: a slim frame, mullions every ~1.4 m, glass panes in between.
+ * Doors still cut a true opening through it (the door leaf needs a solid jamb), so glazing and door
+ * openings share the same wall; window openings are redundant on a glass wall and are skipped.
+ */
+function glassWall(length: number, height: number, thickness: number, openings: readonly Opening[]): THREE.Group {
+  const g = new THREE.Group();
+  const frameT = 0.06;
+  const frame = TRIM;
+  const doors = openings.filter((o) => o.kind === 'door' || o.kind === 'archway');
+  g.add(mesh(new THREE.BoxGeometry(length, frameT, thickness), frame, 0, frameT / 2, 0));
+  g.add(mesh(new THREE.BoxGeometry(length, frameT, thickness), frame, 0, height - frameT / 2, 0));
+  g.add(mesh(new THREE.BoxGeometry(frameT, height, thickness), frame, -length / 2 + frameT / 2, height / 2, 0));
+  g.add(mesh(new THREE.BoxGeometry(frameT, height, thickness), frame, length / 2 - frameT / 2, height / 2, 0));
+  const inDoor = (x: number) => doors.some((o) => x > o.at - o.width / 2 - 0.1 && x < o.at + o.width / 2 + 0.1);
+  const bayWidth = 1.4;
+  const bays = Math.max(1, Math.round((length - frameT) / bayWidth));
+  const cuts = [-length / 2, ...Array.from({ length: bays - 1 }, (_, i) => -length / 2 + ((i + 1) * (length - frameT)) / bays), length / 2];
+  for (let i = 0; i < cuts.length - 1; i++) {
+    const x0 = cuts[i]! + (i === 0 ? frameT : frameT / 2);
+    const x1 = cuts[i + 1]! - (i === cuts.length - 2 ? frameT : frameT / 2);
+    const mid = (x0 + x1) / 2;
+    if (inDoor(mid)) continue; // a doorway interrupts the glass; the door opening's own frame covers it
+    if (i > 0) g.add(mesh(new THREE.BoxGeometry(frameT, height - 2 * frameT, thickness), frame, x0 - frameT / 2, height / 2, 0));
+    const w = x1 - x0;
+    if (w < 0.1) continue;
+    const pane = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.02, height - 2 * frameT - 0.02), GLASS);
+    pane.position.set(mid, height / 2, 0);
+    g.add(pane);
+  }
+  for (const o of doors) {
+    const a0 = o.at - o.width / 2;
+    const a1 = o.at + o.width / 2;
+    g.add(mesh(new THREE.BoxGeometry(frameT, height - frameT, thickness), frame, a0, (height - frameT) / 2, 0));
+    g.add(mesh(new THREE.BoxGeometry(frameT, height - frameT, thickness), frame, a1, (height - frameT) / 2, 0));
+    if (o.kind === 'door') {
+      const leafW = o.width - 0.08;
+      g.add(mesh(new THREE.BoxGeometry(0.04, o.height - 0.05, leafW), DOOR, a0 + 0.02, (o.height - 0.05) / 2, thickness / 2 + leafW / 2 + 0.01));
+    } else {
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(o.width - 0.06, height - 2 * frameT - 0.02), GLASS);
+      pane.position.set(o.at, height / 2, 0);
+      g.add(pane);
+    }
+  }
+  return g;
+}
+
 function pwall(): ArchetypeFactory {
   return (entity): ArchetypeInstance => {
     const [length, thickness] = readDims(entity, [3, 0.15]);
     const height = Number(tag(entity, 'ph:')) || 2.7;
     const openings = openingsOf(entity);
     const ext = tag(entity, 'ext:') ?? '';
+    const glazed = tag(entity, 'gl:') === '1';
+    if (glazed) {
+      const g = glassWall(length, height, thickness, openings);
+      return { body: g, applyVisual() {} };
+    }
     const g = new THREE.Group();
 
     // Plain painted plaster: the scanned plaster textures are dark and read as dirt once tinted.
@@ -438,8 +491,13 @@ function wardrobe(): ArchetypeFactory {
 }
 
 
-// ---- adapters for the simple procedural models in src/render/kilo (museum and clinic) -----------------------
-/** Wraps a plain `createX(): Group` factory: shadows on, and the heavy transmission glass swapped for the shared glass. */
+// ---- adapters for the simple procedural models in src/render/kilo (museum, clinic, residential, possibility lab) ---
+/**
+ * Wraps a plain `createX(): Group` factory from src/render/kilo: shadows on, heavy transmission
+ * glass swapped for the shared glass, and each mesh's flat colour routed through the shared
+ * `plain()` cache so it matches the rest of the scene's tone mapping and shares one material
+ * instance per colour instead of leaving one unique MeshStandardMaterial per mesh per instance.
+ */
 function fromKilo(create: () => THREE.Group): ArchetypeFactory {
   return () => {
     const g = create();
@@ -449,7 +507,14 @@ function fromKilo(create: () => THREE.Group): ArchetypeFactory {
       m.castShadow = true;
       m.receiveShadow = true;
       const list = Array.isArray(m.material) ? m.material : [m.material];
-      if (list.some((x) => (x as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial)) m.material = GLASS;
+      if (list.some((x) => (x as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial)) {
+        m.material = GLASS;
+        return;
+      }
+      const src = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.MeshStandardMaterial | undefined;
+      if (src?.isMeshStandardMaterial && !src.map && !src.emissive?.getHex()) {
+        m.material = plain(src.color, src.roughness, src.metalness);
+      }
     });
     return { body: g, applyVisual() {} };
   };
@@ -528,4 +593,9 @@ export const ENGINE_ARCHETYPES: Readonly<Record<string, ArchetypeFactory>> = {
   'play-structure': fromKilo(medical.createPlayEquipment),
   'family-seating': fromKilo(medical.createFamilySeating),
   'sensory-panel': fromKilo(medical.createSensoryPanel),
+  'tech-desk': fromKilo(possibilityLab.createCurvedTechDesk),
+  'display-frame': fromKilo(possibilityLab.createFuturisticDisplayFrame),
+  'circular-platform': fromKilo(possibilityLab.createCircularPlatform),
+  'tech-glass-panel': fromKilo(possibilityLab.createGlassPanel),
+  'screen-mount': fromKilo(possibilityLab.createScreenMount),
 };
