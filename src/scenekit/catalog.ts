@@ -313,6 +313,51 @@ export function vocabulary(): VocabularyEntry[] {
   }));
 }
 
+/**
+ * Lightweight lexical retrieval over the catalog: ranks every asset by how many of the prompt's
+ * words it matches (id, label, tags), restricted to the right environment for the scene kind. This
+ * is Context Engineering, not RAG with embeddings — proportionate to 83 catalog entries and a
+ * zero-budget, no-extra-service constraint. It narrows an indiscriminate "send the whole catalog"
+ * prompt down to what the request actually needs, and always keeps a sane minimum per category so
+ * common room programs (a bed, a toilet, a light) are never filtered away by a prompt that never
+ * mentions them by name.
+ */
+export function retrieveCatalog(prompt: string, env: Environment, limit = 45): VocabularyEntry[] {
+  const words = prompt
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N} ]+/gu, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 2);
+  const pool = vocabulary().filter((a) => a.environments.includes(env));
+  if (words.length === 0 || pool.length <= limit) return pool;
+  const scored = pool.map((a) => {
+    const hay = `${a.id} ${a.label.toLowerCase()} ${a.tags.join(' ').toLowerCase()}`;
+    let s = 0;
+    for (const w of words) if (hay.includes(w)) s++;
+    return { a, s };
+  });
+  // Always-included baseline: one of every room-program essential (beds, bathroom fixtures, kitchen
+  // units, lights) regardless of score, so a prompt that never says "bed" still gets bedrooms right.
+  const ALWAYS = new Set(['bed-double', 'bed-single', 'toilet', 'wall-basin', 'roll-in-shower', 'kitchen-base', 'kitchen-sink', 'refrigerator', 'stove', 'ceiling-lamp', 'bathroom-fixtures']);
+  const always = scored.filter((x) => ALWAYS.has(x.a.id)).map((x) => x.a);
+  const ranked = scored
+    .filter((x) => x.s > 0 && !ALWAYS.has(x.a.id))
+    .sort((a, b) => b.s - a.s)
+    .map((x) => x.a);
+  const rest = Math.max(0, limit - always.length);
+  const chosen = [...always, ...ranked.slice(0, rest)];
+  // Still short of the limit (a generic prompt matched few assets by keyword): fill with the
+  // highest-category-coverage remainder so the model always has enough to build a plausible room.
+  if (chosen.length < limit) {
+    const have = new Set(chosen.map((a) => a.id));
+    for (const a of pool) {
+      if (chosen.length >= limit) break;
+      if (!have.has(a.id)) chosen.push(a);
+    }
+  }
+  return chosen;
+}
+
 export function unsupportedWarnings(prompt: string): string[] {
   const text = prompt.toLowerCase();
   const out: string[] = [];

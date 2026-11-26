@@ -1,0 +1,165 @@
+/**
+ * Architectural typology knowledge base: a small, lightweight retrieval source (not a vector
+ * database — exact + lexical lookup over a few dozen hand-verified records) that tells the
+ * planner what a *kind of place* actually looks and functions like.
+ *
+ * This exists because the schema (style, zones, connection, glazing) was correct but useless on
+ * its own: Gemini was never told a museum needs glass walls and pedestals, or that a pediatric
+ * exam room with a play corner should be ONE room with a zone, not three rooms. Each record below
+ * is a verified construction recipe: a building type, the room types and assets it actually uses,
+ * whether it tends to be open-plan, and the catalog ids retrieval should surface first for it.
+ *
+ * Retrieval here is intentionally simple: keyword match against the prompt, ranked by how many of
+ * a typology's trigger words appear. No embeddings, no external service, nothing that needs a
+ * network call or a model download — proportionate to WORLDWEAVER's zero-budget, browser-only
+ * constraint. If a prompt matches no typology, the planner falls back to the full catalog exactly
+ * as before; this module only ever narrows and informs, never blocks.
+ */
+import type { BuildingStyle } from './plan';
+import type { RoomType } from './catalog';
+
+export interface RoomProgram {
+  readonly type: RoomType;
+  /** Plain-word description shown to the model, not just the room type id. */
+  readonly note: string;
+  /** Catalog ids this room type should draw from first. */
+  readonly assets: readonly string[];
+}
+
+export interface Typology {
+  readonly id: string;
+  readonly building: BuildingStyle;
+  /** Words in the user's prompt that suggest this typology (matched case-insensitively). */
+  readonly triggers: readonly string[];
+  /** One sentence describing what makes this kind of place recognizable. */
+  readonly identity: string;
+  readonly rooms: readonly RoomProgram[];
+  /** True when this typology is normally one open room rather than several separate rooms. */
+  readonly prefersOpenPlan: boolean;
+  /** Suggested style defaults; the model may still override from explicit user words. */
+  readonly style: { readonly glazing?: 'standard' | 'large' | 'glass-walls'; readonly lighting?: 'bright' | 'warm' | 'soft' | 'dramatic'; readonly floor?: string };
+  /** Short phrases describing functional zones this typology commonly needs inside one room. */
+  readonly commonZones: readonly string[];
+}
+
+export const TYPOLOGIES: readonly Typology[] = [
+  {
+    id: 'art-museum',
+    building: 'museum',
+    triggers: ['museum', 'art museum', 'gallery', 'exhibition', 'exhibit'],
+    identity: 'A museum reads as a museum through glass walls or large windows, pedestals, display cases, sculptures and artwork on the walls — not through furniture alone. A residential floor plan with paintings added is not a museum.',
+    rooms: [
+      { type: 'lobby', note: 'spacious entrance, information stand, seating, plants', assets: ['info-stand', 'museum-bench', 'potted-plant', 'reception-counter'] },
+      { type: 'gallery', note: 'the exhibition space itself: pedestals, display cases, sculptures, artwork on the walls, benches to sit and look', assets: ['pedestal', 'display-case', 'sculpture', 'artwork', 'museum-bench', 'info-stand', 'space-exhibit'] },
+    ],
+    prefersOpenPlan: false,
+    style: { glazing: 'glass-walls', lighting: 'warm', floor: 'polished' },
+    commonZones: [],
+  },
+  {
+    id: 'pediatric-clinic',
+    building: 'clinic',
+    triggers: ['pediatric', 'paediatric', 'clinic', 'exam room', 'examination room', 'children', 'doctor'],
+    identity: 'A welcoming pediatric space is colourful and calm, not clinical-white. A play corner inside the exam room is a ZONE in the same room, not a separate room: splitting one requested room into several is a planning mistake.',
+    rooms: [
+      { type: 'exam', note: 'examination bed/couch, monitor, IV stand, cabinet, light, family seating; a play corner as a zone inside this same room when asked for, never a separate room', assets: ['exam-bed', 'medical-monitor', 'iv-stand', 'medical-cabinet', 'exam-lamp', 'family-seating', 'play-structure', 'sensory-panel', 'toy-ball', 'toy-duck'] },
+      { type: 'waiting', note: 'comfortable seating, a television, a children\'s corner', assets: ['sofa', 'armchair', 'coffee-table', 'television', 'child-desk', 'child-chair'] },
+      { type: 'reception', note: 'reception counter, desk', assets: ['reception-counter', 'office-desk'] },
+    ],
+    prefersOpenPlan: false,
+    style: { glazing: 'standard', lighting: 'soft', floor: 'softmat' },
+    commonZones: ["children's play corner", 'parent seating area'],
+  },
+  {
+    id: 'studio-apartment',
+    building: 'apartment',
+    triggers: ['studio apartment', 'studio flat', 'one open', 'bedsit'],
+    identity: 'A studio is ONE open room holding the living and sleeping functions together (a sleeping zone inside the main room, not a separate bedroom), plus a kitchenette that may be its own small open-plan area.',
+    rooms: [{ type: 'living', note: 'sofa, coffee table, television; a sleeping zone (bed, side table) inside the same room', assets: ['sofa', 'coffee-table', 'television', 'bed-double', 'bed-single', 'side-table'] }, { type: 'kitchen', note: 'small kitchenette, usually open to the living area', assets: ['kitchen-base', 'kitchen-sink', 'refrigerator', 'stove'] }],
+    prefersOpenPlan: true,
+    style: { glazing: 'standard', lighting: 'warm' },
+    commonZones: ['sleeping area'],
+  },
+  {
+    id: 'family-home',
+    building: 'home',
+    triggers: ['family home', 'house for a family', 'bedroom home', 'three-bedroom', 'three bedroom', 'townhouse', 'villa'],
+    identity: 'A family home has clearly separate bedrooms and bathrooms off a hallway, usually with one open-plan living/kitchen area; it is not one open shell.',
+    rooms: [
+      { type: 'entry', note: 'hallway linking the rooms', assets: ['ceiling-lamp'] },
+      { type: 'living', note: 'sofa, armchairs, coffee table, television, bookshelf, rug', assets: ['sofa', 'armchair', 'coffee-table', 'television', 'bookshelf', 'rug'] },
+      { type: 'kitchen', note: 'often open to the living room; island, fridge, dining table and chairs', assets: ['kitchen-island', 'kitchen-counter', 'refrigerator', 'stove', 'dining-table', 'dining-chair'] },
+      { type: 'bedroom', note: 'bed, wardrobe, side tables, drawers', assets: ['bed-double', 'bed-single', 'wardrobe', 'side-table', 'drawers'] },
+      { type: 'bathroom', note: 'toilet, basin, shower', assets: ['toilet', 'wall-basin', 'roll-in-shower', 'bathroom-fixtures'] },
+    ],
+    prefersOpenPlan: false,
+    style: { glazing: 'standard', lighting: 'bright' },
+    commonZones: [],
+  },
+  {
+    id: 'office',
+    building: 'office',
+    triggers: ['office', 'co-working', 'coworking', 'workspace'],
+    identity: 'A small office is usually one open room of desks, with a meeting or lounge area as a zone rather than a separate room, plus a kitchenette.',
+    rooms: [{ type: 'office', note: 'desks and chairs, bookshelf; a meeting corner as a zone', assets: ['office-desk', 'dining-chair', 'bookshelf', 'coffee-table', 'armchair'] }, { type: 'kitchen', note: 'small kitchenette, often open-plan', assets: ['kitchen-base', 'refrigerator'] }],
+    prefersOpenPlan: true,
+    style: { glazing: 'standard', lighting: 'bright', floor: 'concrete' },
+    commonZones: ['meeting corner'],
+  },
+  {
+    id: 'wellness-studio',
+    building: 'other',
+    triggers: ['wellness', 'yoga studio', 'spa', 'therapy studio', 'wellness studio'],
+    identity: 'A wellness space reads as calm through soft lighting, large windows and a reception that opens onto a lounge; it should not look clinical or office-like.',
+    rooms: [{ type: 'reception', note: 'reception counter', assets: ['reception-counter'] }, { type: 'waiting', note: 'lounge seating, plants; a reading or quiet corner as a zone', assets: ['sofa', 'coffee-table', 'potted-plant', 'armchair', 'bookshelf', 'side-table'] }],
+    prefersOpenPlan: false,
+    style: { glazing: 'large', lighting: 'soft', floor: 'softmat' },
+    commonZones: ['reading corner', 'quiet corner'],
+  },
+  {
+    id: 'dental-reception',
+    building: 'clinic',
+    triggers: ['dental', 'dentist', 'reception and waiting'],
+    identity: "A clinic reception and waiting area is bright and welcoming; a children's corner inside the waiting room is a zone, not an extra room.",
+    rooms: [{ type: 'reception', note: 'front desk', assets: ['reception-counter', 'office-desk'] }, { type: 'waiting', note: "seating, television; a children's corner as a zone", assets: ['sofa', 'armchair', 'coffee-table', 'television', 'child-desk', 'child-chair', 'toy-duck'] }],
+    prefersOpenPlan: true,
+    style: { glazing: 'large', lighting: 'bright', floor: 'tile' },
+    commonZones: ["children's corner"],
+  },
+];
+
+/** How strongly `typology` matches `prompt` (count of distinct trigger phrases found), 0 = no match. */
+function score(typology: Typology, promptLower: string): number {
+  let n = 0;
+  for (const t of typology.triggers) {
+    // Word-boundary match: a short trigger like "spa" must not match inside "spaceship". Multi-word
+    // triggers ("art museum") still match as a substring since \b around a space is unaffected.
+    const re = new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+    if (re.test(promptLower)) n++;
+  }
+  return n;
+}
+
+/** Up to `limit` typologies whose trigger words appear in the prompt, best match first. Empty if none match. */
+export function retrieveTypologies(prompt: string, limit = 2): readonly Typology[] {
+  const lower = prompt.toLowerCase();
+  return TYPOLOGIES.map((t) => ({ t, s: score(t, lower) }))
+    .filter((x) => x.s > 0)
+    .sort((a, b) => b.s - a.s)
+    .slice(0, limit)
+    .map((x) => x.t);
+}
+
+/** Plain-text block for the planner prompt: identity statement, suggested rooms/zones/style for each match. */
+export function typologyContext(prompt: string): string | null {
+  const matches = retrieveTypologies(prompt);
+  if (matches.length === 0) return null;
+  const lines: string[] = [];
+  for (const t of matches) {
+    lines.push(`- ${t.identity}`);
+    lines.push(`  Suggested rooms: ${t.rooms.map((r) => `${r.type} (${r.note})`).join('; ')}.`);
+    if (t.commonZones.length) lines.push(`  Common zones inside one room (use "zones", not a separate room): ${t.commonZones.join(', ')}.`);
+    lines.push(`  Suggested style: layout ${t.prefersOpenPlan ? '"open-plan"' : '"rooms"'}, glazing ${t.style.glazing ?? 'standard'}, lighting ${t.style.lighting ?? 'warm'}${t.style.floor ? `, floor ${t.style.floor}` : ''}.`);
+  }
+  return lines.join('\n');
+}

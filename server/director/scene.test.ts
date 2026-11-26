@@ -8,7 +8,7 @@ import { runSceneAi } from '../../src/ui/sceneModel';
 import { readConfig, type ConfigOverrides } from './config';
 import { createDirectorServer, type RunningServer } from './index';
 import type { FetchLike } from './gemini';
-import { SCENE_PATH, SCENE_SYSTEM_INSTRUCTION } from './scene';
+import { buildSceneSystemInstruction, SCENE_PATH } from './scene';
 
 const FAKE_KEY = 'test-only-fake-gemini-key-do-not-use-000';
 const servers: RunningServer[] = [];
@@ -63,7 +63,7 @@ describe('POST /api/director/scene (live, upstream mocked)', () => {
     expect(run.view.warnings.join(' ')).toMatch(/fountain/i);
     expect(run.buildable?.world.order.length).toBeGreaterThan(60);
     const sent = JSON.parse(gemini.bodies[0]!);
-    expect(sent.systemInstruction.parts[0].text).toBe(SCENE_SYSTEM_INSTRUCTION);
+    expect(sent.systemInstruction.parts[0].text).toBe(buildSceneSystemInstruction(PROMPT));
     expect(sent.systemInstruction.parts[0].text).toContain('house-modern');
     expect(JSON.parse(sent.contents[0].parts[0].text)).toEqual({ request: PROMPT });
     expect(JSON.stringify(run)).not.toContain(FAKE_KEY);
