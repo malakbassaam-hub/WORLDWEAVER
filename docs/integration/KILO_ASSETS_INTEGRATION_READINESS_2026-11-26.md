@@ -73,12 +73,32 @@ call with the real capture function but still a FIXTURE `request` function (reus
 `humanlensOrchestrator.test.ts`), to confirm the capture→image→body-building path works before
 spending a live Gemini call on it.
 
+**Update, 2026-11-27 (commit `af6f60f`):** a capture implementation now exists, but NOT from
+Kilo — Kiro built `src/director/humanlensCaptureAdapter.ts` against a minimal typed
+`CaptureRenderer` interface (3 new additive public methods on `SceneRenderer.ts`:
+`getCameraState`, `setCameraState`, `getSceneBounds`), verified once with real WebGL/Canvas2D
+(`tests/e2e/humanlens-capture.spec.ts`, 3/3 passed). If Kilo's own capture interface still arrives
+separately, reconcile the two rather than keeping both: compare against this adapter's interface
+and either adopt Kilo's version through it (if `SceneRenderer`'s shape changes to match) or
+retire this one in Kilo's favour — do not let two competing capture implementations coexist.
+HumanLens live visual-review quality itself is now the only remaining blocker on this item (see
+`docs/HUMANLENS_LIVE_SESSION_PREP.md`, ready to run — scene generation live-Gemini acceptance was
+confirmed by the owner on 2026-11-27, see `docs/CHECKPOINT_2026-11-27.md`).
+
 ### 5. Tour anchors
 
 | Check | Why it matters | Where it would land |
 |---|---|---|
 | Confirm what "tour" refers to in this sprint's context (no existing code in this repo uses the term `tour` outside this document) — likely a guided-camera-path feature, but this needs confirmation before any contract is written | Avoid building against a guessed contract | ask before designing |
 | If it is camera-path data: confirm whether anchors are per-room, per-entity, or free-floating world coordinates, since engine worlds (`src/engine/**`) and the showcase Crystal Kingdom world have different addressing (`EntityId` vs. room-local coordinates vs. world coordinates) | A camera-path contract designed against the wrong addressing scheme would need rework | `src/engine/worldQuery.ts` already has `roomAt`/`roomsOf` if room-anchored; `EntityId` lookups if entity-anchored |
+
+**Update, 2026-11-27:** likely answered. The owner approved a "Guided Walk Experience" backlog
+item the same day (`docs/CHECKPOINT_2026-11-27.md`) that automatically navigates a generated
+world's actual layout, visiting meaningful rooms/viewpoints, with collision-aware path planning,
+pause/resume/replay/exit, generalized to any generated world (explicitly not hardcoded to
+HUMANOVA). This is almost certainly what "tour anchors" refers to. Not implemented yet; when work
+starts, confirm with the owner that this reconciles the two, rather than building two separate
+guided-navigation systems.
 
 ### 6. HumanLens UI improvements
 

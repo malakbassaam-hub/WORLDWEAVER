@@ -346,3 +346,43 @@ reliability investigation), Priority 3 and 7 (documentation prep) from this cont
 - Full suite at commit `52b8e36`: 955/955, confirmed multiple times across this session (the most
   recent clean run immediately before this status update). Typecheck clean (3 tsconfigs).
   Production build clean. Secret scan clean (no key, URL or header name in the bundle).
+
+## HumanLens capture integration and live scene-generation fix (2026-11-27, branch
+## integration/quality-gate-1125, commits af6f60f, 99b7cf7)
+
+- DONE: real HumanLens capture connected to the orchestration pipeline
+  (`src/director/humanlensCaptureAdapter.ts`, `humanlensSession.ts`) against a minimal typed
+  `CaptureRenderer` interface, not Kilo's private renderer internals. Three small additive public
+  methods added to `src/render/SceneRenderer.ts` (`getCameraState`, `setCameraState`,
+  `getSceneBounds`, plain numbers only) plus Kilo's verified WebGL-dispose fix
+  (`forceContextLoss()`, ported from `ux-sprint-1124` @ `b78d739`). Verified for real once against
+  real WebGL/Canvas2D in `tests/e2e/humanlens-capture.spec.ts` (3/3 passed: multi-view capture,
+  non-blank images, camera restoration, cancellation); not re-confirmed after a shell/transport
+  interruption later the same session, reported honestly rather than re-claimed. Kilo's NOVA/
+  Kokoro work and in-progress worktree were not touched.
+- FIXED: live scene-generation blocker. Root cause: `SCENE_RESPONSE_SCHEMA` did not require
+  `"rooms"`, so Gemini's structured output could validly omit it for a mood/style-heavy interior
+  prompt with no explicit room-by-room request, which `parseScenePlan` then correctly rejected
+  with no field-level detail reaching the user. Fixed by adding `rooms` to the schema's top-level
+  `required` list (present, not necessarily non-empty — neighborhood plans are unaffected) plus
+  one reinforcing system-instruction sentence. No prompt hardcoded, no validation weakened, model
+  unchanged, no silent offline fallback. Regression tests reproduce the exact reported shape
+  (`src/scenekit/scenekit.test.ts`, `server/director/scene.test.ts`, using the owner's literal
+  prompt). Full suite 969/969 at commit `99b7cf7` (966 + 3 new tests), run once. Typecheck, build
+  and secret scan all clean.
+- **Owner-verified live, 2026-11-27**: the owner generated the exact previously-failing family-home
+  prompt through live Gemini on top of `99b7cf7` and accepted the result as a meaningful
+  improvement. This is the project's first live-Gemini acceptance evidence for scene generation.
+- Manual WASD walking: **PARTIAL**, not fully accepted — the owner reported intermittent
+  difficulty navigating and recovering movement. Not fixed today; tracked as a backlog item
+  (`docs/CHECKPOINT_2026-11-27.md`).
+- **Approved, not implemented**: Guided Walk Experience (automatic layout-aware navigation of
+  generated worlds, meaningful rooms/viewpoints, smooth camera movement, collision-aware path
+  planning, pause/resume/replay/exit, manual movement stays optional, generalized to any generated
+  world, integrates with the existing `SceneRenderer`/`WalkController` and engine room/zone data).
+  Full specification in `docs/CHECKPOINT_2026-11-27.md`. No code written.
+- STILL BLOCKED/NOT VERIFIED: HumanLens live visual-review quality and repair (no live session
+  run yet — see `docs/HUMANLENS_LIVE_SESSION_PREP.md`, now unblocked on the prerequisite scene-
+  generation fix and ready to run); live Director edit-mode verification; a full browser
+  regression pass against `99b7cf7`/`af6f60f`.
+- Tomorrow's prioritized task list: `docs/CHECKPOINT_2026-11-27.md`.
