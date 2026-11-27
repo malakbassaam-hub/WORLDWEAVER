@@ -12,6 +12,8 @@ import {
   PROPOSAL_LIMITS,
   PROPOSAL_RESPONSE_SCHEMA,
 } from '../../src/director/schema';
+import { vocabulary } from '../../src/scenekit/catalog';
+import { typologyContext } from '../../src/scenekit/typology';
 import type { DirectorRequest } from './request';
 
 export const SYSTEM_INSTRUCTION = [
@@ -47,7 +49,71 @@ export function systemInstructionFor(mode: DirectorRequest['mode']): string {
   return mode === 'morph' ? `${SYSTEM_INSTRUCTION}\n${MORPH_INSTRUCTION}` : SYSTEM_INSTRUCTION;
 }
 
+/**
+ * Context Engineering for edit and morph (Priority 5, 2026-11-26): the same lightweight lexical
+ * retrieval already used for scene CREATION (src/scenekit/catalog.ts retrieveCatalog,
+ * src/scenekit/typology.ts typologyContext) applied to an edit/morph request's own words, so an
+ * instruction like "add two lab benches near the windows" or "make it feel like a museum" gets the
+ * catalog's real tags/room guidance for the realistic-scene archetypes relevant to THIS request,
+ * not just the bare `asset.<id>` names already in the ARCHETYPES enum with no semantic context.
+ *
+ * This is appended to the USER TURN as a new optional field, never to SYSTEM_INSTRUCTION: the
+ * system instruction's exact identity is a tested contract (systemInstructionFor('create') ===
+ * SYSTEM_INSTRUCTION, byte for byte) that recorded-mode fixtures and existing tests rely on. Adding
+ * retrieval here keeps that contract intact and keeps the schema/allowed-archetype enum unchanged;
+ * it only ever adds relevant extra context, so a request matching nothing in the catalog or no
+ * typology gets no hint at all (field omitted), exactly like the creation path's own fallback.
+ *
+ * Deliberately NOT used for task "create": scene creation already has its own, richer retrieval
+ * pass through buildSceneSystemInstruction() (server/director/scene.ts) with full room/style
+ * guidance; this only fills the gap that existed for edit and morph.
+ */
+/**
+ * Catalog entries whose id, label or tags actually contain a WHOLE word from the prompt
+ * (word-boundary match, not substring: "left" must not match inside "closet"). Deliberately NOT
+ * `retrieveCatalog`: that function always pads its result up to `limit` with an always-included
+ * baseline (bed, toilet, kitchen units, a light) so scene CREATION never misses a room's basics,
+ * which is exactly wrong here — a crystal-kingdom edit like "move the crystal spire left" would
+ * otherwise always surface an unrelated wardrobe or refrigerator. This matches against the full
+ * catalog directly, ranked by score, so an edit/morph prompt with no scenekit-relevant words gets
+ * no catalog hint at all.
+ */
+function matchedCatalogEntries(prompt: string, limit: number) {
+  const words = prompt
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N} ]+/gu, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 2);
+  if (words.length === 0) return [];
+  const wordSet = new Set(words);
+  const scored = vocabulary()
+    .filter((a) => a.environments.includes('interior'))
+    .map((a) => {
+      const hayWords = new Set(`${a.id.replace(/-/g, ' ')} ${a.label.toLowerCase()} ${a.tags.join(' ').toLowerCase()}`.split(/\s+/));
+      let score = 0;
+      for (const w of wordSet) if (hayWords.has(w)) score++;
+      return { a, score };
+    })
+    .filter((x) => x.score > 0)
+    .sort((x, y) => y.score - x.score);
+  return scored.slice(0, limit).map((x) => x.a);
+}
+
+export function retrievalHintFor(mode: DirectorRequest['mode'], prompt: string): string | null {
+  if (mode === 'create') return null;
+  const catalog = matchedCatalogEntries(prompt, 12);
+  const typology = typologyContext(prompt);
+  if (catalog.length === 0 && !typology) return null;
+  const lines: string[] = ['Context for this request only, to help you choose archetypes and wording; it does not change the allowed operations, archetypes or schema above.'];
+  if (typology) lines.push(typology);
+  if (catalog.length > 0) {
+    lines.push(`Relevant catalog entries (id used as archetype "asset.<id>" or "arch.<id>", label, tags): ${catalog.map((a) => `${a.id} (${a.label}: ${a.tags.slice(0, 4).join(', ')})`).join('; ')}.`);
+  }
+  return lines.join('\n');
+}
+
 export function buildGeminiBody(request: DirectorRequest) {
+  const hint = retrievalHintFor(request.mode, request.prompt);
   const userTurn = {
     task: request.mode,
     request: request.prompt,
@@ -56,6 +122,7 @@ export function buildGeminiBody(request: DirectorRequest) {
       biome: request.world.biome,
       entities: request.world.entities,
     },
+    ...(hint ? { relevantCatalogContext: hint } : {}),
   };
   return {
     systemInstruction: { parts: [{ text: systemInstructionFor(request.mode) }] },

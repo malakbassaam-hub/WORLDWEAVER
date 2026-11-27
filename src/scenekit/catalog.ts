@@ -30,8 +30,8 @@ export type AssetCategory = 'building' | 'vegetation' | 'street' | 'vehicle' | '
  */
 export type Placement = 'lot' | 'street-tree' | 'street-furniture' | 'curb-parked' | 'yard' | 'garden' | 'garden-feature' | 'wall' | 'floor' | 'table-set' | 'ceiling' | 'surface';
 
-export type RoomType = 'living' | 'kitchen' | 'dining' | 'bedroom' | 'bathroom' | 'corridor' | 'reception' | 'waiting' | 'exam' | 'play' | 'office' | 'entry' | 'gallery' | 'lobby' | 'possibility-lab';
-export const ROOM_TYPES: readonly RoomType[] = ['living', 'kitchen', 'dining', 'bedroom', 'bathroom', 'corridor', 'reception', 'waiting', 'exam', 'play', 'office', 'entry', 'gallery', 'lobby', 'possibility-lab'];
+export type RoomType = 'living' | 'kitchen' | 'dining' | 'bedroom' | 'bathroom' | 'corridor' | 'reception' | 'waiting' | 'exam' | 'play' | 'office' | 'entry' | 'gallery' | 'lobby' | 'possibility-lab' | 'lab';
+export const ROOM_TYPES: readonly RoomType[] = ['living', 'kitchen', 'dining', 'bedroom', 'bathroom', 'corridor', 'reception', 'waiting', 'exam', 'play', 'office', 'entry', 'gallery', 'lobby', 'possibility-lab', 'lab'];
 
 export interface SceneAsset {
   /** Short stable id used in plans, e.g. "tree-broadleaf". */
@@ -153,7 +153,7 @@ export const SCENE_ASSETS: readonly SceneAsset[] = [
   glb('flowers', ['flower_gazania', 'flower_ursinia'], 'Flower bed', 'زهور', 'vegetation', EXT, ['flowers', 'flower bed', 'garden', 'colourful', 'blossom'], 'garden', 0.45, { footprint: [1.2, 1.2], maxCount: 120 }),
   glb('grass-tuft', ['grass_medium_02'], 'Tall grass', 'عشب طويل', 'vegetation', EXT, ['grass', 'meadow', 'tuft'], 'yard', 0.6, { footprint: [1, 1], maxCount: 120 }),
   glb('rock', ['boulder_01'], 'Boulder', 'صخرة', 'vegetation', EXT, ['rock', 'boulder', 'stone', 'garden feature'], 'garden', 0.9, { footprint: [1.5, 1.5], maxCount: 40 }),
-  glb('potted-plant', ['potted_plant_01', 'potted_plant_02'], 'Potted plant', 'نبتة في وعاء', 'decor', BOTH, ['plant', 'potted plant', 'greenery', 'indoor plant', 'decor'], 'floor', 1.0, { footprint: [0.7, 0.7], maxCount: 40, rooms: ['living', 'dining', 'reception', 'waiting', 'entry', 'play', 'office', 'corridor'] }),
+  glb('potted-plant', ['potted_plant_01', 'potted_plant_02'], 'Potted plant', 'نبتة في وعاء', 'decor', BOTH, ['plant', 'potted plant', 'greenery', 'indoor plant', 'decor'], 'floor', 1.0, { footprint: [0.7, 0.7], maxCount: 40, rooms: ['living', 'dining', 'reception', 'waiting', 'entry', 'play', 'office', 'corridor', 'lab'] }),
   glb('planter-box', ['planter_box_01'], 'Planter box', 'حوض زراعة', 'decor', EXT, ['planter', 'flower box', 'garden', 'plants'], 'garden', 0.45, { footprint: [1, 0.5], maxCount: 40 }),
   glb('fern', ['fern_02'], 'Fern', 'سرخس', 'vegetation', EXT, ['fern', 'undergrowth', 'garden'], 'garden', 0.8, { footprint: [1.2, 1.2], maxCount: 60 }),
   // ---- street furniture and vehicles (glTF)
@@ -172,20 +172,20 @@ export const SCENE_ASSETS: readonly SceneAsset[] = [
   glb('dining-chair', ['dining_chair_02'], 'Dining chair', 'كرسي طعام', 'furniture', INT, ['chair', 'dining', 'seat'], 'table-set', 0.95, { rooms: ['dining', 'kitchen', 'office', 'waiting'], maxCount: 40 }),
   glb('coffee-table', ['modern_coffee_table_01'], 'Coffee table', 'طاولة قهوة', 'furniture', INT, ['coffee table', 'table', 'living room', 'low table'], 'floor', 0.39, { rooms: ['living', 'waiting', 'play'], maxCount: 10, accessible: true }),
   glb('side-table', ['side_table_01'], 'Side table', 'طاولة جانبية', 'furniture', INT, ['side table', 'nightstand', 'bedside', 'table'], 'wall', 0.55, { rooms: ['bedroom', 'living', 'waiting'], maxCount: 20 }),
-  glb('cabinet', ['painted_wooden_cabinet'], 'Cabinet', 'خزانة', 'furniture', INT, ['cabinet', 'storage', 'cupboard', 'sideboard'], 'wall', 1.18, { rooms: ['living', 'kitchen', 'dining', 'exam', 'office', 'reception'], maxCount: 20 }),
+  glb('cabinet', ['painted_wooden_cabinet'], 'Cabinet', 'خزانة', 'furniture', INT, ['cabinet', 'storage', 'cupboard', 'sideboard'], 'wall', 1.18, { rooms: ['living', 'kitchen', 'dining', 'exam', 'office', 'reception', 'lab'], maxCount: 20 }),
   glb('drawers', ['drawer_cabinet'], 'Chest of drawers', 'خزانة أدراج', 'furniture', INT, ['drawers', 'dresser', 'storage', 'chest'], 'wall', 1.0, { rooms: ['bedroom', 'living', 'exam'], maxCount: 12 }),
-  glb('bookshelf', ['wooden_bookshelf_worn'], 'Bookshelf', 'رف كتب', 'furniture', INT, ['bookshelf', 'books', 'shelf', 'library', 'storage'], 'wall', 2.0, { rooms: ['living', 'office', 'waiting', 'play', 'bedroom'], maxCount: 12 }),
+  glb('bookshelf', ['wooden_bookshelf_worn'], 'Bookshelf', 'رف كتب', 'furniture', INT, ['bookshelf', 'books', 'shelf', 'library', 'storage'], 'wall', 2.0, { rooms: ['living', 'office', 'waiting', 'play', 'bedroom', 'lab'], maxCount: 12 }),
   glb('bed', ['old_bed_frame'], 'Bed', 'سرير', 'furniture', INT, ['bed', 'bedroom', 'sleep', 'mattress'], 'wall', 1.2, { rooms: ['bedroom'], maxCount: 8, accessible: true }),
   glb('television', ['television_02'], 'Television', 'تلفاز', 'appliance', INT, ['tv', 'television', 'screen', 'media'], 'wall', 0.41, { rooms: ['living', 'waiting', 'bedroom', 'play'], maxCount: 8 }),
   glb('stove', ['electric_stove'], 'Electric stove', 'موقد كهربائي', 'appliance', INT, ['stove', 'oven', 'cooker', 'kitchen', 'cooking'], 'wall', 0.86, { rooms: ['kitchen'], maxCount: 3 }),
   glb('ceiling-lamp', ['modern_ceiling_lamp_01'], 'Ceiling lamp', 'مصباح سقف', 'decor', INT, ['lamp', 'light', 'ceiling', 'lighting'], 'ceiling', 0.55, { rooms: ROOM_TYPES, maxCount: 40 }),
   glb('wheelchair', ['wheelchair_01'], 'Wheelchair', 'كرسي متحرك', 'accessibility', INT, ['wheelchair', 'accessible', 'mobility', 'disability'], 'floor', 1.1, { rooms: ['living', 'bedroom', 'kitchen', 'waiting', 'corridor', 'reception', 'exam'], accessible: true, maxCount: 4 }),
-  glb('office-desk', ['metal_office_desk'], 'Desk', 'مكتب', 'furniture', INT, ['desk', 'reception desk', 'office', 'workstation', 'counter'], 'floor', 0.79, { rooms: ['office', 'reception', 'exam'], maxCount: 12, accessible: true }),
+  glb('office-desk', ['metal_office_desk'], 'Desk', 'مكتب', 'furniture', INT, ['desk', 'reception desk', 'office', 'workstation', 'counter', 'lab bench', 'workbench'], 'floor', 0.79, { rooms: ['office', 'reception', 'exam', 'lab'], maxCount: 12, accessible: true }),
   glb('child-chair', ['SchoolChair_01'], "Child's chair", 'كرسي طفل', 'furniture', INT, ['child', 'chair', 'kids', 'school', 'small chair'], 'table-set', 0.65, { rooms: ['play', 'waiting'], maxCount: 40 }),
   glb('child-desk', ['SchoolDesk_01'], "Child's table", 'طاولة طفل', 'furniture', INT, ['child', 'desk', 'kids', 'table', 'activity table', 'school'], 'floor', 0.6, { rooms: ['play', 'waiting'], maxCount: 12 }),
   glb('toy-duck', ['rubber_duck_toy'], 'Rubber duck toy', 'بطة مطاطية', 'toy', INT, ['toy', 'duck', 'child', 'play'], 'floor', 0.28, { rooms: ['play', 'waiting', 'bathroom'], maxCount: 12, lift: 0 }),
   glb('toy-ball', ['football'], 'Ball', 'كرة', 'toy', INT, ['toy', 'ball', 'football', 'child', 'play'], 'floor', 0.22, { rooms: ['play', 'waiting'], maxCount: 12 }),
-  glb('chalkboard', ['standing_chalkboard_01'], 'Standing chalkboard', 'سبورة', 'decor', INT, ['chalkboard', 'board', 'sign', 'education', 'drawing'], 'floor', 1.5, { rooms: ['play', 'reception', 'waiting'], maxCount: 6 }),
+  glb('chalkboard', ['standing_chalkboard_01'], 'Standing chalkboard', 'سبورة', 'decor', INT, ['chalkboard', 'board', 'sign', 'education', 'drawing', 'whiteboard', 'research notes'], 'floor', 1.5, { rooms: ['play', 'reception', 'waiting', 'lab'], maxCount: 6 }),
   // ---- procedural interior pieces
   proc('kitchen-counter', 'Kitchen counter run', 'خزائن مطبخ', 'furniture', INT, ['kitchen', 'counter', 'cabinets', 'worktop'], 'wall', 0.9, [2.4, 0.65], { rooms: ['kitchen'], maxCount: 10 }),
   proc('kitchen-island', 'Kitchen island', 'جزيرة مطبخ', 'furniture', INT, ['kitchen', 'island', 'open kitchen', 'counter', 'breakfast bar'], 'floor', 0.9, [2.4, 1.0], { rooms: ['kitchen'], maxCount: 2, accessible: true }),
@@ -214,9 +214,9 @@ export const SCENE_ASSETS: readonly SceneAsset[] = [
   proc('info-stand', 'Information stand', 'حامل معلومات', 'furniture', INT, ['information', 'info stand', 'label', 'museum', 'kiosk'], 'floor', 1.3, [0.4, 0.3], { rooms: ['gallery', 'lobby', 'reception'], maxCount: 12 }),
   proc('space-exhibit', 'Interactive exhibit', 'معروضة تفاعلية', 'furniture', INT, ['interactive exhibit', 'science exhibit', 'planetarium', 'space', 'museum'], 'floor', 1.5, [1.0, 1.0], { rooms: ['gallery'], maxCount: 6 }),
   // ---- clinic and paediatric (simple procedural models vendored from src/render/kilo/medical-equipment.ts)
-  proc('medical-monitor', 'Patient monitor', 'شاشة مراقبة', 'appliance', INT, ['monitor', 'patient monitor', 'vital signs', 'medical equipment', 'medical'], 'floor', 1.2, [0.5, 0.5], { rooms: ['exam'], maxCount: 6 }),
+  proc('medical-monitor', 'Patient monitor', 'شاشة مراقبة', 'appliance', INT, ['monitor', 'patient monitor', 'vital signs', 'medical equipment', 'medical', 'instrument readout', 'lab equipment'], 'floor', 1.2, [0.5, 0.5], { rooms: ['exam', 'lab'], maxCount: 6 }),
   proc('iv-stand', 'IV stand', 'حامل محلول', 'appliance', INT, ['iv stand', 'drip stand', 'infusion', 'medical equipment', 'medical'], 'floor', 1.8, [0.6, 0.6], { rooms: ['exam'], maxCount: 6 }),
-  proc('medical-cabinet', 'Medical cabinet', 'خزانة طبية', 'furniture', INT, ['medical cabinet', 'supplies', 'storage', 'medical equipment', 'medical'], 'wall', 1.8, [1.2, 0.5], { rooms: ['exam', 'office'], maxCount: 8 }),
+  proc('medical-cabinet', 'Medical cabinet', 'خزانة طبية', 'furniture', INT, ['medical cabinet', 'supplies', 'storage', 'medical equipment', 'medical', 'lab storage', 'reagent cabinet', 'specimen cabinet'], 'wall', 1.8, [1.2, 0.5], { rooms: ['exam', 'office', 'lab'], maxCount: 8 }),
   proc('exam-lamp', 'Examination lamp', 'مصباح فحص', 'appliance', INT, ['exam light', 'examination lamp', 'medical light', 'medical equipment', 'medical'], 'floor', 1.6, [0.4, 0.4], { rooms: ['exam'], maxCount: 6 }),
   proc('pediatric-bed', 'Paediatric bed', 'سرير أطفال', 'furniture', INT, ['pediatric bed', 'paediatric bed', 'child bed', 'cot', 'medical bed', 'children', 'ward'], 'wall', 0.75, [1.5, 0.85], { rooms: ['exam', 'bedroom'], maxCount: 8, accessible: true }),
   proc('play-structure', 'Soft play structure', 'هيكل لعب', 'toy', INT, ['play structure', 'play equipment', 'climbing', 'soft play', 'play corner', 'children', 'play'], 'floor', 1.0, [1.2, 1.2], { rooms: ['play', 'waiting', 'exam'], maxCount: 6 }),

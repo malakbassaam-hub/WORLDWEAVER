@@ -117,6 +117,16 @@ export const TYPOLOGIES: readonly Typology[] = [
     commonZones: ['reading corner', 'quiet corner'],
   },
   {
+    id: 'research-lab',
+    building: 'other',
+    triggers: ['lab', 'laboratory', 'research lab', 'science lab', 'research facility'],
+    identity: 'A research lab reads through workbenches, instrument monitors, storage cabinets and a concrete or polished floor, lit brightly and evenly; it is not a kitchen or an office with different labels.',
+    rooms: [{ type: 'lab', note: 'workbenches (desks), instrument monitors, storage cabinets, bookshelf for reference material, a whiteboard for notes', assets: ['office-desk', 'medical-monitor', 'medical-cabinet', 'cabinet', 'bookshelf', 'chalkboard', 'ceiling-lamp'] }],
+    prefersOpenPlan: true,
+    style: { glazing: 'standard', lighting: 'bright', floor: 'concrete' },
+    commonZones: ['instrument bench', 'reading corner'],
+  },
+  {
     id: 'dental-reception',
     building: 'clinic',
     triggers: ['dental', 'dentist', 'reception and waiting'],

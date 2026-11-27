@@ -35,6 +35,7 @@ const FLOOR: Record<RoomType, FloorKind> = {
   gallery: 'polished',
   lobby: 'polished',
   'possibility-lab': 'polished',
+  lab: 'concrete',
 };
 
 export interface PlanSpec {

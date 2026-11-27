@@ -23,6 +23,17 @@ describe('scenekit: typology retrieval (lightweight RAG over architectural typol
     expect(matches[0]!.prefersOpenPlan).toBe(true);
   });
 
+  it('matches a research lab prompt and recommends workbenches and instrument monitors (Priority 4)', () => {
+    const matches = retrieveTypologies('A research laboratory with workbenches and instrument readouts');
+    expect(matches.length).toBeGreaterThan(0);
+    expect(matches[0]!.id).toBe('research-lab');
+    const ctx = typologyContext('A research laboratory with workbenches and instrument readouts');
+    expect(ctx).toMatch(/workbench/i);
+  });
+  it('does not match "lab" inside an unrelated word (word-boundary matching)', () => {
+    const matches = retrieveTypologies('A labyrinth garden with hedges');
+    expect(matches.find((t) => t.id === 'research-lab')).toBeUndefined();
+  });
   it('returns no matches (not a forced fallback typology) for an unrelated prompt', () => {
     const matches = retrieveTypologies('A spaceship bridge with holographic controls');
     expect(matches).toEqual([]);

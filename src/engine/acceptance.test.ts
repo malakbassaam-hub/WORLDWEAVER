@@ -140,6 +140,29 @@ const office: ScenePlan = {
   ],
 };
 
+// Research lab: a third new category this sprint (Priority 4, architectural intelligence), composed
+// entirely from existing catalog assets reused under the new `lab` room type (office-desk as a
+// workbench, medical-monitor as an instrument readout, medical-cabinet and cabinet for storage,
+// bookshelf and chalkboard for reference material and notes) — no new render geometry was added.
+const researchLab: ScenePlan = {
+  ...base,
+  title: 'Research laboratory',
+  summary: 'An open-plan research lab with workbenches, instrument monitors, storage cabinets and a reference corner.',
+  style: { building: 'other', glazing: 'standard', lighting: 'bright', wallColor: '#e4e6e8', floor: 'concrete' },
+  layout: 'open-plan',
+  rooms: [
+    {
+      type: 'lab',
+      label: 'Main lab',
+      width: 8,
+      depth: 6,
+      openToPrevious: false,
+      items: [{ assetId: 'office-desk', count: 3 }, { assetId: 'medical-monitor', count: 2 }, { assetId: 'medical-cabinet', count: 2 }, { assetId: 'cabinet', count: 1 }],
+      zones: [{ label: 'Reference corner', items: [{ assetId: 'bookshelf', count: 1 }, { assetId: 'chalkboard', count: 1 }] }],
+    },
+  ],
+};
+
 const wellnessStudio: ScenePlan = {
   ...base,
   title: 'Wellness studio',
@@ -225,6 +248,13 @@ describe('engine: generalization — two new categories, no special-case code wr
   });
   it('wellness studio: reception opens onto a lounge with a reading-corner zone, all placed', () => {
     const { result } = build(wellnessStudio);
+    expect(result.quality.issues.filter((i) => i.level === 'error')).toEqual([]);
+    expect(result.providers.fellBack).toBe(false);
+    expect(result.coord.rejected).toEqual([]);
+  });
+  it('research lab (new typology, Priority 4): open-plan benches, instrument monitors and storage, all placed', () => {
+    const { spec, result } = build(researchLab);
+    expect(spec.architecture.rooms.length).toBe(1);
     expect(result.quality.issues.filter((i) => i.level === 'error')).toEqual([]);
     expect(result.providers.fellBack).toBe(false);
     expect(result.coord.rejected).toEqual([]);
