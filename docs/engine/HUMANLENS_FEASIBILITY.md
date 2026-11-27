@@ -96,16 +96,28 @@ DONE and independently testable without a key, which is what this checkpoint del
   this checkpoint — see "Remaining work" below) must treat `degraded: true` as "skip repair,
   report degraded," per the sprint's explicit instruction.
 
-## 7. Remaining work (not done this checkpoint)
+## 7. Update (2026-11-26, later checkpoint): orchestration is now DONE, still fixture-only
 
-- The end-to-end orchestration (`User Intent → ... → Multi-View Capture → HumanLens Review →
-  Structured Repair Planning → Actual Repair → Final Validation → World Delivery`) exists as
-  components (planner, coordinator, validator, HumanLens endpoint) but is not yet wired into one
-  pipeline function that calls them in sequence and drives Kilo's `HumanLensProgress` events.
-  This is the next concrete task once image capture exists on the render side.
-- Repair application: `HumanLensFinding.repair` is a validated `ProposalOperation`; applying it
-  reuses `src/director/translate.ts` + `apply.ts` exactly like a normal Director edit. This path
-  is not yet exercised end-to-end with a HumanLens-origin operation (only unit-tested that the
-  operation shape survives validation).
-- Bounded cycle count (`HUMANLENS_LIMITS.maxRepairCycles = 2`) is defined but not yet enforced by
-  an orchestrating loop, since that loop does not exist yet.
+The end-to-end orchestration loop described as "remaining work" above was built and tested in a
+later checkpoint this sprint: `src/director/humanlensOrchestrator.ts`, `runHumanLensReview()`.
+
+| Item | Status |
+|---|---|
+| Full loop (capture → submit → validate → translate+apply → revalidate → bounded repeat → final event) | DONE, `src/director/humanlensOrchestrator.ts` |
+| Repair applied through the real validated pipeline (`translateProposal`/`applyTranslation`, same as a normal Director edit; one undo step) | DONE, exercised end-to-end with fixture findings |
+| Bounded cycle count (`HUMANLENS_LIMITS.maxRepairCycles`) enforced by the loop | DONE |
+| Progress events driving Kilo's real `HumanLensProgress` class | DONE (structural `ProgressSink` interface, proven compatible by direct assignment of a real instance) |
+| Pinned entities / mandatory requirements provably preserved under a HumanLens-proposed repair | DONE — a repair targeting a pinned entity is rejected and the entity is proven byte-for-byte unchanged (same object reference); a mixed batch (one valid + one pinned-target repair) is rejected as a WHOLE, not half-applied |
+| Repair status accurately reflects whether anything was actually dispatched, not just whether its own dry run passed | DONE — a real reporting bug here (a sibling-rejected batch could report an individually-dry-run-clean operation as "applied" when nothing was written) was found by this verification and fixed |
+| Live image capture | still BLOCKED on Kilo's `CaptureProvider` implementation (contract: `docs/engine/HUMANLENS_CAPTURE_HANDOFF.md`) |
+| Live Gemini image understanding quality (sections 1-2, 4-5 above) | still BLOCKED, no `GEMINI_API_KEY` in this environment |
+
+Every orchestrator test uses explicitly labeled `FIXTURE_*` data (see the file's own header
+comment). This update does not change the live-quality blocker status in sections 1, 2, 4 and 5
+above: the pipeline AROUND HumanLens is now completely built and independently verified; HumanLens
+itself (real image understanding) remains unverified against the real API.
+
+See `docs/HUMANLENS_LIVE_SESSION_PREP.md` for the consolidated live acceptance session plan
+covering model availability, image-input compatibility, structured findings quality, defect
+detection rate, repair application, final verification, latency and API usage — the single
+session this and the Director's own live runbook (`docs/LIVE_TEST_RUNBOOK.md`) both feed into.
