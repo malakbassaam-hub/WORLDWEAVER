@@ -189,6 +189,18 @@ function build(plan: ScenePlan) {
   return { spec, notes, result };
 }
 
+/**
+ * Exported so src/engine/semanticPlacement.test.ts can run real placement-quality diagnostics
+ * against the EXACT same fixtures this file's acceptance checks use, instead of a second,
+ * independently maintained copy. An earlier version of that file duplicated these plans by hand
+ * and found what looked like a real placement bug (a dropped dining chair); the actual cause was
+ * the duplicate fixture itself being a smaller, simplified household (fewer rooms) that shifted
+ * the deterministic RNG sequence enough to change the outcome. Sharing the fixtures directly
+ * removes that entire class of false difference.
+ */
+export const ACCEPTANCE_PLANS = { familyHome, studio, examRoom, museum, cabin, dentalReception, office, wellnessStudio, researchLab };
+export { build as buildAcceptancePlan };
+
 describe('engine: owner acceptance prompts build without reachability errors or architecture fallback', () => {
   it('family home (prompt A): reachable, no fallback, every requested item placed', () => {
     const { result } = build(familyHome);
