@@ -123,6 +123,33 @@ describe('HumanLens orchestration: a finding with a valid repair is applied thro
     expect(store.getState().entities[ctx.refs.get(ref)!]?.components.visual?.emissiveIntensity).toBe(glowBefore);
   });
 
+  it('a repair targeting a PINNED entity is rejected outright and the entity is left completely unchanged (mandatory user requirement preserved)', async () => {
+    const w = world();
+    const store = new WorldStore(w);
+    const ctx = buildWorldContext(w);
+    const target = ctx.entities.find((e) => e.archetype?.startsWith('asset.') || e.archetype?.startsWith('arch.'))!;
+    const targetId = ctx.refs.get(target.ref)!;
+    // Pin it exactly as the Inspector panel would (src/ui/inspector.ts dispatches the same event).
+    store.dispatch({ type: 'entity/pinnedChanged', id: targetId, pinned: true, source: 'user' });
+    const before = store.getState().entities[targetId]!;
+    const review = {
+      summary: 'FIXTURE: HumanLens suggests hiding this pinned entity.',
+      degraded: false,
+      findings: [{ id: 'f1', category: 'aesthetics', severity: 'critical', message: 'FIXTURE: this entity clashes with the requested mood.', evidence: 'FIXTURE evidence.', confidence: 0.9, verification: 'x', affectedRef: target.ref, repair: { op: 'hide', target: target.ref } }],
+    };
+    const seqBefore = store.getState().seq;
+    const result = await runHumanLensReview({ store, worldId: 'w1', prompt: 'FIXTURE prompt', requirements: ['Keep the pinned entity exactly as it is.'], capture: FIXTURE_CAPTURE_OK, request: fixtureRequest(review) });
+    expect(result.ok).toBe(true);
+    expect(result.cycles[0]!.repairs[0]!.status).toBe('rejected');
+    expect(result.cycles[0]!.repairs[0]!.reason).toMatch(/pinned/i);
+    // Nothing was dispatched: not the store seq, not the entity's own state.
+    expect(store.getState().seq).toBe(seqBefore);
+    const after = store.getState().entities[targetId]!;
+    expect(after).toBe(before); // same object reference: the reducer's unchanged-entity-keeps-reference rule
+    expect(after.components.visual?.visible).toBe(before.components.visual?.visible);
+    expect(after.pinned).toBe(true);
+  });
+
   it('a finding whose repair cannot be applied (pinned target) is reported as rejected, not silently dropped', async () => {
     const w = world();
     const store = new WorldStore(w);
@@ -142,6 +169,35 @@ describe('HumanLens orchestration: a finding with a valid repair is applied thro
     expect(result.cycles[0]!.repairs[0]!.status).toBe('rejected');
     expect(result.cycles[0]!.repairs[0]!.reason).toBeTruthy();
     expect(store.getState().seq).toBe(seqBefore); // nothing was applied
+  });
+
+  it('one cycle with TWO repairs, one of which targets a pinned entity: the WHOLE batch is rejected (all-or-nothing), not just the bad half', async () => {
+    const w = world();
+    const store = new WorldStore(w);
+    const ctx = buildWorldContext(w);
+    const refs = ctx.entities.filter((e) => e.archetype?.startsWith('asset.') || e.archetype?.startsWith('arch.'));
+    const pinnedTarget = refs[0]!;
+    const okTarget = refs.find((e) => e.ref !== pinnedTarget.ref) ?? pinnedTarget;
+    store.dispatch({ type: 'entity/pinnedChanged', id: ctx.refs.get(pinnedTarget.ref)!, pinned: true, source: 'user' });
+    const okId = ctx.refs.get(okTarget.ref)!;
+    const before = store.getState().entities[okId]!;
+    const review = {
+      summary: 'FIXTURE: two findings in one cycle.',
+      degraded: false,
+      findings: [
+        { id: 'f1', category: 'aesthetics', severity: 'warning', message: 'FIXTURE', evidence: 'FIXTURE', confidence: 0.6, verification: 'x', affectedRef: okTarget.ref, repair: { op: 'glow', target: okTarget.ref, glow: 1.2 } },
+        { id: 'f2', category: 'aesthetics', severity: 'warning', message: 'FIXTURE', evidence: 'FIXTURE', confidence: 0.6, verification: 'x', affectedRef: pinnedTarget.ref, repair: { op: 'hide', target: pinnedTarget.ref } },
+      ],
+    };
+    const seqBefore = store.getState().seq;
+    const result = await runHumanLensReview({ store, worldId: 'w1', prompt: 'FIXTURE prompt', requirements: [], capture: FIXTURE_CAPTURE_OK, request: fixtureRequest(review) });
+    expect(result.ok).toBe(true);
+    // Both repairs are reported as rejected: translateProposal's all-or-nothing rule means the
+    // valid 'glow' operation is never applied just because another operation in the same batch
+    // targeted a pinned entity.
+    expect(result.cycles[0]!.repairs.every((r) => r.status === 'rejected')).toBe(true);
+    expect(store.getState().seq).toBe(seqBefore);
+    expect(store.getState().entities[okId]).toBe(before); // the "good" repair was NOT applied on its own
   });
 });
 

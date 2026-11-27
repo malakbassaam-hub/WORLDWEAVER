@@ -235,25 +235,36 @@ export async function runHumanLensReview(options: HumanLensRunOptions): Promise<
     progress.setPhaseProgress(0.3);
     const proposal: WorldProposal = { summary: `HumanLens repair cycle ${cycle + 1}: ${review.summary}`.slice(0, 280), operations: repairable.map((f) => f.repair) };
     const translation = translateProposal(world, proposal);
-    const repairs: RepairRecord[] = [];
-    translation.outcomes.forEach((outcome, i) => {
-      const finding = repairable[i]!;
-      if (outcome.status === 'accepted') repairs.push({ findingId: finding.id, operation: finding.repair, status: 'applied' });
-      else repairs.push({ findingId: finding.id, operation: finding.repair, status: 'rejected', reason: outcome.reason });
-    });
-    for (const r of repairs) progress.applyRepair({ findingId: r.findingId, action: describeOperation(r.operation), status: r.status === 'applied' ? 'completed' : 'failed' });
 
     let revalidation: LiveValidation;
+    let dispatched = false;
+    let dispatchReason: string | undefined;
     if (translation.applicable) {
       const outcome = applyTranslation(options.store, translation, { mode: 'live', kind: 'edit', ...(options.model ? { model: options.model } : {}) });
+      dispatched = outcome.ok;
+      if (!outcome.ok) {
+        dispatchReason = outcome.reason;
+        degradedOverall = true;
+      }
       revalidation = outcome.ok ? revalidateLive(options.store.getState()) : revalidateLive(world);
-      if (!outcome.ok) degradedOverall = true;
     } else {
-      // Not every operation could be applied as one batch: this cycle's repairs are reported as
-      // rejected (already recorded above) and nothing is applied, preserving the "all repairs in
-      // one batch succeed or none do" atomicity the rest of the Director already relies on.
+      // Not every operation's dry run was accepted: the batch is all-or-nothing (translate.ts),
+      // so NOTHING in this cycle was dispatched, including operations whose own dry run passed.
+      // Every repair in this cycle must therefore be reported as rejected, never "applied" —
+      // reporting a per-operation dry-run pass as "applied" here would claim a change took effect
+      // when dispatchBatch was never even called.
       revalidation = revalidateLive(world);
     }
+    // `status` reflects whether the batch was actually dispatched to the store, not merely whether
+    // this operation's own dry run passed: a dry-run pass on an operation whose sibling failed is
+    // still a rejection, because translateProposal's all-or-nothing rule means it was never written.
+    const repairs: RepairRecord[] = translation.outcomes.map((outcome, i) => {
+      const finding = repairable[i]!;
+      if (dispatched && outcome.status === 'accepted') return { findingId: finding.id, operation: finding.repair, status: 'applied' as const };
+      const reason = outcome.status === 'rejected' ? outcome.reason : dispatchReason ?? 'Another operation in the same repair batch was rejected; nothing in this batch was applied.';
+      return { findingId: finding.id, operation: finding.repair, status: 'rejected' as const, reason };
+    });
+    for (const r of repairs) progress.applyRepair({ findingId: r.findingId, action: describeOperation(r.operation), status: r.status === 'applied' ? 'completed' : 'failed' });
     cycles.push({ review, repairs, revalidation });
 
     // ---- 7. stop early if revalidation is clean and no new repairable finding appeared ----
