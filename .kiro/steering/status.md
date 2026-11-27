@@ -272,3 +272,77 @@ end-to-end browser tests.
 - Full suite at commit `f6a3abf`: 899/899 (3 consecutive runs). Typecheck clean (client, server,
   tests). Build clean, no secrets in the bundle. Browser acceptance: 3/3
   (`engine-generation.spec.ts` x2, `humanova.spec.ts` x1) against `playwright.integration.config.ts`.
+
+## Intelligent engine sprint, continued (2026-11-26/27, branch integration/quality-gate-1125,
+## commits e953db9..52b8e36)
+
+Priorities 1-2 (HumanLens orchestration + progress wiring), Priority 4 (architectural
+intelligence), Priority 5 (Context Engineering for editing), Priority 6 (spatial-optimization
+reliability investigation), Priority 3 and 7 (documentation prep) from this continuation session:
+
+- DONE:
+  - **HumanLens orchestration loop** (`src/director/humanlensOrchestrator.ts`,
+    `runHumanLensReview()`): the full build→capture→submit→validate→translate+apply→revalidate→
+    bounded-repeat→final-review sequence the prior checkpoint listed as NOT DONE. Repairs reuse the
+    existing validated `translateProposal`/`applyTranslation` pipeline (one undo step, same as a
+    normal Director edit) — no new mutation path. `CaptureProvider` is an injected function type
+    only, implementation deferred to Kilo (`docs/engine/HUMANLENS_CAPTURE_HANDOFF.md`). Progress
+    events proven structurally compatible with Kilo's real `HumanLensProgress` class by direct
+    compile+runtime assignment (`humanlensProgressAdapter.test.ts`). Every degraded/failure path
+    explicitly passes `degraded: true` to `progress.complete()`.
+  - **Real defect found and fixed during verification**: the orchestrator originally reported a
+    repair's status from its own per-operation dry-run result, before checking whether the WHOLE
+    batch was actually dispatched. Because `translateProposal` is all-or-nothing, a batch with one
+    pinned-target repair and one otherwise-valid repair would report the valid one as "applied"
+    even though nothing was written to the world (the batch never dispatched). Fixed: status now
+    reflects actual dispatch. Covered by two new tests proving a repair on a pinned entity leaves
+    it byte-for-byte unchanged, and that a mixed batch is rejected as a whole, not half-applied.
+  - **Research-lab architectural typology** (Priority 4): new `lab` room type and a 7th typology
+    entry (`src/scenekit/typology.ts`), composed entirely from EXISTING catalog assets reused under
+    new room associations (`office-desk` as workbench, `medical-monitor` as instrument readout,
+    `medical-cabinet`/`cabinet` for storage, `bookshelf`/`chalkboard` for reference material/notes)
+    — no new render geometry, `src/render/**` untouched. Passes the generalized coordinator/
+    architecture solver on the first attempt with zero rejections and zero hand-tuned coordinates.
+  - **Context Engineering extended to Director edit/morph** (Priority 5): `server/director/
+    prompt.ts`'s `retrievalHintFor()` reuses the scenekit catalog's tags/typology data (previously
+    only used for scene CREATION) for edit and morph requests, which had zero retrieval before —
+    the model saw only bare `asset.<id>` names. Appended to the Gemini USER TURN as a new optional
+    field, never to `SYSTEM_INSTRUCTION` (whose exact byte identity for create/edit is an existing
+    tested contract, `morph.test.ts`). Measured and documented a real limitation of lexical (non-
+    semantic) retrieval: "Sink the kingdom into violet dusk" matches the catalog's "sink" fixture
+    tag on the verb "sink" — named as a known limitation, not hidden or fixed (fixing it needs real
+    semantic matching, out of scope for zero-budget lexical retrieval).
+  - **Test-suite resource contention root-caused and fixed** (Priority 6, infra): `vite.config.ts`
+    now caps the vitest thread pool at 8 workers (was unbounded, spawning one worker per test file —
+    83 files on a 12-logical-core host). This was the actual cause of the intermittent full-suite-
+    only timeouts the prior checkpoint had worked around by raising one test's timeout; the cap
+    fixes the oversubscription directly. Confirmed stable across many full-suite reruns during this
+    session (not perfectly zero-flake under the heaviest observed host load — two reruns out of
+    roughly 15 still showed a single transient failure that passed on immediate retry — but
+    substantially more stable than before the cap, and no test assertion was weakened).
+  - **Semantic placement verification** (Priority 6, the specific question asked): 30 new diagnostic
+    tests (`src/engine/semanticPlacement.test.ts`) run against the REAL acceptance fixtures
+    (`acceptance.test.ts` now exports them for reuse) check for stacked items, out-of-bounds
+    footprints, chairs genuinely near their anchored table, and gallery/lab items not flush against
+    unrelated furniture. Result: no findings against the real fixtures — zero-rejection scenarios do
+    not conceal bad semantic placement in the 9 scenarios checked. An earlier draft of this
+    diagnostic hand-duplicated a simplified copy of the family-home fixture and found what looked
+    like a real bug (a dropped 4th dining chair); this did not reproduce against the real fixture at
+    the same seed, because the deterministic RNG is seeded from the whole spec, so a smaller
+    duplicate is not an equivalent input. Documented as a methodology lesson in the test file.
+  - **Documentation (Priority 3, Priority 7)**: `docs/HUMANLENS_LIVE_SESSION_PREP.md` (consolidated
+    owner-assisted session plan covering model availability, image-input compatibility, structured
+    findings quality, defect detection with a false-positive control scene, repair application,
+    final verification, latency, API usage — reuses the existing secure key-handling workflow, adds
+    nothing new to it); `docs/integration/KILO_ASSETS_INTEGRATION_READINESS_2026-11-26.md`
+    (read-only readiness checklist for Kilo's seven incoming deliverable categories; confirmed via
+    repo-wide search and a review of Kilo's most recently active worktree that none exist yet).
+- BLOCKED (unchanged): HumanLens live visual-review quality (no `GEMINI_API_KEY` in this
+  environment); real image capture (no `CaptureProvider` implementation in `src/render/**` yet).
+- NOT STARTED this continuation: nothing — all seven sprint priorities (1-7) were worked; Priority 6
+  specifically still has room for a bounded-backtracking/reordering search improvement beyond what
+  the existing candidate-search coordinator already does, which was investigated and found already
+  adequate for the scenarios tested rather than needing a new search algorithm.
+- Full suite at commit `52b8e36`: 955/955, confirmed multiple times across this session (the most
+  recent clean run immediately before this status update). Typecheck clean (3 tsconfigs).
+  Production build clean. Secret scan clean (no key, URL or header name in the bundle).
