@@ -173,7 +173,16 @@ export const SCENE_RESPONSE_SCHEMA = {
     },
     unsupported: { type: 'array', items: { type: 'string' } },
   },
-  required: ['title', 'summary', 'kind', 'timeOfDay', 'weather', 'accessible'],
+  // `rooms` is required so an INTERIOR plan can never satisfy Gemini's own structured-output
+  // schema while omitting the array `parseScenePlan` needs: without this, a feature/mood-heavy
+  // prompt (materials, lighting, "cohesive and welcoming") with no explicit room-by-room request
+  // could validly produce a response with no "rooms" key at all, which the system instruction
+  // already tells the model to fill in but nothing in the SCHEMA enforced — parseScenePlan then
+  // correctly, strictly rejects the whole plan with "An interior plan needs at least one valid
+  // room," surfaced to the user as a generic "failed validation" error with no obvious cause.
+  // `required` only means "the key must be present," not "non-empty": a neighborhood plan can
+  // still satisfy this with `rooms: []`, so this does not force rooms into an exterior scene.
+  required: ['title', 'summary', 'kind', 'timeOfDay', 'weather', 'accessible', 'rooms'],
 } as const;
 
 // ----------------------------------------------------------------------

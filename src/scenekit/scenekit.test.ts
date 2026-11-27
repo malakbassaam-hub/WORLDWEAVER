@@ -6,7 +6,7 @@ import { ASSET_BY_ID, SCENE_ASSETS } from './catalog';
 import { buildScene, buildSceneWorld } from './build';
 import { layoutNeighborhood } from './layoutNeighborhood';
 import { layoutInterior } from './layoutInterior';
-import { parseScenePlan, planFromKeywords } from './plan';
+import { parseScenePlan, planFromKeywords, SCENE_RESPONSE_SCHEMA } from './plan';
 
 const PROMPT_A = 'Create a realistic modern residential neighborhood with varied buildings, streets, trees, and public gardens.';
 const PROMPT_B = 'Create a realistic contemporary home for a wheelchair user, with spacious corridors, accessible furniture, an open kitchen, and natural interior lighting.';
@@ -49,6 +49,26 @@ describe('plan parsing (untrusted model output)', () => {
     expect(parseScenePlan(null).ok).toBe(false);
     expect(parseScenePlan({ kind: 'moon' }).ok).toBe(false);
     expect(parseScenePlan({ kind: 'interior', title: 't', rooms: [] }).ok).toBe(false);
+  });
+
+  it('regression: an interior plan with "rooms" OMITTED ENTIRELY is rejected with the same clear reason as an empty "rooms" array (reported live, 2026-11-27: a feature/mood-heavy prompt — "elegant modern family home ... cohesive, welcoming, and visually refined" — with no explicit room-by-room request produced a Gemini response with no "rooms" key at all, which the response schema at the time permitted; surfaced to the user only as a generic "failed validation" error)', () => {
+    const noRoomsKey = parseScenePlan({
+      title: 'Modern family home',
+      summary: 'An elegant modern family home.',
+      kind: 'interior',
+      timeOfDay: 'day',
+      weather: 'clear',
+      accessible: false,
+      style: { building: 'home', glazing: 'large', lighting: 'warm', wallColor: 'cream', floor: 'oak' },
+      // "rooms" is not present at all, not just empty.
+    });
+    expect(noRoomsKey.ok).toBe(false);
+    if (noRoomsKey.ok) return;
+    expect(noRoomsKey.errors.join(' ')).toMatch(/at least one valid room/);
+  });
+
+  it('SCENE_RESPONSE_SCHEMA requires "rooms" to be present for Gemini\'s own structured output, closing the gap that allowed the regression above: the schema alone previously permitted an interior plan response with no "rooms" key, which the system instruction asked for but nothing structurally enforced', () => {
+    expect(SCENE_RESPONSE_SCHEMA.required).toContain('rooms');
   });
 });
 

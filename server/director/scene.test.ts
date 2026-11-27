@@ -88,6 +88,31 @@ describe('POST /api/director/scene (live, upstream mocked)', () => {
     expect(run.view.label).toMatch(/not AI/);
   });
 
+  it('regression (live incident, 2026-11-27): an interior plan response with "rooms" OMITTED is a validation failure with a clear reason, not a silent/opaque one; SCENE_RESPONSE_SCHEMA now requires "rooms" so Gemini cannot produce this shape at all going forward, but parseScenePlan\'s own strict rejection must still hold if it ever does', async () => {
+    const familyHomePrompt =
+      'Create an elegant modern family home with three bedrooms, a spacious open-plan living room and kitchen, two bathrooms, large windows, warm natural lighting, wooden floors, cream walls, realistic furniture, indoor plants, and clear walkable pathways. Make the interior cohesive, welcoming, and visually refined.';
+    const noRoomsResponse = {
+      title: 'Modern family home',
+      summary: 'An elegant modern family home with warm natural light.',
+      kind: 'interior',
+      timeOfDay: 'day',
+      weather: 'clear',
+      accessible: false,
+      style: { building: 'home', glazing: 'large', lighting: 'warm', wallColor: 'cream', floor: 'oak' },
+      // "rooms" is not present at all: the exact shape the schema previously permitted and that
+      // caused the live "Gemini's scene plan failed validation" error with no usable detail.
+    };
+    const s = await start(LIVE, mockGemini(() => ({ body: geminiOk(JSON.stringify(noRoomsResponse)) })).impl);
+    const run = await runSceneAi(familyHomePrompt, '', interpretVia(s), new AbortController().signal, -17);
+    expect(run.status.state).toBe('validation-failure');
+    if (run.status.state === 'validation-failure') {
+      expect(run.status.issues.join(' ')).toMatch(/at least one valid room/);
+    }
+    if (run.view.state !== 'ready') throw new Error('not ready');
+    expect(run.view.aiInference).toBe(false);
+    expect(run.view.label).toMatch(/not AI/);
+  });
+
   it('a persistent 503 is an api-error with Google\'s reason and a NOT-AI fallback (never ai-success)', async () => {
     const gemini = mockGemini(() => ({ status: 503, body: { error: { code: 503, status: 'UNAVAILABLE', message: 'The model is overloaded.' } } }));
     const s = await start(LIVE, gemini.impl);
