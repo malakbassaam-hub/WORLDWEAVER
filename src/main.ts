@@ -30,6 +30,7 @@ import { engineScene } from './engine/session';
 import { adaptiveLiving } from './engine/worlds/adaptiveLiving';
 import { Gallery } from './ui/gallery';
 import { buildWorldContext } from './director/context';
+import { createCaptureAdapter } from './director/humanlensCaptureAdapter';
 import { modelCosts } from './render/scenekit-archetypes';
 import { buildShowcase } from './worldgen/showcase';
 import { buildSceneEnvironment } from './worldgen/sceneEnvironment';
@@ -450,7 +451,40 @@ async function boot(
     const walkBtn = h('button', { class: 'ww-btn is-ghost', title: 'Walk at eye level (G)', attrs: { type: 'button', 'aria-label': 'Walk at eye level', 'data-testid': 'walk-btn' }, on: { click: toggleWalk } }, [icon('camera'), h('span', { text: 'Walk' })]);
     shell.root.querySelector('.ww-topbar-actions')?.prepend(walkBtn);
     // Exposed for browser tests: the renderer's walk hooks (presentation only).
-    (window as unknown as { __ww?: unknown }).__ww = { walk: toggleWalk, step: (f: number, r = 0) => renderer?.walkStep(f, r), turn: (a: number) => renderer?.walkTurn(a), place: (x: number, z: number, lx: number, lz: number) => renderer?.walkPlace(x, z, lx, lz), stats: () => renderer?.getStats(), models: () => modelCosts(), context: () => buildWorldContext(store.getState()).entities, setQuality: (q: 'cinematic' | 'performance') => { renderer?.setQuality(q); shell.setQualityLabel(q); } };
+    // `capture`: runs the real HumanLens CaptureProvider against the live renderer, for browser
+    // tests (tests/e2e/humanlens-capture.spec.ts) that need a real WebGL canvas and a real 2D
+    // context, neither of which exist in the unit-test (jsdom) environment. Returns plain data
+    // (not a live object), so it serialises across Playwright's page.evaluate() boundary cleanly.
+    (window as unknown as { __ww?: unknown }).__ww = {
+      walk: toggleWalk,
+      step: (f: number, r = 0) => renderer?.walkStep(f, r),
+      turn: (a: number) => renderer?.walkTurn(a),
+      place: (x: number, z: number, lx: number, lz: number) => renderer?.walkPlace(x, z, lx, lz),
+      stats: () => renderer?.getStats(),
+      models: () => modelCosts(),
+      context: () => buildWorldContext(store.getState()).entities,
+      setQuality: (q: 'cinematic' | 'performance') => {
+        renderer?.setQuality(q);
+        shell.setQualityLabel(q);
+      },
+      capture: async (views: readonly { label: string }[]) => {
+        if (!renderer) return { ok: false, reason: 'No renderer.' };
+        const provider = createCaptureAdapter(renderer);
+        const controller = new AbortController();
+        return provider({ worldId: 'browser-test', views, signal: controller.signal });
+      },
+      // Pre-aborted signal, for a browser test proving the cancellation path specifically
+      // (tests/e2e/humanlens-capture.spec.ts): same adapter, same renderer, signal already
+      // aborted before capture starts.
+      captureCancelled: async (views: readonly { label: string }[]) => {
+        if (!renderer) return { ok: false, reason: 'No renderer.' };
+        const provider = createCaptureAdapter(renderer);
+        const controller = new AbortController();
+        controller.abort();
+        return provider({ worldId: 'browser-test-cancel', views, signal: controller.signal });
+      },
+      cameraState: () => renderer?.getCameraState(),
+    };
     // Not shown in the UI: lets tests and reports say whether WebGL is software (SwiftShader) or a real GPU.
     document.documentElement.dataset.wwGpu = renderer.getGpuInfo().class;
     shell.setStats(`WebGL ${renderer.getWebGLVersion()} · ${renderer.getQuality()} quality`);

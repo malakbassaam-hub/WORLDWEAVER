@@ -55,6 +55,21 @@ export interface RenderStats {
   readonly entities: number;
 }
 
+/** Plain-number camera state (not a live `THREE` object reference). See `getCameraState()`. */
+export interface CameraState {
+  readonly position: readonly [number, number, number];
+  readonly target: readonly [number, number, number];
+  readonly fov: number;
+}
+
+/** Plain-number scene bounds in world metres. See `getSceneBounds()`. */
+export interface SceneBounds {
+  readonly min: readonly [number, number, number];
+  readonly max: readonly [number, number, number];
+  readonly center: readonly [number, number, number];
+  readonly size: readonly [number, number, number];
+}
+
 export class WebGLUnavailableError extends Error {
   override readonly name = 'WebGLUnavailableError';
   readonly webgl1: boolean;
@@ -627,6 +642,67 @@ export class SceneRenderer {
     };
   }
 
+  /**
+   * Current camera position, orbit target and field of view, as plain numbers (not a live
+   * `THREE.Vector3`/`THREE.PerspectiveCamera` reference). Added for the HumanLens capture
+   * provider (`src/director/humanlensCaptureAdapter.ts`), which needs to move the camera to
+   * several viewpoints and restore the user's exact prior view afterward. Exposes only the four
+   * numbers capture actually needs, not the camera or controls objects themselves, so a capture
+   * caller cannot reach into renderer internals beyond this.
+   */
+  getCameraState(): CameraState {
+    const p = this.camera.position;
+    const t = this.controls.target;
+    return { position: [p.x, p.y, p.z], target: [t.x, t.y, t.z], fov: this.camera.fov };
+  }
+
+  /**
+   * Sets the camera position, orbit target and field of view instantly (no animated transition,
+   * unlike `flyToPosition`), and updates the camera's projection matrix and controls. Used by the
+   * HumanLens capture provider to move between viewpoints and to restore the prior state exactly.
+   */
+  setCameraState(state: CameraState): void {
+    this.camera.position.set(state.position[0], state.position[1], state.position[2]);
+    this.camera.fov = state.fov;
+    this.camera.updateProjectionMatrix();
+    this.controls.target.set(state.target[0], state.target[1], state.target[2]);
+    this.controls.update();
+  }
+
+  /**
+   * Axis-aligned bounds of everything currently in the scene (entities and, if present, the
+   * WorldGen terrain layer), in world metres. Used by the HumanLens capture provider to frame an
+   * overhead/overview shot without needing direct access to `entityRoot` or `worldgenLayer`.
+   * Returns a small fixed box around the origin if the scene is empty, so a caller never has to
+   * handle "no bounds" as a special case.
+   */
+  getSceneBounds(): SceneBounds {
+    const box = new THREE.Box3();
+    this.entityRoot.traverse((obj) => {
+      const mesh = obj as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.geometry) return;
+      mesh.geometry.computeBoundingBox();
+      if (mesh.geometry.boundingBox) box.union(mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld));
+    });
+    this.worldgenLayer?.group.traverse((obj) => {
+      const mesh = obj as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.geometry) return;
+      mesh.geometry.computeBoundingBox();
+      if (mesh.geometry.boundingBox) box.union(mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld));
+    });
+    if (box.isEmpty()) box.set(new THREE.Vector3(-20, 0, -20), new THREE.Vector3(20, 10, 20));
+    const min = box.min;
+    const max = box.max;
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    return {
+      min: [min.x, min.y, min.z],
+      max: [max.x, max.y, max.z],
+      center: [center.x, center.y, center.z],
+      size: [size.x, size.y, size.z],
+    };
+  }
+
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
@@ -654,6 +730,12 @@ export class SceneRenderer {
     if (this.composer) this.disposeComposer(this.composer);
     disposeSharedTextures();
     this.renderer.dispose();
+    // Releases the underlying WebGL context explicitly (WW-033; verified fix from Kilo's
+    // ux-sprint-1124 @ b78d739, ported here since src/render/SceneRenderer.ts on this branch is
+    // an earlier vendored copy that predates it). `dispose()` alone frees GPU resources but does
+    // not guarantee the context itself is released promptly, which matters for repeated
+    // create/destroy cycles (Restore, Import, HumanLens capture sessions) on the same page.
+    this.renderer.forceContextLoss();
     canvas.remove();
   }
 
