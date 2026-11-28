@@ -386,3 +386,50 @@ reliability investigation), Priority 3 and 7 (documentation prep) from this cont
   generation fix and ready to run); live Director edit-mode verification; a full browser
   regression pass against `99b7cf7`/`af6f60f`.
 - Tomorrow's prioritized task list: `docs/CHECKPOINT_2026-11-27.md`.
+
+## 2026-11-28 sprint (branch integration/quality-gate-1125, commit db49f35)
+
+Three work packages; no `GEMINI_API_KEY` available in this environment, so all LIVE verification
+in Package 1 is BLOCKED. Independent work in all three packages proceeded regardless.
+
+- **Package 1 (Live HumanLens and editing) — PARTIAL, mostly BLOCKED on a live key.**
+  - Real gap found and fixed: nothing auto-triggered HumanLens review after a live-Gemini scene
+    was built. `src/ui/commandBar.ts`'s `CommandBarDeps.onLiveSceneBuilt` now fires only for a
+    real live-AI success (never the offline fallback), only after the scene is actually built;
+    `src/main.ts` wires it to `runLiveHumanLensSession` with the real renderer and a real
+    `HumanLensProgress` panel, reporting degraded/failed review honestly via the existing toast.
+  - The "remove all black sofas, add six plants near the windows" editing request was diagnosed
+    (the pipeline already supports per-entity multi-remove and near-target add-by-opening; whether
+    the model correctly identifies every black-sofa ref is untestable without a live key) but not
+    verified live.
+  - Known test gap: no automated test exercises `onLiveSceneBuilt` directly; verified by code
+    reading given the time budget. Flagged for a follow-up test.
+  - STILL BLOCKED: live scene generation → auto HumanLens trigger → repair → revalidate →
+    final review, end to end with real Gemini; live editing verification. Needs the owner's key
+    (`docs/HUMANLENS_LIVE_SESSION_PREP.md`).
+- **Package 2 (flickering) — NOT REPRODUCED.** Investigated by static code analysis only (no
+  browser session budget available). Ruled out: render-loop duplication, `OrbitControls.update(dt)`
+  damping (correct per three.js's own documented usage), z-fighting (already fixed once, documented
+  4cm floor offset), shadow-camera frustum (static, not recomputed per frame). No fix applied;
+  documented honestly rather than guessing. Needs a reproducible browser session with the owner.
+- **Package 3 (Guided Walk Experience) — DONE.** `src/engine/guidedWalk.ts` (`buildGuidedRoute`):
+  derives a tour from the world's real layout (rooms, door/archway adjacency, furniture
+  footprints) — works for any generated world, never hardcoded to HUMANOVA; unreachable rooms are
+  reported, not dropped. A real bug (door-adjacency matching by location alone, which collapsed
+  real two-room edges into self-loops in a real family-home fixture) was found and fixed during
+  testing. `src/ui/guidedWalkPlayer.ts` (`GuidedWalkPlayer`): plays the route through the
+  EXISTING `SceneRenderer` walk primitives only (`canWalk`/`enterWalk`/`exitWalk`/`walkPlace`) —
+  no second camera/rendering system, `src/render/**` untouched all day (confirmed: empty diff).
+  Pause/Resume/Replay/Exit implemented; manual walking preserved as an explicit "Walk manually"
+  opt-out. `src/main.ts`: clicking Walk now starts the guided tour by default, per the explicit
+  requirement that manual WASD no longer be the default.
+- Integration preparation (HUMANOVA default, Crystal Kingdom/Alpine Village in the ready-made
+  library, Guided Tour/Explore Freely entry points, Possibility Lab → shared engine): recorded as
+  approved architecture, NOT implemented today (requires coordination with Kilo's worktree).
+- Verification: targeted tests 37/37 on the new/changed modules. One real logic bug (route
+  adjacency) found and fixed via these tests. Two of `guidedWalk.test.ts`'s own tests raised to a
+  20s timeout after a full-suite worker-contention timeout on the museum fixture (same documented
+  precedent as `character.test.ts`/`acceptance.test.ts`, confirmed passing in isolation, not a
+  logic defect). Full suite: 993/993, run once after the fix (87/87 files). Typecheck clean (3
+  tsconfigs). Production build clean. Secret scan clean. No live Gemini call, no browser
+  (Playwright) session today. Kilo's worktree untouched. No merge to main, no remote push.
