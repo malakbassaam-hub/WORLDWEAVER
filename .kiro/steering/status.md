@@ -4,7 +4,8 @@ inclusion: always
 
 # WORLDWEAVER — Implementation Status
 
-Last updated: 2026-11-29, Final Engine Acceleration Sprint (branch `integration/quality-gate-1125`).
+Last updated: 2026-11-29 (continued), HUMANOVA scope-correction sprint, interrupted for shutdown
+(branch `integration/quality-gate-1125`).
 
 This document is the single source of truth for what has and has not been
 completed. Status values:
@@ -506,3 +507,98 @@ did not get started this session and needs priority next time.**
   isolation immediately after — recorded as worker-contention flakiness, not a logic defect,
   same documented pattern as prior sessions' museum-fixture timeouts. Kilo's worktree untouched.
   No merge to `main`, no remote push, no credentials exposed, no heavy installs.
+
+## HUMANOVA scope-correction sprint, 2026-11-29 (branch `integration/quality-gate-1125`,
+## commit `af4da87`, session interrupted for shutdown before the final report was written)
+
+Started from `5fc9ced`. Kilo's latest committed snapshot (`ux-sprint-1124` @ `a80adcf`,
+worktree `WORLDWEAVER-URGENT-UX`) was read, not merged, not edited.
+
+- **Guided Walk renderer fix — DONE, verified against real WebGL.** Root cause confirmed
+  empirically (a Node probe, then a real browser): `canWalk()`/`enterWalk()` only recognized
+  `worldgenEnv` (WorldGen terrain). Engine-built interiors (Adaptive Living and every other
+  scenekit/engine room) DID get a `WorldgenSceneEnvironment` too (not "never set", as a prior
+  session assumed) — but built from `ScenePlan`'s stub camera-path data, which gave a nonsense
+  walk position (`[-4.95, 4.65, 0.75]`, `baseHeight: 3`) nowhere near the real room, under a flat
+  terrain plane with the full Luminous Night sea/sky rendered behind/through the room (confirmed
+  with an actual screenshot before the fix, and after, twice, iterating until correct). Fixed in
+  `src/render/SceneRenderer.ts` (`setInteriorWalkStart`, additive, WorldGen terrain path
+  untouched), `src/render/environment.ts` (`setInteriorMode`: hides sea/sky/mist/motes/mountains,
+  adds an ambient `interiorFill` light since the outdoor rig alone was too dark; restored correctly
+  after a WebGL context loss), and `src/main.ts` (applies the engine's own plan-centering shift —
+  the same `-(bx0+bx1)/2,-(bz0+bz1)/2` `orchestrator.ts` uses — to a literal `WorldSpec.walk` when
+  known, and a general `fallbackInteriorWalkStart()` — first room centre, facing its nearest
+  opening — for every other engine interior, covering the Gallery's "Adaptive Living" card too, not
+  only the one call site with a known `WorldSpec.walk`). `tests/e2e/guided-walk-interior.spec.ts`:
+  2/2 passing against real WebGL (SwiftShader), one through each entry path.
+- **HUMANOVA — real 3D reception, DONE; scripted tour correctly NOT built.** Per the owner's
+  explicit scope correction, discarded an earlier 2D card-screen draft (`src/ui/humanovaEntry.ts`,
+  removed, never committed) in favour of booting directly into the real, walkable Adaptive Living
+  `WorldSpec` by default — same renderer, same engine, no duplicate pipeline. NOVA
+  (`src/humanova/novaReception.ts`) is a reception-only procedural rig, ported and trimmed from
+  Kilo's `novaArchetype.ts`/`novaController.ts` (idle + welcome only; no tour/voice/integration
+  machinery pulled in — that belonged to the cancelled feature). A real "Open the AI World Studio"
+  button is visible in the top bar and replaces the session with the ordinary Studio.
+  `tests/e2e/humanova-nova.spec.ts` passing with a real screenshot, inspected visually three times
+  (owner review) until the backdrop and lighting defects above were actually caught and fixed.
+- **Architectural incompatibility found and reported, not worked around.** Direct tree listing
+  (not assumed) of Kilo's `ux-sprint-1124` confirms `assets/humanova/environments/` does not exist
+  at all. Every one of Kilo's "environment" wrapper modules —
+  `possibility-lab-environment.ts`, `entrance-reception-environment.ts`,
+  `courage-hospital-environment.ts`, `courage-exam-environment.ts`,
+  `discovery-gallery-environment.ts`, `adaptive-living-bungalow-environment.ts` — calls
+  `loadCachedGlb()` on a file in that missing directory and would fail at runtime if invoked. Only
+  `adaptive-living-realistic.ts` (furniture-only GLBs, all present in
+  `assets/humanova/furniture/`) and the procedural NOVA rig were actually integrable this session.
+  Possibility Lab, Courage Pavilion and Discovery Gateway remain **BLOCKED on missing assets**,
+  not merely unimplemented — no amount of additional wiring in this worktree fixes a missing file.
+  A written integration contract document (naming the exact missing paths and the smallest viable
+  fix once assets exist) was planned but **NOT YET WRITTEN** when the session was interrupted.
+- **INTERRUPTED, NOT COMPLETED:** a fix to `tests/e2e/humanova.spec.ts` (a pre-existing test from
+  an earlier session) was in progress when the owner called for shutdown. That test asserts
+  `data-worldgen-layer` matches `wg-composition-first-` for Adaptive Living — true only because of
+  the bug just fixed (the stub `WorldgenSceneEnvironment` the interior incorrectly got). Running it
+  after the fix surfaced the now-correct value `"none"` as a (expected) test failure, not a product
+  regression. **The edit to correct this assertion was never applied — `tests/e2e/humanova.spec.ts`
+  is unchanged on disk and will fail if run as-is.** Status: **NOT TESTED** (interrupted mid-run,
+  per the owner's explicit instruction, not confirmed passing or failing in its current form).
+- Verification performed before interruption: `npm run typecheck` clean after every edit batch
+  (multiple runs, last one clean). No full-suite regression run this session (none needed yet —
+  only targeted Playwright specs were run, each passing, per the resource policy). No `npm run
+  build` run this session. No secret scan this session (no new server/API-surface code touched).
+- All test/chrome processes from this session's own Playwright runs had already exited (confirmed
+  via `list_processes` and a process check) by the time the stop instruction arrived; nothing
+  needed to be terminated.
+- Scratch investigation files (`kilo_*.ts`, `nova_manifest.md`, `nova_blockers.md`, probe scripts,
+  `.txt` command-output captures) were all removed before committing; none were ever staged.
+- **Commit `af4da87`** on `integration/quality-gate-1125`: the Guided Walk renderer fix and the
+  real-3D HUMANOVA reception, together (6 files changed: `src/main.ts`,
+  `src/render/SceneRenderer.ts`, `src/render/environment.ts`, new `src/humanova/novaReception.ts`,
+  new `tests/e2e/guided-walk-interior.spec.ts`, new `tests/e2e/humanova-nova.spec.ts`). Working
+  tree confirmed clean after the commit. No merge to `main`, no remote push, Kilo's worktree
+  untouched throughout.
+
+### Tomorrow's continuation point (2026-11-30 — the final planned active development day)
+
+1. **Fix `tests/e2e/humanova.spec.ts`'s stale assertion first** (5 minutes): change the
+   `data-worldgen-layer` expectation from `/^wg-composition-first-/` to the literal `'none'` for
+   Adaptive Living, per the comment already drafted above — then run it once to confirm the rest
+   of that test's long room-by-room screenshot tour still passes under the new interior lighting
+   and camera-start fix. Do not revert the renderer fix to make the old assertion pass.
+2. Write the integration contract document naming Kilo's missing
+   `assets/humanova/environments/*.glb` paths exactly (see the bullet above for the full list) and
+   the smallest viable fix for each environment module once those assets exist — this was planned
+   but not written before interruption.
+3. Decide and fix the Adaptive Living default camera framing: the current "Home"/overview camera
+   (inherited from Crystal Kingdom's framing) is far from the house and makes NOVA and the
+   building both tiny in the opening screenshot (see the HUMANOVA reception screenshots from this
+   session for the exact framing problem). Walk itself is correct; only the pre-Walk static view
+   needs a HUMANOVA-appropriate default.
+4. Run one bounded full-suite regression (`npx vitest run`) and `npm run build` — neither was run
+   this session; both are still owed before the next integration or delivery claim.
+5. Decide Possibility Lab/Courage Pavilion/Discovery Gateway's path forward given the missing-asset
+   blocker: either source the missing GLBs (owner action, zero-budget constraint applies) or scope
+   those wings out of the Kiroween submission explicitly, rather than leaving them silently absent.
+6. Re-confirm NOVA's idle/welcome animation and the "Open the AI World Studio" button against a
+   fresh browser run (not just the one screenshot already captured) before claiming this polished.</newStr>
+
