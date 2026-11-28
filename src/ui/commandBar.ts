@@ -44,6 +44,15 @@ export interface CommandBarDeps {
   readonly onApplied: (ids: readonly EntityId[], label: string) => void;
   readonly undo: () => void;
   readonly notify: (message: string, tone?: 'info' | 'warn') => void;
+  /**
+   * Fired after a scene plan that came from LIVE Gemini (not the offline keyword plan) was
+   * actually built into the live world. `prompt` is the request that produced it. This is the
+   * automatic HumanLens visual-review trigger point (src/director/humanlensSession.ts): review
+   * only runs for a real AI-generated scene, never for the deterministic fallback, and only after
+   * the scene is actually on screen for capture to screenshot. Optional so existing callers and
+   * tests that do not need HumanLens are unaffected.
+   */
+  readonly onLiveSceneBuilt?: (prompt: string) => void;
 }
 
 type Phase = 'idle' | 'working' | 'result' | 'failed';
@@ -275,9 +284,14 @@ export class CommandBar {
     const buildable = run.buildable;
     const view = run.view;
     if (view.state === 'ready') this.rememberDetails(buildable.blueprint.identity.id, view.warnings, view.note);
+    const wasLiveAi = run.status.state === 'ai-success';
     this.deps.confirmReplace(() => {
       this.deps.buildScene(buildable);
       if (view.state === 'ready') this.deps.notify(`${view.label}: ${view.title}, ${view.objectCount} objects.`);
+      // Automatic HumanLens visual review: only for a real live-Gemini scene, only after it is
+      // actually built (so capture has something real to screenshot), never for the offline
+      // deterministic fallback.
+      if (wasLiveAi) this.deps.onLiveSceneBuilt?.(prompt);
     });
   }
 

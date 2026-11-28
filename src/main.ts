@@ -31,6 +31,10 @@ import { adaptiveLiving } from './engine/worlds/adaptiveLiving';
 import { Gallery } from './ui/gallery';
 import { buildWorldContext } from './director/context';
 import { createCaptureAdapter } from './director/humanlensCaptureAdapter';
+import { runLiveHumanLensSession } from './director/humanlensSession';
+import { createHumanLensSystem } from './ui/humanLensProgress';
+import { buildGuidedRoute } from './engine/guidedWalk';
+import { GuidedWalkPlayer } from './ui/guidedWalkPlayer';
 import { modelCosts } from './render/scenekit-archetypes';
 import { buildShowcase } from './worldgen/showcase';
 import { buildSceneEnvironment } from './worldgen/sceneEnvironment';
@@ -208,16 +212,41 @@ async function boot(
     blueprintFor: (world) => (generated.blueprint && generated.blueprint.identity.id === world.id ? generated.blueprint : null),
     openFutures: () => lf?.manager.list().length ?? 0,
   });
-  // Eye-level walking (WASD + drag to look). Leaves immersive mode when it ends.
+  // Walking. Default is the Guided Walk Experience (2026-11-28): an automatic, layout-aware tour
+  // of the generated world's actual rooms, derived from src/engine/guidedWalk.ts and played back
+  // through the SAME SceneRenderer walk primitives manual WASD already used (no second camera
+  // system). Manual exploration remains available as an explicit opt-out. Leaves immersive mode
+  // when either mode ends.
+  let guidedWalk: GuidedWalkPlayer | null = null;
+  const guidedWalkControls = h('div', { class: 'ww-guided-walk-controls', attrs: { hidden: '' } }, [
+    h('button', { class: 'ww-btn is-ghost', attrs: { type: 'button', 'data-testid': 'walk-pause' }, text: 'Pause', on: { click: () => guidedWalk?.pause() } }),
+    h('button', { class: 'ww-btn is-ghost', attrs: { type: 'button', 'data-testid': 'walk-resume' }, text: 'Resume', on: { click: () => guidedWalk?.resume() } }),
+    h('button', { class: 'ww-btn is-ghost', attrs: { type: 'button', 'data-testid': 'walk-replay' }, text: 'Replay', on: { click: () => guidedWalk?.replay() } }),
+    h('button', { class: 'ww-btn is-ghost', attrs: { type: 'button', 'data-testid': 'walk-manual' }, text: 'Walk manually', on: { click: () => startManualWalk() } }),
+    h('button', { class: 'ww-btn is-ghost', attrs: { type: 'button', 'data-testid': 'walk-exit' }, text: 'Exit', on: { click: () => stopWalk() } }),
+  ]);
+  shell.root.append(guidedWalkControls);
   const stopWalk = () => {
+    guidedWalk?.exit();
+    guidedWalk = null;
     if (renderer?.isWalking()) renderer.exitWalk();
     shell.root.classList.remove('is-walking');
+    guidedWalkControls.setAttribute('hidden', '');
+    shell.setMode('studio');
+  };
+  /** Explicit opt-out: leaves the guided tour running state behind and starts plain WASD walking. */
+  const startManualWalk = () => {
+    if (!renderer) return;
+    guidedWalk?.exit();
+    guidedWalk = null;
+    guidedWalkControls.setAttribute('hidden', '');
+    if (!renderer.isWalking() && !renderer.enterWalk()) return;
+    shell.toast('Walking manually: W A S D to move, Shift to hurry, drag to look, Esc to leave.');
   };
   const toggleWalk = () => {
     if (!renderer) return;
-    if (renderer.isWalking()) {
+    if (renderer.isWalking() || guidedWalk) {
       stopWalk();
-      shell.setMode('studio');
       return;
     }
     if (!renderer.canWalk()) {
@@ -225,9 +254,29 @@ async function boot(
       return;
     }
     shell.setMode('immersive');
-    if (renderer.enterWalk()) {
+    const route = buildGuidedRoute(store.getState());
+    if (route.waypoints.length === 0) {
+      // No rooms to tour (e.g. the Crystal Kingdom showcase world, which has no engine rooms):
+      // fall back to manual walking rather than claiming a guided tour that cannot exist.
+      startManualWalk();
+      return;
+    }
+    guidedWalk = new GuidedWalkPlayer(renderer, route, {
+      onUnavailable: (reason) => shell.toast(reason, 'warn'),
+      onChange: (state, _index, wp) => {
+        if (state === 'playing' && wp) shell.toast(`Guided tour: ${wp.roomLabel}.`);
+        if (state === 'finished') shell.toast('Guided tour complete. Replay or Exit, or walk manually.');
+      },
+    });
+    if (route.unreachableRooms.length > 0) {
+      shell.toast(`Guided tour: ${route.unreachableRooms.length} room${route.unreachableRooms.length === 1 ? '' : 's'} could not be reached (${route.unreachableRooms.join(', ')}).`, 'warn');
+    }
+    guidedWalk.start();
+    if (guidedWalk.getState() === 'playing') {
       shell.root.classList.add('is-walking');
-      shell.toast('Walking: W A S D to move, Shift to hurry, drag to look, Esc to leave.');
+      guidedWalkControls.removeAttribute('hidden');
+    } else {
+      guidedWalk = null;
     }
   };
   const onBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -387,6 +436,43 @@ async function boot(
     },
     undo: () => actions.undo(),
     notify: (message, tone) => shell.toast(message, tone),
+    onLiveSceneBuilt: (prompt) => {
+      // Automatic HumanLens visual review (2026-11-28): runs once per live-Gemini-generated
+      // scene, after it is actually built. Never blocks the UI (fire-and-forget) and never
+      // claims success when it was not verified: a degraded/failed review is reported through
+      // the same toast used for every other honest status message, not hidden.
+      if (!renderer) return;
+      const host = h('div', { class: 'ww-humanlens-session' });
+      shell.root.append(host);
+      const { progress, ui } = createHumanLensSystem(host);
+      void runLiveHumanLensSession({
+        store,
+        renderer,
+        worldId: `scene-${Date.now()}`,
+        prompt,
+        requirements: [],
+        progress,
+      })
+        .then((result) => {
+          if (result.degraded) {
+            shell.toast(`HumanLens review was degraded${result.skippedReason ? `: ${result.skippedReason}` : '.'}`, 'warn');
+          } else {
+            const applied = result.cycles.flatMap((c) => c.repairs.filter((r) => r.status === 'applied'));
+            shell.toast(applied.length > 0 ? `HumanLens review complete: ${applied.length} repair${applied.length === 1 ? '' : 's'} applied.` : 'HumanLens review complete: no issues found.');
+          }
+        })
+        .catch(() => {
+          shell.toast('HumanLens review could not run.', 'warn');
+        })
+        .finally(() => {
+          // Leaves the final progress panel visible for a moment, then removes it; the panel
+          // itself (Kilo's vendored UI) has no dispose() to call beyond DOM removal.
+          setTimeout(() => {
+            ui;
+            host.remove();
+          }, 6000);
+        });
+    },
   });
   shell.root.append(commandBar.element);
 
