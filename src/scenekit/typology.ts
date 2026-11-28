@@ -59,7 +59,11 @@ export const TYPOLOGIES: readonly Typology[] = [
   {
     id: 'pediatric-clinic',
     building: 'clinic',
-    triggers: ['pediatric', 'paediatric', 'clinic', 'exam room', 'examination room', 'children', 'doctor'],
+    // Narrowed from a generic 'clinic'/'doctor' match (2026-11-29): those words alone also fit an
+    // adult hospital ward, which must NOT get pediatric styling (toys, a play corner) just
+    // because it mentions a doctor's visit. 'pediatric'/'paediatric'/'children' are now required
+    // alongside the generic clinic words, not any one of them alone.
+    triggers: ['pediatric', 'paediatric', 'pediatric clinic', 'paediatric clinic', 'children\'s clinic', 'kids clinic', 'play corner', 'children'],
     identity: 'A welcoming pediatric space is colourful and calm, not clinical-white. A play corner inside the exam room is a ZONE in the same room, not a separate room: splitting one requested room into several is a planning mistake.',
     rooms: [
       { type: 'exam', note: 'examination bed/couch, monitor, IV stand, cabinet, light, family seating; a play corner as a zone inside this same room when asked for, never a separate room', assets: ['exam-bed', 'medical-monitor', 'iv-stand', 'medical-cabinet', 'exam-lamp', 'family-seating', 'play-structure', 'sensory-panel', 'toy-ball', 'toy-duck'] },
@@ -69,6 +73,20 @@ export const TYPOLOGIES: readonly Typology[] = [
     prefersOpenPlan: false,
     style: { glazing: 'standard', lighting: 'soft', floor: 'softmat' },
     commonZones: ["children's play corner", 'parent seating area'],
+  },
+  {
+    id: 'adult-hospital-ward',
+    building: 'hospital',
+    triggers: ['hospital', 'hospital ward', 'ward', 'inpatient', 'patient room', 'patient bed', 'nurse station', 'clinic'],
+    identity: 'An adult hospital ward or clinic reads as clinical and efficient: plain examination beds in a row (or one per room), monitors, IV stands and storage, bright even lighting, hard-wearing floors. No toys, no play corner, no bright primary colours unless the request specifically asks for a children\'s/pediatric space.',
+    rooms: [
+      { type: 'exam', note: 'one or more examination/patient beds, a monitor and IV stand per bed, a medical cabinet, an exam lamp; family seating only if the request mentions visitors', assets: ['exam-bed', 'medical-monitor', 'iv-stand', 'medical-cabinet', 'exam-lamp', 'family-seating'] },
+      { type: 'waiting', note: 'plain waiting seating, a television', assets: ['sofa', 'armchair', 'coffee-table', 'television'] },
+      { type: 'reception', note: 'reception/nurse-station counter, desk', assets: ['reception-counter', 'office-desk', 'cabinet'] },
+    ],
+    prefersOpenPlan: false,
+    style: { glazing: 'standard', lighting: 'bright', floor: 'tile' },
+    commonZones: [],
   },
   {
     id: 'studio-apartment',

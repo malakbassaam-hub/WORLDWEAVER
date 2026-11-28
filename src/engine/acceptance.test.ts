@@ -163,6 +163,29 @@ const researchLab: ScenePlan = {
   ],
 };
 
+// Adult hospital ward: a new typology (2026-11-29, Package 1 of the Final Engine Acceleration
+// Sprint) covering "hospitals" specifically, explicitly distinct from the pediatric clinic (no
+// toys, no play corner; plain examination/patient beds in a row, a nurse station rather than a
+// reception counter with a children's corner).
+const adultHospitalWard: ScenePlan = {
+  ...base,
+  title: 'Hospital ward',
+  summary: 'A clinical adult hospital ward with patient beds, monitors and a nurse station.',
+  style: { building: 'hospital', glazing: 'standard', lighting: 'bright', wallColor: '#eef0f0', floor: 'tile' },
+  layout: 'rooms',
+  rooms: [
+    { type: 'reception', label: 'Nurse station', width: 4.5, depth: 4, openToPrevious: false, items: [{ assetId: 'reception-counter', count: 1 }, { assetId: 'office-desk', count: 1 }, { assetId: 'cabinet', count: 1 }] },
+    {
+      type: 'exam',
+      label: 'Ward room',
+      width: 7,
+      depth: 6,
+      openToPrevious: false,
+      items: [{ assetId: 'exam-bed', count: 3 }, { assetId: 'medical-monitor', count: 3 }, { assetId: 'iv-stand', count: 3 }, { assetId: 'medical-cabinet', count: 1 }, { assetId: 'exam-lamp', count: 2 }],
+    },
+  ],
+};
+
 const wellnessStudio: ScenePlan = {
   ...base,
   title: 'Wellness studio',
@@ -198,7 +221,7 @@ function build(plan: ScenePlan) {
  * the deterministic RNG sequence enough to change the outcome. Sharing the fixtures directly
  * removes that entire class of false difference.
  */
-export const ACCEPTANCE_PLANS = { familyHome, studio, examRoom, museum, cabin, dentalReception, office, wellnessStudio, researchLab };
+export const ACCEPTANCE_PLANS = { familyHome, studio, examRoom, museum, cabin, dentalReception, office, wellnessStudio, researchLab, adultHospitalWard };
 export { build as buildAcceptancePlan };
 
 describe('engine: owner acceptance prompts build without reachability errors or architecture fallback', () => {
@@ -270,5 +293,13 @@ describe('engine: generalization — two new categories, no special-case code wr
     expect(result.quality.issues.filter((i) => i.level === 'error')).toEqual([]);
     expect(result.providers.fellBack).toBe(false);
     expect(result.coord.rejected).toEqual([]);
+  });
+  it('adult hospital ward (new typology, 2026-11-29): a nurse station and a 3-bed ward room, all placed with no collisions', () => {
+    const { result } = build(adultHospitalWard);
+    expect(result.quality.issues.filter((i) => i.level === 'error')).toEqual([]);
+    expect(result.providers.fellBack).toBe(false);
+    expect(result.coord.rejected).toEqual([]);
+    const beds = result.coord.placed.filter((p) => p.asset.id === 'exam-bed');
+    expect(beds.length).toBe(3);
   });
 });
