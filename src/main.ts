@@ -35,6 +35,7 @@ import { runLiveHumanLensSession } from './director/humanlensSession';
 import { createHumanLensSystem } from './ui/humanLensProgress';
 import { buildGuidedRoute } from './engine/guidedWalk';
 import { GuidedWalkPlayer } from './ui/guidedWalkPlayer';
+import { isEngineWorld } from './engine/worldQuery';
 import { modelCosts } from './render/scenekit-archetypes';
 import { buildShowcase } from './worldgen/showcase';
 import { buildSceneEnvironment } from './worldgen/sceneEnvironment';
@@ -70,6 +71,9 @@ async function boot(
   const store = new WorldStore(genesis);
   const selection = new SelectionModel();
   let renderer: SceneRenderer | null = null;
+  // Tracks the in-flight automatic HumanLens review (if any), so creating a new live scene can
+  // cancel a stale one instead of letting two overlap against the same renderer/world.
+  let currentHumanLensReview: { readonly controller: AbortController } | null = null;
   let lf: ReturnType<typeof mountLedgerFutures> | null = null;
 
   healthOnce ??= fetchHealth();
@@ -250,7 +254,17 @@ async function boot(
       return;
     }
     if (!renderer.canWalk()) {
-      shell.toast('Walking needs a generated world with ground. Create a scene first.', 'warn');
+      // `canWalk()` currently requires a WorldGen terrain layer (SceneRenderer.ts's
+      // `worldgenEnv`), which an engine-built interior scene (a home, clinic, museum or lab from
+      // the shared generation pipeline) never sets. The route/player code below already handles
+      // these worlds correctly (flat floors, real rooms); only the renderer's own walk-mode gate
+      // does not yet recognize them as walkable. Reported specifically rather than with the
+      // generic "no ground" message, and tracked as an explicit cross-worktree integration item:
+      // see docs/integration/GUIDED_WALK_RENDERER_CONTRACT.md.
+      const msg = isEngineWorld(store.getState())
+        ? 'Walking in a generated interior is not available yet (a renderer-side limitation, tracked for Kilo). The world itself is ready to tour once that is resolved.'
+        : 'Walking needs a generated world with ground. Create a scene first.';
+      shell.toast(msg, 'warn');
       return;
     }
     shell.setMode('immersive');
@@ -441,7 +455,18 @@ async function boot(
       // scene, after it is actually built. Never blocks the UI (fire-and-forget) and never
       // claims success when it was not verified: a degraded/failed review is reported through
       // the same toast used for every other honest status message, not hidden.
+      //
+      // Overlap safety: creating a SECOND live scene while a review of the first is still
+      // running must not let the old review keep going against a world that no longer exists
+      // (a stale world reference) or race its own cleanup against a newer review's panel. The
+      // prior session's AbortController is cancelled before the new one starts; its own
+      // .then/.catch/.finally chain is keyed to its own `mine` token, so a late-resolving
+      // cancelled run cannot remove or report over a newer session's panel.
       if (!renderer) return;
+      currentHumanLensReview?.controller.abort();
+      const controller = new AbortController();
+      const mine = { controller };
+      currentHumanLensReview = mine;
       const host = h('div', { class: 'ww-humanlens-session' });
       shell.root.append(host);
       const { progress, ui } = createHumanLensSystem(host);
@@ -452,8 +477,10 @@ async function boot(
         prompt,
         requirements: [],
         progress,
+        signal: controller.signal,
       })
         .then((result) => {
+          if (currentHumanLensReview !== mine) return; // superseded by a newer scene's review
           if (result.degraded) {
             shell.toast(`HumanLens review was degraded${result.skippedReason ? `: ${result.skippedReason}` : '.'}`, 'warn');
           } else {
@@ -462,11 +489,15 @@ async function boot(
           }
         })
         .catch(() => {
+          if (currentHumanLensReview !== mine) return;
           shell.toast('HumanLens review could not run.', 'warn');
         })
         .finally(() => {
+          if (currentHumanLensReview === mine) currentHumanLensReview = null;
           // Leaves the final progress panel visible for a moment, then removes it; the panel
-          // itself (Kilo's vendored UI) has no dispose() to call beyond DOM removal.
+          // itself (Kilo's vendored UI) has no dispose() to call beyond DOM removal. A
+          // SUPERSEDED session's own panel is removed immediately (see below), not after the
+          // delay, so a stale panel never lingers alongside a newer one.
           setTimeout(() => {
             ui;
             host.remove();
