@@ -35,7 +35,7 @@ import { runLiveHumanLensSession } from './director/humanlensSession';
 import { createHumanLensSystem } from './ui/humanLensProgress';
 import { buildGuidedRoute } from './engine/guidedWalk';
 import { GuidedWalkPlayer } from './ui/guidedWalkPlayer';
-import { isEngineWorld } from './engine/worldQuery';
+import { isEngineWorld, openingsOf, roomsOf } from './engine/worldQuery';
 import { modelCosts } from './render/scenekit-archetypes';
 import { buildShowcase } from './worldgen/showcase';
 import { buildSceneEnvironment } from './worldgen/sceneEnvironment';
@@ -47,6 +47,7 @@ import { CausalLedgerPanel } from './ui/causalLedgerPanel';
 import { importPrompt, precheckFile } from './ui/persistenceModel';
 import type { ImportCheck } from './persistence/controller';
 import { MAX_IMPORT_BYTES } from './persistence/controller';
+import { NovaReception } from './humanova/novaReception';
 
 const slots = new LocalSaveSlots(browserStorage());
 const blueprints = new BlueprintStore(browserStorage());
@@ -58,6 +59,28 @@ interface SessionStart {
   readonly notice: string | null;
   readonly baselineFingerprint?: string;
   readonly blueprint?: WorldBlueprint;
+  /**
+   * HUMANOVA "Guided Tour with NOVA" entry (2026-11-29): once this session is ready, start the
+   * existing Guided Walk Experience automatically, exactly as if the user had pressed Walk. Not
+   * a second navigation system — it calls the same `toggleWalk()` the Walk button and the `G`
+   * key already use.
+   */
+  readonly autoGuidedWalk?: boolean;
+  /**
+   * Flat-floor interior walk start (2026-11-29 renderer fix), from the originating `WorldSpec`'s
+   * own `walk` field, when this session was built directly from an engine `WorldSpec` (not every
+   * engine-built scene has one available at this call site; CommandBar/Director-built scenekit
+   * interiors do not carry a `WorldSpec` forward today and fall back to the guided route's own
+   * entry point instead, same as before this fix).
+   */
+  readonly interiorWalk?: { readonly x: number; readonly z: number; readonly lookX: number; readonly lookZ: number };
+  /**
+   * HUMANOVA reception session (2026-11-29): adds the reception-only NOVA presentation object
+   * near the entrance and shows an "Open the AI World Studio" control. Not set for ordinary
+   * Studio sessions (Crystal Kingdom, a save, a generated/described world), which look exactly
+   * as they always did.
+   */
+  readonly humanova?: boolean;
 }
 
 async function boot(
@@ -567,6 +590,25 @@ async function boot(
     shell.setQualityLabel(renderer.getQuality());
     const walkBtn = h('button', { class: 'ww-btn is-ghost', title: 'Walk at eye level (G)', attrs: { type: 'button', 'aria-label': 'Walk at eye level', 'data-testid': 'walk-btn' }, on: { click: toggleWalk } }, [icon('camera'), h('span', { text: 'Walk' })]);
     shell.root.querySelector('.ww-topbar-actions')?.prepend(walkBtn);
+
+    // HUMANOVA (2026-11-29): reception-only NOVA (idle + a one-shot welcome wave, no scripted
+    // tour) at the entrance, plus a real, visible way out to the ordinary Studio. Both are
+    // additive to the same renderer and shell every other session uses.
+    let nova: NovaReception | null = null;
+    if (start.humanova) {
+      nova = new NovaReception(1);
+      const start2 = start.interiorWalk;
+      // Stand a little inside the entrance the world itself defines, facing into the room, so
+      // NOVA greets whoever enters through Walk without blocking the doorway.
+      if (start2) nova.group.position.set(start2.x + (start2.lookX - start2.x) * 0.4, 0, start2.z + (start2.lookZ - start2.z) * 0.4);
+      renderer.addPresentationObject(nova.group);
+      const openStudioBtn = h(
+        'button',
+        { class: 'ww-btn is-primary', title: 'Open the AI World Studio', attrs: { type: 'button', 'aria-label': 'Open the AI World Studio', 'data-testid': 'open-studio-btn' }, on: { click: () => replaceSession(studioSessionStart(), store.getState()) } },
+        [icon('spark'), h('span', { text: 'AI World Studio' })],
+      );
+      shell.root.querySelector('.ww-topbar-actions')?.prepend(openStudioBtn);
+    }
     // Exposed for browser tests: the renderer's walk hooks (presentation only).
     // `capture`: runs the real HumanLens CaptureProvider against the live renderer, for browser
     // tests (tests/e2e/humanlens-capture.spec.ts) that need a real WebGL canvas and a real 2D
@@ -605,10 +647,36 @@ async function boot(
     // Not shown in the UI: lets tests and reports say whether WebGL is software (SwiftShader) or a real GPU.
     document.documentElement.dataset.wwGpu = renderer.getGpuInfo().class;
     shell.setStats(`WebGL ${renderer.getWebGLVersion()} · ${renderer.getQuality()} quality`);
-    if (generated.blueprint) {
+    // Guided Walk renderer fix (2026-11-29): `generated.blueprint` is set for BOTH real WorldGen
+    // terrain worlds and engine-built interiors (scenekit room scenes share the same blueprint ID
+    // namespace — see src/scenekit/build.ts — so the ID alone cannot tell them apart). Calling
+    // setWorldgenEnvironment() for an interior built a flat terrain+sky layer from stub camera-path
+    // data (`baseHeight`, no real rooms) and walked the camera to a meaningless position, verified
+    // directly against a built Adaptive Living scene. `isEngineWorld()` (checks for the engine's
+    // own `arch.slab` room entities, which WorldGen terrain never creates) reliably tells the two
+    // apart. Engine interiors get the real WorldSpec.walk position instead of a terrain layer at
+    // all; WorldGen terrain worlds are completely unchanged.
+    if (generated.blueprint && !isEngineWorld(genesis)) {
       const bp = generated.blueprint;
       renderer.setWorldgenEnvironment(buildSceneEnvironment(bp, { yOffset: worldgenYOffset(bp, SEA_LEVEL) }));
       renderer.playIntro();
+    } else if (isEngineWorld(genesis)) {
+      // General fallback (covers every engine interior reached through buildSceneSession/
+      // buildBlueprint — family homes, museums, hospital wards, Adaptive Living from the Gallery
+      // card — not only the one session-start path that happens to know a literal
+      // WorldSpec.walk): stand at the centre of the world's first room, facing its own entrance
+      // opening when one can be found, otherwise just into the room. `buildGuidedRoute()` (used
+      // by Walk's guided tour) already falls back the same way when no start is given, so this
+      // keeps the one-off `enterWalk()` placement and the guided route consistent with each other.
+      const fallback = start.interiorWalk ?? fallbackInteriorWalkStart(genesis);
+      if (fallback) renderer.setInteriorWalkStart(fallback);
+      // Hides the default Luminous Night sea/sky backdrop behind the room (confirmed visually: an
+      // engine-built interior previously rendered its floor floating on the Crystal Kingdom ocean
+      // under a dusk sky, because setWorldgenEnvironment() was the only thing that ever hid any
+      // part of that backdrop, and it is skipped entirely for interiors).
+      renderer.setInteriorMode(true);
+    } else {
+      renderer.setInteriorMode(false);
     }
     shell.viewport.dataset.worldgenLayer = renderer.getWorldgenBlueprintId() ?? 'none';
     shell.viewport.dataset.atmosphere = renderer.getAtmosphereLabel() ?? 'luminous-night';
@@ -679,16 +747,34 @@ async function boot(
       shell.setStats(`${s.fps} fps · ${s.drawCalls} draws · ${(s.triangles / 1000).toFixed(0)}k tris · ${s.entities} entities`);
     }, 500);
 
+    // NOVA's own small idle animation loop (independent of the renderer's internal render loop,
+    // which never mutates presentation objects on its own). Stops cleanly on teardown.
+    let novaRaf = 0;
+    let novaLast = 0;
+    if (nova) {
+      const tick = (t: number) => {
+        if (!nova) return;
+        const dt = novaLast ? Math.min(0.1, (t - novaLast) / 1000) : 0;
+        novaLast = t;
+        nova.update(dt);
+        novaRaf = requestAnimationFrame(tick);
+      };
+      novaRaf = requestAnimationFrame(tick);
+    }
+
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         shell.ready();
         showNotice();
+        if (start.autoGuidedWalk) toggleWalk();
       }),
     );
 
     return () => {
       window.removeEventListener('keydown', onKey);
       window.clearInterval(statsTimer);
+      if (novaRaf) cancelAnimationFrame(novaRaf);
+      nova?.dispose();
       disposePersistence();
       lf?.dispose();
       aiWorldStudio.dispose();
@@ -731,6 +817,25 @@ async function boot(
       host.replaceChildren();
     };
   }
+}
+
+/**
+ * Guided Walk renderer fix (2026-11-29), general case: a safe interior walk start for any
+ * engine-built world that did not supply a literal `WorldSpec.walk` (every engine scene except
+ * the ones built directly from a known `WorldSpec` in this file). Stands at the first room's
+ * centre, facing the nearest door/archway opening if one exists so the view is not straight into
+ * a wall. Mirrors `buildGuidedRoute()`'s own fallback-to-first-room behaviour
+ * (src/engine/guidedWalk.ts) so one-off placement and the guided tour agree on where "the start"
+ * is for a world with no authored walk point.
+ */
+function fallbackInteriorWalkStart(world: World): { readonly x: number; readonly z: number; readonly lookX: number; readonly lookZ: number } | null {
+  const rooms = roomsOf(world);
+  const first = rooms[0];
+  if (!first) return null;
+  const openings = openingsOf(world).filter((o) => o.x >= first.x0 - 0.2 && o.x <= first.x1 + 0.2 && o.z >= first.z0 - 0.2 && o.z <= first.z1 + 0.2);
+  const target = openings[0];
+  if (target) return { x: first.cx, z: first.cz, lookX: target.x, lookZ: target.z };
+  return { x: first.cx, z: first.cz, lookX: first.cx, lookZ: first.z1 };
 }
 
 function releaseWebGLContext(canvas: HTMLCanvasElement | undefined): void {
@@ -778,6 +883,46 @@ function replaceSession(next: SessionStart, previous: World): void {
   void rebooter.request(next, { world: previous, restored: false, notice: FALLBACK_NOTICE, baselineFingerprint: worldFingerprint(previous) });
 }
 
-const initial = startupWorld(slots, buildCrystalKingdom);
-void rebooter.start({ world: initial.world, restored: initial.from !== 'fresh', notice: initial.notice, ...(initial.baselineFingerprint ? { baselineFingerprint: initial.baselineFingerprint } : {}) });
+function studioSessionStart(): SessionStart {
+  const initial = startupWorld(slots, buildCrystalKingdom);
+  return { world: initial.world, restored: initial.from !== 'fresh', notice: initial.notice, ...(initial.baselineFingerprint ? { baselineFingerprint: initial.baselineFingerprint } : {}) };
+}
+
+/**
+ * HUMANOVA reception (default startup, 2026-11-29 scope, corrected from an earlier 2D-card
+ * draft): an ACTUAL explorable 3D exhibit, not a landing page. Boots directly into the real,
+ * walkable Adaptive Living `WorldSpec` through the SAME renderer and engine every other scene
+ * uses (no second renderer, no duplicate engine). NOVA is added as a presentation-only object at
+ * the entrance for a reception-only greeting and idle behaviour — no scripted tour. "Open the AI
+ * World Studio" is a real, visible control (wired in `boot()`, next to Walk and Worlds) that
+ * replaces the session with the ordinary Studio (Crystal Kingdom / last save), same as it always
+ * worked. See docs/integration/HUMANOVA_SHARED_RUNTIME_CONTRACT.md for what could and could not
+ * be integrated from Kilo's committed renderer modules, and why.
+ */
+function humanovaSessionStart(): SessionStart | null {
+  const r = engineScene(adaptiveLiving, SEA_LEVEL);
+  if (!r.ok) return null;
+  // The engine centres every built world on the origin (src/engine/orchestrator.ts: entities are
+  // shifted by -(bx0+bx1)/2, -(bz0+bz1)/2 from the architecture bounds). `WorldSpec.walk` is
+  // written in the SAME plan-local coordinates as the room rectangles in adaptiveLiving.ts, so it
+  // needs the identical shift before it means anything in world space. Verified against a real
+  // browser: without this shift, Walk started at (0, 0.7) instead of the real entrance; with it,
+  // at the correct (-5, 0.7) (the house spans x:[0,12], so bx0=0, bx1=12, shift=-6).
+  const [ax0, az0, ax1, az1] = r.result.arch.bounds;
+  const sx = (ax0 + ax1) / 2;
+  const sz = (az0 + az1) / 2;
+  const w = adaptiveLiving.walk;
+  return {
+    world: r.scene.world,
+    restored: false,
+    notice: 'HUMANOVA: Adaptive Living (shared engine, written specification, not AI). Walk, or open the AI World Studio from the top bar.',
+    blueprint: r.scene.blueprint,
+    interiorWalk: { x: w.x - sx, z: w.z - sz, lookX: w.lookX - sx, lookZ: w.lookZ - sz },
+    humanova: true,
+  };
+}
+
 if (import.meta.hot) import.meta.hot.dispose(() => rebooter.dispose());
+
+const humanovaStart = humanovaSessionStart();
+void rebooter.start(humanovaStart ?? studioSessionStart());

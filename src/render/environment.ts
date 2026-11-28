@@ -39,6 +39,14 @@ export interface Environment {
    * `null` restores the Luminous Night setup exactly.
    */
   setAtmosphere(look: AtmosphereLook | null, frame?: AtmosphereFrame): void;
+  /**
+   * Hides (true) or restores (false) the Luminous Night backdrop AS A WHOLE, including the sea
+   * plane — which `setAtmosphere()` never toggles, since outdoor WorldGen worlds want to keep it
+   * as their ocean. Engine-built interiors (homes, clinics, museums, labs) have no ocean and no
+   * outdoor sky: without this, the default backdrop renders behind/through the room exactly as
+   * it does for Crystal Kingdom. Lights are left alone; only backdrop geometry is hidden.
+   */
+  setInteriorMode(hidden: boolean): void;
   dispose(): void;
 }
 
@@ -203,6 +211,15 @@ export function createEnvironment(seed: number): Environment {
   keyLight.shadow.normalBias = 0.4;
   group.add(keyLight, keyLight.target);
 
+  // Interior fill (2026-11-29): the Luminous Night rig above is tuned for an outdoor dusk scene
+  // (a low directional key light, a cool hemisphere). An engine-built room has no sky to bounce
+  // light off, so it reads as too dark with only those lights. This ambient light is additive and
+  // hidden by default; `setInteriorMode(true)` turns it on, `false` turns it back off. It never
+  // changes the existing lights' outdoor tuning for Crystal Kingdom or WorldGen terrain worlds.
+  const interiorFill = new THREE.AmbientLight('#fff6e8', 0.9);
+  interiorFill.visible = false;
+  group.add(interiorFill);
+
   const moonLight = new THREE.DirectionalLight('#8fbaff', 0.55);
   moonLight.position.copy(moonDir.clone().multiplyScalar(160));
   group.add(moonLight);
@@ -287,6 +304,15 @@ export function createEnvironment(seed: number): Environment {
     group,
     keyLight,
     setAtmosphere,
+    setInteriorMode(hidden: boolean) {
+      water.visible = !hidden;
+      sky.visible = !hidden;
+      mist.visible = !hidden;
+      fogLayer.visible = !hidden;
+      motes.visible = !hidden;
+      for (const m of mountains) m.visible = !hidden;
+      interiorFill.visible = hidden;
+    },
     update(time, camera) {
       for (const u of timed) u.value = time;
       sky.position.copy(camera.position);

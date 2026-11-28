@@ -204,6 +204,19 @@ export class SceneRenderer {
   private lastWorld: World | null = null;
   /** WorldGen terrain/water/paths (null for hand-built worlds such as the Crystal Kingdom). */
   private worldgenEnv: WorldgenSceneEnvironment | null = null;
+  /**
+   * Flat-floor interior walk start (2026-11-29, Guided Walk renderer fix): engine-built interiors
+   * (homes, clinics, museums, labs from `src/engine/**`) have no WorldgenSceneEnvironment — they
+   * are hand-authored rooms, not generated terrain — so `worldgenEnv` is correctly null for them.
+   * `groundHeight()` already returns a safe flat 0 and `collectColliders()` is already
+   * environment-independent; only `canWalk()`/`enterWalk()` required a ground layer to start.
+   * This additive, optional field lets the caller (main.ts, which already knows a scene came
+   * from the shared engine) supply the one thing an interior is missing: where to start standing.
+   * WorldGen terrain behaviour (`worldgenEnv` present) is completely unchanged.
+   */
+  private interiorWalkStart: { readonly position: THREE.Vector3; readonly target: THREE.Vector3 } | null = null;
+  /** Mirrors `environment.setInteriorMode()`'s current state, so a context-restore rebuild (which creates a fresh `Environment`) can reapply it. */
+  private interiorMode = false;
   private worldgenLayer: WorldgenLayer | null = null;
   /** Photoreal scene worlds: image-based daylight, no bloom, Walk mode available. */
   private realistic = false;
@@ -416,6 +429,27 @@ export class SceneRenderer {
   }
 
   /**
+   * Flat-floor interior walk start (2026-11-29). Supplies the one thing an engine-built interior
+   * (no WorldgenSceneEnvironment) is missing in order to walk: where to start standing and which
+   * way to face, in world space. Pass null to clear it (e.g. when leaving an interior scene).
+   * Does not create any geometry, fog or atmosphere change — those stay owned by
+   * `setWorldgenEnvironment()` for outdoor WorldGen terrain.
+   */
+  setInteriorWalkStart(start: { readonly x: number; readonly z: number; readonly lookX: number; readonly lookZ: number } | null): void {
+    this.interiorWalkStart = start ? { position: new THREE.Vector3(start.x, 0, start.z), target: new THREE.Vector3(start.lookX, 0, start.lookZ) } : null;
+  }
+
+  /**
+   * Hides the Luminous Night backdrop (sea, sky, mist, mountains) for an engine-built interior
+   * scene, which has no ocean and no outdoor sky of its own. `false` restores it (e.g. when
+   * leaving an interior for Crystal Kingdom or a WorldGen terrain world).
+   */
+  setInteriorMode(hidden: boolean): void {
+    this.interiorMode = hidden;
+    this.environment.setInteriorMode(hidden);
+  }
+
+  /**
    * Shows (or, with null, removes) a WorldGen environment layer and moves the
    * home view to its opening shot. Presentation only: world entities are
    * unaffected and keep syncing through `sync()`.
@@ -509,9 +543,14 @@ export class SceneRenderer {
     this.renderer.setAnimationLoop(on ? null : this.frame);
   }
 
-  /** True when the world on screen has a ground to walk on. */
+  /**
+   * True when the world on screen has a ground to walk on: either generated WorldGen terrain
+   * (`worldgenEnv`) or a flat-floor engine interior that supplied a walk start
+   * (`setInteriorWalkStart`). `groundHeight()` already returns a safe flat 0 for the interior
+   * case and `collectColliders()` is environment-independent, so no other change was needed.
+   */
   canWalk(): boolean {
-    return this.worldgenEnv !== null;
+    return this.worldgenEnv !== null || this.interiorWalkStart !== null;
   }
 
   isWalking(): boolean {
@@ -521,13 +560,21 @@ export class SceneRenderer {
   /** Starts eye-level walking at the world's walk start. Returns false when there is no ground. */
   enterWalk(): boolean {
     const env = this.worldgenEnv;
-    if (!env || this.walkCtl.active) return this.walkCtl.active;
+    if (!env && !this.interiorWalkStart) return this.walkCtl.active;
+    if (this.walkCtl.active) return this.walkCtl.active;
     this.cancelTween();
     this.controls.enabled = false;
-    const w = env.walk;
-    const eye = new THREE.Vector3(...(w?.position ?? [env.home.target[0] + 14, 0, env.home.target[2] + 14]));
-    const look = new THREE.Vector3(...(w?.target ?? env.home.target));
-    this.walkCtl.start(eye, look);
+    if (env) {
+      const w = env.walk;
+      const eye = new THREE.Vector3(...(w?.position ?? [env.home.target[0] + 14, 0, env.home.target[2] + 14]));
+      const look = new THREE.Vector3(...(w?.target ?? env.home.target));
+      this.walkCtl.start(eye, look);
+    } else {
+      // Flat-floor interior: groundHeight() already returns 0 here, so the y component of the
+      // supplied start/target (always 0) is correct without any further adjustment.
+      const start = this.interiorWalkStart!;
+      this.walkCtl.start(start.position, start.target);
+    }
     return true;
   }
 
@@ -1050,6 +1097,7 @@ export class SceneRenderer {
       this.environment.dispose();
       this.environment = createEnvironment(this.seed);
       this.scene.add(this.environment.group);
+      if (this.interiorMode) this.environment.setInteriorMode(true);
       // Rebuild the WorldGen layer (its buffers lost their GL objects too).
       // The daylight texture lived in the lost context: drop it and let the scene request it again.
     forgetDaylightIbl(this.renderer);
