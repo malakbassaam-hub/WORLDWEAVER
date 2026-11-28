@@ -4,7 +4,7 @@ inclusion: always
 
 # WORLDWEAVER — Implementation Status
 
-Last updated: 2026-11-18, Phase 2 Director implementation (branch `phase2/director`).
+Last updated: 2026-11-29, Final Engine Acceleration Sprint (branch `integration/quality-gate-1125`).
 
 This document is the single source of truth for what has and has not been
 completed. Status values:
@@ -433,3 +433,76 @@ in Package 1 is BLOCKED. Independent work in all three packages proceeded regard
   logic defect). Full suite: 993/993, run once after the fix (87/87 files). Typecheck clean (3
   tsconfigs). Production build clean. Secret scan clean. No live Gemini call, no browser
   (Playwright) session today. Kilo's worktree untouched. No merge to main, no remote push.
+
+## Final Engine Acceleration Sprint, 2026-11-28/29 (branch `integration/quality-gate-1125`,
+## commits `0d3fcb1`, `f51a33f`, `0b44c90`)
+
+Five planned work packages; no `GEMINI_API_KEY` available in this environment throughout, so all
+live-Gemini verification remains BLOCKED exactly as in every prior session. Independent/offline
+work proceeded regardless. **The final planned active development day is November 30 — Package 5
+did not get started this session and needs priority next time.**
+
+- **Package 1 (generation quality) — PARTIAL.** Added a genuinely new typology,
+  `adult-hospital-ward` (`src/scenekit/typology.ts`), distinct from the existing
+  `pediatric-clinic` (exam/waiting/reception rooms, built entirely from existing furniture
+  catalog entries: `exam-bed`, `medical-monitor`, `iv-stand`, `medical-cabinet`,
+  `reception-counter` — no new 3D assets, no `src/render/**` changes). A real ranking bug was
+  found by testing, not assumed: generic shared triggers (`'clinic'`, `'doctor'`,
+  `'examination room'`) let `adult-hospital-ward` outscore `pediatric-clinic` on genuinely
+  pediatric prompts; fixed by narrowing hospital-ward's triggers and restoring `'play corner'`/
+  `'children'` to pediatric-clinic. One new acceptance scenario (3-bed ward, zero rejections,
+  exact furniture count). No other typologies (home, museum, office, lab) were touched — this
+  was additive, not a rewrite. Live-AI prompt-interpretation quality (how well Gemini maps a
+  real user prompt onto this and other typologies) is unverified, same BLOCKED reason as always.
+- **Package 2 (HumanLens completion) — DONE for the parts reachable without a live key.**
+  `src/main.ts`'s `onLiveSceneBuilt` auto-trigger now tracks the in-flight review
+  (`currentHumanLensReview`) and aborts a superseded one before starting a new session; a
+  token-guarded `.then/.catch/.finally` chain stops a stale review from reporting over or
+  removing a newer session's panel. Closed a real test gap: `src/ui/commandBar.test.ts` (4
+  tests) exercises the real `onLiveSceneBuilt` trigger end to end through the real
+  `parseScenePlan`/`buildSceneWorld` pipeline (only the `sceneInterpret` network call mocked),
+  confirming it fires only on live-AI success and never on offline fallback or validation
+  failure. The capture → analyze → repair → reapply → final-review chain itself is unchanged
+  from the prior session's `humanlensSession.ts`/`humanlensCaptureAdapter.ts` work. Live visual
+  review quality: still BLOCKED, no key.
+- **Package 3 (Studio capabilities audit) — DONE.** Reviewed World Morph, Parallel Futures and
+  Causal Ledger wiring in `main.ts`; all three are correctly connected to the store and UI
+  (World Morph gated by `health?.morphEnabled`; Futures and Ledger panels mounted via
+  `mountLedgerFutures`/`CausalLedgerPanel`) — no bug found, so none was invented or "fixed."
+  The one real gap found: every persistence round-trip test used only the Crystal Kingdom
+  showcase world, never an engine-generated one. Closed with `src/persistence/engineWorld.test.ts`
+  (13 tests): family-home/museum/researchLab round-trips through `serializeWorld`/
+  `parseSaveFile`, a HumanLens-style director visual edit, a pinned entity, and checksum tamper
+  detection, all on real engine worlds.
+- **Package 4 (Guided Walk / renderer stability) — PARTIAL, root cause identified, fix deferred
+  to Kilo by design.** `SceneRenderer.canWalk()` (Kilo-owned, not edited) gates on
+  `worldgenEnv !== null`, which is set only for WorldGen terrain, never for engine-built
+  interiors (homes/clinics/museums/labs). Confirmed `groundHeight()` already returns a safe
+  flat-floor default and `collectColliders()` is already environment-independent when
+  `worldgenEnv` is null — only the `canWalk()`/`enterWalk()` gate itself blocks interior Guided
+  Walk. Wrote `docs/integration/GUIDED_WALK_RENDERER_CONTRACT.md` proposing the minimal fix
+  (loosen the gate via an `isEngineWorld()` check, fall back to `WorldSpec.walk` as the start
+  point) for Kilo to implement/approve, rather than editing `src/render/SceneRenderer.ts`
+  directly. In the meantime, `main.ts`'s walk-gate toast now names this specific case ("a
+  renderer-side limitation, tracked for Kilo") instead of the generic message, which is an
+  honesty fix, not a capability fix. One bounded flicker-reproduction attempt
+  (`tests/e2e/camera.spec.ts` under Playwright) timed out on element-visibility waits with
+  environment/process contention (14 node/chrome processes observed afterward; none terminated,
+  per the no-unrelated-process-kill policy) — reported as **NOT REPRODUCED**, inconclusive, per
+  the explicit instruction not to spend the sprint on speculative static analysis.
+- **Package 5 (HUMANOVA integration prep: GLB/GLTF import contract, Possibility Lab → real
+  pipeline, Create Your Own World screen, exhibition/tour state, HUMANOVA-as-default) — NOT
+  STARTED.** Ran out of session time/context before beginning. No claim of exhibition
+  integration or GLB/GLTF support is made; Kilo's environments are still not available or
+  connected in this worktree.
+- Verification: typecheck clean (3 tsconfigs) after every edit batch. Targeted runs all green:
+  `commandBar.test.ts` 4/4, `engineWorld.test.ts` 13/13, `typology.test.ts` + `scenekit.test.ts`
+  25/25, a combined engine/persistence batch 73/73. One full-suite run (`npx vitest run`):
+  1018/1018 passing, 89/89 files (993 at session start, +25 new tests). Production build clean
+  (2.32s; `main` bundle 617.02 kB / 202.75 kB gzip). Secret scan of the built bundle clean
+  (`GEMINI_API_KEY`, `generativelanguage`, `x-goog-api-key` all absent). A later re-run of the
+  full suite showed 2 timeouts (`humanlens.test.ts`, `engineWorld.test.ts`'s museum/lab case) at
+  the default 5000ms under 89-worker contention; both files pass cleanly (22/22) re-run in
+  isolation immediately after — recorded as worker-contention flakiness, not a logic defect,
+  same documented pattern as prior sessions' museum-fixture timeouts. Kilo's worktree untouched.
+  No merge to `main`, no remote push, no credentials exposed, no heavy installs.
