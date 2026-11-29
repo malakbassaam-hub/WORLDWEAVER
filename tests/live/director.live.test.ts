@@ -67,12 +67,13 @@ async function live(mode: 'create' | 'edit', prompt: string) {
 async function runCase(id: string, mode: 'create' | 'edit', prompt: string, check: (p: WorldProposal, t: Translation, world: ReturnType<typeof buildCrystalKingdom>) => string | null, opts: { allowInvalid?: boolean } = {}) {
   const r = await live(mode, prompt);
   const base = { id, httpStatus: r.status, ...(typeof r.body.model === 'string' ? { model: r.body.model } : {}) };
-  if (r.body.ok !== true) {
-    const code = String(r.body.code ?? 'UNKNOWN');
-    const handled = opts.allowInvalid && code === 'INVALID_PROPOSAL';
-    results.push({ ...base, code, status: handled ? 'PASS' : 'FAIL', detail: handled ? 'Model output rejected cleanly by the validator (acceptable for this case).' : `Proxy error ${code}: ${String(r.body.message ?? '')}` });
-    return;
-  }
+    if (r.body.ok !== true) {
+      const code = String(r.body.code ?? 'UNKNOWN');
+      const issues = Array.isArray(r.body.issues) ? (r.body.issues as Array<{ path?: string; code?: string; message?: string }>).map((i) => `${i.path ?? ''}: ${i.message ?? i.code ?? ''}`).join('; ') : '';
+      const handled = opts.allowInvalid && code === 'INVALID_PROPOSAL';
+      results.push({ ...base, code, status: handled ? 'PASS' : 'FAIL', detail: handled ? 'Model output rejected cleanly by the validator (acceptable for this case).' : `Proxy error ${code}: ${String(r.body.message ?? '')}${issues ? ` [${issues}]` : ''}` });
+      return;
+    }
   if (r.body.mode !== 'live') {
     results.push({ ...base, status: 'FAIL', detail: `Expected mode "live", got "${String(r.body.mode)}".` });
     return;
