@@ -48,6 +48,8 @@ import { importPrompt, precheckFile } from './ui/persistenceModel';
 import type { ImportCheck } from './persistence/controller';
 import { MAX_IMPORT_BYTES } from './persistence/controller';
 import { NovaReception } from './humanova/novaReception';
+import { HumanovaZoneManager } from './humanova/zoneAdapter';
+import { HUMANOVA_ZONES } from './humanova/zoneRegistry';
 
 const slots = new LocalSaveSlots(browserStorage());
 const blueprints = new BlueprintStore(browserStorage());
@@ -595,6 +597,9 @@ async function boot(
     // tour) at the entrance, plus a real, visible way out to the ordinary Studio. Both are
     // additive to the same renderer and shell every other session uses.
     let nova: NovaReception | null = null;
+    let zones: HumanovaZoneManager | null = null;
+    let zonePanel: HTMLElement | null = null;
+    let currentZoneId: string | null = null;
     if (start.humanova) {
       nova = new NovaReception(1);
       const start2 = start.interiorWalk;
@@ -608,6 +613,65 @@ async function boot(
         [icon('spark'), h('span', { text: 'AI World Studio' })],
       );
       shell.root.querySelector('.ww-topbar-actions')?.prepend(openStudioBtn);
+
+      // HUMANOVA exhibition zones (2026-11-29): entrance/reception, Courage Pavilion, Sensory
+      // Sanctuary, Discovery Gateway, Possibility Lab. Lazily built (no GLB fetch happens until a
+      // zone is actually entered), added to the SAME renderer as presentation-only geometry, and
+      // registered as Walk-mode colliders. Adaptive Living itself is reached separately (it is
+      // the session's own starting world, already real and editable).
+      zones = new HumanovaZoneManager(renderer, HUMANOVA_ZONES);
+      const enterZone = async (id: string) => {
+        if (!renderer) return;
+        if (currentZoneId && currentZoneId !== id) zones?.leave(currentZoneId);
+        const handle = await zones?.enter(id);
+        if (!handle) return;
+        if (handle.state === 'failed') {
+          shell.toast(`${handle.label} could not be loaded: ${handle.error ?? 'unknown error'}`, 'warn');
+          return;
+        }
+        currentZoneId = id;
+        const entry = zones?.entryPoint(id);
+        if (entry) {
+          renderer.setInteriorWalkStart(entry);
+          // Guided Walk renderer fix's own enterWalk() cancels any running camera tween and
+          // disables OrbitControls before placing the camera; walkPlace() re-places a camera
+          // already in walk mode. Diagnostic logging (2026-11-29 zone integration): the
+          // zone-entry camera occasionally did not visually move in a browser test despite
+          // enterWalk()/walkPlace() reporting success; narrowing down whether that is a stale
+          // return value, a race with the constructor's own intro flyTo(), or something else.
+          const wasWalking = renderer.isWalking();
+          const entered = wasWalking ? true : renderer.enterWalk();
+          if (wasWalking) renderer.walkPlace(entry.x, entry.z, entry.lookX, entry.lookZ);
+          (window as unknown as { __wwZoneDebug?: unknown }).__wwZoneDebug = { id, entry, wasWalking, entered, camAfter: renderer.getCameraState() };
+        }
+        shell.toast(`Entered ${handle.label}.`);
+      };
+      const leaveZone = () => {
+        if (currentZoneId) {
+          zones?.leave(currentZoneId);
+          currentZoneId = null;
+        }
+        if (start2) renderer?.setInteriorWalkStart(start2);
+        if (renderer?.isWalking()) {
+          const back = start2 ?? { x: 0, z: 6, lookX: 0, lookZ: 0 };
+          renderer.walkPlace(back.x, back.z, back.lookX, back.lookZ);
+        }
+        shell.toast('Returned to HUMANOVA reception.');
+      };
+      zonePanel = h('div', { class: 'ww-humanova-zones', attrs: { hidden: '' } }, [
+        h('p', { class: 'ww-note', text: 'HUMANOVA exhibition' }),
+        ...HUMANOVA_ZONES.map((z) =>
+          h('button', { class: 'ww-btn is-small', attrs: { type: 'button', 'data-testid': `zone-${z.id}` }, text: z.label, on: { click: () => void enterZone(z.id) } }),
+        ),
+        h('button', { class: 'ww-btn is-small is-ghost', attrs: { type: 'button', 'data-testid': 'zone-return' }, text: 'Return to reception', on: { click: leaveZone } }),
+      ]);
+      const zonesBtn = h(
+        'button',
+        { class: 'ww-btn is-ghost', title: 'HUMANOVA exhibition zones', attrs: { type: 'button', 'aria-label': 'HUMANOVA exhibition zones', 'data-testid': 'zones-btn' }, on: { click: () => zonePanel?.toggleAttribute('hidden') } },
+        [icon('hierarchy'), h('span', { text: 'Exhibition' })],
+      );
+      shell.root.querySelector('.ww-topbar-actions')?.prepend(zonesBtn);
+      shell.root.append(zonePanel);
     }
     // Exposed for browser tests: the renderer's walk hooks (presentation only).
     // `capture`: runs the real HumanLens CaptureProvider against the live renderer, for browser
@@ -751,12 +815,12 @@ async function boot(
     // which never mutates presentation objects on its own). Stops cleanly on teardown.
     let novaRaf = 0;
     let novaLast = 0;
-    if (nova) {
+    if (nova || zones) {
       const tick = (t: number) => {
-        if (!nova) return;
         const dt = novaLast ? Math.min(0.1, (t - novaLast) / 1000) : 0;
         novaLast = t;
-        nova.update(dt);
+        nova?.update(dt);
+        zones?.update(dt);
         novaRaf = requestAnimationFrame(tick);
       };
       novaRaf = requestAnimationFrame(tick);
@@ -775,6 +839,8 @@ async function boot(
       window.clearInterval(statsTimer);
       if (novaRaf) cancelAnimationFrame(novaRaf);
       nova?.dispose();
+      zones?.leaveAll();
+      zonePanel?.remove();
       disposePersistence();
       lf?.dispose();
       aiWorldStudio.dispose();

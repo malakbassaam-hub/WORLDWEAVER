@@ -424,6 +424,26 @@ export class SceneRenderer {
     this.scene.remove(obj);
   }
 
+  /**
+   * Presentation-only objects that should still block Walk mode (2026-11-29, HUMANOVA zone
+   * integration): zone content (imported GLB rooms, procedural room shells) has no backing
+   * `World` entity, so `collectColliders()` — which only reads `this.bindings` — never saw it,
+   * letting a visitor walk straight through gallery walls, exam-room furniture, reception desks,
+   * and so on. This is an explicit, separate collider list for exactly that content; outdoor
+   * WorldGen terrain and entity-backed worlds are unaffected (they do not touch this list).
+   */
+  private readonly presentationColliders = new Set<THREE.Object3D>();
+
+  /** Registers a presentation-only object (e.g. a HUMANOVA zone's room/furniture group) as solid for Walk mode collision. */
+  addPresentationCollider(obj: THREE.Object3D): void {
+    this.presentationColliders.add(obj);
+  }
+
+  /** Unregisters a presentation-only collider (e.g. when a zone is disposed). */
+  removePresentationCollider(obj: THREE.Object3D): void {
+    this.presentationColliders.delete(obj);
+  }
+
   resetCamera(): void {
     this.flyTo(this.homePosition, this.homeTarget, 1.4);
   }
@@ -600,6 +620,7 @@ export class SceneRenderer {
   private collectColliders(): THREE.Object3D[] {
     const out: THREE.Object3D[] = [];
     for (const b of this.bindings.values()) if (b.root.visible && SceneRenderer.SOLID_KINDS.has(b.entity.kind)) out.push(b.root);
+    for (const obj of this.presentationColliders) if (obj.visible) out.push(obj);
     return out;
   }
 

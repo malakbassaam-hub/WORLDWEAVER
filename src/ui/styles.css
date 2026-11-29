@@ -1175,3 +1175,21 @@ kbd {
 .ww-gallery-close { position: absolute; left: 16px; top: 16px; }
 .ww-studio.is-immersive .ww-gallery { display: none; }
 @media (max-width: 720px) { .ww-gallery-grid { grid-template-columns: 1fr; } }
+
+.ww-humanova-zones {
+  position: absolute;
+  right: 16px;
+  top: 64px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-edge, rgba(255, 255, 255, 0.14));
+  background: rgba(8, 10, 24, 0.72);
+  backdrop-filter: blur(10px);
+  min-width: 220px;
+}
+.ww-humanova-zones[hidden] { display: none; }
+.ww-humanova-zones .ww-note { margin: 0 0 4px; }
