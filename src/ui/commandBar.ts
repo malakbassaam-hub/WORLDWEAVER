@@ -21,8 +21,13 @@ import type { EntityId } from '../core/types';
 import type { WorldBlueprint } from '../worldgen/types';
 import { h } from './dom';
 import { actionLabel, INTENT_LABEL, routeIntent, type Intent, type IntentContext, type IntentDecision } from './intent';
-import { runSceneAi, runSceneDeterministic, type BuildableScene, type SceneInterpreter, type SceneRun } from './sceneModel';
+import { runSceneAi, runSceneDeterministic, runSceneFromImage, type BuildableScene, type ImageSceneInterpreter, type SceneInterpreter, type SceneRun } from './sceneModel';
+import { encodeImageForUpload } from './imageUpload';
 import { runAiGeneration, runGeneration, type AiInterpreter, type GenerationRun } from './worldgenModel';
+
+/** Client-side guard before any upload is attempted; the server enforces its own limit independently. */
+export const IMAGE_UPLOAD_MAX_BYTES = 6 * 1024 * 1024;
+const ACCEPTED_IMAGE_TYPES = ['image/png', 'image/jpeg'] as const;
 
 export const COMMAND_MAX_LENGTH = 1000;
 
@@ -34,6 +39,7 @@ export interface CommandBarDeps {
   readonly model: string;
   readonly studioSeaLevel: number;
   readonly sceneInterpret: SceneInterpreter;
+  readonly imageSceneInterpret?: ImageSceneInterpreter;
   readonly landscapeInterpret: AiInterpreter;
   readonly buildScene: (scene: BuildableScene) => void;
   readonly buildLandscape: (blueprint: WorldBlueprint) => void;
@@ -62,6 +68,8 @@ export class CommandBar {
   private readonly input: HTMLTextAreaElement;
   private readonly button: HTMLButtonElement;
   private readonly cancelBtn: HTMLButtonElement;
+  private readonly imageInput: HTMLInputElement;
+  private readonly imageBtn: HTMLButtonElement;
   private readonly hint: HTMLElement;
   private readonly statusRow: HTMLElement;
   private readonly statusText: HTMLElement;
@@ -101,6 +109,20 @@ export class CommandBar {
     this.button = h('button', { class: 'ww-btn is-primary ww-cmd-go', attrs: { type: 'submit', 'data-testid': 'cmd-go' }, text: 'Create' });
     this.cancelBtn = h('button', { class: 'ww-btn is-ghost ww-cmd-cancel', attrs: { type: 'button', 'data-testid': 'cmd-cancel' }, text: 'Cancel', on: { click: () => this.cancel() } });
     this.cancelBtn.hidden = true;
+    this.imageInput = h('input', { attrs: { type: 'file', accept: ACCEPTED_IMAGE_TYPES.join(','), 'aria-label': 'Generate a world from an image (photo, sketch or drawing)', hidden: '' } });
+    this.imageInput.addEventListener('change', () => {
+      const file = this.imageInput.files?.[0];
+      this.imageInput.value = '';
+      if (file) void this.submitImage(file);
+    });
+    this.imageBtn = h('button', {
+      class: 'ww-btn is-ghost ww-cmd-image',
+      title: 'Generate a world from an image: a photo, sketch, architectural concept, or a child\'s drawing',
+      attrs: { type: 'button', 'aria-label': 'Generate a world from an image', 'data-testid': 'cmd-image-btn' },
+      text: 'From image',
+      on: { click: () => this.imageInput.click() },
+    });
+    if (!this.deps.imageSceneInterpret) this.imageBtn.hidden = true;
     this.hint = h('span', { class: 'ww-cmd-hint', attrs: { 'aria-live': 'polite' } });
     this.statusText = h('span', { class: 'ww-cmd-status-text' });
     this.statusChip = h('span', { class: 'ww-chip ww-cmd-chip' });
@@ -111,6 +133,8 @@ export class CommandBar {
     const details = h('details', { class: 'ww-cmd-details', attrs: { 'data-testid': 'cmd-details' } }, [h('summary', { text: 'Details' }), this.detailsBody]);
     const form = h('form', { class: 'ww-cmd-form', attrs: { 'aria-label': 'Create or edit with a sentence' }, on: { submit: (e) => { e.preventDefault(); void this.submit(); } } }, [
       this.input,
+      this.imageBtn,
+      this.imageInput,
       this.cancelBtn,
       this.button,
     ]);
@@ -249,6 +273,75 @@ export class CommandBar {
         ...(offline ? [{ label: 'Use offline plan (not AI)', run: offline, testid: 'cmd-offline' }] : []),
       ],
     });
+  }
+
+  // --------------------------------------------------- create from an image
+  /**
+   * Image-guided generation (Master Engine Development Mission, P0, 2026-11-29). Validates file
+   * type and size BEFORE reading or encoding anything (secure handling: an oversized or wrong-type
+   * file is refused at the earliest possible point, never partially read). Downscales large
+   * images via canvas before encoding, so a typical phone photo does not exceed the server's
+   * request-size limit; this is ordinary image resizing, not any kind of 3D reconstruction.
+   */
+  private async submitImage(file: File): Promise<void> {
+    if (this.phase === 'working') return;
+    if (!this.deps.imageSceneInterpret) return;
+    if (!ACCEPTED_IMAGE_TYPES.includes(file.type as (typeof ACCEPTED_IMAGE_TYPES)[number])) {
+      this.setPhase('failed');
+      this.setStatus({ chip: 'Cannot use image', text: 'Choose a PNG or JPEG image.', tone: 'error', actions: [] });
+      return;
+    }
+    if (file.size === 0) {
+      this.setPhase('failed');
+      this.setStatus({ chip: 'Cannot use image', text: 'The image file is empty.', tone: 'error', actions: [] });
+      return;
+    }
+    if (file.size > IMAGE_UPLOAD_MAX_BYTES) {
+      this.setPhase('failed');
+      this.setStatus({ chip: 'Cannot use image', text: `The image is larger than ${Math.round(IMAGE_UPLOAD_MAX_BYTES / (1024 * 1024))} MB. Choose a smaller image.`, tone: 'error', actions: [] });
+      return;
+    }
+    this.setPhase('working');
+    this.abort = new AbortController();
+    const signal = this.abort.signal;
+    this.tick('Looking at your image…');
+    try {
+      const encoded = await encodeImageForUpload(file);
+      if (signal.aborted || this.disposed) return;
+      if (!encoded.ok) {
+        this.stopTick();
+        this.setPhase('failed');
+        this.setStatus({ chip: 'Cannot use image', text: encoded.message, tone: 'error', actions: [] });
+        return;
+      }
+      const prompt = this.input.value.trim();
+      const run = await runSceneFromImage(encoded, prompt, this.deps.imageSceneInterpret, signal, this.deps.studioSeaLevel);
+      this.stopTick();
+      if (signal.aborted || this.disposed) return;
+      this.showDetails(run.view.state === 'ready' ? run.view.warnings : [], run.view.state === 'ready' ? run.view.note : '');
+      if (run.view.state === 'error') {
+        this.setPhase('failed');
+        this.setStatus({ chip: 'Cannot create from image', text: run.view.message, tone: 'error', actions: run.status.state === 'api-error' || run.status.state === 'validation-failure' ? [{ label: 'Retry', run: () => void this.submitImage(file), primary: true, testid: 'cmd-retry' }] : [] });
+        return;
+      }
+      if (!run.buildable) {
+        this.setPhase('failed');
+        this.setStatus({ chip: 'Cannot create from image', text: 'The image could not be interpreted into a world.', tone: 'error', actions: [] });
+        return;
+      }
+      const buildable = run.buildable;
+      const view = run.view;
+      if (view.state === 'ready') this.rememberDetails(buildable.blueprint.identity.id, view.warnings, view.note);
+      const wasLiveAi = run.status.state === 'ai-success';
+      this.deps.confirmReplace(() => {
+        this.deps.buildScene(buildable);
+        if (view.state === 'ready') this.deps.notify(`${view.label}: ${view.title}, ${view.objectCount} objects (from an uploaded image).`);
+        if (wasLiveAi) this.deps.onLiveSceneBuilt?.(prompt || '(image-guided world)');
+      });
+    } finally {
+      this.stopTick();
+      if (!this.disposed && (this.phase as Phase) === 'working') this.setPhase('idle');
+    }
   }
 
   // ------------------------------------------------------------ create scene

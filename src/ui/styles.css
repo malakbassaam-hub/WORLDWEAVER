@@ -1104,6 +1104,7 @@ kbd {
 }
 .ww-cmd-input:focus { outline: 2px solid rgba(120, 200, 255, 0.7); outline-offset: 1px; }
 .ww-cmd-go { min-width: 92px; justify-content: center; }
+.ww-cmd-image { flex-shrink: 0; white-space: nowrap; }
 .ww-cmd-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; line-height: 1.3; }
 .ww-cmd-status[data-tone='error'] .ww-cmd-status-text { color: #ffb4b4; }
 .ww-cmd-status[data-tone='warn'] .ww-cmd-status-text { color: #ffe0a3; }

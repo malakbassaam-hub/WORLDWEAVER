@@ -23,7 +23,7 @@ import { createRebooter, FALLBACK_NOTICE } from './persistence/reboot';
 import { SEA_LEVEL } from './render/environment';
 import { BlueprintStore } from './worldgen/blueprintStore';
 import { requestAiInterpretation } from './worldgen/aiClient';
-import { requestAiScene } from './scenekit/aiClient';
+import { requestAiImageScene, requestAiScene } from './scenekit/aiClient';
 import type { BuildableScene } from './ui/sceneModel';
 import { CommandBar } from './ui/commandBar';
 import { engineScene } from './engine/session';
@@ -463,6 +463,7 @@ async function boot(
     model: health?.model ?? 'unknown',
     studioSeaLevel: SEA_LEVEL,
     sceneInterpret: (prompt, signal) => requestAiScene(prompt, { signal }),
+    imageSceneInterpret: (image, prompt, signal) => requestAiImageScene(image, prompt, { signal }),
     landscapeInterpret: (prompt, signal) => requestAiInterpretation(prompt, { signal }),
     buildScene: buildSceneSession,
     buildLandscape: (bp) => buildBlueprint(bp, bp.identity.generator.aiInference ? 'Gemini interpretation, deterministic layout' : 'deterministic planner, not AI'),

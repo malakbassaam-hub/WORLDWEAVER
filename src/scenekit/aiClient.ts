@@ -5,7 +5,11 @@
  * envelope is checked here and the plan is validated again by `parseScenePlan`.
  */
 export const SCENE_ENDPOINT = '/api/director/scene';
+/** Image-guided generation (Master Engine Development Mission, P0, 2026-11-29): same response shape and validation as SCENE_ENDPOINT, served at a separate path so the server can size-limit the (larger) image request body independently. */
+export const IMAGE_SCENE_ENDPOINT = '/api/director/image-scene';
 const MAX_RESPONSE_CHARS = 128 * 1024;
+/** Client-side ceiling before any upload is attempted; the server enforces its own limit independently and is the authority. */
+export const IMAGE_SCENE_MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
 export type AiSceneResult =
   | { readonly ok: true; readonly requestId: string; readonly model: string; readonly plan: unknown }
@@ -38,11 +42,51 @@ export async function requestAiScene(prompt: string, options: { signal?: AbortSi
     if (options.signal?.aborted || (error instanceof DOMException && error.name === 'AbortError')) return failure('CANCELLED', 'The request was cancelled.');
     return failure('NETWORK', 'Could not reach the WORLDWEAVER server.');
   }
+  return parseSceneResponse(response);
+}
+
+function failure(code: string, message: string): AiSceneResult {
+  return { ok: false, code, message, issues: [] };
+}
+
+export interface ImageSceneUpload {
+  readonly mimeType: 'image/png' | 'image/jpeg';
+  /** Base64, no data: prefix. The caller is responsible for compressing/encoding the image before this call. */
+  readonly data: string;
+}
+
+/**
+ * Image-guided generation: an uploaded reference image (photograph, sketch, architectural
+ * concept or child's drawing), plus an optional short text instruction. Same server-side
+ * validation, catalog and response schema as `requestAiScene` -- this is a different endpoint
+ * only because the request body is larger (an image) and is size-limited independently on the
+ * server. The response envelope and error handling are intentionally identical to
+ * `requestAiScene`'s so callers can treat both the same way once the request is sent.
+ */
+export async function requestAiImageScene(image: ImageSceneUpload, prompt = '', options: { signal?: AbortSignal; fetchImpl?: FetchFn } = {}): Promise<AiSceneResult> {
+  const fetchImpl: FetchFn = options.fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
+  let response: Response;
+  try {
+    response = await fetchImpl(IMAGE_SCENE_ENDPOINT, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ prompt, image }),
+      credentials: 'same-origin',
+      cache: 'no-store',
+      ...(options.signal ? { signal: options.signal } : {}),
+    });
+  } catch (error) {
+    if (options.signal?.aborted || (error instanceof DOMException && error.name === 'AbortError')) return failure('CANCELLED', 'The request was cancelled.');
+    return failure('NETWORK', 'Could not reach the WORLDWEAVER server.');
+  }
+  return parseSceneResponse(response);
+}
+
+async function parseSceneResponse(response: Response): Promise<AiSceneResult> {
   let raw: string;
   try {
     raw = await response.text();
   } catch {
-    if (options.signal?.aborted) return failure('CANCELLED', 'The request was cancelled.');
     return failure('NETWORK', 'The connection to the WORLDWEAVER server was interrupted.');
   }
   if (raw.length > MAX_RESPONSE_CHARS) return failure('MALFORMED_RESPONSE', 'The server returned an unexpectedly large response.');
@@ -80,10 +124,6 @@ export async function requestAiScene(prompt: string, options: { signal?: AbortSi
     ...(upstreamStatus ? { upstreamStatus } : {}),
     ...(detail ? { detail } : {}),
   };
-}
-
-function failure(code: string, message: string): AiSceneResult {
-  return { ok: false, code, message, issues: [] };
 }
 
 function str(value: unknown, max: number): string | undefined {

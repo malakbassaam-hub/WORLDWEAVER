@@ -52,6 +52,7 @@ export interface SceneRun {
 }
 
 export type SceneInterpreter = (prompt: string, signal: AbortSignal) => Promise<AiSceneResult>;
+export type ImageSceneInterpreter = (image: { mimeType: 'image/png' | 'image/jpeg'; data: string }, prompt: string, signal: AbortSignal) => Promise<AiSceneResult>;
 
 function describe(plan: ScenePlan, built: BuiltScene, generator: GeneratorInfo, seed: number, extraWarnings: readonly string[]): SceneView {
   const entries = Object.entries(built.counts)
@@ -132,4 +133,47 @@ export async function runSceneAi(prompt: string, seedText: string, interpret: Sc
   const out = finish(parsed.plan, checked.prompt, seed.seed ?? defaultSeed(checked.prompt), geminiGenerator(ai.model), [...parsed.warnings, ...unsupportedWarnings(checked.prompt)], studioSeaLevel);
   if (!out.buildable) return { ...out, status: { state: 'validation-failure', stage: 'blueprint', message: 'Gemini planned the scene, but the layout could not be built.', issues: out.view.state === 'error' ? [out.view.message] : [] } };
   return { ...out, status: { state: 'ai-success', model: ai.model, message: `Planned by Gemini (${ai.model}); layout built deterministically from the asset catalog.` } };
+}
+
+/**
+ * Image-guided generation (Master Engine Development Mission, P0, 2026-11-29): no deterministic
+ * fallback exists for "no AI, interpret this image" -- unlike text prompts, there is no keyword
+ * heuristic that can read pixels, so a failed or unavailable Gemini call simply fails honestly
+ * here rather than silently substituting an unrelated built-in world. This is the same honesty
+ * rule the rest of the app already follows (never present a different result as if it answered
+ * the actual request), applied to the one case where "fall back to a deterministic plan" is not
+ * a real option.
+ */
+export async function runSceneFromImage(
+  image: { mimeType: 'image/png' | 'image/jpeg'; data: string },
+  prompt: string,
+  interpret: ImageSceneInterpreter,
+  signal: AbortSignal,
+  studioSeaLevel: number,
+): Promise<SceneRun> {
+  const seed = defaultSeed(prompt || 'image-guided-world');
+  const ai = await interpret(image, prompt, signal);
+  if (signal.aborted || (!ai.ok && ai.code === 'CANCELLED')) return { view: { state: 'idle' }, buildable: null, status: { state: 'cancelled', message: 'Generation was cancelled.' } };
+  if (!ai.ok) {
+    if (NOT_AVAILABLE.has(ai.code)) {
+      return { view: { state: 'error', message: 'Gemini is not available on this server, so an image cannot be interpreted into a world. Image-guided generation needs live Gemini.' }, buildable: null, status: { state: 'fallback', code: ai.code, message: ai.message } };
+    }
+    if (ai.code === 'INVALID_INTERPRETATION') {
+      return { view: { state: 'error', message: "Gemini's interpretation of the image did not pass validation. Try a different image, or add a short text instruction describing what you want." }, buildable: null, status: { state: 'validation-failure', stage: 'interpretation', message: ai.message, issues: ai.issues } };
+    }
+    const tries = ai.attempts && ai.attempts > 1 ? ` after ${ai.attempts} attempts` : '';
+    const cause = ai.detail ? ` Google said: ${ai.detail}` : '';
+    return {
+      view: { state: 'error', message: `Gemini request failed${tries}: ${ai.message}${cause}` },
+      buildable: null,
+      status: { state: 'api-error', code: ai.code, message: `${ai.message}${cause}`, ...(ai.retryAfterSec !== undefined ? { retryAfterSec: ai.retryAfterSec } : {}) },
+    };
+  }
+  const parsed = parseScenePlan(ai.plan);
+  if (!parsed.ok) {
+    return { view: { state: 'error', message: "Gemini's interpretation of the image failed validation in the browser." }, buildable: null, status: { state: 'validation-failure', stage: 'interpretation', message: 'Validation failed.', issues: parsed.errors.slice(0, 5) } };
+  }
+  const out = finish(parsed.plan, prompt || '(image-guided, no text instruction)', seed, geminiGenerator(ai.model), parsed.warnings, studioSeaLevel);
+  if (!out.buildable) return { ...out, status: { state: 'validation-failure', stage: 'blueprint', message: 'Gemini interpreted the image, but the layout could not be built.', issues: out.view.state === 'error' ? [out.view.message] : [] } };
+  return { ...out, status: { state: 'ai-success', model: ai.model, message: `Interpreted from the uploaded image by Gemini (${ai.model}); layout built deterministically from the asset catalog.` } };
 }

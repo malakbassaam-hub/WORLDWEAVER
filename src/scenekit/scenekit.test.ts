@@ -149,9 +149,8 @@ describe('interior layout', () => {
 describe('build: world, blueprint and persistence', () => {
   for (const [label, prompt] of [['A', PROMPT_A], ['B', PROMPT_B], ['C', PROMPT_C], ['D', PROMPT_D]] as const) {
     it(`prompt ${label}: builds a valid world through the reducer, deterministically`, () => {
-      const plan = planFromKeywords(prompt);
-      const r1 = buildSceneWorld(plan, opts(prompt));
-      const r2 = buildSceneWorld(plan, opts(prompt));
+      const r1 = buildSceneWorld(planFromKeywords(prompt), opts(prompt));
+      const r2 = buildSceneWorld(planFromKeywords(prompt), opts(prompt));
       expect(r1.ok).toBe(true);
       if (!r1.ok || !r2.ok) return;
       expect(r1.world).toEqual(r2.world);
@@ -162,7 +161,12 @@ describe('build: world, blueprint and persistence', () => {
         expect(e.tags.length).toBeLessThanOrEqual(16);
         expect(e.components.visual?.archetype).toMatch(/^(asset|arch)\./);
       }
-    });
+    // Museum (prompt D) is the heaviest acceptance scenario (most rooms, most placed items).
+    // It consistently completes well under 1s in isolation, but under full-suite 89-worker
+    // parallel contention it has intermittently exceeded vitest's default 5000ms test timeout
+    // (observed, not a logic failure -- passes 3/3 in isolation each time). Same pattern as the
+    // acceptance.test.ts art-museum case; raised explicitly rather than suppressed.
+    }, label === 'D' ? 20_000 : 5_000);
     it(`prompt ${label}: the blueprint survives serialize/parse and carries no structures`, () => {
       const plan = planFromKeywords(prompt);
       const built = buildScene(plan, opts(prompt));
@@ -173,7 +177,7 @@ describe('build: world, blueprint and persistence', () => {
       expect(back.ok, back.ok ? '' : back.errors.join('; ')).toBe(true);
       expect(built.blueprint.structures).toHaveLength(0);
       expect(built.blueprint.identity.id).toMatch(/^wg-composition-first-[0-9a-f]{8}$/);
-    });
+    }, label === 'D' ? 20_000 : 5_000);
   }
   it('events replay to the same world', () => {
     const plan = planFromKeywords(PROMPT_A);
