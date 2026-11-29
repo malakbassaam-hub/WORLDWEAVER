@@ -376,7 +376,7 @@ const has = (text: string, ...words: string[]) => words.some((w) => text.include
 
 const item = (assetId: string, count: number): PlanItem => ({ assetId, count });
 
-const INTERIOR_WORDS = ['interior', 'inside', 'room', 'rooms', 'kitchen', 'bedroom', 'hospital', 'clinic', 'apartment interior', 'home for', 'house for', 'living room', 'corridor', 'ward'];
+const INTERIOR_WORDS = ['interior', 'inside', 'room', 'rooms', 'kitchen', 'bedroom', 'hospital', 'clinic', 'apartment interior', 'home for', 'house for', 'living room', 'corridor', 'ward', 'museum', 'gallery', 'exhibition', 'exhibit', 'lobby', 'classroom', 'office', 'laboratory', 'lab', 'studio apartment'];
 
 export function looksLikeInterior(prompt: string): boolean {
   const t = prompt.toLowerCase();
@@ -407,6 +407,35 @@ export function planFromKeywords(prompt: string): ScenePlan {
     };
   }
   const accessible = has(t, 'wheelchair', 'accessible', 'disab', 'mobility');
+  const museum = has(t, 'museum', 'gallery', 'exhibition', 'exhibit');
+  if (museum) {
+    // Room shapes mirror src/engine/acceptance.test.ts's hand-authored, already-verified museum
+    // fixture (glass walls, pedestals, display cases, sculptures, artwork, benches) rather than
+    // inventing new dimensions here. A museum reads as a museum through these objects and glass,
+    // not through residential furniture with paintings added (src/scenekit/typology.ts's own
+    // art-museum identity note) -- this branch exists so the deterministic, no-AI fallback no
+    // longer produces a generic house floor plan for an explicit museum/gallery request.
+    return {
+      schema: SCENE_PLAN_SCHEMA,
+      version: 1,
+      title: 'Art museum',
+      summary: 'A modern art museum with a spacious entrance lobby, glass walls, warm lighting, exhibition pedestals, display cases, sculptures and artwork.',
+      kind: 'interior',
+      timeOfDay,
+      weather,
+      buildings: [],
+      streetItems: [],
+      gardens: [],
+      style: { building: 'museum', glazing: 'glass-walls', lighting: 'warm', floor: 'polished' },
+      layout: 'rooms',
+      rooms: [
+        { type: 'lobby', label: 'Entrance lobby', width: 7, depth: 6, openToPrevious: false, items: [item('info-stand', 1), item('potted-plant', 3), item('museum-bench', 2)] },
+        { type: 'gallery', label: 'Main gallery', width: 10, depth: 8, openToPrevious: true, items: [item('pedestal', 4), item('display-case', 3), item('sculpture', 2), item('artwork', 6), item('museum-bench', 2), item('potted-plant', 4)] },
+      ],
+      accessible,
+      unsupported: warnings,
+    };
+  }
   const hospital = has(t, 'hospital', 'clinic', 'pediatric', 'paediatric', 'ward');
   if (hospital) {
     return {

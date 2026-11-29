@@ -11,6 +11,11 @@ import { parseScenePlan, planFromKeywords, SCENE_RESPONSE_SCHEMA } from './plan'
 const PROMPT_A = 'Create a realistic modern residential neighborhood with varied buildings, streets, trees, and public gardens.';
 const PROMPT_B = 'Create a realistic contemporary home for a wheelchair user, with spacious corridors, accessible furniture, an open kitchen, and natural interior lighting.';
 const PROMPT_C = 'Create a welcoming pediatric hospital environment with reception, examination rooms, and a children\'s play area.';
+// 2026-11-29 (Master Engine Development Mission): regression for a real bug found by audit --
+// looksLikeInterior() previously had no museum/gallery/exhibit words, so this prompt was
+// misclassified as an exterior "neighborhood" plan and never reached planFromKeywords' interior
+// branches at all.
+const PROMPT_D = 'A generic art museum with sculpture displays and a lobby.';
 
 const opts = (prompt: string) => ({ prompt, generator: deterministicGenerator(), studioSeaLevel: 0 });
 
@@ -131,10 +136,18 @@ describe('interior layout', () => {
     expect(lay.items.filter((p) => p.assetId === 'child-chair').length).toBeGreaterThan(0);
     expect(lay.items.filter((p) => p.assetId === 'exam-bed').length).toBe(2);
   });
+  it('museum (regression, 2026-11-29): an explicit museum/gallery prompt is recognized as an interior plan, not a neighborhood', () => {
+    const plan = planFromKeywords(PROMPT_D);
+    expect(plan.kind).toBe('interior');
+    const names = plan.rooms.map((r) => r.label);
+    expect(names).toEqual(expect.arrayContaining(['Entrance lobby', 'Main gallery']));
+    const galleryItems = plan.rooms.find((r) => r.label === 'Main gallery')?.items.map((i) => i.assetId) ?? [];
+    expect(galleryItems).toEqual(expect.arrayContaining(['pedestal', 'display-case', 'sculpture', 'artwork']));
+  });
 });
 
 describe('build: world, blueprint and persistence', () => {
-  for (const [label, prompt] of [['A', PROMPT_A], ['B', PROMPT_B], ['C', PROMPT_C]] as const) {
+  for (const [label, prompt] of [['A', PROMPT_A], ['B', PROMPT_B], ['C', PROMPT_C], ['D', PROMPT_D]] as const) {
     it(`prompt ${label}: builds a valid world through the reducer, deterministically`, () => {
       const plan = planFromKeywords(prompt);
       const r1 = buildSceneWorld(plan, opts(prompt));
