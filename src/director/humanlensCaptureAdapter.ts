@@ -66,7 +66,37 @@ function planFor(label: string): ViewPlan {
   return VIEW_PLANS[label] ?? { label, offset: VIEW_PLANS.overhead!.offset, fov: VIEW_PLANS.overhead!.fov };
 }
 
-function cameraFor(plan: ViewPlan, bounds: { readonly center: readonly [number, number, number]; readonly size: readonly [number, number, number] }): { position: readonly [number, number, number]; target: readonly [number, number, number]; fov: number } {
+export interface InteriorCameraView {
+  readonly x: number;
+  readonly z: number;
+  readonly lookX: number;
+  readonly lookZ: number;
+  readonly fov?: number;
+}
+
+export interface CreateCaptureAdapterOptions {
+  /** Checked after each view so a non-blank check never blocks a legitimately dark/empty scene from being reported as a real (if unhelpful) capture; defaults to true. */
+  readonly checkNonBlank?: boolean;
+  /** Optional eye-level viewpoints inside an engine interior so capture sees inside rooms rather than exterior siding. */
+  readonly interiorViews?: {
+    readonly entry?: InteriorCameraView;
+    readonly functional?: InteriorCameraView;
+  };
+}
+
+function cameraFor(
+  plan: ViewPlan,
+  bounds: { readonly center: readonly [number, number, number]; readonly size: readonly [number, number, number] },
+  interiorViews?: CreateCaptureAdapterOptions['interiorViews'],
+): { position: readonly [number, number, number]; target: readonly [number, number, number]; fov: number } {
+  const custom = plan.label === 'eye-level' ? interiorViews?.entry : plan.label === 'functional-area' ? interiorViews?.functional : undefined;
+  if (custom) {
+    return {
+      position: [custom.x, 1.65, custom.z],
+      target: [custom.lookX, 1.45, custom.lookZ],
+      fov: custom.fov ?? plan.fov,
+    };
+  }
   const [cx, cy, cz] = bounds.center;
   const maxDim = Math.max(bounds.size[0], bounds.size[1], bounds.size[2], 1);
   const distance = Math.max(maxDim * 1.4, 8);
@@ -120,17 +150,6 @@ function decodedByteLength(base64: string): number {
   return Math.floor((len * 3) / 4) - padding;
 }
 
-export interface CreateCaptureAdapterOptions {
-  /** Checked after each view so a non-blank check never blocks a legitimately dark/empty scene from being reported as a real (if unhelpful) capture; defaults to true. */
-  readonly checkNonBlank?: boolean;
-}
-
-/**
- * Builds a `CaptureProvider` bound to one renderer instance. The returned function matches the
- * orchestrator's contract exactly, so it can be passed straight into `runHumanLensReview({
- * capture })` (`src/director/humanlensOrchestrator.ts`) or `src/ui/humanLensProgress.ts`'s
- * wiring, whichever composes them (`src/main.ts`, Kiro-owned).
- */
 export function createCaptureAdapter(renderer: CaptureRenderer, options: CreateCaptureAdapterOptions = {}): CaptureProvider {
   const checkNonBlank = options.checkNonBlank ?? true;
   return async (request: CaptureRequest): Promise<CaptureResult> => {
@@ -141,7 +160,7 @@ export function createCaptureAdapter(renderer: CaptureRenderer, options: CreateC
         if (request.signal.aborted) return { ok: false, reason: 'cancelled' };
         const bounds = renderer.getSceneBounds();
         const plan = planFor(view.label);
-        renderer.setCameraState(cameraFor(plan, bounds));
+        renderer.setCameraState(cameraFor(plan, bounds, options.interiorViews));
         await waitTwoFrames();
         if (request.signal.aborted) return { ok: false, reason: 'cancelled' };
         if (checkNonBlank && !looksNonBlank(renderer.domElement)) {
@@ -161,7 +180,11 @@ export function createCaptureAdapter(renderer: CaptureRenderer, options: CreateC
       // Always restored, on every exit path: success, a reported failure, a thrown error, or a
       // cancellation. A HumanLens review must never be visible in the live viewport and the
       // user's own camera position must never be lost because a review ran.
-      renderer.setCameraState(before);
+      try {
+        renderer.setCameraState(before);
+      } catch {
+        /* ignore if WebGL context was lost during capture */
+      }
     }
   };
 }

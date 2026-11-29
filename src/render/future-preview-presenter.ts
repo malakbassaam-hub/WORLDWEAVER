@@ -43,15 +43,19 @@ function toRendererPreview(p: PresentationFuturePreview): RendererFuturePreview 
    * clear(): restores the canonical baseline world immediately.
  */
 export class SceneRendererFuturePreviewPresenter {
-  constructor(private readonly renderer: SceneRenderer) {}
+  private readonly getRenderer: () => SceneRenderer | null;
+
+  constructor(renderer: SceneRenderer | (() => SceneRenderer | null)) {
+    this.getRenderer = typeof renderer === 'function' ? renderer : () => renderer;
+  }
 
   /** Display a future in the viewport without mutating the canonical world. */
   show(preview: PresentationFuturePreview): void {
-    void this.renderer.previewFuture(toRendererPreview(preview));
+    void this.getRenderer()?.previewFuture(toRendererPreview(preview));
   }
 
   /** Stop any preview and restore the live world exactly. */
   clear(): void {
-    this.renderer.cancelFuture();
+    this.getRenderer()?.cancelFuture();
   }
 }

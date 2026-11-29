@@ -4,7 +4,7 @@ How to verify the AI World Director against **real Gemini** with your own key
 (issues WW-025 and P2-08). Only you run these steps. Kiro never asks for,
 sees or stores the key.
 
-- **Branch:** `phase2/director` (at `efa19be` or later)
+- **Branch:** `integration/quality-gate-1125` (or `.\scripts\start-live.ps1` for interactive studio startup)
 - **Model:** `gemini-3.5-flash-lite`, the default in `server/director/config.ts`
 - **Schema:** World Proposal schema v2 (`PROPOSAL_RESPONSE_SCHEMA` in
   `src/director/schema.ts`), sent as `generationConfig.responseSchema`
@@ -44,8 +44,8 @@ that prompt is hidden and is **not** saved to PowerShell history.
 ## Step 1: Set the key (hidden input)
 
 ```powershell
-Set-Location C:\Users\user\WORLDWEAVER
-git branch --show-current          # must print: phase2/director
+Set-Location C:\Users\user\WORLDWEAVER-WORLDGEN-UX-1122
+git branch --show-current          # must print: integration/quality-gate-1125
 git status --short                 # must print nothing
 
 # Use the default model and live mode.

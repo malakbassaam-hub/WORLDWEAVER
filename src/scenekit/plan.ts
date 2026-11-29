@@ -376,12 +376,54 @@ const has = (text: string, ...words: string[]) => words.some((w) => text.include
 
 const item = (assetId: string, count: number): PlanItem => ({ assetId, count });
 
-const INTERIOR_WORDS = ['interior', 'inside', 'room', 'rooms', 'kitchen', 'bedroom', 'hospital', 'clinic', 'apartment interior', 'home for', 'house for', 'living room', 'corridor', 'ward', 'museum', 'gallery', 'exhibition', 'exhibit', 'lobby', 'classroom', 'office', 'laboratory', 'lab', 'studio apartment'];
+const INTERIOR_WORDS = [
+  'interior',
+  'inside',
+  'room',
+  'rooms',
+  'kitchen',
+  'bedroom',
+  'bathroom',
+  'dining room',
+  'living room',
+  'living space',
+  'living area',
+  'accessible home',
+  'hospital',
+  'clinic',
+  'apartment',
+  'loft',
+  'penthouse',
+  'furnished',
+  'corridor',
+  'ward',
+  'museum',
+  'gallery',
+  'exhibition',
+  'exhibit',
+  'lobby',
+  'classroom',
+  'school',
+  'library',
+  'study',
+  'office',
+  'laboratory',
+  'lab',
+  'studio apartment',
+  'great hall',
+  'throne room',
+];
 
 export function looksLikeInterior(prompt: string): boolean {
   const t = prompt.toLowerCase();
-  if (has(t, 'neighborhood', 'neighbourhood', 'streets', 'street', 'district', 'suburb', 'village', 'town')) return false;
-  return has(t, ...INTERIOR_WORDS) || /\b(home|house)\b/.test(t) && has(t, 'wheelchair', 'accessible', 'open kitchen', 'corridor');
+  if (has(t, 'neighborhood', 'neighbourhood', 'streets', 'street', 'district', 'suburb', 'village', 'town', 'cottages')) {
+    return has(t, 'interior', 'inside');
+  }
+  return (
+    has(t, ...INTERIOR_WORDS) ||
+    (/\b(home|house|residence|villa)\b/.test(t) &&
+      has(t, 'wheelchair', 'accessible', 'open kitchen', 'corridor', 'furnished', 'modern', 'cozy', 'cosy', 'family', 'bedroom', 'bathroom', 'dining'))
+  );
 }
 
 export function planFromKeywords(prompt: string): ScenePlan {
@@ -390,6 +432,28 @@ export function planFromKeywords(prompt: string): ScenePlan {
   const weather: SceneWeather = has(t, 'fog', 'mist') ? 'fog' : has(t, 'rain') ? 'rain' : 'clear';
   const warnings = unsupportedWarnings(prompt);
   if (!looksLikeInterior(prompt)) {
+    const isVillage = has(t, 'village', 'alpine', 'cottage', 'cottages', 'rural', 'countryside', 'hamlet');
+    if (isVillage) {
+      const villageWarnings = [...warnings];
+      if (has(t, 'castle', 'fortress') && !villageWarnings.some((w) => /castle/i.test(w))) {
+        villageWarnings.push('Medieval castle walls and towers are available in the landscape generator; the scene catalog uses gabled houses and garden pavilions.');
+      }
+      return {
+        schema: SCENE_PLAN_SCHEMA,
+        version: 1,
+        title: has(t, 'alpine') ? 'Alpine village' : 'Countryside village',
+        summary: 'A quiet village of gabled houses, villas, evergreen and broadleaf trees, garden benches and stone-lined paths.',
+        kind: 'neighborhood',
+        timeOfDay,
+        weather,
+        buildings: [item('house-gable', 5), item('house-villa', 3), item('house-modern', 2)],
+        streetItems: [item('tree-fir', 24), item('tree-broadleaf', 22), item('street-lamp', 10), item('shrub', 28), item('flowers', 24), item('rock', 8)],
+        gardens: [{ name: 'Village green', items: [item('bench', 6), item('tree-fir', 10), item('tree-broadleaf', 8), item('flowers', 20), item('fern', 10), item('rock', 6), item('picnic-table', 2), item('pavilion', 1)] }],
+        rooms: [],
+        accessible: false,
+        unsupported: villageWarnings,
+      };
+    }
     return {
       schema: SCENE_PLAN_SCHEMA,
       version: 1,
@@ -406,7 +470,32 @@ export function planFromKeywords(prompt: string): ScenePlan {
       unsupported: warnings,
     };
   }
-  const accessible = has(t, 'wheelchair', 'accessible', 'disab', 'mobility');
+  const accessible = has(t, 'wheelchair', 'accessible', 'disab', 'mobility', 'grab bar', 'ramp');
+  const castle = has(t, 'castle', 'great hall', 'throne', 'palace', 'fortress');
+  if (castle) {
+    const castleWarnings = [...warnings];
+    castleWarnings.push('Stone battlements, castle towers and drawbridges are not in the interior catalog; interpreted with tall stone-floored halls, banquet tables, sculptures and artwork.');
+    return {
+      schema: SCENE_PLAN_SCHEMA,
+      version: 1,
+      title: 'Castle great hall',
+      summary: 'A grand stone-floored castle interior with tall ceilings, dramatic lighting, an entrance hall, a banquet dining room and exhibition sculptures.',
+      kind: 'interior',
+      timeOfDay,
+      weather,
+      buildings: [],
+      streetItems: [],
+      gardens: [],
+      style: { building: 'other', glazing: 'standard', lighting: 'dramatic', floor: 'stone', ceilingHeight: 4.8 },
+      layout: 'rooms',
+      rooms: [
+        { type: 'lobby', label: 'Entrance hall', width: 7, depth: 6, openToPrevious: false, items: [item('pedestal', 2), item('sculpture', 2), item('museum-bench', 2), item('artwork', 4), item('potted-plant', 2)] },
+        { type: 'dining', label: 'Great banquet hall', width: 9, depth: 7, openToPrevious: true, connection: 'open', items: [item('dining-table', 1), item('dining-chair', 6), item('bookshelf', 2), item('artwork', 4), item('museum-bench', 2)] },
+      ],
+      accessible,
+      unsupported: castleWarnings,
+    };
+  }
   const museum = has(t, 'museum', 'gallery', 'exhibition', 'exhibit');
   if (museum) {
     // Room shapes mirror src/engine/acceptance.test.ts's hand-authored, already-verified museum
@@ -436,6 +525,37 @@ export function planFromKeywords(prompt: string): ScenePlan {
       unsupported: warnings,
     };
   }
+  const school = has(t, 'school', 'classroom', 'library', 'lecture', 'learning', 'study');
+  if (school) {
+    return {
+      schema: SCENE_PLAN_SCHEMA,
+      version: 1,
+      title: has(t, 'library') ? 'Study library' : 'School classroom',
+      summary: 'A bright educational interior with an entrance lobby, a furnished classroom with desks, chalkboard and bookshelves, and a quiet study room.',
+      kind: 'interior',
+      timeOfDay,
+      weather,
+      buildings: [],
+      streetItems: [],
+      gardens: [],
+      style: { building: 'school', glazing: 'large', lighting: 'bright', floor: 'oak' },
+      layout: 'rooms',
+      rooms: [
+        { type: 'lobby', label: 'School lobby', width: 6, depth: 5.5, openToPrevious: false, items: [item('info-stand', 1), item('museum-bench', 1), item('potted-plant', 2), item('ceiling-lamp', 1)] },
+        {
+          type: 'office',
+          label: 'Classroom',
+          width: 8,
+          depth: 6.5,
+          openToPrevious: false,
+          items: [item('office-desk', 2), item('dining-chair', 2), item('chalkboard', 1), item('bookshelf', 2), item('potted-plant', 2), ...(accessible ? [item('wheelchair', 1)] : []), item('ceiling-lamp', 2)],
+        },
+        { type: 'play', label: 'Reading & activity corner', width: 6.5, depth: 6.5, openToPrevious: true, connection: 'open', items: [item('child-desk', 2), item('child-chair', 2), item('bookshelf', 1), item('chalkboard', 1), item('play-mat', 1), item('ceiling-lamp', 1)] },
+      ],
+      accessible,
+      unsupported: warnings,
+    };
+  }
   const hospital = has(t, 'hospital', 'clinic', 'pediatric', 'paediatric', 'ward');
   if (hospital) {
     return {
@@ -460,23 +580,29 @@ export function planFromKeywords(prompt: string): ScenePlan {
       unsupported: warnings,
     };
   }
+  const isModern = has(t, 'modern', 'minimalist', 'contemporary', 'loft', 'penthouse', 'glass');
+  const isFamily = has(t, 'family', 'three-bedroom', 'three bedroom', 'two-bedroom', 'two bedroom', 'bedrooms', 'bathrooms');
   return {
     schema: SCENE_PLAN_SCHEMA,
     version: 1,
-    title: accessible ? 'Accessible contemporary home' : 'Contemporary home',
-    summary: 'A single-storey home with open living and kitchen space, wide corridors, a bedroom and an accessible bathroom.',
+    title: accessible ? 'Accessible contemporary home' : isFamily ? 'Furnished family house' : isModern ? 'Modern interior' : 'Contemporary home',
+    summary: isFamily
+      ? 'A furnished family home with separate bedrooms, bathroom, an open living room and kitchen, and bright interior lighting.'
+      : 'A single-storey home with open living and kitchen space, wide corridors, a bedroom and an accessible bathroom.',
     kind: 'interior',
     timeOfDay,
     weather,
     buildings: [],
     streetItems: [],
     gardens: [],
+    ...(isModern ? { style: { building: 'apartment' as const, glazing: 'large' as const, lighting: 'warm' as const, floor: 'oak' as const }, layout: 'open-plan' as const } : {}),
     rooms: [
       { type: 'entry', label: 'Entrance', width: 3.2, depth: 3, openToPrevious: false, items: [item('potted-plant', 1), item('cabinet', 1), item('ceiling-lamp', 1)] },
       { type: 'living', label: 'Living room', width: 6, depth: 5, openToPrevious: false, items: [item('sofa', 1), item('armchair', 1), item('coffee-table', 1), item('television', 1), item('bookshelf', 1), item('rug', 1), item('potted-plant', 2), ...(accessible ? [item('wheelchair', 1)] : []), item('ceiling-lamp', 2)] },
-      { type: 'kitchen', label: 'Open kitchen', width: 5, depth: 5, openToPrevious: true, items: [item('kitchen-counter', 2), item('kitchen-island', 1), item('refrigerator', 1), item('stove', 1), item('dining-table', 1), item('dining-chair', 4), item('ceiling-lamp', 2)] },
-      { type: 'bedroom', label: 'Bedroom', width: 4.4, depth: 4.4, openToPrevious: false, items: [item('bed', 1), item('side-table', 2), item('drawers', 1), item('rug', 1), item('ceiling-lamp', 1)] },
-      { type: 'bathroom', label: 'Accessible bathroom', width: 3.4, depth: 3.2, openToPrevious: false, items: [item('bathroom-fixtures', 1), item('ceiling-lamp', 1)] },
+      { type: 'kitchen', label: 'Open kitchen', width: 5, depth: 5, openToPrevious: true, connection: isModern ? 'none' : 'open', items: [item('kitchen-counter', 2), item('kitchen-island', 1), item('refrigerator', 1), item('stove', 1), item('dining-table', 1), item('dining-chair', 4), item('ceiling-lamp', 2)] },
+      { type: 'bedroom', label: isFamily ? 'Primary bedroom' : 'Bedroom', width: 4.4, depth: 4.4, openToPrevious: false, items: [item('bed-double', 1), item('side-table', 2), item('drawers', 1), item('wardrobe', 1), item('rug', 1), item('ceiling-lamp', 1)] },
+      ...(isFamily ? [{ type: 'bedroom' as const, label: 'Second bedroom', width: 4.0, depth: 4.0, openToPrevious: false, items: [item('bed-single', 1), item('side-table', 1), item('bookshelf', 1), item('ceiling-lamp', 1)] }] : []),
+      { type: 'bathroom', label: accessible ? 'Accessible bathroom' : 'Bathroom', width: 3.4, depth: 3.2, openToPrevious: false, items: [item('toilet', 1), item('wall-basin', 1), item('roll-in-shower', 1), ...(accessible ? [item('grab-bar', 2)] : []), item('ceiling-lamp', 1)] },
     ],
     accessible,
     unsupported: warnings,

@@ -10,7 +10,7 @@
  */
 import type { WorldStore } from '../core/store';
 import { requestHumanLensReview } from './client';
-import type { CaptureRenderer } from './humanlensCaptureAdapter';
+import type { CaptureRenderer, CreateCaptureAdapterOptions } from './humanlensCaptureAdapter';
 import { createCaptureAdapter } from './humanlensCaptureAdapter';
 import { runHumanLensReview, type HumanLensRunResult, type ProgressSink } from './humanlensOrchestrator';
 
@@ -24,6 +24,7 @@ export interface RunLiveHumanLensSessionOptions {
   readonly progress?: ProgressSink;
   readonly signal?: AbortSignal;
   readonly model?: string;
+  readonly captureOptions?: CreateCaptureAdapterOptions;
 }
 
 /**
@@ -38,7 +39,7 @@ export interface RunLiveHumanLensSessionOptions {
  * Director endpoint.
  */
 export function runLiveHumanLensSession(options: RunLiveHumanLensSessionOptions): Promise<HumanLensRunResult> {
-  const capture = createCaptureAdapter(options.renderer);
+  const capture = createCaptureAdapter(options.renderer, options.captureOptions);
   return runHumanLensReview({
     store: options.store,
     worldId: options.worldId,

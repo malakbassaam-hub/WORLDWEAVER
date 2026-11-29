@@ -129,3 +129,38 @@ describe('CommandBar: onLiveSceneBuilt fires only for a real live-Gemini success
     bar.dispose();
   });
 });
+
+describe('CommandBar: image-guided generation upload validation and lifecycle', () => {
+  it('rejects unsupported image types before reading or calling the server', async () => {
+    const interpret = vi.fn();
+    const bar = new CommandBar(baseDeps({ imageSceneInterpret: interpret }));
+    const input = bar.element.querySelector('input[type="file"]') as HTMLInputElement;
+    const badFile = new File(['gif'], 'anim.gif', { type: 'image/gif' });
+    Object.defineProperty(input, 'files', { value: [badFile], configurable: true });
+    input.dispatchEvent(new Event('change'));
+    await Promise.resolve();
+    expect(interpret).not.toHaveBeenCalled();
+    expect(bar.element.querySelector('[data-testid="cmd-status"]')?.textContent).toMatch(/PNG or JPEG/i);
+    bar.dispose();
+  });
+
+  it('rejects empty and oversized (>6 MB) image files before encoding', async () => {
+    const interpret = vi.fn();
+    const bar = new CommandBar(baseDeps({ imageSceneInterpret: interpret }));
+    const input = bar.element.querySelector('input[type="file"]') as HTMLInputElement;
+
+    const empty = new File([], 'empty.png', { type: 'image/png' });
+    Object.defineProperty(input, 'files', { value: [empty], configurable: true });
+    input.dispatchEvent(new Event('change'));
+    await Promise.resolve();
+    expect(bar.element.querySelector('[data-testid="cmd-status"]')?.textContent).toMatch(/empty/i);
+
+    const big = new File([new Uint8Array(6 * 1024 * 1024 + 1)], 'huge.jpg', { type: 'image/jpeg' });
+    Object.defineProperty(input, 'files', { value: [big], configurable: true });
+    input.dispatchEvent(new Event('change'));
+    await Promise.resolve();
+    expect(bar.element.querySelector('[data-testid="cmd-status"]')?.textContent).toMatch(/larger than 6 MB/i);
+    expect(interpret).not.toHaveBeenCalled();
+    bar.dispose();
+  });
+});

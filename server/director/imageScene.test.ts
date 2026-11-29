@@ -63,7 +63,7 @@ describe('POST /api/director/image-scene (live, upstream mocked)', () => {
     if (!run.ok) return;
     expect(run.model).toBe('gemini-3.5-flash-lite-001');
     const sent = JSON.parse(gemini.bodies[0]!);
-    expect(sent.systemInstruction.parts[0].text).toBe(buildImageSceneSystemInstruction(true));
+    expect(sent.systemInstruction.parts[0].text).toBe(buildImageSceneSystemInstruction(true, 'a castle on a hill'));
     expect(sent.contents[0].parts).toHaveLength(2);
     expect(JSON.parse(sent.contents[0].parts[0].text)).toEqual({ instruction: 'a castle on a hill' });
     expect(sent.contents[0].parts[1]).toEqual({ inlineData: { mimeType: 'image/png', data: TINY_PNG_B64 } });
@@ -113,4 +113,89 @@ describe('POST /api/director/image-scene (not live)', () => {
     const oversized = await fetch(`${s.url}${IMAGE_SCENE_PATH}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ image: { mimeType: 'image/png', data: 'A'.repeat(3_000_000) } }) });
     expect(oversized.status).toBe(400);
   });
+
+  it('surfaces upstream rate limits (429) cleanly without retrying or exposing keys', async () => {
+    const gemini = mockGemini(() => ({ status: 429, body: { error: { status: 'RESOURCE_EXHAUSTED', message: 'quota exhausted' } } }));
+    const s = await start(LIVE, gemini.impl, { maxAttempts: 3 });
+    const run = await requestAiImageScene({ mimeType: 'image/png', data: TINY_PNG_B64 }, 'photo of a living room', {
+      fetchImpl: (input, init) => fetch(`${s.url}${input}`, init),
+    });
+    expect(run.ok).toBe(false);
+    if (run.ok) return;
+    expect(run.code).toBe('RATE_LIMITED');
+    expect(gemini.bodies).toHaveLength(1);
+    expect(JSON.stringify(run)).not.toContain(FAKE_KEY);
+  });
+});
+
+describe('POST /api/director/image-scene (diverse image categories & instruction guidance)', () => {
+  const categories = [
+    {
+      name: 'hand-drawn castle (child drawing)',
+      mimeType: 'image/png' as const,
+      prompt: 'A castle drawn by a child with towers and a great hall',
+      plan: {
+        ...PLAN,
+        title: 'Castle great hall',
+        style: { building: 'other', glazing: 'standard', lighting: 'dramatic', floor: 'stone', ceilingHeight: 4.8 },
+        unsupported: ['Castle drawbridge and crayon shading are approximated using stone halls and sculptures.'],
+      },
+      expectTypology: /castle/i,
+    },
+    {
+      name: 'architectural inspiration photograph',
+      mimeType: 'image/jpeg' as const,
+      prompt: 'Modern glass-walled museum gallery',
+      plan: {
+        title: 'Glass gallery',
+        summary: 'A bright museum gallery inspired by an architectural photograph.',
+        kind: 'interior',
+        timeOfDay: 'day',
+        weather: 'clear',
+        accessible: false,
+        buildings: [],
+        streetItems: [],
+        gardens: [],
+        style: { building: 'museum', glazing: 'glass-walls', lighting: 'warm', floor: 'polished' },
+        rooms: [{ type: 'gallery', label: 'Gallery', width: 9, depth: 7, openToPrevious: false, items: [{ assetId: 'pedestal', count: 3 }, { assetId: 'sculpture', count: 2 }] }],
+        unsupported: [],
+      },
+      expectTypology: /museum/i,
+    },
+    {
+      name: 'hand-drawn village sketch',
+      mimeType: 'image/jpeg' as const,
+      prompt: '',
+      plan: {
+        title: 'Sketchbook village',
+        summary: 'A small gabled-house village with pine trees inspired by a pencil sketch.',
+        kind: 'neighborhood',
+        timeOfDay: 'day',
+        weather: 'clear',
+        accessible: false,
+        buildings: [{ assetId: 'house-gable', count: 6 }],
+        streetItems: [{ assetId: 'tree-fir', count: 14 }],
+        gardens: [{ name: 'Green', items: [{ assetId: 'bench', count: 4 }] }],
+        rooms: [],
+        unsupported: ['Pencil cross-hatching is interpreted with gabled cottages and evergreens.'],
+      },
+      expectTypology: null,
+    },
+  ];
+
+  for (const tc of categories) {
+    it(`handles ${tc.name} end-to-end with no exact-reconstruction claim`, async () => {
+      const gemini = mockGemini(() => ({ body: geminiOk(JSON.stringify(tc.plan)) }));
+      const s = await start(LIVE, gemini.impl);
+      const run = await requestAiImageScene({ mimeType: tc.mimeType, data: TINY_PNG_B64 }, tc.prompt, {
+        fetchImpl: (input, init) => fetch(`${s.url}${input}`, init),
+      });
+      expect(run.ok).toBe(true);
+      const sent = JSON.parse(gemini.bodies[0]!);
+      const sys = sent.systemInstruction.parts[0].text as string;
+      expect(sys).toMatch(/INTERPRETATION INSPIRED BY/i);
+      expect(sys).toMatch(/never a claim of exact reconstruction/i);
+      if (tc.expectTypology) expect(sys).toMatch(tc.expectTypology);
+    });
+  }
 });

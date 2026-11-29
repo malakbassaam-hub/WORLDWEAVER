@@ -83,6 +83,35 @@ interface SessionStart {
    * as they always did.
    */
   readonly humanova?: boolean;
+  /**
+   * Live-AI scene build waiting for its post-boot HumanLens visual review. Attached when
+   * `buildSceneSession` queues a reboot so HumanLens captures and edits the NEW booted world
+   * and renderer rather than the pre-reboot session that is being torn down.
+   */
+  pendingHumanLens?: { readonly prompt: string; readonly requirements: readonly string[] };
+}
+
+function sceneRequirements(scene: BuildableScene): string[] {
+  const plan = scene.built.plan;
+  const reqs: string[] = [];
+  if (plan.kind === 'interior') {
+    for (const r of plan.rooms.slice(0, 6)) reqs.push(r.label);
+    if (plan.style?.glazing === 'glass-walls') reqs.push('glass walls');
+    if (plan.accessible) reqs.push('accessible clearances and doorways');
+  } else {
+    for (const g of plan.gardens.slice(0, 2)) reqs.push(g.name);
+  }
+  return reqs.slice(0, 12);
+}
+
+function interiorCaptureViews(world: World): { readonly entry?: { x: number; z: number; lookX: number; lookZ: number }; readonly functional?: { x: number; z: number; lookX: number; lookZ: number } } | undefined {
+  if (!isEngineWorld(world)) return undefined;
+  const rooms = roomsOf(world);
+  const entry = fallbackInteriorWalkStart(world);
+  const second = rooms.length > 1 ? rooms[1]! : rooms[0];
+  const functional = second ? { x: second.cx - second.w * 0.25, z: second.cz - second.d * 0.25, lookX: second.cx, lookZ: second.cz } : undefined;
+  if (!entry && !functional) return undefined;
+  return { ...(entry ? { entry } : {}), ...(functional ? { functional } : {}) };
 }
 
 async function boot(
@@ -98,8 +127,9 @@ async function boot(
   let renderer: SceneRenderer | null = null;
   // Tracks the in-flight automatic HumanLens review (if any), so creating a new live scene can
   // cancel a stale one instead of letting two overlap against the same renderer/world.
-  let currentHumanLensReview: { readonly controller: AbortController } | null = null;
+  let currentHumanLensReview: { readonly controller: AbortController; readonly host: HTMLElement } | null = null;
   let lf: ReturnType<typeof mountLedgerFutures> | null = null;
+  let queuedSceneSession: { readonly session: SessionStart; readonly requirements: readonly string[] } | null = null;
 
   healthOnce ??= fetchHealth();
   const health = await healthOnce;
@@ -370,15 +400,14 @@ async function boot(
     const stored = blueprints.save(bp);
     const keep = stored.ok ? 'Save or Export to keep it.' : stored.message;
     const origin = originOverride ?? (bp.identity.generator.aiInference ? 'Gemini plan, deterministic layout' : 'keyword plan, not AI');
-    replaceSession(
-      {
-        world: scene.world,
-        restored: false,
-        notice: `Built "${bp.identity.title}" with ${scene.world.order.length} editable objects (${origin}). ${keep} Undo history, the ledger and futures start fresh.`,
-        blueprint: bp,
-      },
-      store.getState(),
-    );
+    const next: SessionStart = {
+      world: scene.world,
+      restored: false,
+      notice: `Built "${bp.identity.title}" with ${scene.world.order.length} editable objects (${origin}). ${keep} Undo history, the ledger and futures start fresh.`,
+      blueprint: bp,
+    };
+    queuedSceneSession = { session: next, requirements: sceneRequirements(scene) };
+    replaceSession(next, store.getState());
   };
 
   const aiWorldStudio = new AIWorldStudio({
@@ -429,7 +458,7 @@ async function boot(
     initial: genesis,
     request: (body, signal) => requestProposal(body, { signal }),
     morphEnabled: MORPH_ENABLED,
-    presenter: new SceneRendererFuturePreviewPresenter(renderer!),
+    presenter: new SceneRendererFuturePreviewPresenter(() => renderer),
     ...(sessionGround ? { ground: sessionGround } : {}),
     notify: (message, tone) => shell.toast(message, tone),
     focusEntity: (id) => {
@@ -477,58 +506,12 @@ async function boot(
     undo: () => actions.undo(),
     notify: (message, tone) => shell.toast(message, tone),
     onLiveSceneBuilt: (prompt) => {
-      // Automatic HumanLens visual review (2026-11-28): runs once per live-Gemini-generated
-      // scene, after it is actually built. Never blocks the UI (fire-and-forget) and never
-      // claims success when it was not verified: a degraded/failed review is reported through
-      // the same toast used for every other honest status message, not hidden.
-      //
-      // Overlap safety: creating a SECOND live scene while a review of the first is still
-      // running must not let the old review keep going against a world that no longer exists
-      // (a stale world reference) or race its own cleanup against a newer review's panel. The
-      // prior session's AbortController is cancelled before the new one starts; its own
-      // .then/.catch/.finally chain is keyed to its own `mine` token, so a late-resolving
-      // cancelled run cannot remove or report over a newer session's panel.
-      if (!renderer) return;
-      currentHumanLensReview?.controller.abort();
-      const controller = new AbortController();
-      const mine = { controller };
-      currentHumanLensReview = mine;
-      const host = h('div', { class: 'ww-humanlens-session' });
-      shell.root.append(host);
-      const { progress, ui } = createHumanLensSystem(host);
-      void runLiveHumanLensSession({
-        store,
-        renderer,
-        worldId: `scene-${Date.now()}`,
-        prompt,
-        requirements: [],
-        progress,
-        signal: controller.signal,
-      })
-        .then((result) => {
-          if (currentHumanLensReview !== mine) return; // superseded by a newer scene's review
-          if (result.degraded) {
-            shell.toast(`HumanLens review was degraded${result.skippedReason ? `: ${result.skippedReason}` : '.'}`, 'warn');
-          } else {
-            const applied = result.cycles.flatMap((c) => c.repairs.filter((r) => r.status === 'applied'));
-            shell.toast(applied.length > 0 ? `HumanLens review complete: ${applied.length} repair${applied.length === 1 ? '' : 's'} applied.` : 'HumanLens review complete: no issues found.');
-          }
-        })
-        .catch(() => {
-          if (currentHumanLensReview !== mine) return;
-          shell.toast('HumanLens review could not run.', 'warn');
-        })
-        .finally(() => {
-          if (currentHumanLensReview === mine) currentHumanLensReview = null;
-          // Leaves the final progress panel visible for a moment, then removes it; the panel
-          // itself (Kilo's vendored UI) has no dispose() to call beyond DOM removal. A
-          // SUPERSEDED session's own panel is removed immediately (see below), not after the
-          // delay, so a stale panel never lingers alongside a newer one.
-          setTimeout(() => {
-            ui;
-            host.remove();
-          }, 6000);
-        });
+      // Attach to the queued post-reboot session so HumanLens runs against the newly booted
+      // world & renderer rather than the old session that `replaceSession` is tearing down.
+      if (queuedSceneSession) {
+        queuedSceneSession.session.pendingHumanLens = { prompt, requirements: queuedSceneSession.requirements };
+        queuedSceneSession = null;
+      }
     },
   });
   shell.root.append(commandBar.element);
@@ -827,15 +810,66 @@ async function boot(
       novaRaf = requestAnimationFrame(tick);
     }
 
+    const startPendingHumanLens = (pending: { readonly prompt: string; readonly requirements: readonly string[] }) => {
+      if (!renderer) return;
+      if (currentHumanLensReview) {
+        currentHumanLensReview.controller.abort();
+        currentHumanLensReview.host.remove();
+      }
+      const controller = new AbortController();
+      const reviewHost = h('div', { class: 'ww-humanlens-session' });
+      const mine = { controller, host: reviewHost };
+      currentHumanLensReview = mine;
+      shell.root.append(reviewHost);
+      const { progress, ui } = createHumanLensSystem(reviewHost);
+      const interiorViews = interiorCaptureViews(genesis);
+      void runLiveHumanLensSession({
+        store,
+        renderer,
+        worldId: genesis.id,
+        prompt: pending.prompt,
+        requirements: pending.requirements,
+        progress,
+        signal: controller.signal,
+        ...(interiorViews ? { captureOptions: { interiorViews } } : {}),
+      })
+        .then((result) => {
+          if (currentHumanLensReview !== mine) return;
+          if (result.degraded) {
+            shell.toast(`HumanLens review was degraded${result.skippedReason ? `: ${result.skippedReason}` : '.'}`, 'warn');
+          } else {
+            const applied = result.cycles.flatMap((c) => c.repairs.filter((r) => r.status === 'applied'));
+            shell.toast(applied.length > 0 ? `HumanLens review complete: ${applied.length} repair${applied.length === 1 ? '' : 's'} applied.` : 'HumanLens review complete: no issues found.');
+          }
+        })
+        .catch(() => {
+          if (currentHumanLensReview !== mine) return;
+          shell.toast('HumanLens review could not run.', 'warn');
+        })
+        .finally(() => {
+          if (currentHumanLensReview === mine) currentHumanLensReview = null;
+          setTimeout(() => {
+            void ui;
+            reviewHost.remove();
+          }, 6000);
+        });
+    };
+
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         shell.ready();
         showNotice();
         if (start.autoGuidedWalk) toggleWalk();
+        if (start.pendingHumanLens) startPendingHumanLens(start.pendingHumanLens);
       }),
     );
 
     return () => {
+      if (currentHumanLensReview) {
+        currentHumanLensReview.controller.abort();
+        currentHumanLensReview.host.remove();
+        currentHumanLensReview = null;
+      }
       window.removeEventListener('keydown', onKey);
       window.clearInterval(statsTimer);
       if (novaRaf) cancelAnimationFrame(novaRaf);

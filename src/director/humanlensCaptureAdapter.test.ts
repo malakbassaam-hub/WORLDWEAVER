@@ -53,6 +53,21 @@ describe('createCaptureAdapter: view planning and sequencing', () => {
     expect(setSpy).toHaveBeenCalledTimes(2);
   });
 
+  it('uses interiorViews coordinates at eye level (y=1.65) when supplied for engine interiors', async () => {
+    const seenPositions: Array<readonly [number, number, number]> = [];
+    const renderer = fakeRenderer({
+      setCameraState: (s) => {
+        seenPositions.push(s.position);
+      },
+    });
+    const provider = createCaptureAdapter(renderer, {
+      checkNonBlank: false,
+      interiorViews: { entry: { x: 2.5, z: -1.0, lookX: 5.0, lookZ: -1.0 } },
+    });
+    await provider({ worldId: 'w1', views: [{ label: 'eye-level' }], signal: abortSignal() });
+    expect(seenPositions[0]).toEqual([2.5, 1.65, -1.0]);
+  });
+
   it('does not throw for an unrecognised view label: it still attempts the capture (and only then fails on the real jsdom 2D-context gap, same as any other label)', async () => {
     const renderer = fakeRenderer();
     const provider = createCaptureAdapter(renderer, { checkNonBlank: false });

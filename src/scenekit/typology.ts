@@ -37,7 +37,7 @@ export interface Typology {
   /** True when this typology is normally one open room rather than several separate rooms. */
   readonly prefersOpenPlan: boolean;
   /** Suggested style defaults; the model may still override from explicit user words. */
-  readonly style: { readonly glazing?: 'standard' | 'large' | 'glass-walls'; readonly lighting?: 'bright' | 'warm' | 'soft' | 'dramatic'; readonly floor?: string };
+  readonly style: { readonly glazing?: 'standard' | 'large' | 'glass-walls'; readonly lighting?: 'bright' | 'warm' | 'soft' | 'dramatic'; readonly floor?: string; readonly ceilingHeight?: number };
   /** Short phrases describing functional zones this typology commonly needs inside one room. */
   readonly commonZones: readonly string[];
 }
@@ -154,6 +154,46 @@ export const TYPOLOGIES: readonly Typology[] = [
     style: { glazing: 'large', lighting: 'bright', floor: 'tile' },
     commonZones: ["children's corner"],
   },
+  {
+    id: 'school-classroom',
+    building: 'school',
+    triggers: ['school', 'classroom', 'lecture', 'library', 'study room', 'learning center', 'learning centre', 'university'],
+    identity: 'An educational space reads through student desks and chairs, a chalkboard, bookshelves and clear circulation between rows, with bright daylight and large windows.',
+    rooms: [
+      { type: 'lobby', note: 'school entrance or hallway with information stand and seating', assets: ['info-stand', 'museum-bench', 'potted-plant'] },
+      { type: 'office', note: 'classroom or study area with desks, chairs, chalkboard and bookshelves; optionally a reading corner zone', assets: ['child-desk', 'child-chair', 'office-desk', 'dining-chair', 'chalkboard', 'bookshelf', 'potted-plant'] },
+    ],
+    prefersOpenPlan: false,
+    style: { glazing: 'large', lighting: 'bright', floor: 'oak' },
+    commonZones: ['reading corner'],
+  },
+  {
+    id: 'modern-interior',
+    building: 'apartment',
+    triggers: ['modern interior', 'minimalist', 'modern apartment', 'modern loft', 'contemporary interior', 'penthouse'],
+    identity: 'A modern interior uses open-plan living/kitchen areas joined with connection "none", large windows or glass walls, clean seating, low coffee table, bookshelves and warm even lighting.',
+    rooms: [
+      { type: 'living', note: 'sofa, armchair, coffee table, rug, bookshelf, television', assets: ['sofa', 'armchair', 'coffee-table', 'rug', 'bookshelf', 'television', 'potted-plant'] },
+      { type: 'kitchen', note: 'open-plan kitchen with island, counters, dining table and chairs', assets: ['kitchen-island', 'kitchen-counter', 'refrigerator', 'stove', 'dining-table', 'dining-chair'] },
+      { type: 'bedroom', note: 'bed, side tables, wardrobe', assets: ['bed-double', 'side-table', 'wardrobe'] },
+    ],
+    prefersOpenPlan: true,
+    style: { glazing: 'glass-walls', lighting: 'warm', floor: 'oak' },
+    commonZones: ['reading nook', 'dining area'],
+  },
+  {
+    id: 'castle-interior',
+    building: 'other',
+    triggers: ['castle', 'great hall', 'throne room', 'palace', 'fortress', 'keep'],
+    identity: 'A castle interior is interpreted using tall stone-floored halls with dramatic lighting, long dining/banquet tables, sculptures, pedestals, framed artwork and benches; battlements, moats or towers go into "unsupported".',
+    rooms: [
+      { type: 'lobby', note: 'grand entrance hall with stone floor, tall ceilings, sculptures, pedestals, benches', assets: ['pedestal', 'sculpture', 'museum-bench', 'artwork', 'potted-plant'] },
+      { type: 'dining', note: 'banquet or great hall with dining table, chairs, bookshelves and artwork', assets: ['dining-table', 'dining-chair', 'bookshelf', 'artwork', 'museum-bench'] },
+    ],
+    prefersOpenPlan: false,
+    style: { glazing: 'standard', lighting: 'dramatic', floor: 'stone', ceilingHeight: 4.8 },
+    commonZones: [],
+  },
 ];
 
 /** How strongly `typology` matches `prompt` (count of distinct trigger phrases found), 0 = no match. */
@@ -187,7 +227,7 @@ export function typologyContext(prompt: string): string | null {
     lines.push(`- ${t.identity}`);
     lines.push(`  Suggested rooms: ${t.rooms.map((r) => `${r.type} (${r.note})`).join('; ')}.`);
     if (t.commonZones.length) lines.push(`  Common zones inside one room (use "zones", not a separate room): ${t.commonZones.join(', ')}.`);
-    lines.push(`  Suggested style: layout ${t.prefersOpenPlan ? '"open-plan"' : '"rooms"'}, glazing ${t.style.glazing ?? 'standard'}, lighting ${t.style.lighting ?? 'warm'}${t.style.floor ? `, floor ${t.style.floor}` : ''}.`);
+    lines.push(`  Suggested style: layout ${t.prefersOpenPlan ? '"open-plan"' : '"rooms"'}, glazing ${t.style.glazing ?? 'standard'}, lighting ${t.style.lighting ?? 'warm'}${t.style.floor ? `, floor ${t.style.floor}` : ''}${t.style.ceilingHeight ? `, ceilingHeight ${t.style.ceilingHeight}` : ''}.`);
   }
   return lines.join('\n');
 }
