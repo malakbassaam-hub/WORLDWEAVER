@@ -207,3 +207,16 @@ silently answered with RECORDED or deterministic output.**
 - **Regression:** 1078 unit tests (1073 baseline + 5 futures); one server test
   timed out under parallel load and passes in isolation (4/4) — not a regression.
   `npm run build` PASS.
+
+### 2026-11-30 — ENGINE FREEZE @ 4e2ec29 — ENGINE_READY_FOR_INTEGRATION
+
+- No new features/architecture. Integration support only.
+- Verified the reported timeout under controlled low concurrency: `vitest
+  --maxWorkers=1` → 95 files / 1078 tests PASS (the 5s character-test timeout was
+  load-induced, not a regression).
+- Finalized `docs/handoff/YELLOW_HANDOFF.md`: exact launch commands (free/live/prod),
+  required files/deps/assets, interfaces, per-feature acceptance checklist,
+  quota-conscious live tests (text/image/HumanLens ≈3 calls), and explicit
+  limitations (structural editing deferred; restored futures need rebase; live key
+  gated; bundle WW-013).
+- Freeze checkpoint `4e2ec29`; YELLOW worktree untouched; no merges/pushes.
