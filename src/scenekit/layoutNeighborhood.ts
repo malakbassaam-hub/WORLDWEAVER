@@ -39,6 +39,12 @@ export function layoutNeighborhood(plan: ScenePlan, seed: number): SceneLayout {
   const occ = new Occupancy();
 
   const add = (assetId: string, x: number, z: number, yaw: number, group: string, o: { scale?: number; y?: number; dims?: readonly [number, number]; color?: string; tags?: string[]; name?: string; count?: boolean } = {}): void => {
+    // Guard: a non-finite position/rotation would create an entity the renderer
+    // cannot place (NaN). Skip it and say so instead of emitting a broken object.
+    if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(yaw) || (o.y !== undefined && !Number.isFinite(o.y))) {
+      warnings.push(`${assetOf(assetId).label}: skipped a non-finite position.`);
+      return;
+    }
     const asset = assetOf(assetId);
     const n = (counters.get(assetId) ?? 0) + 1;
     counters.set(assetId, n);

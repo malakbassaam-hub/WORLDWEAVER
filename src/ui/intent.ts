@@ -27,6 +27,18 @@ const EDIT_VERB = /^\s*(please\s+)?(add|put|place|remove|delete|take away|get ri
 const NEW_WORLD = /\b(create|generate|build|design|imagine|construct|new)\b|(إنشاء|أنشئ|ابن|صمم)/i;
 const SCENE_WORDS = /\b(neighbou?rhood|residential|street|road|house|houses|home|apartment|building|suburb|district|city|town|block|park|garden|interior|inside|room|rooms|kitchen|bedroom|living room|corridor|hospital|clinic|school|office|furnished|ceiling|realistic|photo-?real)\b|(حي|منزل|بيت|شارع|غرفة|مطبخ|مستشفى|حديقة|مبنى|شقة)/i;
 const LANDSCAPE_WORDS = /\b(river|waterfall|lake|sea|ocean|mountain|island|lighthouse|castle|cliff|valley|desert|volcano|canyon|glacier|coast|coastal|forest|jungle|ruins|windmill|bridge)\b|(نهر|شلال|بحيرة|جبل|جزيرة|منارة|قلعة|صحراء|غابة)/i;
+/**
+ * Built-environment words that mean "use the realistic scene pipeline" (SceneKit:
+ * neighbourhood/interior). These WIN over a stray "realistic" so a home stays a home.
+ */
+const RESIDENTIAL_WORDS = /\b(neighbou?rhood|residential|street|road|house|houses|home|apartment|building|suburb|district|city|town|block|interior|inside|room|rooms|kitchen|bedroom|living room|corridor|hospital|clinic|school|office|furnished|ceiling)\b|(حي|منزل|بيت|شارع|غرفة|مطبخ|مستشفى|مبنى|شقة)/i;
+/**
+ * Structure / fantasy / landform words that must reach the WorldGen landscape
+ * planner (which can build castles, towers, islands, forests, waterfalls) even
+ * when the prompt also says "realistic". Without this, "realistic medieval
+ * castle" was captured by the realistic-scene default and built as a house.
+ */
+const STRONG_LANDSCAPE_WORDS = /\b(castle|tower|towers|temple|fantasy|magical|medieval|island|mountain|mountains|forest|waterfall|waterfalls|volcano|canyon|glacier|cliff|valley|lighthouse|windmill|ruins)\b|(قلعة|برج|معبد|جزيرة|جبل|غابة|شلال|بركان|وادي|منارة)/i;
 
 export function routeIntent(prompt: string, ctx: IntentContext): IntentDecision {
   const text = prompt.trim();
@@ -40,6 +52,17 @@ export function routeIntent(prompt: string, ctx: IntentContext): IntentDecision 
   }
   const scene = SCENE_WORDS.test(text);
   const land = LANDSCAPE_WORDS.test(text);
+  const residential = RESIDENTIAL_WORDS.test(text);
+  const strongLand = STRONG_LANDSCAPE_WORDS.test(text);
+  // A strong structure/landform word (castle, island, forest, waterfall, museum...)
+  // routes to the landscape generator even if the prompt also says "realistic",
+  // unless it is clearly a home/interior (which stays on the realistic scene path).
+  if (strongLand && !residential) {
+    return { intent: 'create-landscape', reason: 'Names a castle, landform or fantasy structure, so the landscape generator builds it (not a residential template).' };
+  }
+  if (residential) {
+    return { intent: 'create-scene', reason: 'Describes a home, interior or built neighbourhood, so the realistic scene pipeline is used.' };
+  }
   if (/realistic|photo-?real/i.test(text) || scene || !land) {
     return {
       intent: 'create-scene',
