@@ -5,6 +5,9 @@ import type { Entity, VisualComponent } from '../core/types';
 import { STRUCTURE_DEFS } from '../worldgen/catalog';
 import type { StructureKind } from '../worldgen/types';
 import type { ArchetypeFactory, ArchetypeInstance } from './archetypes';
+import { textured, tinted as tintedPbr } from './scenekit-materials';
+
+const HAS_DOM = typeof document !== 'undefined';
 
 /**
  * Procedural recipes for WorldGen entities (`wg.*` archetypes, produced by
@@ -76,8 +79,11 @@ function structure(kind: StructureKind, build: (f: number, h: number, rng: Retur
     const def = STRUCTURE_DEFS[kind];
     const rng = createRng(hashString(entity.id));
     const body = new THREE.Group();
-    const main = standard();
-    const accent = standard('#3a3a44');
+    // PBR stone/plaster from the shared CC0 Poly Haven sets (textures are shared
+    // and cached); each entity gets its own tint so recolouring never leaks. In a
+    // non-DOM environment (unit tests) fall back to flat materials.
+    const main = HAS_DOM ? tintedPbr(textured('rustic_stone_wall', 2, { roughness: 0.9 }), '#cccccc') : standard();
+    const accent = HAS_DOM ? tintedPbr(textured('painted_plaster_wall', 2, { roughness: 0.8 }), '#3a3a44') : standard('#3a3a44');
     const paints: Paint[] = [];
     paintable(main, accent, paints);
     const extra = build(def.footprint, def.height, rng, main, accent, body) ?? {};
@@ -85,7 +91,7 @@ function structure(kind: StructureKind, build: (f: number, h: number, rng: Retur
   };
 }
 
-const roofMaterial = () => standard('#7a3b2e');
+const roofMaterial = () => (HAS_DOM ? textured('grey_roof_tiles_02', 3, { roughness: 0.8 }) : standard('#7a3b2e'));
 
 const lighthouse = structure('lighthouse', (f, h, _rng, main, accent, body) => {
   const towerH = h * 0.78;
