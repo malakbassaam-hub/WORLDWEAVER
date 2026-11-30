@@ -22,13 +22,35 @@ Owner: ORANGE (core engine). Consumer: YELLOW (Creative Studio frontend).
 ## HumanLens
 - runLiveHumanLensSession (src/director/humanlensSession) with capture adapter (src/director/humanlensCaptureAdapter). Supports interiorViews for engine interiors.
 - Progress sink: createHumanLensSystem (src/ui/humanLensProgress).
+- **User-approved repairs (2026-11-30):** pass `approve(proposal) => boolean|Promise<boolean>`;
+  repairs are written only when it returns true (decline/throw = nothing applied,
+  `result.approval === 'declined'`). main.ts wires this to a confirm dialog.
+  Omit `approve` for headless/auto-apply. Evaluates the live generated world
+  (posted world context == live store), not a prerecorded scene.
 
 ## Persistence
 - WorldStore (src/core/store) + blueprints (src/persistence/blueprints). Save/reopen/rename/import/export verified (persistence.spec.ts 7/7).
 - Keep Featured Worlds separate from My Creations.
+- **Rename (2026-11-30):** `world/renamed` event (reducer-validated, undoable,
+  identity `id`/biome/seed/entities preserved) + `StudioActions.rename(name)` +
+  double-click inline rename on the topbar title. Save/reload/export keep the
+  same `id`/`schemaVersion` and the new name.
+- Not persisted (by design): undo log, Causal Ledger (derived), Parallel Futures.
+  Backward-compatible v2 plan: docs/architecture/FUTURES_LEDGER_PERSISTENCE.md.
 
 ## Export
-- Native world file: existing. GLB: pending (Three.js GLTFExporter). Public link: optional.
+- Native world file: existing (`.worldweaver.world`, JSON, validated).
+- **GLB (2026-11-30):** `SceneRenderer.exportGlb()` → `exportSceneToGltf`
+  (`GLTFExporter.parseAsync(input, { binary: true })`); `GLB` toolbar button →
+  Blob download in main.ts. Verified end-to-end (export → GLB header → GLTFLoader
+  reimport) in jsdom; real-browser download pending a display.
+- Public link: optional.
+
+## Transformations
+- Deterministic object ops via translateProposal → applyTranslation: add/remove/
+  move/scale/recolor/glow/show/hide/rename; original preserved, undoable.
+- Structural editing (room/door/window dimensions) deferred with a documented
+  safe path: docs/engine/STRUCTURAL_EDITING_FEASIBILITY.md.
 
 ## Error states
 - INVALID_PROPOSAL (Director only, deferred), UNSUPPORTED, TRUNCATED, NO_KEY, NOT_LIVE, LOCAL_RATE_LIMITED.

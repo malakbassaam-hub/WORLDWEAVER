@@ -144,3 +144,21 @@ silently answered with RECORDED or deterministic output.**
   log, so persist the log (v2 optional `history` + `MIGRATIONS[1]`, v1 files
   still load); futures as a v2 optional section, exploration-only, never
   auto-committed. Recommended shipping history first; no architectural rewrite.
+
+### 2026-11-30 — P5: Integration & production gate — PASS (build/tests); real-browser GLB BLOCKED (no display)
+
+- Production build `npm run build` PASS (typecheck + vite build; 180 modules;
+  main 695.69 kB / 225 kB gzip — known WW-013 bundle-size item, not a blocker).
+- Asset inclusion + licensing verified: `public/assets/photoreal/**` (166 files:
+  HDRI, GLB models, textures) copied into `dist/`; Poly Haven CC0-1.0
+  (docs/photoreal/ASSET_MANIFEST.json), vendored pascal-wall MIT
+  (src/vendor/pascal-wall/NOTICE.md), project + three.js MIT.
+- Full unit regression: `npm test` PASS — 95 files, 1068 tests.
+- Memory/renderers: the Alpine viewer is a separate iframe and the studio
+  renderer is suspended while it is open (`onViewerChange → setSuspended`), so two
+  heavy renderers never run at once.
+- Published the YELLOW contract update (docs/handoff/integration-contract.md):
+  GLB export, world rename, HumanLens approval gate, structural-edit pointer.
+- GLB real-browser download not exercised (no display in this session); the
+  binary export→reimport path is proven end-to-end in jsdom
+  (gltfExport.integration.test.ts). Remaining manual step: click GLB in a browser.
