@@ -23,7 +23,7 @@ import { h } from './dom';
 import { actionLabel, INTENT_LABEL, routeIntent, type Intent, type IntentContext, type IntentDecision } from './intent';
 import { runSceneAi, runSceneDeterministic, runSceneFromImage, type BuildableScene, type ImageSceneInterpreter, type SceneInterpreter, type SceneRun } from './sceneModel';
 import { encodeImageForUpload } from './imageUpload';
-import { runAiGeneration, runGeneration, type AiInterpreter, type GenerationRun } from './worldgenModel';
+import { runAiGeneration, runGeneration, runWorldFromImage, type AiInterpreter, type GenerationRun, type ImageWorldInterpreter } from './worldgenModel';
 
 /** Client-side guard before any upload is attempted; the server enforces its own limit independently. */
 export const IMAGE_UPLOAD_MAX_BYTES = 6 * 1024 * 1024;
@@ -40,6 +40,8 @@ export interface CommandBarDeps {
   readonly studioSeaLevel: number;
   readonly sceneInterpret: SceneInterpreter;
   readonly imageSceneInterpret?: ImageSceneInterpreter;
+  /** Image→WorldGen interpreter. When present, images build a real WorldGen world (castle/island/forest) instead of a SceneKit template. */
+  readonly imageWorldInterpret?: ImageWorldInterpreter;
   readonly landscapeInterpret: AiInterpreter;
   readonly buildScene: (scene: BuildableScene) => void;
   readonly buildLandscape: (blueprint: WorldBlueprint) => void;
@@ -122,7 +124,7 @@ export class CommandBar {
       text: 'From image',
       on: { click: () => this.imageInput.click() },
     });
-    if (!this.deps.imageSceneInterpret) this.imageBtn.hidden = true;
+    if (!this.deps.imageSceneInterpret && !this.deps.imageWorldInterpret) this.imageBtn.hidden = true;
     this.hint = h('span', { class: 'ww-cmd-hint', attrs: { 'aria-live': 'polite' } });
     this.statusText = h('span', { class: 'ww-cmd-status-text' });
     this.statusChip = h('span', { class: 'ww-chip ww-cmd-chip' });
@@ -285,7 +287,7 @@ export class CommandBar {
    */
   private async submitImage(file: File): Promise<void> {
     if (this.phase === 'working') return;
-    if (!this.deps.imageSceneInterpret) return;
+    if (!this.deps.imageSceneInterpret && !this.deps.imageWorldInterpret) return;
     if (!ACCEPTED_IMAGE_TYPES.includes(file.type as (typeof ACCEPTED_IMAGE_TYPES)[number])) {
       this.setPhase('failed');
       this.setStatus({ chip: 'Cannot use image', text: 'Choose a PNG or JPEG image.', tone: 'error', actions: [] });
@@ -315,7 +317,33 @@ export class CommandBar {
         return;
       }
       const prompt = this.input.value.trim();
-      const run = await runSceneFromImage(encoded, prompt, this.deps.imageSceneInterpret, signal, this.deps.studioSeaLevel);
+      // Prefer the WorldGen path: an uploaded image becomes a real world
+      // (castle/island/forest), not a forced residential SceneKit template.
+      if (this.deps.imageWorldInterpret) {
+        const run = await runWorldFromImage(encoded, prompt, this.deps.imageWorldInterpret, signal);
+        this.stopTick();
+        if (signal.aborted || this.disposed) return;
+        this.showDetails(run.view.state === 'ready' ? run.view.warnings : [], run.view.state === 'ready' ? run.view.note : '');
+        if (run.view.state === 'error' || run.buildable.size === 0) {
+          this.setPhase('failed');
+          this.setStatus({ chip: 'Cannot create from image', text: run.view.state === 'error' ? run.view.message : 'No world could be planned from this image.', tone: 'error', actions: run.status.state === 'api-error' ? [{ label: 'Retry', run: () => void this.submitImage(file), primary: true, testid: 'cmd-retry' }] : [] });
+          return;
+        }
+        const preferred = run.view.state === 'ready' ? (run.view.candidates.find((c) => c.preferred) ?? run.view.candidates[0]) : undefined;
+        const bp = preferred ? run.buildable.get(preferred.strategy) : undefined;
+        if (!bp) {
+          this.setPhase('failed');
+          this.setStatus({ chip: 'Cannot create from image', text: 'No valid world could be planned from this image.', tone: 'error', actions: [] });
+          return;
+        }
+        if (run.view.state === 'ready') this.rememberDetails(bp.identity.id, run.view.warnings, run.view.note);
+        this.deps.confirmReplace(() => {
+          this.deps.buildLandscape(bp);
+          if (run.view.state === 'ready') this.deps.notify(`${run.view.label}: ${run.view.candidates.find((c) => c.preferred)?.title ?? 'World'} (from an uploaded image).`);
+        });
+        return;
+      }
+      const run = await runSceneFromImage(encoded, prompt, this.deps.imageSceneInterpret!, signal, this.deps.studioSeaLevel);
       this.stopTick();
       if (signal.aborted || this.disposed) return;
       this.showDetails(run.view.state === 'ready' ? run.view.warnings : [], run.view.state === 'ready' ? run.view.note : '');

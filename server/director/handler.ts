@@ -29,6 +29,7 @@ import { CHARACTER_PATH, buildCharacterGeminiBody, checkCharacterText, validateC
 import { HUMANLENS_PATH, HUMANLENS_REQUEST_LIMITS, buildHumanLensGeminiBody, checkHumanLensText, validateHumanLensRequest } from './humanlens';
 import { SCENE_PATH, buildSceneGeminiBody, checkSceneText, validateSceneRequest } from './scene';
 import { IMAGE_SCENE_PATH, IMAGE_SCENE_LIMITS, buildImageSceneGeminiBody, checkImageSceneText, validateImageSceneRequest } from './imageScene';
+import { IMAGE_WORLD_PATH, IMAGE_WORLD_LIMITS, buildImageWorldGeminiBody, checkImageWorldText, validateImageWorldRequest } from './imageWorld';
 import { WORLDGEN_PATH, buildWorldgenGeminiBody, checkInterpretationText, validateWorldgenRequest } from './worldgen';
 
 export const DIRECTOR_PATH = '/api/director';
@@ -174,6 +175,7 @@ export function createDirectorHandler(options: HandlerOptions): DirectorHandler 
   let currentWorldgen: { readonly abort: AbortController; superseded: boolean } | null = null;
   let currentScene: { readonly abort: AbortController; superseded: boolean } | null = null;
   let currentImageScene: { readonly abort: AbortController; superseded: boolean } | null = null;
+  let currentImageWorld: { readonly abort: AbortController; superseded: boolean } | null = null;
   let currentCharacter: { readonly abort: AbortController; superseded: boolean } | null = null;
   let currentHumanLens: { readonly abort: AbortController; superseded: boolean } | null = null;
   /** Shared by Director and World Generator: the live-call spacing protects one quota. */
@@ -226,13 +228,14 @@ export function createDirectorHandler(options: HandlerOptions): DirectorHandler 
       sendJson(res, 200, health());
       return;
     }
-    if (path !== DIRECTOR_PATH && path !== WORLDGEN_PATH && path !== CHARACTER_PATH && path !== SCENE_PATH && path !== HUMANLENS_PATH && path !== IMAGE_SCENE_PATH) return fail('NOT_FOUND', 'Unknown Director endpoint.');
+    if (path !== DIRECTOR_PATH && path !== WORLDGEN_PATH && path !== CHARACTER_PATH && path !== SCENE_PATH && path !== HUMANLENS_PATH && path !== IMAGE_SCENE_PATH && path !== IMAGE_WORLD_PATH) return fail('NOT_FOUND', 'Unknown Director endpoint.');
     if (req.method !== 'POST') return fail('METHOD_NOT_ALLOWED', path === WORLDGEN_PATH ? 'Use POST to request an interpretation.' : 'Use POST to request a proposal.');
     const type = (req.headers['content-type'] ?? '').split(';')[0]?.trim().toLowerCase();
     if (type !== 'application/json') return fail('UNSUPPORTED_MEDIA_TYPE', 'Content-Type must be application/json.');
     if (path === WORLDGEN_PATH) return handleWorldgen(req, res, requestId, started, fail);
     if (path === SCENE_PATH) return handleScene(req, res, requestId, started, fail);
     if (path === IMAGE_SCENE_PATH) return handleImageScene(req, res, requestId, started, fail);
+    if (path === IMAGE_WORLD_PATH) return handleImageWorld(req, res, requestId, started, fail);
     if (path === CHARACTER_PATH) return handleCharacter(req, res, requestId, started, fail);
     if (path === HUMANLENS_PATH) return handleHumanLens(req, res, requestId, started, fail);
 
@@ -441,6 +444,56 @@ export function createDirectorHandler(options: HandlerOptions): DirectorHandler 
       logger.info({ event: 'director.request', requestId, mode: config.mode, status: 200, ms: now() - started, ...logBase });
     } finally {
       if (currentImageScene === mine) currentImageScene = null;
+      res.off('close', onClose);
+    }
+  }
+
+  /**
+   * POST /api/director/image-world: Gemini interprets an uploaded image into a
+   * WorldGen Interpretation (castle/island/forest...), so the client builds a real
+   * WorldGen world instead of a residential SceneKit template. Live only; the
+   * reply is strictly validated against the closed concept vocabulary.
+   */
+  async function handleImageWorld(req: IncomingMessage, res: ServerResponse, requestId: string, started: number, fail: Fail): Promise<void> {
+    const body = await readBody(req, IMAGE_WORLD_LIMITS.maxBodyBytes);
+    if (!body.ok) return fail(body.code, body.message);
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(body.text);
+    } catch {
+      return fail('BAD_REQUEST', 'Request body is not valid JSON.');
+    }
+    const valid = validateImageWorldRequest(parsed);
+    if (!valid.ok) return fail('BAD_REQUEST', valid.message);
+    const logBase = { endpoint: 'image-world', promptChars: valid.request.prompt.length, imageBytes: valid.request.image.data.length };
+    if (config.mode !== 'live') return fail('NOT_LIVE', 'Live Gemini is not configured on this server, so an image cannot be interpreted.', {}, logBase);
+    if (!config.keyConfigured) return fail('NO_KEY', 'Live mode needs GEMINI_API_KEY in the server environment.', {}, logBase);
+    const wait = lastUpstreamAt + config.minIntervalMs - now();
+    if (wait > 0) return fail('LOCAL_RATE_LIMITED', 'Please wait before sending another live request.', { retryAfterSec: Math.ceil(wait / 1000) }, logBase);
+    if (currentImageWorld) {
+      currentImageWorld.superseded = true;
+      currentImageWorld.abort.abort();
+    }
+    const mine = { abort: new AbortController(), superseded: false };
+    currentImageWorld = mine;
+    const onClose = () => {
+      if (!res.writableEnded) mine.abort.abort();
+    };
+    res.on('close', onClose);
+    try {
+      const result = await callGeminiWithRetry(config, buildImageWorldGeminiBody(valid.request), { fetchImpl, signal: mine.abort.signal, onAttempt: () => (lastUpstreamAt = now()), ...(sleep ? { sleep } : {}) });
+      if (mine.superseded) return fail('SUPERSEDED', 'A newer image-guided request replaced this one.', {}, logBase);
+      if (!result.ok) {
+        const extra = upstreamExtras(result);
+        return fail(result.code, result.message, extra, { ...logBase, ...logExtras(extra) });
+      }
+      const checked = checkImageWorldText(result.text);
+      if (!checked.ok) return fail('INVALID_INTERPRETATION', 'The Gemini world interpretation did not pass validation.', { issues: checked.issues }, { ...logBase, issues: checked.issues.length });
+      const success = { ok: true, mode: config.mode, requestId, interpretation: checked.interpretation, warnings: checked.warnings, model: result.modelVersion ?? config.model, finishReason: result.finishReason };
+      if (!res.writableEnded && !res.destroyed) sendJson(res, 200, success);
+      logger.info({ event: 'director.request', requestId, mode: config.mode, status: 200, ms: now() - started, ...logBase });
+    } finally {
+      if (currentImageWorld === mine) currentImageWorld = null;
       res.off('close', onClose);
     }
   }

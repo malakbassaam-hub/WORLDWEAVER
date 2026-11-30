@@ -8,6 +8,7 @@
  * sees it (see worldgenModel.ts).
  */
 export const WORLDGEN_ENDPOINT = '/api/director/worldgen';
+export const IMAGE_WORLD_ENDPOINT = '/api/director/image-world';
 const MAX_RESPONSE_CHARS = 64 * 1024;
 
 export type AiInterpretationResult =
@@ -30,13 +31,26 @@ type FetchFn = (input: string, init?: RequestInit) => Promise<Response>;
 const defaultFetch: FetchFn = (input, init) => globalThis.fetch(input, init);
 
 export async function requestAiInterpretation(prompt: string, options: { signal?: AbortSignal; fetchImpl?: FetchFn } = {}): Promise<AiInterpretationResult> {
+  return postInterpretation(WORLDGEN_ENDPOINT, { prompt }, options);
+}
+
+/** Image-guided: the server interprets the image into a WorldGen Interpretation. */
+export async function requestAiImageWorld(
+  image: { mimeType: 'image/png' | 'image/jpeg'; data: string },
+  prompt: string,
+  options: { signal?: AbortSignal; fetchImpl?: FetchFn } = {},
+): Promise<AiInterpretationResult> {
+  return postInterpretation(IMAGE_WORLD_ENDPOINT, { prompt, image }, options);
+}
+
+async function postInterpretation(endpoint: string, payload: unknown, options: { signal?: AbortSignal; fetchImpl?: FetchFn } = {}): Promise<AiInterpretationResult> {
   const fetchImpl = options.fetchImpl ?? defaultFetch;
   let response: Response;
   try {
-    response = await fetchImpl(WORLDGEN_ENDPOINT, {
+    response = await fetchImpl(endpoint, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ prompt }),
+      body: JSON.stringify(payload),
       credentials: 'same-origin',
       cache: 'no-store',
       ...(options.signal ? { signal: options.signal } : {}),

@@ -217,16 +217,21 @@ export async function runAiGeneration(prompt: string, seedText: string, interpre
   }
 
   // The server validated it; validate again here (the response is untrusted).
+  return buildFromAi(req, ai, fallback);
+}
+
+/** Shared post-interpretation step: validate, plan both strategies, report honestly. */
+function buildFromAi(req: { prompt: string; seed?: number }, ai: Extract<AiInterpretationResult, { ok: true }>, fallback: () => GenerationRun): AiGenerationRun {
   const parsed = parseInterpretation(ai.interpretation);
   if (!parsed.ok) {
     return { ...fallback(), status: { state: 'validation-failure', stage: 'interpretation', message: "Gemini's interpretation failed validation in the browser. Showing deterministic planner results (not AI).", issues: parsed.errors.slice(0, 5) } };
   }
   // Gemini can only choose from the closed vocabulary, so words outside it are
   // reported here (deterministic check) rather than silently dropped.
-  const unsupported = unsupportedWarning(checked.prompt);
+  const unsupported = unsupportedWarning(req.prompt);
   const interpretation = {
     ...parsed.value,
-    language: detectLanguage(checked.prompt),
+    language: detectLanguage(req.prompt),
     ...(unsupported ? { warnings: [unsupported, ...parsed.value.warnings.filter((w) => w !== unsupported)] } : {}),
   };
   const run = toRun(generateFromInterpretation(req, interpretation, geminiGenerator(ai.model)));
@@ -235,4 +240,39 @@ export async function runAiGeneration(prompt: string, seedText: string, interpre
     return { ...run, status: { state: 'validation-failure', stage: 'blueprint', message: 'Gemini interpreted the prompt, but no planned blueprint passed validation, so nothing can be built. Try the deterministic planner or rephrase.', issues } };
   }
   return { ...run, status: { state: 'ai-success', model: ai.model, message: `Interpreted by Gemini (${ai.model}); layout planned deterministically and validated.` } };
+}
+
+export type ImageWorldInterpreter = (
+  image: { mimeType: 'image/png' | 'image/jpeg'; data: string },
+  prompt: string,
+  signal: AbortSignal,
+) => Promise<AiInterpretationResult>;
+
+/**
+ * Image-guided WORLD generation: Gemini interprets the image into a WorldGen
+ * interpretation and the deterministic planners build a real world (castle,
+ * island, forest...). No deterministic image fallback exists (pixels cannot be
+ * read by keywords), so an unavailable/failed call fails honestly.
+ */
+export async function runWorldFromImage(
+  image: { mimeType: 'image/png' | 'image/jpeg'; data: string },
+  prompt: string,
+  interpret: ImageWorldInterpreter,
+  signal: AbortSignal,
+): Promise<AiGenerationRun> {
+  const empty = new Map<StrategyId, WorldBlueprint>();
+  const req = { prompt: prompt || 'image-guided world' };
+  const ai = await interpret(image, prompt, signal);
+  if (signal.aborted || (!ai.ok && ai.code === 'CANCELLED')) {
+    return { view: { state: 'idle' }, buildable: empty, status: { state: 'cancelled', message: 'Generation was cancelled.' } };
+  }
+  if (!ai.ok) {
+    const unavailable = ai.code === 'NOT_LIVE' || ai.code === 'NO_KEY';
+    return {
+      view: { state: 'error', message: unavailable ? 'Gemini is not available on this server, so an image cannot be interpreted into a world. Image-guided generation needs live Gemini.' : `Gemini could not interpret the image: ${ai.message}` },
+      buildable: empty,
+      status: { state: unavailable ? 'fallback' : 'api-error', code: ai.code, message: ai.message },
+    };
+  }
+  return buildFromAi(req, ai, () => ({ view: { state: 'error', message: 'No world could be planned from the image.' }, buildable: empty }));
 }
