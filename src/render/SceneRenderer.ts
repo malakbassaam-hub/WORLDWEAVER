@@ -13,6 +13,7 @@ import { WalkController } from './walk';
 import type { WorldgenSceneEnvironment } from '../worldgen/sceneEnvironment';
 import { disposeSharedTextures } from './textures';
 import { gpuInfoOf, type GpuInfo } from './gpu';
+import { exportSceneToGltf, type GltfExportFailure, type GltfExportSuccess } from './gltfExport';
 
 export type QualityMode = 'cinematic' | 'performance';
 
@@ -769,6 +770,19 @@ export class SceneRenderer {
       center: [center.x, center.y, center.z],
       size: [size.x, size.y, size.z],
     };
+  }
+
+  /**
+   * Exports the current world (entities plus, when present, the WorldGen terrain
+   * layer) to a binary glTF (`.glb`) buffer via the shared GLTFExporter module.
+   * The selection marker, environment backdrop and other presentation-only
+   * helpers are intentionally excluded. Never throws: failures are returned as a
+   * typed result for the UI to report.
+   */
+  exportGlb(): Promise<GltfExportSuccess | GltfExportFailure> {
+    const roots: THREE.Object3D[] = [this.entityRoot];
+    if (this.worldgenLayer) roots.push(this.worldgenLayer.group);
+    return exportSceneToGltf(roots);
   }
 
   dispose(): void {

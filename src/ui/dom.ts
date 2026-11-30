@@ -71,6 +71,7 @@ export const ICONS = {
   spark: `<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" ${stroke}/>`,
   search: `<circle cx="11" cy="11" r="6" ${stroke}/><path d="m20 20-4.3-4.3" ${stroke}/>`,
   gauge: `<path d="M4 16a8 8 0 1 1 16 0" ${stroke}/><path d="m12 16 4-5" ${stroke}/>`,
+  cube: `<path d="M12 2 21 7v10l-9 5-9-5V7z" ${stroke}/><path d="M3 7l9 5 9-5M12 12v10" ${stroke}/>`,
 } as const;
 
 export function clear(el: Element): void {

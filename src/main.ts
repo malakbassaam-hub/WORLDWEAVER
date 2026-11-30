@@ -194,6 +194,20 @@ async function boot(
       a.remove();
       shell.toast(`Exported ${r.file.filename}.`);
     },
+    exportGlb: () => {
+      if (!renderer) return void shell.toast('The 3D viewport is not available, so there is nothing to export.', 'warn');
+      const name = store.getState().name.replace(/[^a-z0-9-_]+/gi, '-').replace(/^-+|-+$/g, '') || 'world';
+      void renderer.exportGlb().then((r) => {
+        if (!r.ok) return void shell.toast(`GLB export failed: ${r.message}`, 'warn');
+        if (lastExportUrl) URL.revokeObjectURL(lastExportUrl);
+        lastExportUrl = URL.createObjectURL(new Blob([r.data], { type: r.mime }));
+        const a = h('a', { attrs: { href: lastExportUrl, download: `${name}.glb` } });
+        document.body.append(a);
+        a.click();
+        a.remove();
+        shell.toast(`Downloaded ${name}.glb.`);
+      });
+    },
     importWorld: () => {
       importFileInput.click();
     },

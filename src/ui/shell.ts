@@ -14,6 +14,7 @@ export interface TopbarHandlers {
   saveWorld(): void;
   restoreWorld(): void;
   exportWorld(): void;
+  exportGlb(): void;
   importWorld(): void;
 }
 
@@ -37,6 +38,7 @@ export class StudioShell {
   private readonly saveBtn: HTMLButtonElement;
   private readonly restoreBtn: HTMLButtonElement;
   private readonly exportBtn: HTMLButtonElement;
+  private readonly glbBtn: HTMLButtonElement;
   private readonly importBtn: HTMLButtonElement;
   private readonly immersiveExitBtn: HTMLButtonElement;
   private readonly immersiveResetBtn: HTMLButtonElement;
@@ -62,12 +64,13 @@ export class StudioShell {
     this.saveBtn = h('button', { class: 'ww-toolbar-btn', title: 'Save world (Ctrl+S)', attrs: { type: 'button', 'aria-label': 'Save world' }, on: { click: handlers.saveWorld } }, [icon('ledger'), h('span', { text: 'Save' })]);
     this.restoreBtn = h('button', { class: 'ww-toolbar-btn', title: 'Restore local save', attrs: { type: 'button', 'aria-label': 'Restore world' }, on: { click: handlers.restoreWorld } }, [icon('camera'), h('span', { text: 'Restore' })]);
     this.exportBtn = h('button', { class: 'ww-toolbar-btn', title: 'Export world file', attrs: { type: 'button', 'aria-label': 'Export world' }, on: { click: handlers.exportWorld } }, [icon('expand'), h('span', { text: 'Export' })]);
+    this.glbBtn = h('button', { class: 'ww-toolbar-btn', title: 'Download 3D model (.glb)', attrs: { type: 'button', 'aria-label': 'Download GLB' }, on: { click: handlers.exportGlb } }, [icon('cube'), h('span', { text: 'GLB' })]);
     this.importBtn = h('button', { class: 'ww-toolbar-btn', title: 'Import world file', attrs: { type: 'button', 'aria-label': 'Import world' }, on: { click: handlers.importWorld } }, [icon('compress'), h('span', { text: 'Import' })]);
     this.undoBtn = h('button', { class: 'ww-toolbar-btn', title: 'Undo (Ctrl+Z)', attrs: { type: 'button', 'aria-label': 'Undo' }, on: { click: handlers.undo } }, [icon('undo'), h('span', { text: 'Undo' })]);
     this.redoBtn = h('button', { class: 'ww-toolbar-btn', title: 'Redo (Ctrl+Shift+Z)', attrs: { type: 'button', 'aria-label': 'Redo' }, on: { click: handlers.redo } }, [icon('redo'), h('span', { text: 'Redo' })]);
 
     this.topToolbar = h('div', { class: 'ww-top-toolbar' }, [
-      h('div', { class: 'ww-toolbar-group' }, [this.saveBtn, this.restoreBtn, this.exportBtn, this.importBtn]),
+      h('div', { class: 'ww-toolbar-group' }, [this.saveBtn, this.restoreBtn, this.exportBtn, this.glbBtn, this.importBtn]),
       h('div', { class: 'ww-toolbar-divider' }),
       h('div', { class: 'ww-toolbar-group' }, [this.undoBtn, this.redoBtn]),
     ]);
