@@ -7,6 +7,7 @@ import { buildWorldContext } from '../director/context';
 import { applyMorph, translateMorph } from '../director/morph';
 import { validateProposal } from '../director/validate';
 import { buildCrystalKingdom } from '../worlds/crystalKingdom';
+import { createFuturesManager, serializeFutures } from '../core/futures';
 import { parseSaveFile, SAVE_FORMAT, SAVE_LIMITS, SAVE_VERSION, sameWorld, serializeWorld, utf8Bytes, worldChecksum } from './saveFile';
 
 const SAVED_AT = '2026-11-20T12:00:00.000Z';
@@ -297,5 +298,35 @@ describe('session history (v2) round trip', () => {
     const r = parseSaveFile(ser.text);
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.history).toBeNull();
+  });
+
+  it('round-trips open futures alongside history', () => {
+    const initial = buildCrystalKingdom();
+    const store = new WorldStore(initial);
+    const ref = buildWorldContext(initial).refs.get('e4')!;
+    store.dispatch({ type: 'entity/renamed', id: ref, name: 'Base', source: 'user' });
+    const manager = createFuturesManager(store, initial);
+    const f = manager.fork('Alt', { source: 'user' });
+    if (!f.ok) throw new Error(f.reason);
+    const applied = manager.apply(f.value.id, [{ type: 'entity/visualChanged', id: ref, patch: { color: '#0a0b0c' }, source: 'user' }], { label: 'Recolor' });
+    if (!applied.ok) throw new Error(applied.reason);
+    const futures = serializeFutures(manager);
+
+    const ser = serializeWorld(store.getState(), { savedAt: SAVED_AT, history: { initial, log: store.getLog() }, futures });
+    expect(ser.ok).toBe(true);
+    if (!ser.ok) return;
+    const r = parseSaveFile(ser.text);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.futures).toHaveLength(1);
+    expect(r.futures![0]!.label).toBe('Alt');
+    expect(r.futures![0]!.steps).toHaveLength(1);
+  });
+
+  it('a malformed futures section fails the load', () => {
+    const env = JSON.parse(text(buildCrystalKingdom()));
+    env.futures = [{ id: 'x', label: 'L', source: 'user', baseFingerprint: 'nothex', baseSeq: 0, steps: [] }];
+    const r = parseSaveFile(JSON.stringify(env));
+    expect(r.ok).toBe(false);
   });
 });

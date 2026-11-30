@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { canonical, worldFingerprint } from '../core/fingerprint';
-import { createFuturesManager } from '../core/futures';
+import { createFuturesManager, restoreFutures, serializeFutures } from '../core/futures';
 import { buildLedger } from '../core/ledger';
 import { replayStore } from '../core/replay';
 import { WorldStore } from '../core/store';
@@ -246,6 +246,42 @@ describe('session history persists through save and reload', () => {
     expect(canonical(restored.getState())).toBe(canonical(store.getState()));
     expect(restored.canUndo()).toBe(true);
     expect(buildLedger(loaded.history!.initial, restored.getLog()).consistent).toBe(true);
+  });
+
+  it('persists open futures and reloads them against history', () => {
+    const storage = new MemStorage();
+    const initial = buildCrystalKingdom();
+    const store = new WorldStore(initial);
+    const ref = buildWorldContext(initial).refs.get('e4')!;
+    store.dispatch({ type: 'entity/renamed', id: ref, name: 'Base', source: 'user' });
+    const manager = createFuturesManager(store, initial);
+    const f = manager.fork('Alt', { source: 'user' });
+    if (!f.ok) throw new Error(f.reason);
+    if (!manager.apply(f.value.id, [{ type: 'entity/visualChanged', id: ref, patch: { color: '#0a0b0c' }, source: 'user' }], { label: 'Recolor' }).ok) throw new Error('apply');
+
+    const slots = new LocalSaveSlots(storage);
+    const persistence = createPersistence({
+      store,
+      slots,
+      now: () => '2026-11-20T10:00:00.000Z',
+      replaceWorld: () => {},
+      historyFor: () => ({ initial, log: store.getLog() }),
+      futuresFor: () => serializeFutures(manager),
+    });
+    expect(persistence.save().ok).toBe(true);
+
+    const loaded = new LocalSaveSlots(storage).load();
+    expect(loaded.ok).toBe(true);
+    if (!loaded.ok) return;
+    expect(loaded.futures).toHaveLength(1);
+    // Rehydrate against the loaded history; the future's state matches the original.
+    const { store: restoredStore } = replayStore(loaded.history!.initial, loaded.history!.log);
+    const restoredManager = createFuturesManager(restoredStore, loaded.history!.initial);
+    const res = restoreFutures(restoredManager, loaded.futures!, loaded.history!);
+    expect(res).toEqual({ restored: 1, dropped: 0 });
+    expect(worldFingerprint(restoredManager.state(restoredManager.list()[0]!.id)!)).toBe(worldFingerprint(manager.state(f.value.id)!));
+    // Original world preserved.
+    expect(worldFingerprint(restoredStore.getState())).toBe(worldFingerprint(store.getState()));
   });
 });
 

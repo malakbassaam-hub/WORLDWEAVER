@@ -21,6 +21,7 @@ import { createPersistence, startupWorld, type RestoreInfo } from './persistence
 import { browserStorage, LocalSaveSlots } from './persistence/localSave';
 import type { SavedHistory } from './persistence/saveFile';
 import { replayStore } from './core/replay';
+import { restoreFutures, serializeFutures, type SerializedFuture } from './core/futures';
 import { createRebooter, FALLBACK_NOTICE } from './persistence/reboot';
 import { SEA_LEVEL } from './render/environment';
 import { BlueprintStore } from './worldgen/blueprintStore';
@@ -65,6 +66,8 @@ interface SessionStart {
   readonly blueprint?: WorldBlueprint;
   /** Verified session history (initial world + log) to restore the ledger and undo/redo. */
   readonly history?: SavedHistory | null;
+  /** Open Parallel Futures to rehydrate (against history) after the store is built. */
+  readonly futures?: readonly SerializedFuture[] | null;
   /**
    * HUMANOVA "Guided Tour with NOVA" entry (2026-11-29): once this session is ready, start the
    * existing Guided Walk Experience automatically, exactly as if the user had pressed Walk. Not
@@ -329,6 +332,7 @@ async function boot(
     replaceWorld: (world, info) => requestReboot(world, info, store.getState()),
     blueprintFor: (world) => (generated.blueprint && generated.blueprint.identity.id === world.id ? generated.blueprint : null),
     historyFor: () => (history ? { initial: history.initial, log: store.getLog() } : null),
+    futuresFor: () => (lf ? serializeFutures(lf.manager) : []),
     openFutures: () => lf?.manager.list().length ?? 0,
   });
   // Walking. Default is the Guided Walk Experience (2026-11-28): an automatic, layout-aware tour
@@ -529,6 +533,12 @@ async function boot(
     onError: (e) => console.error(e),
     togglePanel: () => shell.setActiveTool(null),
   });
+
+  // Rehydrate open Parallel Futures from the save (base reconstructed from history).
+  if (start.futures && start.futures.length > 0) {
+    const { restored, dropped } = restoreFutures(lf.manager, start.futures, history ? { initial: history.initial, log: store.getLog() } : null);
+    if (dropped > 0) shell.toast(`Restored ${restored} future${restored === 1 ? '' : 's'}; ${dropped} could not be restored and were dropped.`, 'warn');
+  }
 
   const causalLedger = new CausalLedgerPanel(lf.ledger.element, timeline.element);
 
@@ -1043,7 +1053,7 @@ function requestReboot(world: World, info: RestoreInfo, previous: World): void {
   const blueprint = info.blueprint ?? undefined;
   if (blueprint) blueprints.save(blueprint);
   void rebooter.request(
-    { world, restored: true, notice: loadNotice(info), baselineFingerprint: worldFingerprint(world), ...(blueprint ? { blueprint } : {}), history: info.history ?? null },
+    { world, restored: true, notice: loadNotice(info), baselineFingerprint: worldFingerprint(world), ...(blueprint ? { blueprint } : {}), history: info.history ?? null, futures: info.futures ?? null },
     { world: previous, restored: false, notice: FALLBACK_NOTICE, baselineFingerprint: worldFingerprint(previous) },
   );
 }
@@ -1054,7 +1064,7 @@ function replaceSession(next: SessionStart, previous: World): void {
 
 function studioSessionStart(): SessionStart {
   const initial = startupWorld(slots, buildCrystalKingdom);
-  return { world: initial.world, restored: initial.from !== 'fresh', notice: initial.notice, ...(initial.baselineFingerprint ? { baselineFingerprint: initial.baselineFingerprint } : {}), ...(initial.history ? { history: initial.history } : {}) };
+  return { world: initial.world, restored: initial.from !== 'fresh', notice: initial.notice, ...(initial.baselineFingerprint ? { baselineFingerprint: initial.baselineFingerprint } : {}), ...(initial.history ? { history: initial.history } : {}), ...(initial.futures && initial.futures.length > 0 ? { futures: initial.futures } : {}) };
 }
 
 /**

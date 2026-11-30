@@ -6,11 +6,12 @@
  * metadata, seed, seq, every entity with stable ID, parent, tags, pin,
  * transform, visual, light and provenance, and the entity order. Version 2 may
  * also embed an OPTIONAL, verified `history` section (the session's initial
- * world + log) so the Causal Ledger and undo/redo survive a reload; it is
- * omitted (not fatal) when absent or too large.
+ * world + log) so the Causal Ledger and undo/redo survive a reload, and an
+ * OPTIONAL `futures` section (open Parallel Futures, base identified by a
+ * log-prefix fingerprint). Both are omitted (not fatal) when absent or too large.
  *
- * What is NOT saved: Parallel Futures and their previews, selection, camera,
- * renderer settings, Director state, and any credential.
+ * What is NOT saved: Parallel Futures' base worlds (reconstructed from history),
+ * previews, selection, camera, renderer settings, Director state, and any credential.
  *
  * Imported text is untrusted data. It is size-limited, parsed with
  * JSON.parse only (never evaluated), checked field by field with unknown
@@ -25,8 +26,9 @@ import { canonical, fingerprint, worldFingerprint } from '../core/fingerprint';
 import { applyEvent, createEmptyWorld, EMISSIVE_MAX, NAME_MAX_LENGTH } from '../core/reducer';
 import { replayLog } from '../core/replay';
 import type { LogEntry } from '../core/store';
-import { asEntityId, type Entity, type EntityDraft, type EntityId, type EventSource, type World } from '../core/types';
-import { checkLogEntryShape } from '../core/wellformed';
+import { asEntityId, type Entity, type EntityDraft, type EntityId, type EventSource, type World, type WorldEvent } from '../core/types';
+import { checkEventShape, checkLogEntryShape } from '../core/wellformed';
+import type { SerializedFuture, SerializedFutureStep } from '../core/futures';
 import { ARCHETYPES } from '../director/schema';
 import { SCENE_ARCHETYPES } from '../scenekit/catalog';
 import { WORLDGEN_ARCHETYPE_NAMES } from '../worldgen/adapter';
@@ -73,6 +75,8 @@ export type LoadResult =
       readonly blueprint: WorldBlueprint | null;
       /** Session history (initial world + log) when the file carries it and it replays exactly. */
       readonly history: SavedHistory | null;
+      /** Open Parallel Futures when the file carries them (rehydrated against history on load). */
+      readonly futures: readonly SerializedFuture[];
     }
   | { readonly ok: false; readonly code: LoadErrorCode; readonly message: string; readonly issues: readonly LoadIssue[] };
 
@@ -92,6 +96,7 @@ export interface SaveFileV2 {
   readonly checksum: string;
   readonly world: World;
   readonly history?: SavedHistory;
+  readonly futures?: readonly SerializedFuture[];
 }
 
 export type SaveErrorCode = 'INVALID_WORLD' | 'TOO_LARGE' | 'UNSAFE';
@@ -139,6 +144,8 @@ export interface SerializeOptions {
    * large world still saves (without history).
    */
   readonly history?: SavedHistory | null;
+  /** Open Parallel Futures to embed (rehydrated against history on load). Best-effort. */
+  readonly futures?: readonly SerializedFuture[] | null;
 }
 
 export function serializeWorld(world: World, options: SerializeOptions = {}): SerializeResult {
@@ -157,8 +164,8 @@ export function serializeWorld(world: World, options: SerializeOptions = {}): Se
     worldgen = `,"worldgen":{"blueprintChecksum":${JSON.stringify(fingerprint(bp.text))},"blueprint":${bp.text}}`;
   }
   const head = `{"format":${JSON.stringify(SAVE_FORMAT)},"version":${SAVE_VERSION},"savedAt":${savedAt === null ? 'null' : JSON.stringify(savedAt)},"checksum":${JSON.stringify(checksum)},"world":${body}${worldgen}`;
-  const build = (history: string): SerializeResult => {
-    const text = `${head}${history}}`;
+  const build = (extra: string): SerializeResult => {
+    const text = `${head}${extra}}`;
     const bytes = utf8Bytes(text);
     if (bytes > SAVE_LIMITS.maxBytes) return { ok: false, code: 'TOO_LARGE', message: `The save would be ${bytes} bytes; the limit is ${SAVE_LIMITS.maxBytes}.` };
     return { ok: true, text, checksum, bytes };
@@ -168,9 +175,19 @@ export function serializeWorld(world: World, options: SerializeOptions = {}): Se
     const htext = canonical({ initial: options.history.initial, log: options.history.log });
     if (API_KEY_LIKE.test(htext)) return { ok: false, code: 'UNSAFE', message: 'The history contains text that looks like an API key, so it was not saved.' };
     history = `,"history":${htext}`;
-    const withHistory = build(history);
-    if (withHistory.ok) return withHistory;
-    // Too large with history: fall back to a world-only save (history omitted).
+  }
+  let futures = '';
+  if (options.futures && options.futures.length > 0) {
+    const ftext = canonical(options.futures);
+    if (API_KEY_LIKE.test(ftext)) return { ok: false, code: 'UNSAFE', message: 'The futures contain text that looks like an API key, so they were not saved.' };
+    futures = `,"futures":${ftext}`;
+  }
+  // Best-effort extras: prefer keeping history over futures if space is tight.
+  const full = build(`${history}${futures}`);
+  if (full.ok) return full;
+  if (futures) {
+    const noFutures = build(history);
+    if (noFutures.ok) return noFutures;
   }
   return build('');
 }
@@ -220,7 +237,7 @@ export function parseSaveFile(text: unknown): LoadResult {
   }
 
   const issues: LoadIssue[] = [];
-  onlyKeys(envelope, ['format', 'version', 'savedAt', 'checksum', 'world', 'worldgen', 'history'], '', issues);
+  onlyKeys(envelope, ['format', 'version', 'savedAt', 'checksum', 'world', 'worldgen', 'history', 'futures'], '', issues);
   const savedAt = envelope.savedAt;
   if (savedAt !== null && savedAt !== undefined && (typeof savedAt !== 'string' || savedAt.length > 40 || CONTROL.test(savedAt))) issues.push({ path: 'savedAt', message: 'Must be a short date string or null.' });
   if (typeof envelope.checksum !== 'string' || !/^[0-9a-f]{16}$/.test(envelope.checksum)) issues.push({ path: 'checksum', message: 'Missing or malformed checksum.' });
@@ -235,7 +252,61 @@ export function parseSaveFile(text: unknown): LoadResult {
   if (!attached.ok) return fail(attached.code, attached.message, attached.issues);
   const history = readHistory(envelope.history, world.world);
   if (!history.ok) return fail(history.code, history.message, history.issues);
-  return { ok: true, world: world.world, version: SAVE_VERSION, savedAt: typeof savedAt === 'string' ? savedAt : null, migratedFrom, checksum, blueprint: attached.blueprint, history: history.history };
+  const futures = readFutures(envelope.futures);
+  if (!futures.ok) return fail(futures.code, futures.message, futures.issues);
+  return { ok: true, world: world.world, version: SAVE_VERSION, savedAt: typeof savedAt === 'string' ? savedAt : null, migratedFrom, checksum, blueprint: attached.blueprint, history: history.history, futures: futures.futures };
+}
+
+/**
+ * The optional `futures` section: open Parallel Futures (base identified by a
+ * log-prefix fingerprint; steps are events). Absent means none. Present but
+ * malformed fails the load; a future that cannot be rehydrated is dropped later
+ * by `restoreFutures` (never applied).
+ */
+function readFutures(section: unknown): { ok: true; futures: readonly SerializedFuture[] } | { ok: false; code: LoadErrorCode; message: string; issues: LoadIssue[] } {
+  if (section === undefined) return { ok: true, futures: [] };
+  const bad = (message: string, path = 'futures'): { ok: false; code: LoadErrorCode; message: string; issues: LoadIssue[] } => ({ ok: false, code: 'INVALID', message: `The world file is invalid: ${path}: ${message}`, issues: [{ path, message }] });
+  if (!Array.isArray(section)) return bad('Must be a list.');
+  if (section.length > 4) return bad('At most 4 futures can be stored.');
+  const out: SerializedFuture[] = [];
+  for (let i = 0; i < section.length; i++) {
+    const p = `futures[${i}]`;
+    const f = section[i];
+    if (!isObj(f)) return bad('Must be an object.', p);
+    const issues: LoadIssue[] = [];
+    onlyKeys(f, ['id', 'label', 'source', 'baseFingerprint', 'baseSeq', 'steps'], p, issues);
+    if (typeof f.id !== 'string' || !/^[A-Za-z0-9:_-]{1,64}$/.test(f.id)) issues.push({ path: `${p}.id`, message: 'Bad future id.' });
+    if (typeof f.label !== 'string' || f.label.length === 0 || f.label.length > 80 || CONTROL.test(f.label)) issues.push({ path: `${p}.label`, message: 'Bad label.' });
+    if (typeof f.source !== 'string' || !SOURCES.has(f.source)) issues.push({ path: `${p}.source`, message: 'Bad source.' });
+    if (typeof f.baseFingerprint !== 'string' || !/^[0-9a-f]{16}$/.test(f.baseFingerprint)) issues.push({ path: `${p}.baseFingerprint`, message: 'Bad base fingerprint.' });
+    if (!Number.isSafeInteger(f.baseSeq) || (f.baseSeq as number) < 0) issues.push({ path: `${p}.baseSeq`, message: 'Bad base seq.' });
+    const stepsRaw = f.steps;
+    if (!Array.isArray(stepsRaw)) issues.push({ path: `${p}.steps`, message: 'Must be a list.' });
+    if (issues.length > 0) return { ok: false, code: 'INVALID', message: `The world file is invalid: ${issues[0]!.path}: ${issues[0]!.message}`, issues };
+    const steps: SerializedFutureStep[] = [];
+    for (let j = 0; j < (stepsRaw as unknown[]).length; j++) {
+      const s = (stepsRaw as unknown[])[j];
+      const sp = `${p}.steps[${j}]`;
+      if (!isObj(s)) return bad('Must be an object.', sp);
+      const sIssues: LoadIssue[] = [];
+      onlyKeys(s, ['label', 'details', 'events'], sp, sIssues);
+      if (typeof s.label !== 'string' || s.label.length === 0 || s.label.length > 80 || CONTROL.test(s.label)) sIssues.push({ path: `${sp}.label`, message: 'Bad label.' });
+      if (!Array.isArray(s.events) || s.events.length === 0) sIssues.push({ path: `${sp}.events`, message: 'Must be a non-empty list.' });
+      if (s.details !== undefined) {
+        if (!isObj(s.details) || !Object.values(s.details).every((v) => typeof v === 'string' && v.length <= 200)) sIssues.push({ path: `${sp}.details`, message: 'Must map text to short text.' });
+      }
+      if (sIssues.length > 0) return { ok: false, code: 'INVALID', message: `The world file is invalid: ${sIssues[0]!.path}: ${sIssues[0]!.message}`, issues: sIssues };
+      const events: WorldEvent[] = [];
+      for (let k = 0; k < (s.events as unknown[]).length; k++) {
+        const problem = checkEventShape((s.events as unknown[])[k]);
+        if (problem) return bad(`Event ${k + 1}: ${problem}.`, `${sp}.events[${k}]`);
+        events.push((s.events as unknown[])[k] as WorldEvent);
+      }
+      steps.push({ label: s.label as string, ...(s.details ? { details: { ...(s.details as Record<string, string>) } } : {}), events });
+    }
+    out.push({ id: f.id as string, label: f.label as string, source: f.source as EventSource, baseFingerprint: f.baseFingerprint as string, baseSeq: f.baseSeq as number, steps });
+  }
+  return { ok: true, futures: out };
 }
 
 /**

@@ -4,11 +4,12 @@ import { buildWorldContext } from '../director/context';
 import { applyMorph, translateMorph } from '../director/morph';
 import { validateProposal } from '../director/validate';
 import { stateRef, worldFingerprint } from './fingerprint';
-import { compareWorlds, createFuturesManager, FUTURE_LIMITS, restoreSnapshot, snapshotRef, type FuturesManager } from './futures';
+import { compareWorlds, createFuturesManager, FUTURE_LIMITS, restoreFutures, restoreSnapshot, serializeFutures, snapshotRef, type FuturesManager } from './futures';
 import { buildLedger } from './ledger';
 import { checkPinnedInvariant } from './pins';
 import { createRng } from './random';
 import { applyEvents, createEmptyWorld } from './reducer';
+import { replayStore } from './replay';
 import { WorldStore } from './store';
 import { asEntityId, type EntityId, type World, type WorldEvent } from './types';
 
@@ -419,5 +420,43 @@ describe('property: random futures', () => {
     }
     expect(commits).toBeGreaterThan(50);
     expect(refusals).toBeGreaterThan(20);
+  });
+});
+
+describe('futures persistence (v2)', () => {
+  it('round-trips open futures through history and preserves the original world', () => {
+    const { initial, store, manager, spire } = setup();
+    store.dispatch(rename(spire, 'Base Edit')); // a log prefix the future forks from
+    const id = forkOk(manager, 'Alternative', 'user');
+    step(manager, id, [recolor(spire, '#112233')], 'Recolor');
+    const serialized = serializeFutures(manager);
+    expect(serialized).toHaveLength(1);
+    expect(serialized[0]!.steps).toHaveLength(1);
+
+    const history = { initial, log: store.getLog() };
+    const { store: restoredStore } = replayStore(history.initial, history.log);
+    const restoredManager = createFuturesManager(restoredStore, history.initial);
+    const res = restoreFutures(restoredManager, serialized, history);
+    expect(res).toEqual({ restored: 1, dropped: 0 });
+
+    const list = restoredManager.list();
+    expect(list).toHaveLength(1);
+    expect(list[0]!.label).toBe('Alternative');
+    // The restored future's state is byte-identical to the original future's state.
+    expect(worldFingerprint(restoredManager.state(list[0]!.id)!)).toBe(worldFingerprint(manager.state(id)!));
+    // The original world is untouched by persistence/restore.
+    expect(worldFingerprint(restoredStore.getState())).toBe(worldFingerprint(store.getState()));
+  });
+
+  it('drops a future whose base is not in history (never applies it)', () => {
+    const { manager, spire } = setup();
+    const id = forkOk(manager, 'Orphan');
+    step(manager, id, [recolor(spire, '#445566')]);
+    const serialized = serializeFutures(manager);
+    // A history whose initial is a different world: the base fingerprint is not a prefix.
+    const other = createEmptyWorld({ id: 'other', name: 'Other', biome: 'b', seed: 1 });
+    const res = restoreFutures(createFuturesManager(new WorldStore(other), other), serialized, { initial: other, log: [] });
+    expect(res.restored).toBe(0);
+    expect(res.dropped).toBe(1);
   });
 });

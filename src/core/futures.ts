@@ -27,7 +27,7 @@ import { derivedConsequences, entityChanges, type DerivedConsequence, type Ledge
 import { checkPinnedInvariant, pinClosure, type PinnedViolation } from './pins';
 import { applyEvents } from './reducer';
 import { replayLog } from './replay';
-import { MAX_BATCH_EVENTS, type LogEntry, type WorldStore } from './store';
+import { MAX_BATCH_EVENTS, WorldStore, type LogEntry } from './store';
 import type { EntityId, EventSource, World, WorldEvent } from './types';
 import { checkEventShape } from './wellformed';
 
@@ -165,6 +165,27 @@ export interface CommitOptions {
   readonly label?: string;
 }
 
+/** A serializable future step (events + label/details), for persistence. */
+export interface SerializedFutureStep {
+  readonly label: string;
+  readonly details?: Readonly<Record<string, string>>;
+  readonly events: readonly WorldEvent[];
+}
+
+/**
+ * A serializable open future. The base world is NOT stored (it can be large);
+ * `baseFingerprint`/`baseSeq` identify a prefix of the session log that
+ * reconstructs it on load. Steps are the future's own events.
+ */
+export interface SerializedFuture {
+  readonly id: string;
+  readonly label: string;
+  readonly source: EventSource;
+  readonly baseFingerprint: string;
+  readonly baseSeq: number;
+  readonly steps: readonly SerializedFutureStep[];
+}
+
 export interface FuturesManager {
   /** Forks from the store's current state, after verifying it replays exactly from `initial`. */
   fork(label: string, options?: { readonly source?: EventSource; readonly id?: string }): FutureResult<FutureView>;
@@ -188,6 +209,8 @@ export interface FuturesManager {
   discard(id: string): boolean;
   /** Discards all futures and releases their states. */
   dispose(): void;
+  /** Read-only export of one open future for persistence (null if unknown/closed). */
+  serialize(id: string): SerializedFuture | null;
 }
 
 // ---------------------------------------------------------------- implementation
@@ -459,6 +482,19 @@ export function createFuturesManager(store: WorldStore, initial: World): Futures
 
     discard,
 
+    serialize(id) {
+      const f = futures.get(id as FutureId);
+      if (!f || f.status !== 'open') return null;
+      return {
+        id: f.id,
+        label: f.label,
+        source: f.source,
+        baseFingerprint: f.baseRef.fingerprint,
+        baseSeq: f.baseRef.seq,
+        steps: f.steps.map((s) => ({ label: s.label, ...(s.details ? { details: { ...s.details } } : {}), events: [...s.events] })),
+      };
+    },
+
     dispose() {
       for (const id of [...futures.keys()]) discard(id);
       futures.clear();
@@ -474,4 +510,82 @@ export function createFuturesManager(store: WorldStore, initial: World): Futures
     f.redo = [];
     return true;
   }
+}
+
+// ---------------------------------------------------------------- persistence
+
+/** Fingerprint of the world after each log prefix (0..log.length). */
+export function fingerprintPrefixes(initial: World, log: readonly LogEntry[]): Map<string, number> {
+  const store = new WorldStore(initial);
+  const byFp = new Map<string, number>();
+  byFp.set(worldFingerprint(initial), 0);
+  log.forEach((entry, i) => {
+    switch (entry.kind) {
+      case 'event':
+        if (entry.event) store.dispatch(entry.event);
+        break;
+      case 'batch':
+        if (entry.events && entry.meta) store.dispatchBatch(entry.events, entry.meta);
+        break;
+      case 'undo':
+        store.undo();
+        break;
+      case 'redo':
+        store.redo();
+        break;
+    }
+    const fp = worldFingerprint(store.getState());
+    if (!byFp.has(fp)) byFp.set(fp, i + 1);
+  });
+  return byFp;
+}
+
+/** Read-only export of all open futures, for persistence. */
+export function serializeFutures(manager: FuturesManager): SerializedFuture[] {
+  const out: SerializedFuture[] = [];
+  for (const v of manager.list()) {
+    const s = manager.serialize(v.id);
+    if (s) out.push(s);
+  }
+  return out;
+}
+
+/**
+ * Rehydrates open futures from serialized data using only the persisted session
+ * history. A future whose base is not a prefix of the history, or whose steps no
+ * longer apply, is dropped (never applied). Returns counts for a user notice.
+ * Reconstructed futures are exploration-only (fromSnapshot) until rebased.
+ */
+export function restoreFutures(manager: FuturesManager, list: readonly SerializedFuture[], history: { readonly initial: World; readonly log: readonly LogEntry[] } | null): { restored: number; dropped: number } {
+  if (!history || list.length === 0) return { restored: 0, dropped: list.length };
+  const byFp = fingerprintPrefixes(history.initial, history.log);
+  let restored = 0;
+  let dropped = 0;
+  for (const sf of list) {
+    const len = byFp.get(sf.baseFingerprint);
+    if (len === undefined || len > history.log.length || sf.steps.length === 0) {
+      dropped += 1;
+      continue;
+    }
+    const ref = snapshotRef(history.initial, history.log, len);
+    const r = manager.forkFromSnapshot(ref, sf.label, { id: sf.id, source: sf.source });
+    if (!r.ok) {
+      dropped += 1;
+      continue;
+    }
+    let ok = true;
+    for (const st of sf.steps) {
+      const a = manager.apply(sf.id, st.events, { label: st.label, ...(st.details ? { details: st.details } : {}) });
+      if (!a.ok) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) restored += 1;
+    else {
+      manager.discard(sf.id);
+      dropped += 1;
+    }
+  }
+  return { restored, dropped };
 }
