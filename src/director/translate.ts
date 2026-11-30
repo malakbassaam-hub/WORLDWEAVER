@@ -100,7 +100,7 @@ export interface Translation {
   readonly rejected: number;
   /** The world after applying `events` (dry-run; nothing was dispatched). */
   readonly preview: World;
-  /** Display-only fields; there is no world/renamed event yet. */
+  /** Display-only fields; a proposal's worldName/biome are advisory (world/renamed is a separate, user-driven event). */
   readonly display: { readonly summary: string; readonly worldName?: string; readonly biome?: string };
 }
 

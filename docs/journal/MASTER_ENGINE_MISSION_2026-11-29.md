@@ -116,3 +116,18 @@ silently answered with RECORDED or deterministic output.**
   unchanged (no cloud infra).
 - Evidence: 208 tests across `src/core` + `src/persistence` + ledger/commandBar
   pass; `npm run typecheck` PASS (all 3 projects).
+
+### 2026-11-30 — P3: Transformations verified + structural feasibility reported — PASS (object) / DEFERRED (structural, documented)
+
+- Verified all deterministic object ops (add/remove/move/scale/recolor/glow/
+  show/hide/rename) run through translateProposal → applyTranslation, preserve
+  the original world and are undoable: 62 tests green
+  (translate/edit/apply/morph/presentation).
+- Investigated structural editing with exact code evidence
+  (`docs/engine/STRUCTURAL_EDITING_FEASIBILITY.md`): `arch.pwall`/`arch.slab`
+  geometry is baked once at archetype creation from tags and `applyVisual()` is a
+  no-op, so tag mutation alone desyncs mesh/collision. Safe structural editing
+  needs Path B (retain `ArchitectureSpec`, re-run `assemble()`, atomic entity
+  replace) or Path A (rebuild-on-change + wall re-derivation). Reported, not
+  silently dropped; the prompt-only Director repair strategy stays avoided.
+- Updated the stale `translate.ts` display comment (world/renamed now exists).
