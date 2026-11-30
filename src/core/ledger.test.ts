@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { buildCrystalKingdom } from '../worlds/crystalKingdom';
 import { buildWorldContext } from '../director/context';
 import { applyMorph, translateMorph } from '../director/morph';
+import { applyTranslation } from '../director/apply';
+import { translateProposal } from '../director/translate';
 import { validateProposal } from '../director/validate';
 import { stateRef } from './fingerprint';
 import {
@@ -411,5 +413,38 @@ describe('Causal Ledger: memory bounds', () => {
     expect(holdsWorld(view)).toBe(false);
     const worldBytes = JSON.stringify(initial).length;
     for (const e of view.entries) expect(JSON.stringify(e).length).toBeLessThan(worldBytes / 4);
+  });
+});
+
+describe('Causal Ledger: deterministic transformation history is connected', () => {
+  it('records a multi-operation transformation batch as one applied entry with per-op actions and effects', () => {
+    const initial = buildCrystalKingdom();
+    const store = new WorldStore(initial);
+    const ctx = buildWorldContext(initial);
+    const ref = ctx.entities.find((e) => !e.pinned)!.ref;
+    const id = ctx.refs.get(ref)!;
+
+    const proposal = validateProposal({ summary: 'Transform.', operations: [
+      { op: 'move', target: ref, direction: 'up' },
+      { op: 'scale', target: ref, factor: 1.2 },
+      { op: 'recolor', target: ref, palette: 'Night Violet' },
+    ] });
+    if (!proposal.ok) throw new Error(JSON.stringify(proposal.errors));
+    const translation = translateProposal(store.getState(), proposal.proposal);
+    const out = applyTranslation(store, translation, { mode: 'live', kind: 'edit' });
+    expect(out.ok).toBe(true);
+
+    const entries = deriveLedgerEntries(initial, store.getLog());
+    const last = entries.at(-1)!;
+    expect(last.status).toBe('applied');
+    expect(last.cause.type).toBe('proposal'); // a Director edit batch is recorded as a proposal cause
+    // The three deterministic operations are each recorded as a ledger action...
+    expect(last.actions.map((a) => a.type)).toEqual(['entity/transformed', 'entity/transformed', 'entity/visualChanged']);
+    // ...and the observed effect is the single transformed entity.
+    expect(last.effects.changed).toContain(id);
+    // The ledger replays to exactly the live state (history is faithfully connected).
+    const view = buildLedger(initial, store.getLog());
+    expect(view.consistent, JSON.stringify(view.issues)).toBe(true);
+    expect(view.final).toEqual(stateRef(store.getState()));
   });
 });

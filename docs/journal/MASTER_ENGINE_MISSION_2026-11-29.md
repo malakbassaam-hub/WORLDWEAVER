@@ -131,3 +131,16 @@ silently answered with RECORDED or deterministic output.**
   replace) or Path A (rebuild-on-change + wall re-derivation). Reported, not
   silently dropped; the prompt-only Director repair strategy stays avoided.
 - Updated the stale `translate.ts` display comment (world/renamed now exists).
+
+### 2026-11-30 — P4: Parallel Futures + Causal Ledger verified; persistence investigated — PASS
+
+- Reused existing futures/ledger (no rewrite): 78 tests green; original-world
+  preservation, fork/apply/compare/select/commit/discard/rebase all covered.
+- Connected transformation history to the Causal Ledger: new test proves a
+  move+scale+recolor batch is one applied proposal entry with per-op actions and
+  the transformed entity as its effect, and the ledger replays to the live state.
+- Investigated backward-compatible persistence of alternatives/history
+  (`docs/architecture/FUTURES_LEDGER_PERSISTENCE.md`): ledger is derived from the
+  log, so persist the log (v2 optional `history` + `MIGRATIONS[1]`, v1 files
+  still load); futures as a v2 optional section, exploration-only, never
+  auto-committed. Recommended shipping history first; no architectural rewrite.
