@@ -12,7 +12,7 @@ import type { WorldStore } from '../core/store';
 import { requestHumanLensReview } from './client';
 import type { CaptureRenderer, CreateCaptureAdapterOptions } from './humanlensCaptureAdapter';
 import { createCaptureAdapter } from './humanlensCaptureAdapter';
-import { runHumanLensReview, type HumanLensRunResult, type ProgressSink } from './humanlensOrchestrator';
+import { runHumanLensReview, type HumanLensApprovalFn, type HumanLensRunResult, type ProgressSink } from './humanlensOrchestrator';
 
 export interface RunLiveHumanLensSessionOptions {
   readonly store: WorldStore;
@@ -25,6 +25,8 @@ export interface RunLiveHumanLensSessionOptions {
   readonly signal?: AbortSignal;
   readonly model?: string;
   readonly captureOptions?: CreateCaptureAdapterOptions;
+  /** User-approval gate: when set, each cycle's repairs are proposed and applied only if the user approves. */
+  readonly approve?: HumanLensApprovalFn;
 }
 
 /**
@@ -50,5 +52,6 @@ export function runLiveHumanLensSession(options: RunLiveHumanLensSessionOptions)
     ...(options.progress ? { progress: options.progress } : {}),
     ...(options.signal ? { signal: options.signal } : {}),
     ...(options.model ? { model: options.model } : {}),
+    ...(options.approve ? { approve: options.approve } : {}),
   });
 }

@@ -122,6 +122,27 @@ export const NULL_PROGRESS: ProgressSink = {
 
 export type HumanLensRequestFn = (body: HumanLensRequestBody, signal: AbortSignal) => Promise<HumanLensClientResult>;
 
+/**
+ * A proposed set of repairs for one cycle, shown to the user for approval BEFORE anything is
+ * written to the world. HumanLens is an advisor: it recommends, the user decides. Each entry is
+ * the human-readable action plus the finding it came from, so the confirmation dialog can name
+ * exactly what will change.
+ */
+export interface HumanLensApprovalRequest {
+  readonly cycle: number;
+  readonly summary: string;
+  readonly repairs: readonly {
+    readonly findingId: string;
+    readonly category: HumanLensFinding['category'];
+    readonly severity: HumanLensFinding['severity'];
+    readonly message: string;
+    readonly action: string;
+  }[];
+}
+
+/** Returns true to apply the proposed repairs, false to decline them. May be async (a UI dialog). */
+export type HumanLensApprovalFn = (request: HumanLensApprovalRequest) => boolean | Promise<boolean>;
+
 export interface HumanLensRunOptions {
   readonly store: WorldStore;
   readonly worldId: string;
@@ -133,6 +154,11 @@ export interface HumanLensRunOptions {
   readonly signal?: AbortSignal;
   readonly model?: string;
   readonly maxCycles?: number;
+  /**
+   * User-approval gate. When supplied, each cycle's repairs are proposed to the user and applied
+   * only if this returns true. When omitted (tests, headless runs), repairs apply as before.
+   */
+  readonly approve?: HumanLensApprovalFn;
 }
 
 export interface RepairRecord {
@@ -155,6 +181,8 @@ export interface HumanLensRunResult {
   readonly finalFindings: readonly HumanLensFinding[];
   readonly skippedReason?: string;
   readonly error?: string;
+  /** 'approved' when the user accepted at least one repair batch, 'declined' when they rejected one, 'not-requested' when no approval gate was used or nothing was proposed. */
+  readonly approval: 'approved' | 'declined' | 'not-requested';
 }
 
 /**
@@ -167,6 +195,7 @@ export async function runHumanLensReview(options: HumanLensRunOptions): Promise<
   const maxCycles = Math.min(options.maxCycles ?? HUMANLENS_LIMITS.maxRepairCycles, HUMANLENS_LIMITS.maxRepairCycles);
   const cycles: HumanLensCycleResult[] = [];
   let degradedOverall = false;
+  let approval: HumanLensRunResult['approval'] = 'not-requested';
 
   progress.completePhase(); // advances to 'technical-validation' (the caller already built+validated the world)
   progress.completePhase(); // advances to 'humanlens-review'
@@ -174,7 +203,7 @@ export async function runHumanLensReview(options: HumanLensRunOptions): Promise<
   for (let cycle = 0; cycle < Math.max(1, maxCycles); cycle++) {
     if (options.signal?.aborted) {
       progress.error(new Error('Cancelled.'));
-      return { ok: false, degraded: true, cycles, finalFindings: lastFindings(cycles), skippedReason: 'cancelled' };
+      return { ok: false, degraded: true, cycles, finalFindings: lastFindings(cycles), skippedReason: 'cancelled', approval };
     }
 
     // ---- 3. capture ----
@@ -184,7 +213,7 @@ export async function runHumanLensReview(options: HumanLensRunOptions): Promise<
       progress.completePhase(); // 'refining' is skipped — nothing to review
       progress.completePhase(); // 'final-review'
       progress.complete(true);
-      return { ok: true, degraded: true, cycles, finalFindings: lastFindings(cycles), skippedReason: captured.ok ? 'no images produced' : captured.reason };
+      return { ok: true, degraded: true, cycles, finalFindings: lastFindings(cycles), skippedReason: captured.ok ? 'no images produced' : captured.reason, approval };
     }
 
     // ---- 4. submit + validate ----
@@ -202,7 +231,7 @@ export async function runHumanLensReview(options: HumanLensRunOptions): Promise<
       progress.completePhase();
       progress.completePhase();
       progress.complete(true);
-      return { ok: true, degraded: true, cycles, finalFindings: lastFindings(cycles), skippedReason: `HumanLens request failed: ${result.message}` };
+      return { ok: true, degraded: true, cycles, finalFindings: lastFindings(cycles), skippedReason: `HumanLens request failed: ${result.message}`, approval };
     }
     const validated = validateHumanLensReview(result.reviewRaw);
     if (!validated.ok) {
@@ -210,7 +239,7 @@ export async function runHumanLensReview(options: HumanLensRunOptions): Promise<
       progress.completePhase();
       progress.completePhase();
       progress.complete(true);
-      return { ok: true, degraded: true, cycles, finalFindings: lastFindings(cycles), skippedReason: `HumanLens response failed validation: ${validated.errors.join('; ')}` };
+      return { ok: true, degraded: true, cycles, finalFindings: lastFindings(cycles), skippedReason: `HumanLens response failed validation: ${validated.errors.join('; ')}`, approval };
     }
     const review = validated.review;
     if (review.degraded) degradedOverall = true;
@@ -231,15 +260,41 @@ export async function runHumanLensReview(options: HumanLensRunOptions): Promise<
       break; // bounded refinement: no actionable repair means no further cycle can help either
     }
 
-    // ---- 5. translate + apply (the SAME validated pipeline a normal Director edit uses) ----
+    // ---- 5. translate + (user-approved) apply through the SAME validated pipeline a normal Director edit uses ----
     progress.setPhaseProgress(0.3);
     const proposal: WorldProposal = { summary: `HumanLens repair cycle ${cycle + 1}: ${review.summary}`.slice(0, 280), operations: repairable.map((f) => f.repair) };
     const translation = translateProposal(world, proposal);
 
+    // User-approval gate: HumanLens recommends, the user decides. Only ask when there is actually
+    // something applicable to write; a batch that could not be applied anyway needs no dialog.
+    let userDeclined = false;
+    if (translation.applicable && options.approve) {
+      const request: HumanLensApprovalRequest = {
+        cycle: cycle + 1,
+        summary: review.summary,
+        repairs: repairable.map((f) => ({ findingId: f.id, category: f.category, severity: f.severity, message: f.message, action: describeOperation(f.repair) })),
+      };
+      let granted = false;
+      try {
+        granted = await options.approve(request);
+      } catch {
+        granted = false; // a failed/throwing approval UI is treated as "not approved", never as consent
+      }
+      if (granted) approval = 'approved';
+      else {
+        approval = 'declined';
+        userDeclined = true;
+        degradedOverall = true;
+      }
+    }
+
     let revalidation: LiveValidation;
     let dispatched = false;
     let dispatchReason: string | undefined;
-    if (translation.applicable) {
+    if (userDeclined) {
+      // The user said no: nothing is written, the world is left exactly as it was.
+      revalidation = revalidateLive(world);
+    } else if (translation.applicable) {
       const outcome = applyTranslation(options.store, translation, { mode: 'live', kind: 'edit', ...(options.model ? { model: options.model } : {}) });
       dispatched = outcome.ok;
       if (!outcome.ok) {
@@ -260,6 +315,7 @@ export async function runHumanLensReview(options: HumanLensRunOptions): Promise<
     // still a rejection, because translateProposal's all-or-nothing rule means it was never written.
     const repairs: RepairRecord[] = translation.outcomes.map((outcome, i) => {
       const finding = repairable[i]!;
+      if (userDeclined) return { findingId: finding.id, operation: finding.repair, status: 'skipped' as const, reason: 'The user declined the recommended improvements.' };
       if (dispatched && outcome.status === 'accepted') return { findingId: finding.id, operation: finding.repair, status: 'applied' as const };
       const reason = outcome.status === 'rejected' ? outcome.reason : dispatchReason ?? 'Another operation in the same repair batch was rejected; nothing in this batch was applied.';
       return { findingId: finding.id, operation: finding.repair, status: 'rejected' as const, reason };
@@ -267,13 +323,16 @@ export async function runHumanLensReview(options: HumanLensRunOptions): Promise<
     for (const r of repairs) progress.applyRepair({ findingId: r.findingId, action: describeOperation(r.operation), status: r.status === 'applied' ? 'completed' : 'failed' });
     cycles.push({ review, repairs, revalidation });
 
+    // A declined batch ends the review: the user has said no, so further cycles cannot help.
+    if (userDeclined) break;
+
     // ---- 7. stop early if revalidation is clean and no new repairable finding appeared ----
     if (revalidation.ok && repairs.every((r) => r.status === 'applied')) break;
   }
 
   progress.completePhase(); // 'final-review'
   progress.complete(degradedOverall);
-  return { ok: true, degraded: degradedOverall, cycles, finalFindings: lastFindings(cycles) };
+  return { ok: true, degraded: degradedOverall, cycles, finalFindings: lastFindings(cycles), approval };
 }
 
 function lastFindings(cycles: readonly HumanLensCycleResult[]): readonly HumanLensFinding[] {

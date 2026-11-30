@@ -257,3 +257,93 @@ describe('revalidateLive: live-world geometry check reused from existing read-on
     expect(v.issues).toEqual([]);
   });
 });
+
+describe('HumanLens orchestration: user-approval gate (recommend, do not auto-apply)', () => {
+  function repairableReview(ref: string) {
+    return {
+      summary: 'FIXTURE: one entity reads oddly bright for the requested mood.',
+      degraded: false,
+      findings: [
+        {
+          id: 'f1',
+          category: 'aesthetics',
+          severity: 'warning',
+          message: 'FIXTURE finding: this entity is too bright.',
+          evidence: 'FIXTURE evidence.',
+          affectedRef: ref,
+          confidence: 0.7,
+          verification: 'Re-render and check the glow value.',
+          repair: { op: 'glow', target: ref, glow: 1 },
+        },
+      ],
+    };
+  }
+
+  it('applies nothing and reports the batch as skipped when the user declines', async () => {
+    const w = world();
+    const store = new WorldStore(w);
+    const ctx = buildWorldContext(w);
+    const ref = ctx.entities.find((e) => e.archetype?.startsWith('asset.') || e.archetype?.startsWith('arch.'))!.ref;
+    const seqBefore = store.getState().seq;
+    let seen: unknown;
+    const result = await runHumanLensReview({
+      store,
+      worldId: 'w1',
+      prompt: 'FIXTURE prompt',
+      requirements: [],
+      capture: FIXTURE_CAPTURE_OK,
+      request: fixtureRequest(repairableReview(ref)),
+      approve: (proposal) => {
+        seen = proposal;
+        return false;
+      },
+    });
+    expect(result.approval).toBe('declined');
+    expect(result.degraded).toBe(true);
+    expect(result.cycles[0]!.repairs[0]!.status).toBe('skipped');
+    expect(store.getState().seq).toBe(seqBefore); // the world is untouched
+    // The proposal shown to the user names the concrete action and finding.
+    expect(seen).toMatchObject({ repairs: [{ findingId: 'f1', action: expect.stringContaining('glow') }] });
+  });
+
+  it('applies the batch when the user approves, exactly as the auto path would', async () => {
+    const w = world();
+    const store = new WorldStore(w);
+    const ctx = buildWorldContext(w);
+    const ref = ctx.entities.find((e) => e.archetype?.startsWith('asset.') || e.archetype?.startsWith('arch.'))!.ref;
+    const seqBefore = store.getState().seq;
+    const result = await runHumanLensReview({
+      store,
+      worldId: 'w1',
+      prompt: 'FIXTURE prompt',
+      requirements: [],
+      capture: FIXTURE_CAPTURE_OK,
+      request: fixtureRequest(repairableReview(ref)),
+      approve: () => true,
+    });
+    expect(result.approval).toBe('approved');
+    expect(result.cycles[0]!.repairs[0]!.status).toBe('applied');
+    expect(store.getState().seq).toBe(seqBefore + 1); // one real undo step, user-approved
+  });
+
+  it('treats a throwing approval UI as "not approved", never as consent', async () => {
+    const w = world();
+    const store = new WorldStore(w);
+    const ctx = buildWorldContext(w);
+    const ref = ctx.entities.find((e) => e.archetype?.startsWith('asset.') || e.archetype?.startsWith('arch.'))!.ref;
+    const seqBefore = store.getState().seq;
+    const result = await runHumanLensReview({
+      store,
+      worldId: 'w1',
+      prompt: 'FIXTURE prompt',
+      requirements: [],
+      capture: FIXTURE_CAPTURE_OK,
+      request: fixtureRequest(repairableReview(ref)),
+      approve: () => {
+        throw new Error('dialog failed');
+      },
+    });
+    expect(result.approval).toBe('declined');
+    expect(store.getState().seq).toBe(seqBefore);
+  });
+});

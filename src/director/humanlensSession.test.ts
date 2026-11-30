@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WorldStore } from '../core/store';
 import { engineScene } from '../engine/session';
 import { adaptiveLiving } from '../engine/worlds/adaptiveLiving';
+import { buildWorldContext } from './context';
 import type { CaptureRenderer } from './humanlensCaptureAdapter';
 import { runLiveHumanLensSession } from './humanlensSession';
 
@@ -75,7 +76,7 @@ describe('runLiveHumanLensSession: real composition of capture + client + orches
   it('when capture succeeds, calls the REAL requestHumanLensReview client function with the images the REAL capture adapter produced', async () => {
     const store = new WorldStore(world());
     const renderer = fakeRenderer();
-    let capturedBody: { images?: readonly { label: string; mimeType: string; data: string }[] } | undefined;
+    let capturedBody: { images?: readonly { label: string; mimeType: string; data: string }[]; world?: { worldName: string; entityCount: number } } | undefined;
     const calls: string[] = [];
     const originalFetch = globalThis.fetch;
     globalThis.fetch = (async (input: string, init?: RequestInit) => {
@@ -101,10 +102,36 @@ describe('runLiveHumanLensSession: real composition of capture + client + orches
         expect(image.data.length).toBeGreaterThan(0);
         expect(image.data.startsWith('data:')).toBe(false); // no "data:" prefix, per the orchestrator's documented contract
       }
+      // HumanLens evaluates the ACTUAL generated world: the posted world context is derived from the
+      // live store, not a generic or prerecorded scene.
+      const live = store.getState();
+      const liveCtx = buildWorldContext(live);
+      expect(capturedBody!.world!.entityCount).toBe(liveCtx.entityCount);
+      expect(capturedBody!.world!.worldName).toBe(liveCtx.worldName);
       // The server answering NOT_LIVE (recorded mode) is honestly reported as degraded, never
       // fabricated as a successful review.
       expect(result.degraded).toBe(true);
       expect(result.skippedReason).toMatch(/recorded mode/);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it('offline (recorded mode) is degraded and leaves the world unchanged — distinct from a live pass', async () => {
+    const w = world();
+    const store = new WorldStore(w);
+    const renderer = fakeRenderer();
+    const seqBefore = store.getState().seq;
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = (async () => new Response(NOT_LIVE_BODY, { status: 503 })) as typeof fetch;
+    try {
+      const result = await runLiveHumanLensSession({ store, renderer, worldId: 'offline', prompt: 'x', requirements: [] });
+      // Offline readiness: the pipeline runs end-to-end and honestly degrades; it never claims a
+      // live review and never mutates the world. Live verification remains BLOCKED without a key.
+      expect(result.degraded).toBe(true);
+      expect(result.ok).toBe(true);
+      expect(result.approval).toBe('not-requested');
+      expect(store.getState().seq).toBe(seqBefore);
     } finally {
       globalThis.fetch = originalFetch;
     }

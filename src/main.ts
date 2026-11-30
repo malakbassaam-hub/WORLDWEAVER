@@ -152,6 +152,29 @@ async function boot(
     confirmDialog = h('div', { class: 'ww-confirm-dialog', attrs: { role: 'presentation' } }, [backdrop, panel]);
     host.append(confirmDialog);
   };
+  /**
+   * Promise form of `showConfirm`, used by the HumanLens approval gate: HumanLens recommends
+   * repairs, the user decides. Resolves true only when the user explicitly accepts; a dismissed
+   * dialog, a throwing render or a cancel all resolve false (never consent by default).
+   */
+  const confirmAsync = (text: string, action: string): Promise<boolean> =>
+    new Promise((resolve) => {
+      if (confirmDialog) confirmDialog.remove();
+      const finish = (value: boolean) => {
+        closeConfirm();
+        resolve(value);
+      };
+      const backdrop = h('div', { class: 'ww-confirm-backdrop', attrs: { 'aria-hidden': 'true' }, on: { click: () => finish(false) } });
+      const panel = h('div', { class: 'ww-confirm-panel ww-glass', attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': text } }, [
+        h('p', { class: 'ww-confirm-text', text }),
+        h('div', { class: 'ww-btn-row' }, [
+          h('button', { class: 'ww-btn is-primary', text: action, attrs: { type: 'button' }, on: { click: () => finish(true) } }),
+          h('button', { class: 'ww-btn', text: 'Cancel', attrs: { type: 'button' }, on: { click: () => finish(false) } }),
+        ]),
+      ]);
+      confirmDialog = h('div', { class: 'ww-confirm-dialog', attrs: { role: 'presentation' } }, [backdrop, panel]);
+      host.append(confirmDialog);
+    });
 
   const shell = new StudioShell(host, genesis, {
     undo: () => actions.undo(),
@@ -846,10 +869,17 @@ async function boot(
         progress,
         signal: controller.signal,
         ...(interiorViews ? { captureOptions: { interiorViews } } : {}),
+        approve: (proposal) => {
+          const lines = proposal.repairs.map((r) => `• ${r.action}`).join('\n');
+          const text = `HumanLens suggests ${proposal.repairs.length} improvement${proposal.repairs.length === 1 ? '' : 's'}:\n${lines}\n\nApply ${proposal.repairs.length === 1 ? 'it' : 'them'}?`;
+          return confirmAsync(text, 'Apply improvements');
+        },
       })
         .then((result) => {
           if (currentHumanLensReview !== mine) return;
-          if (result.degraded) {
+          if (result.approval === 'declined') {
+            shell.toast('You declined the suggested improvements; the world is unchanged.');
+          } else if (result.degraded) {
             shell.toast(`HumanLens review was degraded${result.skippedReason ? `: ${result.skippedReason}` : '.'}`, 'warn');
           } else {
             const applied = result.cycles.flatMap((c) => c.repairs.filter((r) => r.status === 'applied'));

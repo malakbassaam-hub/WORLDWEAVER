@@ -78,3 +78,23 @@ silently answered with RECORDED or deterministic output.**
   `npm run typecheck` PASS (all 3 projects). Commit `05fa67f`.
 - Live download in a browser not exercised here (no display); the binary path
   itself is verified end-to-end in jsdom.
+
+### 2026-11-30 — P1: HumanLens user-approved improvement lifecycle — PASS (offline); live BLOCKED (owner key)
+
+- Added a user-approval gate to the existing orchestrator
+  (`src/director/humanlensOrchestrator.ts`): `HumanLensApprovalFn` receives the
+  proposed repairs (finding + human-readable action) and repairs are written
+  ONLY when the user approves. Decline or a throwing dialog = nothing applied,
+  batch reported `skipped`, result `approval: 'declined'`. Omit for headless/old
+  behaviour. No new mutation path — still translateProposal → applyTranslation.
+- Wired through `runLiveHumanLensSession` and `src/main.ts`
+  (`confirmAsync` dialog listing each suggested improvement; completion toast
+  distinguishes applied / declined / degraded).
+- Verified HumanLens evaluates the ACTUAL generated world: session test asserts
+  the posted `world.entityCount`/`worldName` equal the live store's context, and
+  captures come from the real capture adapter (not a fixture/prerecorded scene).
+- Offline vs live: recorded mode answers NOT_LIVE → `degraded`, world unchanged,
+  `approval: 'not-requested'` (offline readiness). Live visual verification is
+  BLOCKED on the owner's GEMINI_API_KEY (docs/engine/HUMANLENS_FEASIBILITY.md).
+- Evidence: 53 HumanLens tests pass (orchestrator + session + validator +
+  capture adapter + progress UI); `npm run typecheck` PASS (all 3 projects).
