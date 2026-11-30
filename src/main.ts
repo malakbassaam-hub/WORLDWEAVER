@@ -234,6 +234,9 @@ async function boot(
     importWorld: () => {
       importFileInput.click();
     },
+    renameWorld: (name) => {
+      actions.rename(name);
+    },
   });
 
   let lastExportUrl: string | null = null;
@@ -273,6 +276,16 @@ async function boot(
     },
     undo() {
       if (!store.undo()) shell.toast('Nothing to undo.');
+    },
+    rename(name: string) {
+      const trimmed = name.trim();
+      if (!trimmed) {
+        shell.toast('The world name cannot be empty.', 'warn');
+        return false;
+      }
+      const ok = actions.edit({ type: 'world/renamed', name: trimmed });
+      if (ok) shell.setWorldName(store.getState().name);
+      return ok;
     },
     redo() {
       if (!store.redo()) shell.toast('Nothing to redo.');
@@ -579,6 +592,7 @@ async function boot(
   shell.root.querySelector('.ww-topbar-actions')?.prepend(gallery.button);
   const render = () => {
     const world = store.getState();
+    shell.setWorldName(world.name);
     renderer?.sync(world);
     renderer?.setSelection(selection.get());
     livingCharacters.update(world);

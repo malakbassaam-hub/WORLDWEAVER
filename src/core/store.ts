@@ -200,7 +200,8 @@ export class WorldStore {
   }
 }
 
-function entityIdOf(event: WorldEvent): EntityId {
+function entityIdOf(event: WorldEvent): EntityId | null {
+  if (event.type === 'world/renamed') return null;
   return event.type === 'entity/added' ? event.entity.id : event.id;
 }
 
@@ -212,6 +213,8 @@ function firstEntityId(events: readonly WorldEvent[]): EntityId | null {
 export function describeEvent(event: WorldEvent, world: World): string {
   const nameOf = (id: EntityId) => world.entities[id]?.name ?? id;
   switch (event.type) {
+    case 'world/renamed':
+      return `Renamed world to ${event.name.trim()}`;
     case 'entity/added':
       return `Added ${event.entity.name}`;
     case 'entity/removed':

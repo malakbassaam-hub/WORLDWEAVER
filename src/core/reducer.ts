@@ -56,6 +56,15 @@ export function applyEvent(world: World, event: WorldEvent): ApplyResult {
   const seq = world.seq + 1;
 
   switch (event.type) {
+    case 'world/renamed': {
+      const name = event.name.trim();
+      const problem = validateName(name);
+      if (problem) return reject(problem);
+      if (world.name === name) return reject('No change.');
+      // Identity (id), biome, seed and every entity are preserved: only the display name changes.
+      return { ok: true, world: { ...world, seq, name } };
+    }
+
     case 'entity/added': {
       const draft = event.entity;
       if (world.entities[draft.id]) return reject(`Entity id already exists: ${draft.id}`);

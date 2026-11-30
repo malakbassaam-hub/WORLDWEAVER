@@ -11,6 +11,8 @@ export interface StudioActions {
   readonly selection: SelectionModel;
   /** Dispatches a user edit. Returns false (and shows the reason) if rejected. */
   edit(event: WorldEventBody): boolean;
+  /** Renames the world (identity preserved). Returns false and shows the reason if rejected. */
+  rename(name: string): boolean;
   undo(): void;
   redo(): void;
   select(id: EntityId | null): void;

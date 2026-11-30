@@ -98,3 +98,21 @@ silently answered with RECORDED or deterministic output.**
   BLOCKED on the owner's GEMINI_API_KEY (docs/engine/HUMANLENS_FEASIBILITY.md).
 - Evidence: 53 HumanLens tests pass (orchestrator + session + validator +
   capture adapter + progress UI); `npm run typecheck` PASS (all 3 projects).
+
+### 2026-11-30 — P2: Persistence rename + identity/version round-trip — PASS
+
+- Added a first-class, reducer-validated `world/renamed` event
+  (`src/core/types.ts`, `reducer.ts`): changes only the display name, preserves
+  `id`/`biome`/`seed`/entities/order, rejects empty/over-long/no-op. Wired
+  through every exhaustive event switch (store `describeEvent`, `wellformed`,
+  ledger `eventTarget` + `WORLD_TARGET`, `ledgerModel.actionText`,
+  presentation morph, director controller/morph guards).
+- Contract: `StudioActions.rename(name)` (main.ts) + double-click inline rename
+  on the topbar world title (`StudioShell.beginRename`/`setWorldName`), kept in
+  sync with undo/redo via `render()`.
+- Save/reopen/export already preserve identity; added a round-trip test proving
+  save → reload and export → reparse keep the same `id`, `schemaVersion` and the
+  new name (deterministic, byte-identical). Native `.worldweaver.world` sharing
+  unchanged (no cloud infra).
+- Evidence: 208 tests across `src/core` + `src/persistence` + ledger/commandBar
+  pass; `npm run typecheck` PASS (all 3 projects).

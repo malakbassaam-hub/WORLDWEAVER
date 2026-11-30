@@ -287,7 +287,11 @@ export function verifyLedgerChain(view: Pick<CausalLedgerView, 'genesis' | 'entr
 
 // ---------------------------------------------------------------- builder
 
+/** Sentinel ledger target for a world-level event that has no single entity (e.g. world/renamed). */
+export const WORLD_TARGET = '@world' as EntityId;
+
 function eventTarget(event: WorldEvent): EntityId {
+  if (event.type === 'world/renamed') return WORLD_TARGET;
   return event.type === 'entity/added' ? event.entity.id : event.id;
 }
 

@@ -73,6 +73,8 @@ export function checkEventShape(value: unknown): string | null {
     }
     case 'entity/removed':
       return isStr(value.id) ? null : 'event id must be text';
+    case 'world/renamed':
+      return isStr(value.name) ? null : 'world rename needs a text name';
     case 'entity/renamed':
       return isStr(value.id) && isStr(value.name) ? null : 'rename needs text id and name';
     case 'entity/transformed':

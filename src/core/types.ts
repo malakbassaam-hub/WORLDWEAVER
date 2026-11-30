@@ -102,6 +102,7 @@ export interface World {
 }
 
 export type WorldEventBody =
+  | { readonly type: 'world/renamed'; readonly name: string }
   | { readonly type: 'entity/added'; readonly entity: EntityDraft }
   | { readonly type: 'entity/removed'; readonly id: EntityId }
   | { readonly type: 'entity/renamed'; readonly id: EntityId; readonly name: string }

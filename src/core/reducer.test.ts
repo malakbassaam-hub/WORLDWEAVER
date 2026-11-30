@@ -129,4 +129,26 @@ describe('applyEvent', () => {
     const result = applyEvent(empty(), { type: 'entity/renamed', id: A, name: 'x', source: 'user' });
     expect(result.ok).toBe(false);
   });
+
+  it('world/renamed changes only the name, preserving identity, entities and order', () => {
+    let w = apply(empty(), { type: 'entity/added', entity: draft('t:a'), source: 'system' });
+    const before = w;
+    w = apply(w, { type: 'world/renamed', name: '  New Name  ', source: 'user' });
+    expect(w.name).toBe('New Name'); // trimmed
+    expect(w.id).toBe(before.id); // identity preserved
+    expect(w.biome).toBe(before.biome);
+    expect(w.seed).toBe(before.seed);
+    expect(w.entities).toBe(before.entities); // same entity references
+    expect(w.order).toBe(before.order);
+    expect(w.seq).toBe(before.seq + 1);
+  });
+
+  it('world/renamed rejects empty, over-long and no-op names', () => {
+    const w = empty();
+    expect(applyEvent(w, { type: 'world/renamed', name: '   ', source: 'user' }).ok).toBe(false);
+    expect(applyEvent(w, { type: 'world/renamed', name: 'x'.repeat(81), source: 'user' }).ok).toBe(false);
+    const noop = applyEvent(w, { type: 'world/renamed', name: 'Test', source: 'user' });
+    expect(noop.ok).toBe(false);
+    if (!noop.ok) expect(noop.reason).toMatch(/no change/i);
+  });
 });

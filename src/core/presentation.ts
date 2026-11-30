@@ -114,7 +114,10 @@ export function buildFuturePreview(source: FuturePreviewSource, id: string): Fut
 export function buildMorphTransition(before: World, after: World, events: readonly WorldEvent[], pinned: readonly EntityId[]): WorldTransition {
   const pinnedSet = new Set(pinned);
   const ids = new Set<EntityId>();
-  for (const e of events) ids.add(e.type === 'entity/added' ? e.entity.id : e.id);
+  for (const e of events) {
+    if (e.type === 'world/renamed') continue; // world-level change: no entity to animate
+    ids.add(e.type === 'entity/added' ? e.entity.id : e.id);
+  }
   return {
     kind: 'morph',
     before,

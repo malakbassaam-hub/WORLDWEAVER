@@ -79,6 +79,7 @@ export function pinnedHash(pinned: readonly EntityId[]): string {
 const name = quotedName;
 
 function eventTarget(event: WorldEvent): EntityId {
+  if (event.type === 'world/renamed') return '@world' as EntityId; // no entity: never matches a pinned entity
   return event.type === 'entity/added' ? event.entity.id : event.id;
 }
 

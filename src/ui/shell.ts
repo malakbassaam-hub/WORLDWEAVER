@@ -16,6 +16,7 @@ export interface TopbarHandlers {
   exportWorld(): void;
   exportGlb(): void;
   importWorld(): void;
+  renameWorld(name: string): void;
 }
 
 /** Studio frame: viewport-first with a single primary tool panel at a time. */
@@ -26,6 +27,8 @@ export class StudioShell {
   readonly panelArea: HTMLElement;
   readonly panelContent: HTMLElement;
   readonly topbar: HTMLElement;
+  private worldTitle: HTMLSpanElement;
+  private renameInput: HTMLInputElement | null = null;
   private readonly stats: HTMLElement;
   private readonly tooltip: HTMLElement;
   private readonly toastHost: HTMLElement;
@@ -75,6 +78,7 @@ export class StudioShell {
       h('div', { class: 'ww-toolbar-group' }, [this.undoBtn, this.redoBtn]),
     ]);
 
+    this.worldTitle = h('span', { class: 'ww-world-title', text: world.name, attrs: { title: 'Double-click to rename this world' }, on: { dblclick: () => this.beginRename(handlers.renameWorld) } });
     this.topbar = h('header', { class: 'ww-topbar ww-glass' }, [
       h('div', { class: 'ww-brand' }, [
         icon('logo', 'ww-icon is-brand'),
@@ -82,7 +86,7 @@ export class StudioShell {
         h('span', { class: 'ww-brand-sub', text: 'Experience before you commit.' }),
       ]),
       h('div', { class: 'ww-topbar-world' }, [
-        h('span', { class: 'ww-world-title', text: world.name }),
+        this.worldTitle,
         h('span', { class: 'ww-chip', text: `seed ${world.seed}` }),
         h('span', { class: 'ww-chip is-phase', text: 'Phase 2 · AI World Director' }),
       ]),
@@ -226,6 +230,42 @@ export class StudioShell {
   setHistory(canUndo: boolean, canRedo: boolean): void {
     this.undoBtn.disabled = !canUndo;
     this.redoBtn.disabled = !canRedo;
+  }
+
+  /** Updates the topbar world title (after a rename, restore or import). Skipped while an inline rename is being typed. */
+  setWorldName(name: string): void {
+    if (this.renameInput) return;
+    this.worldTitle.textContent = name;
+  }
+
+  /** Swaps the world title for an inline text input. Enter/blur commits, Escape cancels. */
+  private beginRename(commit: (name: string) => void): void {
+    if (this.renameInput) return;
+    const current = this.worldTitle.textContent ?? '';
+    const input = h('input', { class: 'ww-world-rename', attrs: { type: 'text', 'aria-label': 'World name', maxlength: '80', value: current } }) as HTMLInputElement;
+    this.renameInput = input;
+    this.worldTitle.replaceChildren(input);
+    input.focus();
+    input.select();
+    let finished = false;
+    const finish = (save: boolean) => {
+      if (finished) return;
+      finished = true;
+      const value = input.value.trim();
+      this.renameInput = null;
+      if (save && value && value !== current) commit(value);
+      else this.worldTitle.textContent = current;
+    };
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        finish(true);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        finish(false);
+      }
+    });
+    input.addEventListener('blur', () => finish(true));
   }
 
   setQualityLabel(mode: 'cinematic' | 'performance' | 'unavailable'): void {

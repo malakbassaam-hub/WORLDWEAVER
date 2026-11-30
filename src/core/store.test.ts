@@ -94,6 +94,18 @@ describe('WorldStore', () => {
     expect(store.undo()).toBe(true);
     expect(store.undo()).toBe(false);
   });
+
+  it('world/renamed is undoable and preserves identity', () => {
+    const store = new WorldStore(buildCrystalKingdom());
+    const id0 = store.getState().id;
+    const name0 = store.getState().name;
+    expect(store.dispatch({ type: 'world/renamed', name: 'Renamed World', source: 'user' }).ok).toBe(true);
+    expect(store.getState().name).toBe('Renamed World');
+    expect(store.getState().id).toBe(id0);
+    expect(store.undo()).toBe(true);
+    expect(store.getState().name).toBe(name0);
+    expect(store.getState().id).toBe(id0);
+  });
 });
 
 describe('replay', () => {

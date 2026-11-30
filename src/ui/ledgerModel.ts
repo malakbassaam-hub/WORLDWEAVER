@@ -235,6 +235,8 @@ export interface LedgerDetail {
 function actionText(a: LedgerAction, nameOf: (id: EntityId) => string): string {
   const n = nameOf(a.target);
   switch (a.type) {
+    case 'world/renamed':
+      return 'Rename the world';
     case 'entity/added':
       return `Add ${n}`;
     case 'entity/removed':

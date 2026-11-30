@@ -216,3 +216,34 @@ describe('restore policy in a full session', () => {
     expect(startupWorld(new LocalSaveSlots(storage), buildCrystalKingdom, true).from).toBe('fresh');
   });
 });
+
+describe('world rename round trip (identity + version preserved)', () => {
+  it('saves a renamed world and reloads it with the same id and the new name', () => {
+    const storage = new MemStorage();
+    const s = studio(storage);
+    const id0 = s.store.getState().id;
+    const version0 = s.store.getState().schemaVersion;
+
+    expect(s.store.dispatch({ type: 'world/renamed', name: 'My Renamed World', source: 'user' }).ok).toBe(true);
+    expect(s.persistence.save().ok).toBe(true);
+
+    // Reopen from the persisted slot (a fresh load path, as a reload would take).
+    const loaded = new LocalSaveSlots(storage).load();
+    expect(loaded.ok).toBe(true);
+    if (!loaded.ok) return;
+    expect(loaded.world.name).toBe('My Renamed World');
+    expect(loaded.world.id).toBe(id0); // identity preserved across save/reload
+    expect(loaded.world.schemaVersion).toBe(version0);
+    // The reloaded world is byte-identical to the live one (deterministic serialisation).
+    expect(canonical(loaded.world)).toBe(canonical(s.store.getState()));
+    // Export carries the same identity and name for native file sharing.
+    const exported = s.persistence.exportFile();
+    expect(exported.ok).toBe(true);
+    if (!exported.ok) return;
+    const reparsed = parseSaveFile(exported.file.text);
+    expect(reparsed.ok).toBe(true);
+    if (!reparsed.ok) return;
+    expect(reparsed.world.id).toBe(id0);
+    expect(reparsed.world.name).toBe('My Renamed World');
+  });
+});

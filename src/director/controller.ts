@@ -299,7 +299,7 @@ export class DirectorController {
       }
       return false;
     }
-    const entityIds = p.translation.events.flatMap((e) => (e.type === 'entity/added' ? [e.entity.id] : [e.id]));
+    const entityIds = p.translation.events.flatMap((e) => (e.type === 'entity/added' ? [e.entity.id] : e.type === 'world/renamed' ? [] : [e.id]));
     const label = this.deps.store.getLog().at(-1)?.summary ?? p.translation.display.summary;
     this.set({ status: 'applied', preview: null, lastApplied: { label, entityIds: [...new Set(entityIds)] } });
     return true;
