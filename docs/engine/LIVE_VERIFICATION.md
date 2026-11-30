@@ -33,3 +33,18 @@ Stop here. Do not loop creation/HumanLens; each iteration spends quota.
 - Gallery: save, rename (topbar double-click), close, reopen, import/export.
 - GLB: real binary download + reimport.
 - `npm test` and `npm run build` green (already verified on this branch).
+
+## 5. Quota-efficient live HumanLens verification (1 vision call)
+HumanLens is the only live-vision consumer; keep it to a single call.
+1. Create a world from a text prompt (1 plan call, or reuse a saved world to spend 0).
+2. Open the AI World Studio → run **HumanLens** on the actual generated world
+   (the capture adapter renders the live canvas; the posted world context equals
+   the live store — not a prerecorded scene).
+3. Read the recommendations, then **approve or decline** in the dialog. Approve
+   applies the repairs through the same validated, undoable pipeline (one batch);
+   decline leaves the world unchanged (`approval: 'declined'`).
+4. Confirm the change in the viewport + Causal Ledger, then **undo** to verify
+   original-world preservation.
+5. Stop. Do not re-run HumanLens in a loop; each run is one vision call.
+- Offline check (0 calls): with no key, HumanLens answers `NOT_LIVE` and the run
+  is honestly `degraded` (recorded), never presented as live.

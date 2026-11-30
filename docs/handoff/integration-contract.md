@@ -35,8 +35,13 @@ Owner: ORANGE (core engine). Consumer: YELLOW (Creative Studio frontend).
   identity `id`/biome/seed/entities preserved) + `StudioActions.rename(name)` +
   double-click inline rename on the topbar title. Save/reload/export keep the
   same `id`/`schemaVersion` and the new name.
-- Not persisted (by design): undo log, Causal Ledger (derived), Parallel Futures.
-  Backward-compatible v2 plan: docs/architecture/FUTURES_LEDGER_PERSISTENCE.md.
+- **Persistent history + futures (v2):** the save may embed an optional verified
+  `history` (initial world + log → Causal Ledger + undo/redo survive reload) and
+  `futures` (open Parallel Futures, base reconstructed from history; a future that
+  no longer applies is dropped, never auto-committed). Both best-effort/optional;
+  v1 files still load. See `src/persistence/saveFile.ts`,
+  `src/core/futures.ts` (`serializeFutures`/`restoreFutures`).
+- Not persisted: previews, selection, camera, renderer settings, credentials.
 
 ## Export
 - Native world file: existing (`.worldweaver.world`, JSON, validated).

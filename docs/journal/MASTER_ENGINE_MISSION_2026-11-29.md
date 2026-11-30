@@ -184,3 +184,26 @@ silently answered with RECORDED or deterministic output.**
 - **Structural editing / persistent futures:** structural editing deferred with
   the documented Path B; persistent futures remain the documented v2 follow-up
   (history persistence shipped first). Neither silently abandoned.
+
+### 2026-11-30 — GATE 2: persistent futures, Path B investigation, live HumanLens runbook — PASS
+
+- **Persistent Parallel Futures (v2):** `SerializedFuture` + `serializeFutures`/
+  `restoreFutures` (base = log-prefix fingerprint, not the base world). Save/parse
+  optional `futures`; controller `futuresFor`; boot rehydrates against history; a
+  future whose base is absent or whose steps no longer apply is dropped, never
+  applied; reconstructed futures are exploration-only until rebase. Original world
+  preserved. Tests: futures/saveFile/controller green (+5).
+- **Structural editing (90-min timebox):** investigated Path B. Confirmed the
+  viable mechanism (atomic `arch.*` replace → `SceneRenderer.sync` rebuilds
+  bindings) but the exact blocker is that the `WorldSpec`/`ArchitectureSpec` is
+  NOT retained at runtime, plus selective child-aware replacement + pins + atomic
+  undo. Reported in `docs/engine/STRUCTURAL_EDITING_PATH_B.md`; engine preserved,
+  no partial structural path shipped, no accessibility certification claimed.
+- **Live HumanLens runbook:** `docs/engine/LIVE_VERIFICATION.md` §5 — one vision
+  call, real generated-world capture, recommendations, approval, applied +
+  undo; offline `NOT_LIVE` is honestly degraded.
+- **YELLOW contract:** `docs/handoff/integration-contract.md` updated with
+  persistent history + futures.
+- **Regression:** 1078 unit tests (1073 baseline + 5 futures); one server test
+  timed out under parallel load and passes in isolation (4/4) — not a regression.
+  `npm run build` PASS.
