@@ -25,6 +25,8 @@ export interface SemanticCheck {
 
 /** True when the blueprint actually contains the requested concept. */
 function satisfies(bp: WorldBlueprint, concept: ConceptId): boolean {
+  // Towers are folded into a castle silhouette, so a castle satisfies a tower request.
+  if (concept === 'tower') return bp.structures.some((s) => s.structureKind === 'tower' || s.structureKind === 'castle');
   if (concept in STRUCTURE_KINDS) return bp.structures.some((s) => s.structureKind === STRUCTURE_KINDS[concept]);
   switch (concept) {
     case 'island':

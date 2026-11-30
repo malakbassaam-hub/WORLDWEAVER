@@ -45,13 +45,13 @@ describe('rescue: text generation produces the requested structure', () => {
     const bp = blueprintFor('a magical medieval castle with five towers');
     const kinds = bp.structures.map((s) => s.structureKind);
     expect(kinds).toContain('castle');
-    expect(kinds.filter((k) => k === 'tower').length).toBeGreaterThanOrEqual(1);
+    // Towers are folded into the castle (one connected silhouette), not scattered.
+    expect(kinds).not.toContain('tower');
     // The hero landmark is the castle, not a house.
     expect(bp.structures.find((s) => s.isLandmark)?.structureKind).toBe('castle');
     // Semantic archetypes actually emitted for the renderer.
     const arch = archetypesFor('a magical medieval castle with five towers');
     expect(arch).toContain('wg.castle');
-    expect(arch).toContain('wg.tower');
     expect(arch).not.toContain('wg.house');
   });
 

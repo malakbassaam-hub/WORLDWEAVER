@@ -141,6 +141,12 @@ export function expandRequirements(interp: Interpretation): PlanSpec {
     heroDefaulted = true;
     addConstraint('default', hero, 'The prompt named no landmark; a default hero landmark is chosen for the biome.', true);
   }
+  // A castle already renders its own corner towers + keep; scattering separate
+  // tower structures around it produced "disconnected towers". Fold requested
+  // towers into the castle so the silhouette is one connected structure.
+  if (hero === 'castle') {
+    for (let i = structures.length - 1; i >= 0; i--) if (structures[i]!.kind === 'tower') structures.splice(i, 1);
+  }
 
   const settlementWanted = has('village') && !absent.has('village');
   const houseCount = absent.has('house') ? 0 : Math.min(count('house'), LIMITS.housesPerSettlement);

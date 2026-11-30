@@ -187,7 +187,8 @@ export function atmosphereFor(bp: WorldBlueprint): AtmosphereLook {
     hemiGround: p.hemiGround,
     hemiIntensity: p.hemiIntensity,
     fogColor: p.fogColor,
-    fogDensity: Math.round(p.fogDensity * fogMul * 1e6) / 1e6,
+    // Clamp fog so generated worlds are not drowned in yellow haze (owner feedback).
+    fogDensity: Math.round(Math.min(0.0032, p.fogDensity * fogMul * 0.55) * 1e6) / 1e6,
     exposure: p.exposure,
     cloudTint: p.cloudTint,
     cloudiness: overcast,
@@ -236,9 +237,19 @@ export function buildSceneEnvironment(bp: WorldBlueprint, options: SceneEnvironm
   const key = cam?.keyframes[0];
   const walkKey = bp.composition.cameraPaths.find((c) => c.kind === 'dolly')?.keyframes[0];
   const E = bp.space.extent;
-  const home = key
-    ? { position: lift(key.position, yOffset), target: lift(key.lookAt, yOffset) }
-    : { position: [E * 0.7, E * 0.6 + yOffset, E * 0.7] as Vec3, target: [0, yOffset, 0] as Vec3 };
+  // Frame the hero landmark closely (a three-quarter establishing shot) instead
+  // of a distant whole-map view that made the castle look tiny.
+  const heroId = bp.composition.focalPoints.find((f) => f.role === 'hero')?.targetId;
+  const heroEl = heroId ? bp.structures.find((s) => s.id === heroId) : undefined;
+  const heroPos = heroEl?.transform.position;
+  const heroScale = heroEl?.transform.scale ?? [1, 1, 1];
+  const heroSpan = Math.max(heroScale[0], heroScale[2], 8);
+  const dist = Math.max(heroSpan * 2.4, 24);
+  const home = heroPos
+    ? { position: [heroPos[0] + dist, heroPos[1] + dist * 0.55 + yOffset, heroPos[2] + dist] as Vec3, target: [heroPos[0], heroPos[1] + yOffset, heroPos[2]] as Vec3 }
+    : key
+      ? { position: lift(key.position, yOffset), target: lift(key.lookAt, yOffset) }
+      : { position: [E * 0.7, E * 0.6 + yOffset, E * 0.7] as Vec3, target: [0, yOffset, 0] as Vec3 };
 
   return {
     blueprintId: bp.identity.id,

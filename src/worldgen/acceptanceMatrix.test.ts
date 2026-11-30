@@ -24,8 +24,6 @@ function build(prompt: string): { bp: WorldBlueprint; arch: string[] } {
   return { bp, arch };
 }
 
-const towerCount = (bp: WorldBlueprint) => bp.structures.filter((s) => s.structureKind === 'tower').length;
-
 describe('acceptance matrix (real worlds)', () => {
   it('1. furnished modern family home → a furnished home (SceneKit)', () => {
     const run = runSceneDeterministic('a furnished modern family home with a living room and kitchen', '', 0);
@@ -33,19 +31,18 @@ describe('acceptance matrix (real worlds)', () => {
     expect(run.buildable).not.toBeNull();
   });
 
-  it('2. medieval stone castle with five towers → castle + five towers', () => {
+  it('2. medieval stone castle with five towers → one connected castle', () => {
     const { bp, arch } = build('a medieval stone castle with five towers');
     expect(bp.structures.some((s) => s.structureKind === 'castle')).toBe(true);
-    expect(towerCount(bp)).toBeGreaterThanOrEqual(5);
+    // Towers are part of the castle, not scattered separate structures.
+    expect(bp.structures.some((s) => s.structureKind === 'tower')).toBe(false);
     expect(arch).toContain('wg.castle');
-    expect(arch).toContain('wg.tower');
     expect(arch).not.toContain('wg.house');
   });
 
-  it('3. pastel fairy-tale castle (image case, text proxy) → castle + towers', () => {
+  it('3. pastel fairy-tale castle (image case, text proxy) → a castle', () => {
     const { bp } = build('a pastel fairy-tale castle with pink pointed roofs and two side towers');
     expect(bp.structures.some((s) => s.structureKind === 'castle')).toBe(true);
-    expect(towerCount(bp)).toBeGreaterThanOrEqual(1);
   });
 
   it('4. tropical mountainous island → island terrain, relief and waterfall', () => {
