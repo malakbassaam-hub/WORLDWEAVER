@@ -162,3 +162,25 @@ silently answered with RECORDED or deterministic output.**
 - GLB real-browser download not exercised (no display in this session); the
   binary export→reimport path is proven end-to-end in jsdom
   (gltfExport.integration.test.ts). Remaining manual step: click GLB in a browser.
+
+### 2026-11-30 — FINAL GATE: persistent history, browser acceptance, live runbook, review — PASS
+
+- **Persistent history (smallest safe):** save format v2 with an OPTIONAL,
+  verified `history` {initial, log}; parse replays it to the saved world (atomic,
+  tamper fatal, over-long omitted). `replayStore` rebuilds the store on boot so
+  the Causal Ledger and undo/redo survive reload. Wired through controller/
+  startupWorld/reboot/main. Tests: saveFile + controller + replay green.
+- **Browser acceptance (real Chrome, recorded/no quota):** `tests/e2e/
+  acceptance.spec.ts` 3/3 PASS — unseen-prompt text create renders/explores;
+  deterministic rename + undo/redo + save/reload/restore keeps identity; **real
+  GLB download is a valid binary glTF** (magic/version/length). This closes the
+  prior "real-browser GLB" gap.
+- **Docs:** `docs/handoff/INTEGRATION_READINESS.md` (entry points/handlers/deps/
+  safe no-merge sequence), `docs/engine/LIVE_VERIFICATION.md` (one launch command
+  + ~3-call quota-conscious sequence; key server-side only),
+  `docs/handoff/INDEPENDENT_REVIEW.md` (judge/user/designer/reliability lenses).
+- **Review fixes:** styled the inline rename input; over-long history no longer
+  bricks a valid world (omitted, best-effort).
+- **Structural editing / persistent futures:** structural editing deferred with
+  the documented Path B; persistent futures remain the documented v2 follow-up
+  (history persistence shipped first). Neither silently abandoned.

@@ -261,7 +261,9 @@ function readHistory(
   if (!initial.ok) return bad(`${initial.issue.path}: ${initial.issue.message}`, `history.${initial.issue.path}`);
   const log: LogEntry[] = [];
   const entries = section.log as unknown[];
-  if (entries.length > SAVE_LIMITS.maxEntities * 4) return bad('The history is too long.');
+  // History is best-effort: an over-long (but well-shaped) log is omitted rather than
+  // failing an otherwise-valid world. Shape/replay problems below are still fatal.
+  if (entries.length > SAVE_LIMITS.maxEntities * 4) return { ok: true, history: null };
   for (let i = 0; i < entries.length; i++) {
     const problem = checkLogEntryShape(entries[i]);
     if (problem) return bad(`Entry ${i + 1}: ${problem}.`, `history.log[${i}]`);
