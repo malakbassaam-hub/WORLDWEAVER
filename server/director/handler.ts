@@ -488,7 +488,7 @@ export function createDirectorHandler(options: HandlerOptions): DirectorHandler 
         return fail(result.code, result.message, extra, { ...logBase, ...logExtras(extra) });
       }
       const checked = checkImageWorldText(result.text);
-      if (!checked.ok) return fail('INVALID_INTERPRETATION', 'The Gemini world interpretation did not pass validation.', { issues: checked.issues }, { ...logBase, issues: checked.issues.length });
+      if (!checked.ok) return fail('INVALID_INTERPRETATION', `The Gemini world interpretation did not pass validation: ${checked.issues[0] ?? 'unknown'}`, {}, { ...logBase, issues: checked.issues.length });
       const success = { ok: true, mode: config.mode, requestId, interpretation: checked.interpretation, warnings: checked.warnings, model: result.modelVersion ?? config.model, finishReason: result.finishReason };
       if (!res.writableEnded && !res.destroyed) sendJson(res, 200, success);
       logger.info({ event: 'director.request', requestId, mode: config.mode, status: 200, ms: now() - started, ...logBase });
