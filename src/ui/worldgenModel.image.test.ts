@@ -51,6 +51,14 @@ describe('runWorldFromImage (image → WorldGen)', () => {
     expect(bp.water.waterfalls.length).toBeGreaterThanOrEqual(1);
   });
 
+  it('applies image-derived dominant colours to the constructed geometry', async () => {
+    const withPalette = { ...castle, palette: ['#ff88cc', '#88ccff'] };
+    const run = await runWorldFromImage(image, 'a pastel castle', interp(withPalette), signal);
+    expect(run.view.state).toBe('ready');
+    const bp = [...run.buildable.values()][0]!;
+    expect(bp.theme.palette).toEqual(['#ff88cc', '#88ccff']);
+  });
+
   it('fails honestly when Gemini is unavailable (no residential substitution)', async () => {
     const run = await runWorldFromImage(image, 'x', async () => ({ ok: false, code: 'NOT_LIVE', message: 'no key', issues: [] }), signal);
     expect(run.view.state).toBe('error');

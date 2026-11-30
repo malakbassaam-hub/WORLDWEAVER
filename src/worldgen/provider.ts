@@ -86,6 +86,7 @@ export const INTERPRETATION_RESPONSE_SCHEMA = {
       },
     },
     warnings: { type: 'array', items: { type: 'string' } },
+    palette: { type: 'array', items: { type: 'string' } },
   },
   required: ['language', 'biome', 'theme', 'timeOfDay', 'weather', 'requirements'],
 } as const;

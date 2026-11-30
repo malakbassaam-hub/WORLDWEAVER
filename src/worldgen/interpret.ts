@@ -42,6 +42,8 @@ export interface Interpretation {
   readonly warnings: readonly string[];
   /** Which defaults were applied because the prompt did not say. */
   readonly defaulted: readonly ('biome' | 'theme' | 'timeOfDay' | 'weather')[];
+  /** Optional dominant colours (e.g. from an image); applied to structure materials. */
+  readonly palette?: readonly string[];
 }
 
 export type PromptCheck = { readonly ok: true; readonly prompt: string } | { readonly ok: false; readonly error: string };
@@ -305,7 +307,7 @@ const oneOf = <T extends string>(v: unknown, list: readonly T[]): v is T => type
 export function parseInterpretation(value: unknown): ParseResult<Interpretation> {
   const errors: string[] = [];
   if (!isObj(value)) return { ok: false, errors: ['Interpretation must be an object.'] };
-  const allowed = new Set(['language', 'requirements', 'biome', 'theme', 'timeOfDay', 'weather', 'warnings', 'defaulted']);
+  const allowed = new Set(['language', 'requirements', 'biome', 'theme', 'timeOfDay', 'weather', 'warnings', 'defaulted', 'palette']);
   for (const key of Object.keys(value)) if (!allowed.has(key)) errors.push(`Unknown field "${key}".`);
 
   if (!oneOf(value.language, ['en', 'ar', 'mixed', 'unknown'] as const)) errors.push('language is invalid.');
@@ -362,6 +364,11 @@ export function parseInterpretation(value: unknown): ParseResult<Interpretation>
   }
 
   if (errors.length > 0) return { ok: false, errors };
+  const rawPalette = value.palette;
+  if (rawPalette !== undefined && (!Array.isArray(rawPalette) || rawPalette.length > 8 || !rawPalette.every((p: unknown) => typeof p === 'string' && /^#[0-9a-fA-F]{6}$/.test(p)))) {
+    return { ok: false, errors: ['palette must be a list of at most 8 hex colours.'] };
+  }
+  const palette = Array.isArray(rawPalette) && rawPalette.length > 0 ? (rawPalette as string[]) : undefined;
   return {
     ok: true,
     value: withFacetRequirements({
@@ -373,6 +380,7 @@ export function parseInterpretation(value: unknown): ParseResult<Interpretation>
       weather: value.weather as WeatherKind,
       warnings,
       defaulted: [],
+      ...(palette ? { palette } : {}),
     }),
   };
 }

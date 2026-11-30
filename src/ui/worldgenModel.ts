@@ -279,7 +279,16 @@ export async function runWorldFromImage(
     // Runtime asset retrieval: the registry entries matching the interpretation
     // participate by enriching the run the user sees (labels + materials).
     const parsed = parseInterpretation(ai.interpretation);
-    const run = await buildFromAi(req, ai, () => ({ view: { state: 'error', message: 'No world could be planned from the image.' }, buildable: empty }));
+    let run = await buildFromAi(req, ai, () => ({ view: { state: 'error', message: 'No world could be planned from the image.' }, buildable: empty }));
+    // Image-derived dominant colours override the theme palette so they reach
+    // the constructed structure materials (via blueprintToEvents).
+    const palette = parsed.ok ? parsed.value.palette : undefined;
+    if (palette && palette.length > 0 && run.buildable.size > 0) {
+      const mapped = new Map<StrategyId, WorldBlueprint>();
+      const colorPalette = palette as readonly `#${string}`[];
+      for (const [k, bp] of run.buildable) mapped.set(k, { ...bp, theme: { ...bp.theme, palette: colorPalette } });
+      run = { ...run, buildable: mapped };
+    }
     if (parsed.ok && run.status.state === 'ai-success') {
       const assets = retrieveForRequirements(parsed.value.requirements.map((r) => r.concept));
       if (assets.length > 0) {
