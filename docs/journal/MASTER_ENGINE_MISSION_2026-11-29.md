@@ -61,3 +61,20 @@ silently answered with RECORDED or deterministic output.**
 ## Milestones
 
 (appended as completed, each with PASS/PARTIAL/FAIL/BLOCKED, evidence, commit hash)
+
+### 2026-11-30 — P1: GLB export + re-import verification — PASS
+
+- Fixed `src/render/gltfExport.ts`: the checkpoint version called
+  `parseAsync({ scene })` and read `raw.data`, which never produced a real GLB.
+  Now calls `GLTFExporter.parseAsync(input, { binary: true })` and returns the
+  `ArrayBuffer` directly; typed failures (`GLB_EMPTY`, `GLB_EXPORT_FAILED`).
+- `SceneRenderer.exportGlb()` exports the entity root + WorldGen terrain group
+  (selection marker / environment backdrop excluded) via the shared module.
+- UI: `GLB` toolbar button (`src/ui/shell.ts`, new `cube` icon) wired through
+  `TopbarHandlers.exportGlb` to a Blob download in `src/main.ts`.
+- Evidence: `src/render/gltfExport.test.ts` (5 unit) + new
+  `src/render/gltfExport.integration.test.ts` (jsdom, real export → GLB header
+  magic/version/length → `GLTFLoader` reimport, 2 meshes + names) all pass.
+  `npm run typecheck` PASS (all 3 projects). Commit `05fa67f`.
+- Live download in a browser not exercised here (no display); the binary path
+  itself is verified end-to-end in jsdom.
