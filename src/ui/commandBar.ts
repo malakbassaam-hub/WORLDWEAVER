@@ -24,6 +24,8 @@ import { actionLabel, INTENT_LABEL, routeIntent, type Intent, type IntentContext
 import { runSceneAi, runSceneDeterministic, runSceneFromImage, type BuildableScene, type ImageSceneInterpreter, type SceneInterpreter, type SceneRun } from './sceneModel';
 import { encodeImageForUpload } from './imageUpload';
 import { runAiGeneration, runGeneration, runWorldFromImage, type AiInterpreter, type GenerationRun, type ImageWorldInterpreter } from './worldgenModel';
+import { checkSemantics } from '../worldgen/semanticGate';
+import { interpretPrompt } from '../worldgen/interpret';
 
 /** Client-side guard before any upload is attempted; the server enforces its own limit independently. */
 export const IMAGE_UPLOAD_MAX_BYTES = 6 * 1024 * 1024;
@@ -443,6 +445,14 @@ export class CommandBar {
     if (!bp) {
       this.setPhase('failed');
       this.setStatus({ chip: 'Cannot create', text: view.state === 'error' ? view.message : 'No valid world could be planned from this description.', tone: 'error', actions: [] });
+      return;
+    }
+    // Semantic acceptance gate: reject a world that does not actually contain what
+    // was asked (e.g., a castle request that produced houses) before building it.
+    const gate = checkSemantics(bp, interpretPrompt(prompt));
+    if (!gate.ok) {
+      this.setPhase('failed');
+      this.setStatus({ chip: 'Not the requested world', text: `${gate.issues[0]} Try rephrasing the request.`, tone: 'error', actions: [] });
       return;
     }
     this.showDetails(view.state === 'ready' ? view.warnings : [], view.state === 'ready' ? view.note : '');

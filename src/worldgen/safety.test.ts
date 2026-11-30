@@ -40,8 +40,10 @@ describe('worldgen safety', () => {
     expect(production.filter(([path, code]) => path !== NETWORK_MODULE && /\bfetch\b/.test(code)).map(([p]) => p)).toEqual([]);
     const client = sources[NETWORK_MODULE] ?? '';
     expect(client).toMatch(/WORLDGEN_ENDPOINT = '\/api\/director\/worldgen'/);
+    expect(client).toMatch(/IMAGE_WORLD_ENDPOINT = '\/api\/director\/image-world'/);
     expect(client).not.toMatch(/https?:\/\//);
-    expect([...client.matchAll(/fetchImpl\(\s*([A-Z_]+)/g)].map((m) => m[1])).toEqual(['WORLDGEN_ENDPOINT']);
+    // One low-level fetch site, parameterised by a relative endpoint constant.
+    expect([...client.matchAll(/fetchImpl\(\s*([A-Za-z_][A-Za-z0-9_]*)/g)].map((m) => m[1])).toEqual(['endpoint']);
     expect(client).toMatch(/credentials: 'same-origin'/);
   });
 });
