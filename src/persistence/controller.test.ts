@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { canonical, worldFingerprint } from '../core/fingerprint';
 import { createFuturesManager } from '../core/futures';
 import { buildLedger } from '../core/ledger';
+import { replayStore } from '../core/replay';
 import { WorldStore } from '../core/store';
 import type { World } from '../core/types';
 import { buildWorldContext } from '../director/context';
@@ -11,7 +12,7 @@ import { validateProposal } from '../director/validate';
 import { buildCrystalKingdom } from '../worlds/crystalKingdom';
 import { createPersistence, exportFilename, startupWorld, type RestoreInfo } from './controller';
 import { LocalSaveSlots, SAVE_KEYS, type StorageLike } from './localSave';
-import { parseSaveFile } from './saveFile';
+import { parseSaveFile, SAVE_VERSION } from './saveFile';
 
 class MemStorage implements StorageLike {
   readonly map = new Map<string, string>();
@@ -123,7 +124,7 @@ describe('restore and import (atomic, via replaceWorld)', () => {
     const exported = s.persistence.exportFile();
     if (!exported.ok) throw new Error('export');
     const check = s.persistence.checkImport(exported.file.text);
-    expect(check).toMatchObject({ ok: true, summary: { worldName: 'Crystal Kingdom at Dusk', entities: 27, pinned: 1, version: 1 } });
+    expect(check).toMatchObject({ ok: true, summary: { worldName: 'Crystal Kingdom at Dusk', entities: 27, pinned: 1, version: SAVE_VERSION } });
     expect(s.restored).toHaveLength(0);
     expect(s.persistence.applyImport(check)).toMatchObject({ ok: true, info: { source: 'import' } });
     expect(s.restored).toHaveLength(1);
@@ -214,6 +215,37 @@ describe('restore policy in a full session', () => {
     storage.map.set(SAVE_KEYS.current, 'x');
     expect(startupWorld(new LocalSaveSlots(storage), buildCrystalKingdom).notice).toMatch(/damaged/);
     expect(startupWorld(new LocalSaveSlots(storage), buildCrystalKingdom, true).from).toBe('fresh');
+  });
+});
+
+describe('session history persists through save and reload', () => {
+  it('saves the log and reloads a store whose ledger and undo are intact', () => {
+    const storage = new MemStorage();
+    const initial = buildCrystalKingdom();
+    const store = new WorldStore(initial);
+    const ref = (r: string) => buildWorldContext(initial).refs.get(r)!;
+    store.dispatch({ type: 'entity/renamed', id: ref('e4'), name: 'History Spire', source: 'user' });
+    store.dispatch({ type: 'entity/transformed', id: ref('e10'), transform: { position: [5, 5, 5] }, source: 'user' });
+    const slots = new LocalSaveSlots(storage);
+    const persistence = createPersistence({
+      store,
+      slots,
+      now: () => '2026-11-20T10:00:00.000Z',
+      replaceWorld: () => {},
+      historyFor: () => ({ initial, log: store.getLog() }),
+    });
+    expect(persistence.save().ok).toBe(true);
+
+    const loaded = new LocalSaveSlots(storage).load();
+    expect(loaded.ok).toBe(true);
+    if (!loaded.ok) return;
+    expect(loaded.history).not.toBeNull();
+    // Replaying the loaded history rebuilds the exact world AND the undo stack.
+    const { store: restored, mismatches } = replayStore(loaded.history!.initial, loaded.history!.log);
+    expect(mismatches).toEqual([]);
+    expect(canonical(restored.getState())).toBe(canonical(store.getState()));
+    expect(restored.canUndo()).toBe(true);
+    expect(buildLedger(loaded.history!.initial, restored.getLog()).consistent).toBe(true);
   });
 });
 

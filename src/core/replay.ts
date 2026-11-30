@@ -40,6 +40,16 @@ export interface LogReplayResult {
  * This never calls Gemini: Director proposals are logged as their events.
  */
 export function replayLog(initial: World, log: readonly LogEntry[], options: { historyLimit?: number } = {}): LogReplayResult {
+  const { store, mismatches } = replayStore(initial, log, options);
+  return { world: store.getState(), mismatches };
+}
+
+/**
+ * Like `replayLog`, but returns the fully-populated store (present world, log
+ * and rebuilt undo/redo stack). Used to restore a session with its history so
+ * the Causal Ledger and undo/redo survive a reload.
+ */
+export function replayStore(initial: World, log: readonly LogEntry[], options: { historyLimit?: number } = {}): { store: WorldStore; mismatches: LogReplayResult['mismatches'] } {
   const store = new WorldStore(initial, options);
   const mismatches: Array<{ index: number; expected: boolean; actual: boolean }> = [];
   log.forEach((entry, index) => {
@@ -60,5 +70,5 @@ export function replayLog(initial: World, log: readonly LogEntry[], options: { h
     }
     if (actual !== entry.ok) mismatches.push({ index, expected: entry.ok, actual });
   });
-  return { world: store.getState(), mismatches };
+  return { store, mismatches };
 }

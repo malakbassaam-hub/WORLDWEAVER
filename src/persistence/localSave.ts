@@ -21,7 +21,7 @@
  */
 import type { World } from '../core/types';
 import type { WorldBlueprint } from '../worldgen/types';
-import { parseSaveFile, serializeWorld, type LoadResult } from './saveFile';
+import { parseSaveFile, serializeWorld, type LoadResult, type SavedHistory } from './saveFile';
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -93,10 +93,10 @@ export class LocalSaveSlots {
    * Saves `world`. The previous good save is kept as the backup. A generated
    * world's `blueprint` is stored in the same file, so the save is complete.
    */
-  save(world: World, savedAt: string | null, blueprint: WorldBlueprint | null = null): LocalSaveResult {
+  save(world: World, savedAt: string | null, blueprint: WorldBlueprint | null = null, history: SavedHistory | null = null): LocalSaveResult {
     const s = this.storage;
     if (!s) return { ok: false, code: 'UNAVAILABLE', message: 'Browser storage is not available here (private mode or blocked). Use Export instead.' };
-    const ser = serializeWorld(world, { savedAt, blueprint });
+    const ser = serializeWorld(world, { savedAt, blueprint, ...(history ? { history } : {}) });
     if (!ser.ok) return { ok: false, code: ser.code === 'INVALID_WORLD' ? 'INVALID_WORLD' : ser.code, message: ser.message };
 
     const write = (key: string, value: string): LocalSaveResult | null => {

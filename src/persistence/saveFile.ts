@@ -4,11 +4,13 @@
  *
  * What is saved: the CANONICAL world only (World from src/core/types.ts):
  * metadata, seed, seq, every entity with stable ID, parent, tags, pin,
- * transform, visual, light and provenance, and the entity order.
+ * transform, visual, light and provenance, and the entity order. Version 2 may
+ * also embed an OPTIONAL, verified `history` section (the session's initial
+ * world + log) so the Causal Ledger and undo/redo survive a reload; it is
+ * omitted (not fatal) when absent or too large.
  *
- * What is NOT saved: undo/redo history, the session log, the Causal Ledger,
- * Parallel Futures and their previews, selection, camera, renderer settings,
- * Director state, and any credential.
+ * What is NOT saved: Parallel Futures and their previews, selection, camera,
+ * renderer settings, Director state, and any credential.
  *
  * Imported text is untrusted data. It is size-limited, parsed with
  * JSON.parse only (never evaluated), checked field by field with unknown
@@ -21,7 +23,10 @@
  */
 import { canonical, fingerprint, worldFingerprint } from '../core/fingerprint';
 import { applyEvent, createEmptyWorld, EMISSIVE_MAX, NAME_MAX_LENGTH } from '../core/reducer';
+import { replayLog } from '../core/replay';
+import type { LogEntry } from '../core/store';
 import { asEntityId, type Entity, type EntityDraft, type EntityId, type EventSource, type World } from '../core/types';
+import { checkLogEntryShape } from '../core/wellformed';
 import { ARCHETYPES } from '../director/schema';
 import { SCENE_ARCHETYPES } from '../scenekit/catalog';
 import { WORLDGEN_ARCHETYPE_NAMES } from '../worldgen/adapter';
@@ -29,8 +34,13 @@ import { isWellFormedBlueprint, serializeBlueprint, upgradeBlueprint } from '../
 import type { WorldBlueprint } from '../worldgen/types';
 
 export const SAVE_FORMAT = 'worldweaver.world';
-/** Current save-file version. Bump only with a migration in MIGRATIONS. */
-export const SAVE_VERSION = 1;
+/**
+ * Current save-file version. v2 adds an OPTIONAL, validated `history` section
+ * (the session's initial world + log) so the Causal Ledger and undo/redo
+ * survive a reload. v1 files (no history) still load; a v2 file is rejected by
+ * a v1 reader only because of the version bump, exactly like `worldgen`.
+ */
+export const SAVE_VERSION = 2;
 
 export const SAVE_LIMITS = Object.freeze({
   /** UTF-8 bytes of the file text. */
@@ -61,18 +71,27 @@ export type LoadResult =
       readonly checksum: string;
       /** Terrain, water and paths of a generated world, when the file carries them (verified). */
       readonly blueprint: WorldBlueprint | null;
+      /** Session history (initial world + log) when the file carries it and it replays exactly. */
+      readonly history: SavedHistory | null;
     }
   | { readonly ok: false; readonly code: LoadErrorCode; readonly message: string; readonly issues: readonly LoadIssue[] };
 
-/** The file envelope (version 1). */
-export interface SaveFileV1 {
+/** A verified session history: the world a session started from and its log. */
+export interface SavedHistory {
+  readonly initial: World;
+  readonly log: readonly LogEntry[];
+}
+
+/** The file envelope (version 2; version 1 is the same minus `history`). */
+export interface SaveFileV2 {
   readonly format: typeof SAVE_FORMAT;
-  readonly version: 1;
+  readonly version: number;
   /** Informational only; not part of the checksum. ISO 8601 or null. */
   readonly savedAt: string | null;
   /** Fingerprint of the canonical world (non-cryptographic integrity check). */
   readonly checksum: string;
   readonly world: World;
+  readonly history?: SavedHistory;
 }
 
 export type SaveErrorCode = 'INVALID_WORLD' | 'TOO_LARGE' | 'UNSAFE';
@@ -114,6 +133,12 @@ export function utf8Bytes(text: string): number {
 export interface SerializeOptions {
   readonly savedAt?: string | null;
   readonly blueprint?: WorldBlueprint | null;
+  /**
+   * Session history to embed (initial world + log). Best-effort: if including it
+   * would exceed the size limit it is omitted rather than failing the save, so a
+   * large world still saves (without history).
+   */
+  readonly history?: SavedHistory | null;
 }
 
 export function serializeWorld(world: World, options: SerializeOptions = {}): SerializeResult {
@@ -131,10 +156,23 @@ export function serializeWorld(world: World, options: SerializeOptions = {}): Se
     if (API_KEY_LIKE.test(bp.text)) return { ok: false, code: 'UNSAFE', message: 'The terrain contains text that looks like an API key, so it was not saved.' };
     worldgen = `,"worldgen":{"blueprintChecksum":${JSON.stringify(fingerprint(bp.text))},"blueprint":${bp.text}}`;
   }
-  const text = `{"format":${JSON.stringify(SAVE_FORMAT)},"version":${SAVE_VERSION},"savedAt":${savedAt === null ? 'null' : JSON.stringify(savedAt)},"checksum":${JSON.stringify(checksum)},"world":${body}${worldgen}}`;
-  const bytes = utf8Bytes(text);
-  if (bytes > SAVE_LIMITS.maxBytes) return { ok: false, code: 'TOO_LARGE', message: `The save would be ${bytes} bytes; the limit is ${SAVE_LIMITS.maxBytes}.` };
-  return { ok: true, text, checksum, bytes };
+  const head = `{"format":${JSON.stringify(SAVE_FORMAT)},"version":${SAVE_VERSION},"savedAt":${savedAt === null ? 'null' : JSON.stringify(savedAt)},"checksum":${JSON.stringify(checksum)},"world":${body}${worldgen}`;
+  const build = (history: string): SerializeResult => {
+    const text = `${head}${history}}`;
+    const bytes = utf8Bytes(text);
+    if (bytes > SAVE_LIMITS.maxBytes) return { ok: false, code: 'TOO_LARGE', message: `The save would be ${bytes} bytes; the limit is ${SAVE_LIMITS.maxBytes}.` };
+    return { ok: true, text, checksum, bytes };
+  };
+  let history = '';
+  if (options.history && options.history.log.length > 0) {
+    const htext = canonical({ initial: options.history.initial, log: options.history.log });
+    if (API_KEY_LIKE.test(htext)) return { ok: false, code: 'UNSAFE', message: 'The history contains text that looks like an API key, so it was not saved.' };
+    history = `,"history":${htext}`;
+    const withHistory = build(history);
+    if (withHistory.ok) return withHistory;
+    // Too large with history: fall back to a world-only save (history omitted).
+  }
+  return build('');
 }
 
 /** Checksum of a world as stored in its save file. */
@@ -144,8 +182,11 @@ export function worldChecksum(world: World): string {
 
 // ---------------------------------------------------------------- parse
 
-/** Version migrations: MIGRATIONS[n] turns a version-n envelope into version n+1. None needed yet. */
-const MIGRATIONS: Readonly<Record<number, (envelope: Record<string, unknown>) => Record<string, unknown>>> = {};
+/** Version migrations: MIGRATIONS[n] turns a version-n envelope into version n+1. */
+const MIGRATIONS: Readonly<Record<number, (envelope: Record<string, unknown>) => Record<string, unknown>>> = {
+  // v1 → v2: `history` is optional, so a v1 envelope is already a valid v2 envelope.
+  1: (envelope) => envelope,
+};
 
 const fail = (code: LoadErrorCode, message: string, issues: LoadIssue[] = []): LoadResult => ({ ok: false, code, message, issues });
 
@@ -179,7 +220,7 @@ export function parseSaveFile(text: unknown): LoadResult {
   }
 
   const issues: LoadIssue[] = [];
-  onlyKeys(envelope, ['format', 'version', 'savedAt', 'checksum', 'world', 'worldgen'], '', issues);
+  onlyKeys(envelope, ['format', 'version', 'savedAt', 'checksum', 'world', 'worldgen', 'history'], '', issues);
   const savedAt = envelope.savedAt;
   if (savedAt !== null && savedAt !== undefined && (typeof savedAt !== 'string' || savedAt.length > 40 || CONTROL.test(savedAt))) issues.push({ path: 'savedAt', message: 'Must be a short date string or null.' });
   if (typeof envelope.checksum !== 'string' || !/^[0-9a-f]{16}$/.test(envelope.checksum)) issues.push({ path: 'checksum', message: 'Missing or malformed checksum.' });
@@ -192,7 +233,47 @@ export function parseSaveFile(text: unknown): LoadResult {
   if (checksum !== envelope.checksum) return fail('CHECKSUM', 'The world file is damaged: its checksum does not match its content.');
   const attached = readWorldgen(envelope.worldgen, world.world.id);
   if (!attached.ok) return fail(attached.code, attached.message, attached.issues);
-  return { ok: true, world: world.world, version: SAVE_VERSION, savedAt: typeof savedAt === 'string' ? savedAt : null, migratedFrom, checksum, blueprint: attached.blueprint };
+  const history = readHistory(envelope.history, world.world);
+  if (!history.ok) return fail(history.code, history.message, history.issues);
+  return { ok: true, world: world.world, version: SAVE_VERSION, savedAt: typeof savedAt === 'string' ? savedAt : null, migratedFrom, checksum, blueprint: attached.blueprint, history: history.history };
+}
+
+/**
+ * The optional `history` section: the session's initial world + log. Absent means
+ * "no history" (a v1 save, or a save too large to carry it). Present but invalid
+ * (bad shape, or it does not replay exactly to the saved world) fails the whole
+ * load, so a tampered history can never be attached to a world.
+ */
+function readHistory(
+  section: unknown,
+  world: World,
+): { ok: true; history: SavedHistory | null } | { ok: false; code: LoadErrorCode; message: string; issues: LoadIssue[] } {
+  if (section === undefined) return { ok: true, history: null };
+  const bad = (message: string, path = 'history'): { ok: false; code: LoadErrorCode; message: string; issues: LoadIssue[] } => ({ ok: false, code: 'INVALID', message: `The world file is invalid: ${path}: ${message}`, issues: [{ path, message }] });
+  if (!isObj(section)) return bad('Must be an object.');
+  const issues: LoadIssue[] = [];
+  onlyKeys(section, ['initial', 'log'], 'history', issues);
+  if (issues.length > 0) return { ok: false, code: 'INVALID', message: `The world file is invalid: ${issues[0]!.path}: ${issues[0]!.message}`, issues };
+  issues.push(...validateWorldObject(section.initial, 'history.initial'));
+  if (!Array.isArray(section.log)) issues.push({ path: 'history.log', message: 'Must be a list.' });
+  if (issues.length > 0) return { ok: false, code: 'INVALID', message: `The world file is invalid: ${issues[0]!.path}: ${issues[0]!.message}`, issues: issues.slice(0, 20) };
+  const initial = rebuild(section.initial as Record<string, unknown>);
+  if (!initial.ok) return bad(`${initial.issue.path}: ${initial.issue.message}`, `history.${initial.issue.path}`);
+  const log: LogEntry[] = [];
+  const entries = section.log as unknown[];
+  if (entries.length > SAVE_LIMITS.maxEntities * 4) return bad('The history is too long.');
+  for (let i = 0; i < entries.length; i++) {
+    const problem = checkLogEntryShape(entries[i]);
+    if (problem) return bad(`Entry ${i + 1}: ${problem}.`, `history.log[${i}]`);
+    log.push(entries[i] as LogEntry);
+  }
+  // Integrity: the history must reproduce exactly the saved world.
+  const replay = replayLog(initial.world, log);
+  if (replay.mismatches.length > 0) return { ok: false, code: 'CHECKSUM', message: 'The world file is damaged: its history does not replay to the saved world.', issues: [] };
+  if (replay.world.seq !== world.seq || worldFingerprint(replay.world) !== worldFingerprint(world)) {
+    return { ok: false, code: 'CHECKSUM', message: 'The world file is damaged: its history does not reproduce the saved world.', issues: [] };
+  }
+  return { ok: true, history: { initial: initial.world, log } };
 }
 
 /**

@@ -21,7 +21,7 @@ import type { WorldStore } from '../core/store';
 import type { World } from '../core/types';
 import { LocalSaveSlots, type LocalLoadResult, type LocalSaveResult, type SlotInfo } from './localSave';
 import type { WorldBlueprint } from '../worldgen/types';
-import { parseSaveFile, SAVE_LIMITS, serializeWorld, type LoadResult } from './saveFile';
+import { parseSaveFile, SAVE_LIMITS, serializeWorld, type LoadResult, type SavedHistory } from './saveFile';
 
 export type RestoreSource = 'local' | 'backup' | 'import';
 
@@ -33,6 +33,8 @@ export interface RestoreInfo {
   readonly recoveredFrom: string | null;
   /** Verified terrain of a generated world, when the save or file carried it. */
   readonly blueprint?: WorldBlueprint | null;
+  /** Verified session history (initial world + log) when the save carried it. */
+  readonly history?: SavedHistory | null;
 }
 
 export interface ImportSummary {
@@ -90,6 +92,8 @@ export interface PersistenceDeps {
   openFutures?(): number;
   /** The blueprint of `world` if it is a generated world, so Save and Export include its terrain. */
   blueprintFor?(world: World): WorldBlueprint | null;
+  /** The current session's history (initial world + log) so Save can embed it. */
+  historyFor?(): SavedHistory | null;
 }
 
 export interface PersistenceController {
@@ -149,6 +153,15 @@ export function createPersistence(deps: PersistenceDeps): PersistenceController 
       return null;
     }
   };
+  /** History is embedded only when it belongs to this exact world (same id). */
+  const historyOf = (world: World): SavedHistory | null => {
+    try {
+      const h = deps.historyFor?.() ?? null;
+      return h && h.initial.id === world.id ? h : null;
+    } catch {
+      return null;
+    }
+  };
 
   const restore = (world: World, info: RestoreInfo): RestoreOutcome => {
     try {
@@ -159,9 +172,10 @@ export function createPersistence(deps: PersistenceDeps): PersistenceController 
       return { ok: false, code: 'REPLACE_FAILED', message: lastMessage.text };
     }
     baseline = worldFingerprint(world);
+    const restoredHistory = info.history != null;
     lastMessage = info.recoveredFrom
       ? { tone: 'warn', text: `The latest local save was damaged (${info.recoveredFrom}). The backup was restored instead.` }
-      : { tone: 'info', text: info.source === 'import' ? 'World imported. Undo history starts fresh.' : 'Local save restored. Undo history starts fresh.' };
+      : { tone: 'info', text: info.source === 'import' ? (restoredHistory ? 'World imported with its undo history and ledger.' : 'World imported. Undo history starts fresh.') : (restoredHistory ? 'Local save restored with its undo history and ledger.' : 'Local save restored. Undo history starts fresh.') };
     emit();
     return { ok: true, info };
   };
@@ -176,7 +190,7 @@ export function createPersistence(deps: PersistenceDeps): PersistenceController 
     save() {
       const savedAt = now();
       const world = store.getState();
-      const r = slots.save(world, savedAt, blueprintOf(world));
+      const r = slots.save(world, savedAt, blueprintOf(world), historyOf(world));
       if (r.ok) {
         baseline = worldFingerprint(store.getState());
         lastSavedAt = savedAt;
@@ -197,7 +211,7 @@ export function createPersistence(deps: PersistenceDeps): PersistenceController 
         emit();
         return { ok: false, code: r.code, message: r.message };
       }
-      return restore(r.world, { source: r.slot === 'current' ? 'local' : 'backup', savedAt: r.savedAt, checksum: r.checksum, recoveredFrom: r.slot === 'backup' ? r.currentProblem : null, blueprint: r.blueprint });
+      return restore(r.world, { source: r.slot === 'current' ? 'local' : 'backup', savedAt: r.savedAt, checksum: r.checksum, recoveredFrom: r.slot === 'backup' ? r.currentProblem : null, blueprint: r.blueprint, history: r.history });
     },
 
     exportFile() {
@@ -225,7 +239,7 @@ export function createPersistence(deps: PersistenceDeps): PersistenceController 
 
     applyImport(check) {
       if (!check.ok) return { ok: false, code: check.code, message: check.message };
-      return restore(check.result.world, { source: 'import', savedAt: check.result.savedAt, checksum: check.result.checksum, recoveredFrom: null, blueprint: check.result.blueprint });
+      return restore(check.result.world, { source: 'import', savedAt: check.result.savedAt, checksum: check.result.checksum, recoveredFrom: null, blueprint: check.result.blueprint, history: check.result.history });
     },
 
     confirmation() {
@@ -257,7 +271,7 @@ export const MAX_IMPORT_BYTES = SAVE_LIMITS.maxBytes;
  * default) always boots `fallback()` and reports whether a local save exists,
  * so the user chooses to restore it.
  */
-export function startupWorld(slots: LocalSaveSlots, fallback: () => World, autoRestore = false): { readonly world: World; readonly from: 'fresh' | 'local' | 'backup'; readonly notice: string | null; readonly baselineFingerprint?: string } {
+export function startupWorld(slots: LocalSaveSlots, fallback: () => World, autoRestore = false): { readonly world: World; readonly from: 'fresh' | 'local' | 'backup'; readonly notice: string | null; readonly baselineFingerprint?: string; readonly history?: SavedHistory | null } {
   const r = slots.load();
   if (!autoRestore || !r.ok) {
     const notice = r.ok ? `A local save from ${r.savedAt ?? 'an earlier session'} is available. Choose Restore to load it.` : r.code === 'DAMAGED' ? r.message : null;
@@ -268,5 +282,6 @@ export function startupWorld(slots: LocalSaveSlots, fallback: () => World, autoR
     from: r.slot === 'current' ? 'local' : 'backup',
     notice: r.slot === 'backup' ? `The latest local save was damaged; the backup was restored. (${r.currentProblem})` : null,
     baselineFingerprint: worldFingerprint(r.world),
+    history: r.history ?? null,
   };
 }

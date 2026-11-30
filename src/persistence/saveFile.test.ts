@@ -103,7 +103,7 @@ describe('deterministic serialisation', () => {
 
   it('starts with the format header and is valid JSON', () => {
     const t = text(buildCrystalKingdom());
-    expect(t.startsWith(`{"format":"${SAVE_FORMAT}","version":1,`)).toBe(true);
+    expect(t.startsWith(`{"format":"${SAVE_FORMAT}","version":${SAVE_VERSION},`)).toBe(true);
     expect(() => JSON.parse(t)).not.toThrow();
   });
 });
@@ -129,8 +129,9 @@ describe('rejections (nothing is returned that could be applied)', () => {
   });
 
   it('newer versions are refused with a clear message', () => {
-    const r = reject(JSON.stringify({ ...JSON.parse(text(w())), version: 2 }), 'UNSUPPORTED_VERSION');
-    if (!r.ok) expect(r.message).toMatch(/newer WORLDWEAVER \(format version 2\)/);
+    const newer = SAVE_VERSION + 1;
+    const r = reject(JSON.stringify({ ...JSON.parse(text(w())), version: newer }), 'UNSUPPORTED_VERSION');
+    if (!r.ok) expect(r.message).toMatch(new RegExp(`newer WORLDWEAVER \\(format version ${newer}\\)`));
   });
 
   it('a changed byte breaks the checksum', () => {
@@ -238,5 +239,63 @@ describe('rejections (nothing is returned that could be applied)', () => {
     expect(r.world.order).toEqual(edited().order);
     expect(worldFingerprint(r.world)).toBe(worldFingerprint(edited()));
     void asEntityId;
+  });
+});
+
+describe('session history (v2) round trip', () => {
+  function historySession(): { initial: World; store: WorldStore } {
+    const initial = buildCrystalKingdom();
+    const store = new WorldStore(initial);
+    const ref = (r: string) => buildWorldContext(initial).refs.get(r)!;
+    store.dispatch({ type: 'entity/renamed', id: ref('e4'), name: 'Renamed Spire', source: 'user' });
+    store.dispatch({ type: 'entity/transformed', id: ref('e10'), transform: { position: [1, 2, 3] }, source: 'user' });
+    return { initial, store };
+  }
+
+  it('embeds history and reloads it so the ledger and undo reproduce the world', () => {
+    const { initial, store } = historySession();
+    const ser = serializeWorld(store.getState(), { savedAt: SAVED_AT, history: { initial, log: store.getLog() } });
+    expect(ser.ok).toBe(true);
+    if (!ser.ok) return;
+    const r = parseSaveFile(ser.text);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.history).not.toBeNull();
+    expect(r.history!.log.length).toBe(store.getLog().length);
+    expect(canonical(r.history!.initial)).toBe(canonical(initial));
+    // The history replays exactly to the saved world (verified during parse).
+    expect(sameWorld(r.world, store.getState())).toBe(true);
+  });
+
+  it('a v1 file (no history) still loads, with history null and migratedFrom 1', () => {
+    const env = JSON.parse(text(buildCrystalKingdom()));
+    env.version = 1; // a genuine v1 envelope: no `history` key
+    const r = parseSaveFile(JSON.stringify(env));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.history).toBeNull();
+    expect(r.migratedFrom).toBe(1);
+    expect(r.version).toBe(SAVE_VERSION);
+  });
+
+  it('a present-but-broken history fails the whole load (atomic, no partial attach)', () => {
+    const { initial, store } = historySession();
+    const ser = serializeWorld(store.getState(), { savedAt: SAVED_AT, history: { initial, log: store.getLog() } });
+    if (!ser.ok) throw new Error(ser.message);
+    const env = JSON.parse(ser.text);
+    env.history.log[0].ok = !env.history.log[0].ok; // tamper: replay will now mismatch
+    const r = parseSaveFile(JSON.stringify(env));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.code).toBe('CHECKSUM');
+  });
+
+  it('a save without a history option carries no history section', () => {
+    const ser = serializeWorld(buildCrystalKingdom(), { savedAt: SAVED_AT });
+    expect(ser.ok).toBe(true);
+    if (!ser.ok) return;
+    expect(ser.text).not.toContain('"history"');
+    const r = parseSaveFile(ser.text);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.history).toBeNull();
   });
 });
