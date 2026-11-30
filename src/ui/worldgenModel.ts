@@ -9,6 +9,7 @@ import type { AiInterpretationResult } from '../worldgen/aiClient';
 import { generateFromInterpretation, generateWorldDeterministic, type Candidate, type GenerateResult } from '../worldgen/generate';
 import { PROMPT_MAX_LENGTH, checkPrompt, parseInterpretation, unsupportedWarning } from '../worldgen/interpret';
 import { detectLanguage } from '../worldgen/lexicon';
+import { retrieveForRequirements } from '../worldgen/assetRegistry';
 import type { GeneratorInfo, StrategyId, WorldBlueprint } from '../worldgen/types';
 
 export const GENERATOR_LABEL = 'Deterministic planner · not AI';
@@ -273,6 +274,20 @@ export async function runWorldFromImage(
       buildable: empty,
       status: { state: unavailable ? 'fallback' : 'api-error', code: ai.code, message: ai.message },
     };
+  }
+  if (ai.ok) {
+    // Runtime asset retrieval: the registry entries matching the interpretation
+    // participate by enriching the run the user sees (labels + materials).
+    const parsed = parseInterpretation(ai.interpretation);
+    const run = await buildFromAi(req, ai, () => ({ view: { state: 'error', message: 'No world could be planned from the image.' }, buildable: empty }));
+    if (parsed.ok && run.status.state === 'ai-success') {
+      const assets = retrieveForRequirements(parsed.value.requirements.map((r) => r.concept));
+      if (assets.length > 0) {
+        const sample = assets.slice(0, 3).map((a) => a.label).join(', ');
+        return { ...run, status: { ...run.status, message: `${run.status.message} Retrieved ${assets.length} matching asset${assets.length === 1 ? '' : 's'} (${sample}${assets.length > 3 ? ', …' : ''}).` } };
+      }
+    }
+    return run;
   }
   return buildFromAi(req, ai, () => ({ view: { state: 'error', message: 'No world could be planned from the image.' }, buildable: empty }));
 }

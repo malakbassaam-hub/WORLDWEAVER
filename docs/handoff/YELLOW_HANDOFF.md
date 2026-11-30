@@ -6,10 +6,12 @@ Companion docs: `INTEGRATION_READINESS.md`, `integration-contract.md`,
 `../engine/LIVE_VERIFICATION.md`, `../engine/STRUCTURAL_EDITING_PATH_B.md`.
 
 > Rescue update (2026-11-30 night): image-guided generation now builds a real
-> WorldGen world (castle/island/forest) via `POST /api/director/image-world`
-> (`runWorldFromImage`), a semantic acceptance gate rejects unrelated worlds,
-> and a semantic asset registry + 7-case matrix were added. Full suite 1107
-> tests green. See `docs/journal/RESCUE_2026-11-30.md`.
+> WorldGen world via `POST /api/director/image-world` (`runWorldFromImage`), a
+> semantic acceptance gate rejects unrelated worlds, a semantic asset registry
+> with runtime retrieval was added, an optional OpenRouter adapter
+> (`OPENROUTER_API_KEY`, server-only) is available, and genuine recorded-mode
+> screenshots are in `test-results/visual/`. Full suite 1107+ tests green. See
+> `docs/journal/RESCUE_2026-11-30.md`.
 
 ## 1. Launch (owner-side, exact)
 - Free / offline (no quota, recorded inference):

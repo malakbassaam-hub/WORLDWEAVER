@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ASSET_REGISTRY, categories, getAsset, searchAssets } from './assetRegistry';
+import { ASSET_REGISTRY, categories, getAsset, retrieveForRequirements, searchAssets } from './assetRegistry';
 
 describe('semantic asset registry', () => {
   it('registers both WorldGen structures and SceneKit assets with licence metadata', () => {
@@ -16,5 +16,12 @@ describe('semantic asset registry', () => {
 
   it('returns everything for an empty query', () => {
     expect(searchAssets('')).toHaveLength(ASSET_REGISTRY.length);
+  });
+
+  it('runtime retrieval returns matching assets for requirement concepts', () => {
+    const hits = retrieveForRequirements(['castle', 'tower']);
+    expect(hits.some((e) => e.id === 'wg.castle')).toBe(true);
+    expect(hits.some((e) => e.id === 'wg.tower')).toBe(true);
+    expect(hits.length).toBeLessThanOrEqual(24);
   });
 });

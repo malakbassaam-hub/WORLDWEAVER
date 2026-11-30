@@ -86,3 +86,24 @@ export function searchAssets(query: string): RegistryEntry[] {
 export function categories(): string[] {
   return [...new Set(ASSET_REGISTRY.map((e) => e.category))].sort();
 }
+
+/**
+ * Runtime retrieval (priority 6): the registry entries that match a set of
+ * requirement concepts. This is what the generation path consults so retrieved
+ * assets actually participate (their labels/materials are attached to the run),
+ * not just sit in a searchable catalog.
+ */
+export function retrieveForRequirements(concepts: readonly string[]): RegistryEntry[] {
+  const wanted = new Set(concepts.map((c) => c.toLowerCase()));
+  const hits = ASSET_REGISTRY.filter((e) => e.tags.some((t) => wanted.has(t.toLowerCase())) || wanted.has(e.id.toLowerCase()));
+  // Deduplicate by id and cap to keep the run light.
+  const seen = new Set<string>();
+  const out: RegistryEntry[] = [];
+  for (const e of hits) {
+    if (seen.has(e.id)) continue;
+    seen.add(e.id);
+    out.push(e);
+    if (out.length >= 24) break;
+  }
+  return out;
+}
