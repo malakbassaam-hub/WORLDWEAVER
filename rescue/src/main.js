@@ -128,7 +128,7 @@ async function main() {
       controls.target.set(0, th + 12, 0);
       controls.update();
     }
-    const density = Number(query.get('density') ?? 1);
+    const density = Number(query.get('density') ?? 0.12);
     const baseCount = grass.mesh.instanceCount;
     grass.mesh.instanceCount = Math.max(1, Math.floor(baseCount * density));
     lastSeed = seedParam ? Number(seedParam) : 1337;
