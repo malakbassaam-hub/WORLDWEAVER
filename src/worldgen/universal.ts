@@ -8,7 +8,7 @@
 import { asEntityId, type EntityDraft, type WorldEvent } from '../core/types';
 import { blueprintToEvents, worldFromEvents, type AdapterOptions } from './adapter';
 import { conceptsInPrompt, specForConcept, type DynamicConcept } from './dynamicSpecs';
-import { solveEnvironment } from './layoutSolver';
+import { solveEnvironment, solveLayout } from './layoutSolver';
 import { compositionEvents } from './sceneComposition';
 import type { GeometrySpec } from './geometrySpec';
 import type { WorldBlueprint } from './types';
@@ -55,8 +55,29 @@ export function universalEvents(bp: WorldBlueprint, prompt: string, interpretati
   // grounded, collision-free layout of catalog assets (deterministic).
   if (concepts.length === 0) {
     events.push(...compositionEvents(solveEnvironment(bp, prompt, bp.identity.seed)));
+    // Approved Alpine Village architecture for village/chalet/house prompts.
+    if (/village|chalet|hamlet|house|church|alpine/i.test(prompt)) {
+      const spots = solveLayout(bp, [{ id: 'chalet', footprint: [8, 10] }], { seed: bp.identity.seed + 1, count: 4, margin: 3 });
+      spots.forEach((p, i) => events.push({ type: 'entity/added', entity: alpineEntity('alpine.chalet', i, p.position, p.rotation), source: 'system' }));
+      events.push({ type: 'entity/added', entity: alpineEntity('alpine.church', 99, [hx + 22, 0, hz - 22], 0), source: 'system' });
+    }
   }
   return events;
+}
+
+function alpineEntity(archetype: 'alpine.chalet' | 'alpine.church', i: number, at: readonly [number, number, number], rotation: number): EntityDraft {
+  return {
+    id: asEntityId(`alpine-${i}`),
+    name: `${archetype} ${i + 1}`,
+    kind: 'alpine',
+    parentId: null,
+    pinned: false,
+    tags: ['worldgen', archetype],
+    components: {
+      transform: { position: at, rotation: [0, rotation, 0], scale: [1, 1, 1] },
+      visual: { archetype, color: '#cccccc', emissive: '#000000', emissiveIntensity: 0, visible: true },
+    },
+  };
 }
 
 /** Builds a world from a blueprint + prompt using the universal (dynamic) events. */

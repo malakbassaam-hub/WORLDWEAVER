@@ -47,6 +47,8 @@ export const WORLDGEN_ARCHETYPE_NAMES: readonly string[] = [
   'wg.character',
   'dyn.dynamic',
   'glb.asset',
+  'alpine.chalet',
+  'alpine.church',
 ];
 
 /** Tag carrying the real-world size an archetype needs: `wg-dims:<a>,<b>`. */

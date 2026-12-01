@@ -93,6 +93,18 @@ describe('universal assembly (new structures in the constructed world)', () => {
     expect(dyn.length).toBeGreaterThanOrEqual(2); // dome + tunnel in the actual built world
   });
 
+  it('village prompt places approved Alpine chalets + church', () => {
+    const prompt = 'a beautiful mountain village with charming houses and a church';
+    const r = generateWorldDeterministic({ prompt });
+    if (!r.ok) throw new Error(r.message);
+    const built = buildGeneratedWorld(preferredCandidate(r).blueprint, 0, prompt);
+    expect(built.ok).toBe(true);
+    if (!built.ok) return;
+    const alpine = built.world.order.filter((id) => built.world.entities[id]!.components.visual?.archetype?.startsWith('alpine.'));
+    expect(alpine.length).toBeGreaterThanOrEqual(2); // chalets + church
+    expect(built.world.order.some((id) => built.world.entities[id]!.components.visual?.archetype === 'alpine.church')).toBe(true);
+  });
+
   it('asset-first: a non-dynamic prompt yields grounded glb.asset placements', () => {
     const prompt = 'a rocky coast with boulders and a few trees';
     const r = generateWorldDeterministic({ prompt });

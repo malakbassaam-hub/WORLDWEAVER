@@ -10,6 +10,7 @@ import { validateGeometrySpec, type GeometrySpec } from '../worldgen/geometrySpe
 import { buildDynamic } from './dynamicGeometry';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { makeGlbAsset } from './glbAsset';
+import { alpineChalet, alpineChurch } from './alpine/archetype';
 
 const HAS_DOM = typeof document !== 'undefined';
 
@@ -439,4 +440,6 @@ export const WORLDGEN_ARCHETYPES: Readonly<Record<string, ArchetypeFactory>> = {
   'wg.character': character,
   'dyn.dynamic': dynamic,
   'glb.asset': makeGlbAsset(new GLTFLoader()),
+  'alpine.chalet': alpineChalet,
+  'alpine.church': alpineChurch,
 };
