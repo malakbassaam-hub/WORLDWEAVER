@@ -30,6 +30,12 @@ const NEW_WORLD = /\b(create|generate|build|design|imagine|construct|new)\b|(إ�
  * neighbourhood/interior). Everything else uses the universal WorldGen pipeline.
  */
 const RESIDENTIAL_WORDS = /\b(neighbou?rhood|residential|street|road|house|houses|home|apartment|interior|inside|room|rooms|kitchen|bedroom|living room|corridor|hospital|clinic|school|office|furnished|ceiling)\b|(حي|منزل|بيت|شارع|غرفة|مطبخ|مستشفى|مبنى|شقة)/i;
+/**
+ * Landform / natural-environment words. When present, the request is a landscape
+ * (WorldGen + asset-first solver) even if it also mentions houses/village — a
+ * "mountain village with houses and a river" is NOT a suburban neighbourhood.
+ */
+const STRONG_LANDSCAPE_WORDS = /\b(mountain|mountains|forest|forests|pine|river|rivers|waterfall|waterfalls|lake|island|valley|cliff|canyon|volcano|glacier|coast|coastal|sea|ocean|beach|desert|jungle|woods|grove|meadow|hill|highland|alpine)\b|(جبل|غابة|نهر|شلال|بحيرة|جزيرة|وادي|صحراء)/i;
 export function routeIntent(prompt: string, ctx: IntentContext): IntentDecision {
   const text = prompt.trim();
   const words = text.split(/\s+/).filter(Boolean).length;
@@ -40,9 +46,13 @@ export function routeIntent(prompt: string, ctx: IntentContext): IntentDecision 
   if (ctx.hasEditableWorld && editVerb && !(explicitNew && words >= 8)) {
     return { intent: 'edit', reason: 'Starts like a change to the current world, so the Director edits it.' };
   }
-  // Only clearly residential/interior prompts use the SceneKit path; everything
-  // else (castles, islands, forests, underwater cities, museums, ...) goes to the
-  // universal WorldGen pipeline so novel requests are not silently turned into houses.
+  // A landform/natural environment (mountain, forest, river, coast, ...) makes
+  // this a landscape request even if it mentions houses or a village — those are
+  // assets within the world, not a suburban neighbourhood template.
+  if (STRONG_LANDSCAPE_WORDS.test(text)) {
+    return { intent: 'create-landscape', reason: 'Describes a natural landscape, so the asset-first WorldGen pipeline builds it (not a residential template).' };
+  }
+  // Only clearly residential/interior prompts without landscape content use SceneKit.
   if (RESIDENTIAL_WORDS.test(text)) {
     return { intent: 'create-scene', reason: 'Describes a home or interior, so the realistic scene pipeline is used.' };
   }

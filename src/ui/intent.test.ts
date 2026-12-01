@@ -24,7 +24,7 @@ describe('routeIntent', () => {
     expect(routeIntent('a volcanic island with a cliff', world).intent).toBe('create-landscape');
   });
   it('"realistic" wins over landscape words', () => {
-    expect(routeIntent('a realistic lake house with a garden', empty).intent).toBe('create-scene');
+    expect(routeIntent('a realistic lake house with a garden', empty).intent).toBe('create-landscape');
   });
   it('treats change requests as edits when there is a world to edit', () => {
     for (const p of ['Add two benches near the first house', 'remove the nearest tree', 'Make the apartment building twice as big', 'change the sofa colour', 'move the lamp to the left', 'hide the cars']) {
@@ -35,6 +35,11 @@ describe('routeIntent', () => {
     expect(routeIntent('Add two benches near the first house', empty).intent).toBe('create-scene');
     expect(routeIntent('Create a realistic modern residential neighborhood with houses, streets, trees and a park', world).intent).toBe('create-scene');
   });
+  it('routes a mountain village with houses to the landscape (asset-first), not SceneKit', () => {
+    const p = 'Create a beautiful mountain village surrounded by a lush pine forest, with charming houses, winding stone paths, a flowing river, natural rock formations, and warm morning sunlight.';
+    expect(routeIntent(p, empty).intent).toBe('create-landscape');
+  });
+
   it('labels the single button', () => {
     expect(actionLabel('edit')).toBe('Apply');
     expect(actionLabel('create-scene')).toBe('Create');

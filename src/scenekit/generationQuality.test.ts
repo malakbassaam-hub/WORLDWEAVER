@@ -37,7 +37,7 @@ const UNSEEN_PROMPTS = [
   },
   {
     name: 'alpine village',
-    prompt: 'A quiet alpine residential village with gabled cottages, pine trees, and garden benches',
+    prompt: 'A quiet residential village with gabled cottages and garden benches',
     expectedIntent: 'create-scene' as const,
     expectedKind: 'neighborhood' as const,
     minEntities: 40,

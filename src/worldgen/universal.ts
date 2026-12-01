@@ -61,5 +61,6 @@ export function universalEvents(bp: WorldBlueprint, prompt: string, interpretati
 
 /** Builds a world from a blueprint + prompt using the universal (dynamic) events. */
 export function universalWorld(bp: WorldBlueprint, prompt: string, options: AdapterOptions = {}) {
+  if (typeof document !== 'undefined') document.documentElement.dataset.wwLayout = 'asset-first-solver';
   return worldFromEvents(universalEvents(bp, prompt), bp, options);
 }
