@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { generateWorldDeterministic, preferredCandidate } from './generate';
 import { universalEvents } from './universal';
 import { validateGeometrySpec, type GeometrySpec } from './geometrySpec';
+import { parseInterpretation } from './interpret';
 import { buildDynamic } from '../render/dynamicGeometry';
 
 function eventsFor(prompt: string) {
@@ -53,5 +54,28 @@ describe('universal assembly (new structures in the constructed world)', () => {
     const events = eventsFor('a castle with a glass dome');
     expect(events.length).toBeGreaterThan(1);
     expect(events.some((e) => e.type === 'entity/added' && e.entity.kind !== 'dyn')).toBe(true);
+  });
+
+  it('uses an AI-authored novel GeometrySpec (not keyword selection)', () => {
+    const r = generateWorldDeterministic({ prompt: 'a serene coastal scene' });
+    if (!r.ok) throw new Error(r.message);
+    const bp = preferredCandidate(r).blueprint;
+    // A novel structure the keyword path would never produce (a twisted lathe spire).
+    const novel: GeometrySpec = {
+      nodes: [{ primitive: { kind: 'lathe', points: [[0, 0], [2.5, 0], [1.6, 2.5], [0.4, 5], [0, 6]], segments: 28 }, material: { color: '#88ffcc', opacity: 0.4, roughness: 0.15 } }],
+    };
+    const parsed = parseInterpretation({ language: 'en', biome: 'coastal', theme: 'serene', timeOfDay: 'day', weather: 'clear', requirements: [], geometry: novel });
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const events = universalEvents(bp, 'a serene coastal scene', parsed.value);
+    const specs = dynSpecs(events);
+    expect(specs).toHaveLength(1);
+    expect(specs[0]).toEqual(novel); // the AI's exact spec, not a preset
+    expect(meshCount(specs[0]!)).toBeGreaterThan(0);
+  });
+
+  it('rejects an invalid AI-authored geometry spec', () => {
+    const parsed = parseInterpretation({ language: 'en', biome: 'coastal', theme: 'serene', timeOfDay: 'day', weather: 'clear', requirements: [], geometry: { nodes: [{ primitive: { kind: 'box', size: [0, 0, 0] } }] } });
+    expect(parsed.ok).toBe(false);
   });
 });

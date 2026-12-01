@@ -28,6 +28,7 @@ import {
   type TimeOfDay,
   type WeatherKind,
 } from './types';
+import { validateGeometrySpec, type GeometrySpec } from './geometrySpec';
 
 export const PROMPT_MAX_LENGTH = 2000;
 
@@ -44,6 +45,8 @@ export interface Interpretation {
   readonly defaulted: readonly ('biome' | 'theme' | 'timeOfDay' | 'weather')[];
   /** Optional dominant colours (e.g. from an image); applied to structure materials. */
   readonly palette?: readonly string[];
+  /** Optional AI-authored dynamic geometry (novel structures), validated as a GeometrySpec. */
+  readonly geometry?: GeometrySpec;
 }
 
 export type PromptCheck = { readonly ok: true; readonly prompt: string } | { readonly ok: false; readonly error: string };
@@ -307,7 +310,7 @@ const oneOf = <T extends string>(v: unknown, list: readonly T[]): v is T => type
 export function parseInterpretation(value: unknown): ParseResult<Interpretation> {
   const errors: string[] = [];
   if (!isObj(value)) return { ok: false, errors: ['Interpretation must be an object.'] };
-  const allowed = new Set(['language', 'requirements', 'biome', 'theme', 'timeOfDay', 'weather', 'warnings', 'defaulted', 'palette']);
+  const allowed = new Set(['language', 'requirements', 'biome', 'theme', 'timeOfDay', 'weather', 'warnings', 'defaulted', 'palette', 'geometry']);
   for (const key of Object.keys(value)) if (!allowed.has(key)) errors.push(`Unknown field "${key}".`);
 
   if (!oneOf(value.language, ['en', 'ar', 'mixed', 'unknown'] as const)) errors.push('language is invalid.');
@@ -369,6 +372,9 @@ export function parseInterpretation(value: unknown): ParseResult<Interpretation>
     return { ok: false, errors: ['palette must be a list of at most 8 hex colours.'] };
   }
   const palette = Array.isArray(rawPalette) && rawPalette.length > 0 ? (rawPalette as string[]) : undefined;
+  const geometryIssues = value.geometry !== undefined ? validateGeometrySpec(value.geometry) : [];
+  if (geometryIssues.length > 0) return { ok: false, errors: geometryIssues.slice(0, 8).map((i) => `geometry: ${i.message}`) };
+  const geometry = value.geometry as GeometrySpec | undefined;
   return {
     ok: true,
     value: withFacetRequirements({
@@ -381,6 +387,7 @@ export function parseInterpretation(value: unknown): ParseResult<Interpretation>
       warnings,
       defaulted: [],
       ...(palette ? { palette } : {}),
+      ...(geometry ? { geometry } : {}),
     }),
   };
 }

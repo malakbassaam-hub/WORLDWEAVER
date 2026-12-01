@@ -6,7 +6,7 @@
  * interpreter. Every view says so; nothing here calls a model or the network.
  */
 import type { AiInterpretationResult } from '../worldgen/aiClient';
-import { generateFromInterpretation, generateWorldDeterministic, type Candidate, type GenerateResult } from '../worldgen/generate';
+import { generateFromInterpretation, generateWorldDeterministic, defaultSeed, type Candidate, type GenerateResult } from '../worldgen/generate';
 import { PROMPT_MAX_LENGTH, checkPrompt, parseInterpretation, unsupportedWarning } from '../worldgen/interpret';
 import { detectLanguage } from '../worldgen/lexicon';
 import { retrieveForRequirements } from '../worldgen/assetRegistry';
@@ -237,6 +237,12 @@ function buildFromAi(req: { prompt: string; seed?: number }, ai: Extract<AiInter
   };
   const run = toRun(generateFromInterpretation(req, interpretation, geminiGenerator(ai.model)));
   if (run.buildable.size === 0) {
+    // The AI interpretation produced no valid layout: fall back to the deterministic
+    // planner so the user still gets a real world (honestly labelled as a fallback).
+    const det = toRun(generateWorldDeterministic(req));
+    if (det.buildable.size > 0) {
+      return { ...det, status: { state: 'fallback', code: 'AI_BLUEPRINT_INVALID', message: 'The AI interpretation produced no valid layout; the deterministic planner built the world instead.' } };
+    }
     const issues = run.view.state === 'ready' ? run.view.candidates.flatMap((c) => c.issues).slice(0, 5) : [];
     return { ...run, status: { state: 'validation-failure', stage: 'blueprint', message: 'Gemini interpreted the prompt, but no planned blueprint passed validation, so nothing can be built. Try the deterministic planner or rephrase.', issues } };
   }
@@ -262,7 +268,7 @@ export async function runWorldFromImage(
   signal: AbortSignal,
 ): Promise<AiGenerationRun> {
   const empty = new Map<StrategyId, WorldBlueprint>();
-  const req = { prompt: prompt || 'image-guided world' };
+  const req = { prompt: prompt || 'image-guided world', seed: defaultSeed(prompt || 'image-guided world') };
   const ai = await interpret(image, prompt, signal);
   if (signal.aborted || (!ai.ok && ai.code === 'CANCELLED')) {
     return { view: { state: 'idle' }, buildable: empty, status: { state: 'cancelled', message: 'Generation was cancelled.' } };

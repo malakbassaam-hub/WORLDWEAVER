@@ -8,6 +8,7 @@
 import { asEntityId, type EntityDraft, type WorldEvent } from '../core/types';
 import { blueprintToEvents } from './adapter';
 import { conceptsInPrompt, specForConcept, type DynamicConcept } from './dynamicSpecs';
+import type { GeometrySpec } from './geometrySpec';
 import type { WorldBlueprint } from './types';
 
 const DYN_KIND = 'dyn';
@@ -31,12 +32,18 @@ function dynEntity(concept: DynamicConcept, index: number, spec: ReturnType<type
  * Builds the full event list for a blueprint + prompt: the base WorldGen events
  * plus one dynamic entity per detected concept. Deterministic; no AI code.
  */
-export function universalEvents(bp: WorldBlueprint, prompt: string): WorldEvent[] {
+export function universalEvents(bp: WorldBlueprint, prompt: string, interpretation?: { readonly geometry?: GeometrySpec }): WorldEvent[] {
   const events: WorldEvent[] = blueprintToEvents(bp, { archetypes: 'semantic' });
-  const concepts = conceptsInPrompt(prompt);
   const hero = bp.structures.find((s) => s.isLandmark) ?? bp.structures[0];
   const hx = hero?.transform.position[0] ?? 0;
   const hz = hero?.transform.position[2] ?? 0;
+  // Prefer an AI-authored GeometrySpec (novel structures, arbitrary parameters);
+  // fall back to keyword-selected parametric specs when none was provided.
+  if (interpretation?.geometry && interpretation.geometry.nodes.length > 0) {
+    events.push({ type: 'entity/added', entity: dynEntity('gateway', 0, interpretation.geometry, [hx + 18, hz]), source: 'system' });
+    return events;
+  }
+  const concepts = conceptsInPrompt(prompt);
   concepts.forEach((concept, i) => {
     const angle = (i / Math.max(concepts.length, 1)) * Math.PI * 2;
     const at: [number, number] = [hx + Math.cos(angle) * 18, hz + Math.sin(angle) * 18];
