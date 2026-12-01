@@ -171,4 +171,15 @@ describe('vocabulary audit (Nov 24): phrases and unsupported words are never sil
     expect(unsupportedFeatures('A coastal village with a lighthouse, a river and a bridge at sunset')).toEqual([]);
     expect(interpretPrompt('A coastal village with a lighthouse').warnings.some((w) => w.startsWith('Not built'))).toBe(false);
   });
+
+  it('does not reject the world when an OPTIONAL geometry/palette is malformed (best-effort)', () => {
+    const base = { language: 'en', biome: 'alpine', theme: 'ancient', timeOfDay: 'dawn', weather: 'snow', requirements: [{ concept: 'castle', count: 1 }] };
+    const badGeometry = parseInterpretation({ ...base, geometry: { nodes: [{ primitive: { kind: 'box', size: [0, 0, 0] } }] } });
+    expect(badGeometry.ok).toBe(true);
+    if (badGeometry.ok) expect(badGeometry.value.geometry).toBeUndefined();
+    const badPalette = parseInterpretation({ ...base, palette: ['not-a-colour'] });
+    expect(badPalette.ok).toBe(true);
+    // Core fields are still strictly validated.
+    expect(parseInterpretation({ ...base, biome: 'nonsense' }).ok).toBe(false);
+  });
 });

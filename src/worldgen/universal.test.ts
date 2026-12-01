@@ -75,9 +75,10 @@ describe('universal assembly (new structures in the constructed world)', () => {
     expect(meshCount(specs[0]!)).toBeGreaterThan(0);
   });
 
-  it('rejects an invalid AI-authored geometry spec', () => {
+  it('ignores an invalid AI-authored geometry spec (best-effort, no 502)', () => {
     const parsed = parseInterpretation({ language: 'en', biome: 'coastal', theme: 'serene', timeOfDay: 'day', weather: 'clear', requirements: [], geometry: { nodes: [{ primitive: { kind: 'box', size: [0, 0, 0] } }] } });
-    expect(parsed.ok).toBe(false);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) expect(parsed.value.geometry).toBeUndefined();
   });
 
   it('production build path (buildGeneratedWorld + prompt) emits dynamic geometry', () => {

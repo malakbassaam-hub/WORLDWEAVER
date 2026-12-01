@@ -368,13 +368,21 @@ export function parseInterpretation(value: unknown): ParseResult<Interpretation>
 
   if (errors.length > 0) return { ok: false, errors };
   const rawPalette = value.palette;
-  if (rawPalette !== undefined && (!Array.isArray(rawPalette) || rawPalette.length > 8 || !rawPalette.every((p: unknown) => typeof p === 'string' && /^#[0-9a-fA-F]{6}$/.test(p)))) {
-    return { ok: false, errors: ['palette must be a list of at most 8 hex colours.'] };
+  let palette: string[] | undefined;
+  if (rawPalette !== undefined) {
+    if (Array.isArray(rawPalette) && rawPalette.length > 0 && rawPalette.every((p: unknown) => typeof p === 'string' && /^#[0-9a-fA-F]{6}$/.test(p))) {
+      palette = rawPalette as string[];
+    } else {
+      // Optional enhancement: a malformed palette must NOT reject the whole world.
+      warnings.push('palette ignored (must be a list of hex colours).');
+    }
   }
-  const palette = Array.isArray(rawPalette) && rawPalette.length > 0 ? (rawPalette as string[]) : undefined;
-  const geometryIssues = value.geometry !== undefined ? validateGeometrySpec(value.geometry) : [];
-  if (geometryIssues.length > 0) return { ok: false, errors: geometryIssues.slice(0, 8).map((i) => `geometry: ${i.message}`) };
-  const geometry = value.geometry as GeometrySpec | undefined;
+  let geometry: GeometrySpec | undefined;
+  if (value.geometry !== undefined) {
+    const geometryIssues = validateGeometrySpec(value.geometry);
+    if (geometryIssues.length === 0) geometry = value.geometry as GeometrySpec;
+    else warnings.push(`geometry ignored (${geometryIssues[0]!.message}).`);
+  }
   return {
     ok: true,
     value: withFacetRequirements({
