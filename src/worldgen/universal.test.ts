@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { generateWorldDeterministic, preferredCandidate } from './generate';
 import { universalEvents } from './universal';
 import { buildGeneratedWorld } from './session';
+import { sampleHeightfield } from './adapter';
+import { sampleHeight } from './layoutSolver';
 import { validateGeometrySpec, type GeometrySpec } from './geometrySpec';
 import { parseInterpretation } from './interpret';
 import { buildDynamic } from '../render/dynamicGeometry';
@@ -91,6 +93,29 @@ describe('universal assembly (new structures in the constructed world)', () => {
     if (!built.ok) return;
     const dyn = built.world.order.filter((id) => built.world.entities[id]!.components.visual?.archetype === 'dyn.dynamic');
     expect(dyn.length).toBeGreaterThanOrEqual(2); // dome + tunnel in the actual built world
+  });
+
+  it('applies the seaLevel yOffset to solver/alpine/dyn entities (no floating)', () => {
+    const prompt = 'a mountain village with charming houses, trees and a church';
+    const r = generateWorldDeterministic({ prompt });
+    if (!r.ok) throw new Error(r.message);
+    const bp = preferredCandidate(r).blueprint;
+    const sea = 12;
+    const built = buildGeneratedWorld(bp, sea, prompt);
+    expect(built.ok).toBe(true);
+    if (!built.ok) return;
+    const hf = sampleHeightfield(bp, 129);
+    const world = built.world;
+    const grounded = world.order.filter((id) => {
+      const a = world.entities[id]!.components.visual?.archetype ?? '';
+      return a.startsWith('alpine.') || a === 'glb.asset' || a === 'dyn.dynamic';
+    });
+    expect(grounded.length).toBeGreaterThan(0);
+    for (const id of grounded) {
+      const [x, y, z] = world.entities[id]!.components.transform.position;
+      const expected = sampleHeight(hf, x, z) + sea; // terrain height + seaLevel offset
+      expect(Math.abs(y - expected), `entity ${id} y=${y} expected ${expected}`).toBeLessThan(0.75);
+    }
   });
 
   it('village prompt places approved Alpine chalets + church', () => {

@@ -66,7 +66,7 @@ describe('POST /api/director/image-scene (live, upstream mocked)', () => {
     expect(sent.systemInstruction.parts[0].text).toBe(buildImageSceneSystemInstruction(true, 'a castle on a hill'));
     expect(sent.contents[0].parts).toHaveLength(2);
     expect(JSON.parse(sent.contents[0].parts[0].text)).toEqual({ instruction: 'a castle on a hill' });
-    expect(sent.contents[0].parts[1]).toEqual({ inlineData: { mimeType: 'image/png', data: TINY_PNG_B64 } });
+    expect(sent.contents[0].parts[1]).toEqual({ inline_data: { mime_type: 'image/png', data: TINY_PNG_B64 } });
     expect(JSON.stringify(run)).not.toContain(FAKE_KEY);
   });
 

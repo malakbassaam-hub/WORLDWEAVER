@@ -26,7 +26,7 @@ describe('buildImageWorldGeminiBody', () => {
   it('sends the image inline and requests the interpretation schema', () => {
     const body = buildImageWorldGeminiBody({ prompt: 'a castle', image: { mimeType: 'image/png', data: TINY_PNG_B64 } });
     const parts = body.contents[0]!.parts;
-    expect(parts.some((p) => p.inlineData?.mimeType === 'image/png')).toBe(true);
+    expect(parts.some((p) => (p as { inline_data?: { mime_type: string } }).inline_data?.mime_type === 'image/png')).toBe(true);
     expect(body.generationConfig.responseMimeType).toBe('application/json');
     expect(body.systemInstruction.parts[0]!.text).toContain('WORLD');
   });

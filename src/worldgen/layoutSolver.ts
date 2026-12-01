@@ -126,8 +126,9 @@ export function environmentAssetsForPrompt(prompt: string): SolverAsset[] {
 }
 
 /** Solves an asset-first environment composition for a prompt (grounded, separated). */
-export function solveEnvironment(bp: WorldBlueprint, prompt: string, seed = 1): SceneComposition {
-  return placementsToComposition('Environment', solveLayout(bp, environmentAssetsForPrompt(prompt), { seed, count: 10 }));
+export function solveEnvironment(bp: WorldBlueprint, prompt: string, seed = 1, yOffset = 0): SceneComposition {
+  const comp = placementsToComposition('Environment', solveLayout(bp, environmentAssetsForPrompt(prompt), { seed, count: 10 }));
+  return yOffset ? { ...comp, items: comp.items.map((it) => ({ ...it, position: [it.position[0], it.position[1] + yOffset, it.position[2]] })) } : comp;
 }
 
 /** Turns solved placements into a validated SceneComposition (asset ids + transforms). */
