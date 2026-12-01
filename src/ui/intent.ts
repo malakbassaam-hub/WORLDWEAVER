@@ -25,21 +25,11 @@ export interface IntentDecision {
 
 const EDIT_VERB = /^\s*(please\s+)?(add|put|place|remove|delete|take away|get rid of|move|shift|push|rotate|turn|make (the|it|them|this|that|these|those|every|all)|change|swap|replace|enlarge|shrink|resize|scale|rename|paint|colou?r|recolou?r|hide|show|brighten|darken|raise|lower|plant|cut down|clear)\b|^\s*(أضف|ضع|احذف|أزل|حرك|غيّر|غير|كبّر|كبر|صغّر|صغر|لوّن|لون)/i;
 const NEW_WORLD = /\b(create|generate|build|design|imagine|construct|new)\b|(إنشاء|أنشئ|ابن|صمم)/i;
-const SCENE_WORDS = /\b(neighbou?rhood|residential|street|road|house|houses|home|apartment|building|suburb|district|city|town|block|park|garden|interior|inside|room|rooms|kitchen|bedroom|living room|corridor|hospital|clinic|school|office|furnished|ceiling|realistic|photo-?real)\b|(حي|منزل|بيت|شارع|غرفة|مطبخ|مستشفى|حديقة|مبنى|شقة)/i;
-const LANDSCAPE_WORDS = /\b(river|waterfall|lake|sea|ocean|mountain|island|lighthouse|castle|cliff|valley|desert|volcano|canyon|glacier|coast|coastal|forest|jungle|ruins|windmill|bridge)\b|(نهر|شلال|بحيرة|جبل|جزيرة|منارة|قلعة|صحراء|غابة)/i;
 /**
  * Built-environment words that mean "use the realistic scene pipeline" (SceneKit:
- * neighbourhood/interior). These WIN over a stray "realistic" so a home stays a home.
+ * neighbourhood/interior). Everything else uses the universal WorldGen pipeline.
  */
-const RESIDENTIAL_WORDS = /\b(neighbou?rhood|residential|street|road|house|houses|home|apartment|building|suburb|district|city|town|block|interior|inside|room|rooms|kitchen|bedroom|living room|corridor|hospital|clinic|school|office|furnished|ceiling)\b|(حي|منزل|بيت|شارع|غرفة|مطبخ|مستشفى|مبنى|شقة)/i;
-/**
- * Structure / fantasy / landform words that must reach the WorldGen landscape
- * planner (which can build castles, towers, islands, forests, waterfalls) even
- * when the prompt also says "realistic". Without this, "realistic medieval
- * castle" was captured by the realistic-scene default and built as a house.
- */
-const STRONG_LANDSCAPE_WORDS = /\b(castle|tower|towers|temple|fantasy|magical|medieval|island|mountain|mountains|forest|waterfall|waterfalls|volcano|canyon|glacier|cliff|valley|lighthouse|windmill|ruins)\b|(قلعة|برج|معبد|جزيرة|جبل|غابة|شلال|بركان|وادي|منارة)/i;
-
+const RESIDENTIAL_WORDS = /\b(neighbou?rhood|residential|street|road|house|houses|home|apartment|interior|inside|room|rooms|kitchen|bedroom|living room|corridor|hospital|clinic|school|office|furnished|ceiling)\b|(حي|منزل|بيت|شارع|غرفة|مطبخ|مستشفى|مبنى|شقة)/i;
 export function routeIntent(prompt: string, ctx: IntentContext): IntentDecision {
   const text = prompt.trim();
   const words = text.split(/\s+/).filter(Boolean).length;
@@ -50,26 +40,13 @@ export function routeIntent(prompt: string, ctx: IntentContext): IntentDecision 
   if (ctx.hasEditableWorld && editVerb && !(explicitNew && words >= 8)) {
     return { intent: 'edit', reason: 'Starts like a change to the current world, so the Director edits it.' };
   }
-  const scene = SCENE_WORDS.test(text);
-  const land = LANDSCAPE_WORDS.test(text);
-  const residential = RESIDENTIAL_WORDS.test(text);
-  const strongLand = STRONG_LANDSCAPE_WORDS.test(text);
-  // A strong structure/landform word (castle, island, forest, waterfall, museum...)
-  // routes to the landscape generator even if the prompt also says "realistic",
-  // unless it is clearly a home/interior (which stays on the realistic scene path).
-  if (strongLand && !residential) {
-    return { intent: 'create-landscape', reason: 'Names a castle, landform or fantasy structure, so the landscape generator builds it (not a residential template).' };
+  // Only clearly residential/interior prompts use the SceneKit path; everything
+  // else (castles, islands, forests, underwater cities, museums, ...) goes to the
+  // universal WorldGen pipeline so novel requests are not silently turned into houses.
+  if (RESIDENTIAL_WORDS.test(text)) {
+    return { intent: 'create-scene', reason: 'Describes a home or interior, so the realistic scene pipeline is used.' };
   }
-  if (residential) {
-    return { intent: 'create-scene', reason: 'Describes a home, interior or built neighbourhood, so the realistic scene pipeline is used.' };
-  }
-  if (/realistic|photo-?real/i.test(text) || scene || !land) {
-    return {
-      intent: 'create-scene',
-      reason: scene || /realistic|photo-?real/i.test(text) ? 'Describes a built environment, so the realistic scene pipeline is used.' : 'No landscape-only words found, so the realistic scene pipeline is the default.',
-    };
-  }
-  return { intent: 'create-landscape', reason: 'Describes terrain, water or landmarks, so the landscape generator is used.' };
+  return { intent: 'create-landscape', reason: 'Creative world request, so the universal WorldGen pipeline builds it.' };
 }
 
 export const INTENT_LABEL: Readonly<Record<Intent, string>> = {

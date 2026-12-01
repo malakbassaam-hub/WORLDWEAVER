@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { generateWorldDeterministic, preferredCandidate } from './generate';
 import { universalEvents } from './universal';
+import { buildGeneratedWorld } from './session';
 import { validateGeometrySpec, type GeometrySpec } from './geometrySpec';
 import { parseInterpretation } from './interpret';
 import { buildDynamic } from '../render/dynamicGeometry';
@@ -77,5 +78,17 @@ describe('universal assembly (new structures in the constructed world)', () => {
   it('rejects an invalid AI-authored geometry spec', () => {
     const parsed = parseInterpretation({ language: 'en', biome: 'coastal', theme: 'serene', timeOfDay: 'day', weather: 'clear', requirements: [], geometry: { nodes: [{ primitive: { kind: 'box', size: [0, 0, 0] } }] } });
     expect(parsed.ok).toBe(false);
+  });
+
+  it('production build path (buildGeneratedWorld + prompt) emits dynamic geometry', () => {
+    const prompt = 'AQUORA, a futuristic underwater city with glass domes and connected tunnels';
+    const r = generateWorldDeterministic({ prompt });
+    if (!r.ok) throw new Error(r.message);
+    const bp = preferredCandidate(r).blueprint;
+    const built = buildGeneratedWorld(bp, 0, prompt);
+    expect(built.ok).toBe(true);
+    if (!built.ok) return;
+    const dyn = built.world.order.filter((id) => built.world.entities[id]!.components.visual?.archetype === 'dyn.dynamic');
+    expect(dyn.length).toBeGreaterThanOrEqual(2); // dome + tunnel in the actual built world
   });
 });

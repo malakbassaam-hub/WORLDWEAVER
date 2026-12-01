@@ -341,6 +341,7 @@ export class CommandBar {
           return;
         }
         if (run.view.state === 'ready') this.rememberDetails(bp.identity.id, run.view.warnings, run.view.note);
+        this.deps.setCreatePrompt?.(prompt);
         this.deps.confirmReplace(() => {
           this.deps.buildLandscape(bp);
           if (run.view.state === 'ready') this.deps.notify(`${run.view.label}: ${run.view.candidates.find((c) => c.preferred)?.title ?? 'World'} (from an uploaded image).`);
@@ -459,6 +460,7 @@ export class CommandBar {
     }
     this.showDetails(view.state === 'ready' ? view.warnings : [], view.state === 'ready' ? view.note : '');
     if (view.state === 'ready') this.rememberDetails(bp.identity.id, view.warnings, view.note);
+    this.deps.setCreatePrompt?.(prompt);
     this.deps.confirmReplace(() => this.deps.buildLandscape(bp));
   }
 

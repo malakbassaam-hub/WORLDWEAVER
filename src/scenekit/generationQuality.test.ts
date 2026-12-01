@@ -37,14 +37,14 @@ const UNSEEN_PROMPTS = [
   },
   {
     name: 'alpine village',
-    prompt: 'A quiet alpine village with gabled cottages, pine trees, and garden benches',
+    prompt: 'A quiet alpine residential village with gabled cottages, pine trees, and garden benches',
     expectedIntent: 'create-scene' as const,
     expectedKind: 'neighborhood' as const,
     minEntities: 40,
   },
   {
     name: 'art museum',
-    prompt: 'An art museum with a grand lobby, exhibition sculptures, and framed paintings',
+    prompt: 'An art museum interior with a grand lobby, exhibition sculptures, and framed paintings',
     expectedIntent: 'create-scene' as const,
     expectedKind: 'interior' as const,
     minEntities: 20,

@@ -569,6 +569,9 @@ async function boot(
     landscapeInterpret: (prompt, signal) => requestAiInterpretation(prompt, { signal }),
     buildScene: buildSceneSession,
     buildLandscape: (bp) => buildBlueprint(bp, bp.identity.generator.aiInference ? 'Gemini interpretation, deterministic layout' : 'deterministic planner, not AI'),
+    setCreatePrompt: (p) => {
+      lastCreatePrompt = p;
+    },
     confirmReplace,
     currentBlueprint: generated.blueprint,
     onApplied: (entityIds, label) => {

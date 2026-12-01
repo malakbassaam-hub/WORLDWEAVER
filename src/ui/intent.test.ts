@@ -16,8 +16,8 @@ describe('routeIntent', () => {
       expect(routeIntent(p, world).intent, p).toBe('create-scene');
     }
   });
-  it('uses the scene pipeline for anything without landscape-only words', () => {
-    expect(routeIntent('something calm and bright', empty).intent).toBe('create-scene');
+  it('uses the universal landscape pipeline for anything without residential words', () => {
+    expect(routeIntent('a surreal impossible machine', empty).intent).toBe('create-landscape');
   });
   it('keeps landscapes on the landscape generator', () => {
     expect(routeIntent('A misty coastal village with a lighthouse, a river and a waterfall', empty).intent).toBe('create-landscape');
