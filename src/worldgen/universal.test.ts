@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
+import { generateWorldDeterministic, preferredCandidate } from './generate';
+import { universalEvents } from './universal';
+import { validateGeometrySpec, type GeometrySpec } from './geometrySpec';
+import { buildDynamic } from '../render/dynamicGeometry';
+
+function eventsFor(prompt: string) {
+  const r = generateWorldDeterministic({ prompt });
+  if (!r.ok) throw new Error(r.message);
+  const bp = preferredCandidate(r).blueprint;
+  return universalEvents(bp, prompt);
+}
+
+function dynSpecs(events: ReturnType<typeof universalEvents>): GeometrySpec[] {
+  const specs: GeometrySpec[] = [];
+  for (const e of events) {
+    if (e.type !== 'entity/added') continue;
+    const tag = e.entity.tags.find((t) => t.startsWith('dyn-spec:'));
+    if (!tag) continue;
+    const spec = JSON.parse(tag.slice('dyn-spec:'.length)) as GeometrySpec;
+    expect(e.entity.components.visual?.archetype).toBe('dyn.dynamic');
+    expect(validateGeometrySpec(spec)).toEqual([]);
+    specs.push(spec);
+  }
+  return specs;
+}
+
+function meshCount(spec: GeometrySpec): number {
+  let n = 0;
+  buildDynamic(spec).traverse((o) => {
+    if ((o as THREE.Mesh).isMesh) n++;
+  });
+  return n;
+}
+
+describe('universal assembly (new structures in the constructed world)', () => {
+  it('AQUORA: glass domes + connecting tunnels become real dynamic geometry', () => {
+    const events = eventsFor('AQUORA, a futuristic underwater city with glass domes and connected illuminated tunnels and coral reefs');
+    const specs = dynSpecs(events);
+    expect(specs.length).toBeGreaterThanOrEqual(2); // dome + tunnel
+    for (const s of specs) expect(meshCount(s)).toBeGreaterThan(0);
+  });
+
+  it('a Gothic gateway request yields a gateway spec with real geometry', () => {
+    const events = eventsFor('a detailed Gothic arched gateway of stone');
+    const specs = dynSpecs(events);
+    expect(specs.length).toBeGreaterThanOrEqual(1);
+    expect(meshCount(specs[0]!)).toBeGreaterThan(0);
+  });
+
+  it('keeps the base WorldGen events (terrain, structures) alongside dynamic ones', () => {
+    const events = eventsFor('a castle with a glass dome');
+    expect(events.length).toBeGreaterThan(1);
+    expect(events.some((e) => e.type === 'entity/added' && e.entity.kind !== 'dyn')).toBe(true);
+  });
+});
