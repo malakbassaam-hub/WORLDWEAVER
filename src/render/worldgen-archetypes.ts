@@ -8,6 +8,8 @@ import type { ArchetypeFactory, ArchetypeInstance } from './archetypes';
 import { textured, tinted as tintedPbr } from './scenekit-materials';
 import { validateGeometrySpec, type GeometrySpec } from '../worldgen/geometrySpec';
 import { buildDynamic } from './dynamicGeometry';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { makeGlbAsset } from './glbAsset';
 
 const HAS_DOM = typeof document !== 'undefined';
 
@@ -436,4 +438,5 @@ export const WORLDGEN_ARCHETYPES: Readonly<Record<string, ArchetypeFactory>> = {
   'wg.vegetation.grass': vegetation('grass'),
   'wg.character': character,
   'dyn.dynamic': dynamic,
+  'glb.asset': makeGlbAsset(new GLTFLoader()),
 };
