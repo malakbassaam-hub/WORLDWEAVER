@@ -1,0 +1,16 @@
+{
+  "name": "ww-terrain-preview",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 6177 --strictPort",
+    "preview": "vite preview --host 127.0.0.1 --port 6178 --strictPort"
+  },
+  "dependencies": {
+    "procedural-terrains": "2.0.3",
+    "three": "0.185.1"
+  },
+  "devDependencies": {
+    "vite": "^5.4.11"
+  }
+}
