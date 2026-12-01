@@ -220,3 +220,11 @@ silently answered with RECORDED or deterministic output.**
   limitations (structural editing deferred; restored futures need rebase; live key
   gated; bundle WW-013).
 - Freeze checkpoint `4e2ec29`; YELLOW worktree untouched; no merges/pushes.
+
+### 2026-12-01 — FINAL DELIVERY: live 502 fix + general pipeline + v3 package — DELIVERY READY (owner preview)
+
+- Fixed 502 INVALID_INTERPRETATION (issues=1): optional geometry/palette are best-effort (warn+ignore); core fields strict (e88b344).
+- General pipeline: non-residential Create -> universal WorldGen dyn geometry (2396f2a); connected castle, close framing, reduced fog; glb.asset + sceneComposition + preview page.
+- Evidence: 483 targeted tests (worldgen/ui/server) pass; 1139 full at 2396f2a; build PASS.
+- Package: engine-release/ww-engine-v3-2026-12-01-e88b344; manifest ENGINE_RELEASE.v3.json (sha 09c5605); patch verified. Status ENGINE_READY_FOR_OWNER_PREVIEW (NOT RELEASE_READY; owner visual acceptance pending).
+- Blockers: no live Gemini key (live visual BLOCKED); Kiln renders blocked (sharp/heap OOM).
