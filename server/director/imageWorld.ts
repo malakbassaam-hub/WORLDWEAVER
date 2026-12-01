@@ -35,7 +35,7 @@ const SYSTEM = [
 ].join('\n');
 
 export function buildImageWorldGeminiBody(request: ImageSceneRequest) {
-  const userParts: Array<{ text?: string; inlineData?: { mimeType: string; data: string } }> = [
+  const userParts: Array<{ text?: string; inline_data?: { mime_type: string; data: string } }> = [
     { text: JSON.stringify({ instruction: request.prompt || null }) },
     { inline_data: { mime_type: request.image.mimeType, data: request.image.data } },
   ];

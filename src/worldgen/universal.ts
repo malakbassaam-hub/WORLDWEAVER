@@ -86,7 +86,8 @@ function alpineEntity(archetype: 'alpine.chalet' | 'alpine.church', i: number, a
 
 /** Builds a world from a blueprint + prompt using the universal (dynamic) events. */
 export function universalWorld(bp: WorldBlueprint, prompt: string, options: AdapterOptions = {}) {
-  if (typeof document !== 'undefined') document.documentElement.dataset.wwLayout = 'asset-first-solver';
+  const g = globalThis as { document?: { documentElement: { dataset: Record<string, string> } } };
+  if (g.document) g.document.documentElement.dataset.wwLayout = 'asset-first-solver';
   const yOffset = options.yOffset ?? 0;
   return worldFromEvents(universalEvents(bp, prompt, undefined, yOffset), bp, options);
 }
