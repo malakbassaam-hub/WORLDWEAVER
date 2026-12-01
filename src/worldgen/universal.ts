@@ -8,6 +8,8 @@
 import { asEntityId, type EntityDraft, type WorldEvent } from '../core/types';
 import { blueprintToEvents, worldFromEvents, type AdapterOptions } from './adapter';
 import { conceptsInPrompt, specForConcept, type DynamicConcept } from './dynamicSpecs';
+import { solveEnvironment } from './layoutSolver';
+import { compositionEvents } from './sceneComposition';
 import type { GeometrySpec } from './geometrySpec';
 import type { WorldBlueprint } from './types';
 
@@ -49,6 +51,11 @@ export function universalEvents(bp: WorldBlueprint, prompt: string, interpretati
     const at: [number, number] = [hx + Math.cos(angle) * 18, hz + Math.sin(angle) * 18];
     events.push({ type: 'entity/added', entity: dynEntity(concept, i, specForConcept(concept), at), source: 'system' });
   });
+  // Asset-first environment: when no dynamic concept was requested, solve a
+  // grounded, collision-free layout of catalog assets (deterministic).
+  if (concepts.length === 0) {
+    events.push(...compositionEvents(solveEnvironment(bp, prompt, bp.identity.seed)));
+  }
   return events;
 }
 

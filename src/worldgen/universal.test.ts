@@ -92,4 +92,16 @@ describe('universal assembly (new structures in the constructed world)', () => {
     const dyn = built.world.order.filter((id) => built.world.entities[id]!.components.visual?.archetype === 'dyn.dynamic');
     expect(dyn.length).toBeGreaterThanOrEqual(2); // dome + tunnel in the actual built world
   });
+
+  it('asset-first: a non-dynamic prompt yields grounded glb.asset placements', () => {
+    const prompt = 'a rocky coast with boulders and a few trees';
+    const r = generateWorldDeterministic({ prompt });
+    if (!r.ok) throw new Error(r.message);
+    const built = buildGeneratedWorld(preferredCandidate(r).blueprint, 0, prompt);
+    expect(built.ok).toBe(true);
+    if (!built.ok) return;
+    const glb = built.world.order.filter((id) => built.world.entities[id]!.components.visual?.archetype === 'glb.asset');
+    expect(glb.length).toBeGreaterThan(0);
+    for (const id of glb) expect(Number.isFinite(built.world.entities[id]!.components.transform.position[1])).toBe(true);
+  });
 });
