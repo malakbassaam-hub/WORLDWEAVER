@@ -1,0 +1,81 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>WORLDWEAVER â€” V3 Preview (AQUORA آ· Cove آ· Compositions)</title>
+<style>
+  html,body{margin:0;height:100%;background:#04121f;color:#cfe8ff;font:14px system-ui}
+  #app{position:fixed;inset:0}
+  #bar{position:fixed;top:10px;left:10px;display:flex;gap:8px;flex-wrap:wrap;z-index:2}
+  button{background:rgba(10,30,50,.8);color:#cfe8ff;border:1px solid #2a5a7a;border-radius:8px;padding:8px 12px;cursor:pointer}
+  button:hover{background:#12405f}
+  #label{position:fixed;bottom:10px;left:10px;opacity:.8;z-index:2}
+  #err{position:fixed;top:10px;right:10px;color:#ff8a8a;white-space:pre;z-index:3}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "/node_modules/three/build/three.module.js",
+  "three/addons/": "/node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="bar">
+  <button data-comp="aquora">AQUORA</button>
+  <button data-comp="lagoon">Lagoon</button>
+  <button data-comp="cove">Official Cove</button>
+  <button data-comp="empty">Empty</button>
+</div>
+<div id="label">V3 preview آ· authored with the official Kiln toolchain آ· drag to orbit</div>
+<div id="err"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const err = (m) => { document.getElementById('err').textContent = String(m); };
+const app = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+app.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x04121f);
+scene.fog = new THREE.FogExp2(0x0a2a44, 0.012);
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 500);
+camera.position.set(18, 12, 22);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0x9fd8ff, 0x0a2030, 1.1));
+const sun = new THREE.DirectionalLight(0xbfe8ff, 1.4); sun.position.set(10, 20, 8); scene.add(sun);
+
+const loader = new GLTFLoader();
+const cache = new Map();
+const load = (id) => cache.get(id) ?? new Promise((res, rej) => loader.load(`/assets/photoreal/models/${id}.glb`, (g) => { cache.set(id, g.scene); res(g.scene); }, undefined, rej));
+
+// Two substantially different compositions from reusable assets (mirrors src/worldgen/sceneComposition.ts).
+const COMPS = {
+  aquora: { bg: 0x03202e, items: [['aquora', [0,0,0], 1], ['cove', [14,0,5], 0.6]] },
+  lagoon: { bg: 0x0a2030, items: [['cove', [0,0,0], 1], ['aquora', [-12,0,-7], 0.5], ['boulder_01', [5,0,4], 1]] },
+  cove:   { bg: 0x0a2030, items: [['cove', [0,0,0], 1]] },
+  empty:  { bg: 0x04121f, items: [] },
+};
+let current = new THREE.Group(); scene.add(current);
+async function show(name) {
+  const comp = COMPS[name]; if (!comp) return;
+  scene.background = new THREE.Color(comp.bg);
+  current.clear();
+  for (const [id, pos, s] of comp.items) {
+    try { const src = await load(id); const inst = src.clone(true); inst.position.set(...pos); inst.scale.setScalar(s); current.add(inst); }
+    catch (e) { err(`failed to load ${id}: ${e.message}`); }
+  }
+  document.getElementById('label').textContent = `V3 preview آ· ${name} آ· ${comp.items.length} assets`;
+}
+document.querySelectorAll('#bar button').forEach((b) => b.onclick = () => show(b.dataset.comp));
+addEventListener('resize', () => { camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+show('aquora');
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>
