@@ -111,9 +111,17 @@ export function solveLayout(bp: WorldBlueprint, assets: readonly SolverAsset[], 
 
 /** Catalog assets selected for a prompt's environment (asset-first, no AI placement). */
 export function environmentAssetsForPrompt(prompt: string): SolverAsset[] {
-  const a: SolverAsset[] = [{ id: 'boulder_01', footprint: [1.5, 1.5] }];
-  if (/forest|tree|wood|grove/i.test(prompt)) a.push({ id: 'tree_small_02', footprint: [5, 5] });
-  if (/coast|cove|bay|harbor|harbour|village|shore/i.test(prompt)) a.push({ id: 'cove', footprint: [9, 9] });
+  // Professional CC0 Poly Haven assets (measured footprints).
+  const a: SolverAsset[] = [
+    { id: 'boulder_01', footprint: [1.5, 1.5] },
+    { id: 'coast_rocks_01', footprint: [2.2, 2.2] },
+  ];
+  if (/forest|tree|wood|grove|pine/i.test(prompt)) {
+    a.push({ id: 'fir_tree_01', footprint: [4.5, 4.5] }, { id: 'pine_tree_01', footprint: [4, 4] }, { id: 'shrub_02', footprint: [1.8, 1.8] });
+  }
+  if (/coast|cove|bay|harbor|harbour|village|shore|street|path/i.test(prompt)) {
+    a.push({ id: 'cove', footprint: [9, 9] }, { id: 'painted_wooden_bench', footprint: [1.6, 0.6] }, { id: 'street_lamp_01', footprint: [0.4, 0.4] }, { id: 'planter_box_01', footprint: [1.2, 0.6] });
+  }
   return a;
 }
 

@@ -10,16 +10,39 @@ import * as THREE from 'three';
 import type { Entity } from '../core/types';
 import type { ArchetypeFactory, ArchetypeInstance } from './archetypes';
 
-/** Available GLB assets (existing local CC0 Poly Haven models). */
+/** Available GLB assets (existing local CC0 Poly Haven models). Files live at
+ * `models/<id>/<id>.opt.glb`. */
 export const GLB_ASSETS: Readonly<Record<string, string>> = {
   'tree_small_02': 'tree_small_02',
   fir_tree_01: 'fir_tree_01',
+  pine_tree_01: 'pine_tree_01',
   shrub_02: 'shrub_02',
   boulder_01: 'boulder_01',
+  coast_rocks_01: 'coast_rocks_01',
+  fern_02: 'fern_02',
+  grass_medium_01: 'grass_medium_01',
+  street_lamp_01: 'street_lamp_01',
+  painted_wooden_bench: 'painted_wooden_bench',
+  planter_box_01: 'planter_box_01',
   // Kiln/Holodeck-authored CC0/own assets (offline pipeline, MIT tools).
   aquora: 'aquora',
   cove: 'cove',
 };
+
+/** Measured bounds per asset (filled lazily after load). */
+export interface AssetBounds {
+  readonly size: readonly [number, number, number];
+  readonly center: readonly [number, number, number];
+}
+const boundsCache = new Map<string, AssetBounds>();
+export const getAssetBounds = (id: string): AssetBounds | undefined => boundsCache.get(id);
+
+function measure(obj: THREE.Object3D): AssetBounds {
+  const box = new THREE.Box3().setFromObject(obj);
+  const s = box.getSize(new THREE.Vector3());
+  const c = box.getCenter(new THREE.Vector3());
+  return { size: [s.x, s.y, s.z], center: [c.x, c.y, c.z] };
+}
 
 export interface GltfLike {
   readonly scene: THREE.Object3D;
@@ -63,9 +86,10 @@ export function makeGlbAsset(loader?: LoaderLike): ArchetypeFactory {
       if (cached) attach(cached);
       else
         loader
-          .loadAsync(`/assets/photoreal/models/${file}.glb`)
+          .loadAsync(`/assets/photoreal/models/${file}/${file}.opt.glb`)
           .then((gltf) => {
             cache.set(file, gltf.scene);
+            boundsCache.set(file, measure(gltf.scene));
             if (body.parent) attach(gltf.scene); // only if still in the scene
           })
           .catch(() => {
