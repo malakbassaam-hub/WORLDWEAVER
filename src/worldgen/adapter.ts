@@ -45,6 +45,7 @@ export const WORLDGEN_ARCHETYPE_NAMES: readonly string[] = [
   'wg.bridge',
   ...(['tree', 'shrub', 'flower', 'cactus', 'grass'] satisfies VegetationKind[]).map((k) => `wg.vegetation.${k}`),
   'wg.character',
+  'dyn.dynamic',
 ];
 
 /** Tag carrying the real-world size an archetype needs: `wg-dims:<a>,<b>`. */

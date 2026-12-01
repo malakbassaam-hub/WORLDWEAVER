@@ -6,6 +6,8 @@ import { STRUCTURE_DEFS } from '../worldgen/catalog';
 import type { StructureKind } from '../worldgen/types';
 import type { ArchetypeFactory, ArchetypeInstance } from './archetypes';
 import { textured, tinted as tintedPbr } from './scenekit-materials';
+import { validateGeometrySpec, type GeometrySpec } from '../worldgen/geometrySpec';
+import { buildDynamic } from './dynamicGeometry';
 
 const HAS_DOM = typeof document !== 'undefined';
 
@@ -206,6 +208,26 @@ const monument = structure('monument', (f, h, _rng, main, accent, body) => {
   body.add(merged([new THREE.BoxGeometry(f * 1.1, h * 0.06, f * 1.1).translate(0, h * 0.03, 0), new THREE.CylinderGeometry(f * 0.2, f * 0.32, h * 0.82, 4).rotateY(Math.PI / 4).translate(0, h * 0.47, 0)], main));
   body.add(merged([new THREE.ConeGeometry(f * 0.28, h * 0.12, 4).rotateY(Math.PI / 4).translate(0, h * 0.94, 0)], accent));
 });
+
+// ---------------------------------------------------------------------------
+// Dynamic geometry: a validated declarative GeometrySpec carried in a
+// `dyn-spec:<json>` tag, built into real parametric geometry. Gothic gateways,
+// glass domes and curved tunnels are specs, not hardcoded archetypes.
+// ---------------------------------------------------------------------------
+
+const dynamic: ArchetypeFactory = (entity) => {
+  const tag = entity.tags.find((t) => t.startsWith('dyn-spec:'));
+  let spec: GeometrySpec = { nodes: [] };
+  if (tag) {
+    try {
+      const raw = JSON.parse(tag.slice('dyn-spec:'.length)) as unknown;
+      if (validateGeometrySpec(raw).length === 0) spec = raw as GeometrySpec;
+    } catch {
+      /* malformed spec: render an empty group rather than throwing */
+    }
+  }
+  return make(buildDynamic(spec), []);
+};
 
 // ---------------------------------------------------------------------------
 // Bridge: deck along local +x, centred on the entity position (deck height).
@@ -413,4 +435,5 @@ export const WORLDGEN_ARCHETYPES: Readonly<Record<string, ArchetypeFactory>> = {
   'wg.vegetation.cactus': vegetation('cactus'),
   'wg.vegetation.grass': vegetation('grass'),
   'wg.character': character,
+  'dyn.dynamic': dynamic,
 };
