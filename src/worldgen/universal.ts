@@ -6,7 +6,7 @@
  * genuinely new structures appear in the RENDERED world — not just metadata.
  */
 import { asEntityId, type EntityDraft, type WorldEvent } from '../core/types';
-import { blueprintToEvents } from './adapter';
+import { blueprintToEvents, worldFromEvents, type AdapterOptions } from './adapter';
 import { conceptsInPrompt, specForConcept, type DynamicConcept } from './dynamicSpecs';
 import type { GeometrySpec } from './geometrySpec';
 import type { WorldBlueprint } from './types';
@@ -50,4 +50,9 @@ export function universalEvents(bp: WorldBlueprint, prompt: string, interpretati
     events.push({ type: 'entity/added', entity: dynEntity(concept, i, specForConcept(concept), at), source: 'system' });
   });
   return events;
+}
+
+/** Builds a world from a blueprint + prompt using the universal (dynamic) events. */
+export function universalWorld(bp: WorldBlueprint, prompt: string, options: AdapterOptions = {}) {
+  return worldFromEvents(universalEvents(bp, prompt), bp, options);
 }

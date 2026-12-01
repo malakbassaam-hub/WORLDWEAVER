@@ -121,6 +121,8 @@ function interiorCaptureViews(world: World): { readonly entry?: { x: number; z: 
   return { ...(entry ? { entry } : {}), ...(functional ? { functional } : {}) };
 }
 
+let lastCreatePrompt = '';
+
 async function boot(
   host: HTMLElement,
   start: SessionStart,
@@ -441,7 +443,7 @@ async function boot(
   void director.refreshHealth();
 
   const buildBlueprint = (bp: WorldBlueprint, origin: string) => {
-    const built = buildGeneratedWorld(bp, SEA_LEVEL);
+    const built = buildGeneratedWorld(bp, SEA_LEVEL, lastCreatePrompt);
     if (!built.ok) {
       shell.toast(`The world could not be built: ${built.reason}`, 'warn');
       return;

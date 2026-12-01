@@ -16,6 +16,9 @@ export const GLB_ASSETS: Readonly<Record<string, string>> = {
   fir_tree_01: 'fir_tree_01',
   shrub_02: 'shrub_02',
   boulder_01: 'boulder_01',
+  // Kiln/Holodeck-authored CC0/own assets (offline pipeline, MIT tools).
+  aquora: 'aquora',
+  cove: 'cove',
 };
 
 export interface GltfLike {

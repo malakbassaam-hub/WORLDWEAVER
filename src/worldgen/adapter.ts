@@ -154,7 +154,11 @@ export type AdaptResult = { readonly ok: true; readonly world: World; readonly e
 
 /** Builds a fresh core World from a blueprint through the real reducer (all or nothing). */
 export function blueprintToWorld(bp: WorldBlueprint, options: AdapterOptions = {}): AdaptResult {
-  const events = blueprintToEvents(bp, options);
+  return worldFromEvents(blueprintToEvents(bp, options), bp, options);
+}
+
+/** Builds a world from an explicit event list (e.g. universalEvents) + blueprint metadata. */
+export function worldFromEvents(events: readonly WorldEvent[], bp: WorldBlueprint, _options: AdapterOptions = {}): AdaptResult {
   const empty = createEmptyWorld({ id: bp.identity.id, name: bp.identity.title.slice(0, NAME_MAX_LENGTH), biome: bp.theme.biome, seed: bp.identity.seed });
   const applied = applyEvents(empty, events);
   if (!applied.ok) return { ok: false, index: applied.index, reason: applied.reason };

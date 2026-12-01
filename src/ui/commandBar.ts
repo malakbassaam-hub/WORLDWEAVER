@@ -47,6 +47,8 @@ export interface CommandBarDeps {
   readonly landscapeInterpret: AiInterpreter;
   readonly buildScene: (scene: BuildableScene) => void;
   readonly buildLandscape: (blueprint: WorldBlueprint) => void;
+  /** Records the prompt so the build path can emit universal (dynamic) geometry. */
+  readonly setCreatePrompt?: (prompt: string) => void;
   /** Runs `proceed` now, or after the user confirms when the current world has unsaved work. */
   readonly confirmReplace: (proceed: () => void) => void;
   /** The blueprint of the world on screen (null for hand-built worlds). */

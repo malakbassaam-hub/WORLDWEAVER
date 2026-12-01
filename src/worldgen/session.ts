@@ -7,6 +7,7 @@
  */
 import type { World } from '../core/types';
 import { blueprintToWorld, type AdaptResult } from './adapter';
+import { universalWorld } from './universal';
 import { isGeneratedWorldId, type BlueprintStore } from './blueprintStore';
 import { distToPolyline } from './geometry';
 import { heightAt, isWaterAt, riverXZ } from './terrain';
@@ -60,6 +61,8 @@ export function groundFor(bp: WorldBlueprint, studioSeaLevel: number): (x: numbe
 }
 
 /** Builds the core World for a blueprint with the studio's semantic archetypes. */
-export function buildGeneratedWorld(bp: WorldBlueprint, studioSeaLevel: number): AdaptResult {
-  return blueprintToWorld(bp, { archetypes: 'semantic', yOffset: worldgenYOffset(bp, studioSeaLevel) });
+export function buildGeneratedWorld(bp: WorldBlueprint, studioSeaLevel: number, prompt?: string): AdaptResult {
+  const opts = { archetypes: 'semantic' as const, yOffset: worldgenYOffset(bp, studioSeaLevel) };
+  if (prompt) return universalWorld(bp, prompt, opts);
+  return blueprintToWorld(bp, opts);
 }
