@@ -2,8 +2,8 @@
 
 ## Current integrated product — December 3, 2026
 
-Branch **final/integrated-studio**. Latest code checkpoint at handoff generation:
-**f5ac5b4**; use git log for a later documentation checkpoint. The complete live
+Branch **final/integrated-studio**. Verified implementation/evidence checkpoint:
+**822fc0f**. A later documentation checkpoint is listed by git log. The complete live
 integration was preserved first at e2b8137 and f5ac5b4. Original approved source
 remains recoverable at cd4a42d; earlier engine e94e5ff / handoff 15f282d and stable
 rescue 26cc1d1/fb36fdf remain preserved. No original workspace write occurred.
@@ -13,7 +13,9 @@ The OWNER's existing terminal owns this server and Gemini key in process memory.
 Keep it open. Do not kill/restart it, read its environment, ask for the key again,
 or create another server on 6190. Health last checked liveReady=true, model
 gemini-3.5-flash-lite. Keyless production verification used a separate local 6191
-process; no production-live credentials were supplied or inferred.
+process; no production-live credentials were supplied or inferred. The QA-only
+6191 process was stopped after verification; the owner's live 6190 server remains
+running. Restart production with npm.cmd run start:product when needed.
 
 ### Delivered and actually verified
 
@@ -39,6 +41,10 @@ process; no production-live credentials were supplied or inferred.
   cross-origin 403 and no source/dotfile exposure. No browser errors/missing assets.
 - Native Intel UHD D3D11 at 1440?900: balanced: 22.1 FPS, p95 50.1 ms, 593,813 triangles; high: 22.3 FPS, p95 50.1 ms, 804,415 triangles. One in-flight GPU fence is retained.
   Physical-display feel/art approval remains the owner's review, not inferred PASS.
+
+- **PASS:** two packaged GLB control checks: static controls disabled, Reset View
+  restores exact imported framing. Three package checks confirm tracked assets,
+  no browser credential transport and Node-only runtime imports.
 
 ### Technical decisions and integration boundary
 
