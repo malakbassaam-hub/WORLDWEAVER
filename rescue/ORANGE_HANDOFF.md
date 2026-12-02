@@ -1,7 +1,7 @@
 ﻿# Orange: WORLDWEAVER product-quality delivery
 
-Branch: rescue/product-quality-v1. Durable engine checkpoint dffba94; newer final
-verification/renderer fixes are recorded in RESUME.md and git log. Stable recovery
+Branch: rescue/product-quality-v1. Final verified engine checkpoint **e94e5ff**;
+initial quality recovery dffba94. Documentation checkpoints follow in git log. Stable recovery
 remains 26cc1d1 / fb36fdf. Approved ORIGINAL studio is in WORLDWEAVER-URGENT-UX,
 HEAD cd4a42d, and its source/entry files were verified unchanged. The rescue UI is
 only an engineering harness. Do not present it as the new approved interface.

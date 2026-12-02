@@ -4,7 +4,8 @@ This record concerns the isolated rescue engine, not a replacement studio UI.
 Approved original: WORLDWEAVER-URGENT-UX, HEAD cd4a42d. Read-only audit confirms
 no changes to protected source/entry files. Existing untracked files were left
 untouched; the full audit is evidence/quality/approved-studio-check.json.
-Durable engine recovery: dffba94, with later final verification in Git log/RESUME.md.
+Final verified engine: **e94e5ff**; earlier quality recovery dffba94. Documentation
+checkpoints follow that engine in Git log/RESUME.md.
 
 ## Actual technical results
 

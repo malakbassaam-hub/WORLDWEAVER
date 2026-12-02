@@ -1,7 +1,7 @@
 {
-  "capturedAt": "2026-12-02T17:24:16.350Z",
+  "capturedAt": "2026-12-02T17:40:35.271Z",
   "workspace": "C:\\Users\\user\\WORLDWEAVER-WORLDGEN-UX-1122",
-  "gitHeadAtCapture": "72c847075088b5be6ab4a31018f342e6dfbc16c2",
+  "gitHeadAtCapture": "e94e5ff5ee8defbfa7c9b6b4e2cba46dc7f8a3e0",
   "result": "PASS: recorded technical checks and asset hashes; owner acceptance and live semantics remain pending",
   "counts": {
     "unit": 82,

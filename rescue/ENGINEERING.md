@@ -3,7 +3,7 @@
 ## Product-quality continuation: December 2, 2026
 
 Work is on `rescue/product-quality-v1`, preserving stable `fb36fdf` and the
-approved studio. Current recovery checkpoint: `dffba94` (82 unit checks, transforms,
+approved studio. Final verified engine/evidence: `e94e5ff`. Recovery: `dffba94` (82 unit checks, transforms,
 native forest LOD, image workflow and river depth/width fix). Root `RESUME.md` and
 `QUALITY.md` supersede the historical entries below. The approved workspace was
 checked again: HEAD `cd4a42d`, entry/source comparison exit code 0.

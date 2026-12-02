@@ -9,10 +9,11 @@ Verified recovery commits: `0796701` (initial quality work and recovery record),
 Checkpoint `dffba94` preserves transformations, forest LOD, composition,
 persistence fixes and river coverage/depth (82 unit checks). `72c8470` preserves
 native GPU verification, sky tuning and complete recorded workflow evidence.
-High-mode GPU backpressure refinement is implemented and verified: ~30 balanced /
-~29.7 high frames/s, no long queue, 40 native browser checks pass again. Final A-D
-refresh, root/rescue TypeScript and full acceptance manifest also pass.
-Read Git log/status for the latest checkpoint. Approved workspace is untouched.
+Final verified engine/evidence checkpoint: **`e94e5ff`**. Native GPU backpressure
+is bounded: ~30 balanced / ~29.7 high frames/s, no long queue; 40 native browser
+checks, final A-D, root/rescue TypeScript and full acceptance manifest pass.
+The later documentation checkpoint names this exact engine. Read Git log/status
+for the latest handoff commit. Approved workspace is untouched.
 Use `git log -1 --format=%H` and `git status --short` before continuing.
 
 ## Nonnegotiable protection
@@ -20,9 +21,10 @@ Use `git log -1 --format=%H` and `git status --short` before continuing.
 The approved ORIGINAL studio is a separate repository/workspace:
 `C:\Users\user\WORLDWEAVER\WORLDWEAVER-URGENT-UX`.
 Its approved HEAD is `cd4a42d`. A read-only owner-context Git check confirmed HEAD
-still equals that checkpoint and there are no differences in its source/entry
-files (`src`, index.html, main.js, package.json, vite.config.js). We have not edited
-that workspace. Preserve its interface and Alpine Village homepage EXACTLY.
+still equals that checkpoint and ALL tracked files have zero differences, including
+both studio preview HTML entries and src/photoreal/main.ts. Existing untracked
+files were left untouched; the audit lists them. We have not edited that workspace.
+Preserve its interface and Alpine Village homepage EXACTLY.
 
 The rescue studio is ONLY an engineering harness. Do not transplant its UI into
 the product or overwrite the approved studio before owner visual acceptance.
@@ -172,6 +174,18 @@ not a hardware FPS claim. Earlier gl.finish-only values measured submission and
 must not be reused as completed-frame performance. Current timing synchronizes
 with a one-pixel gl.readPixels. Do not launch multiple heavy processes.
 
+Native final mode uses a RAF deadline from frame start, capped at 30 Hz in BOTH
+balanced and high. A zero-timeout WebGL2 fence poll prevents more than one animated
+frame in flight, avoiding GPU queue/input lag without blocking the UI. No native
+per-frame readPixels. Retire fences when completed/on page teardown and clear
+invalid fences on context loss. Three r185 is WebGL2-only; older installed type
+definitions still expose a union, so the context has an explicit WebGL2 type.
+The final actual six-second measurements include GPU drain: ~30 balanced / ~29.7
+high at 1440x900, with 13-26 ms final flush, median ~33 ms intervals. High retains
+1,218,160 forest triangles. Rejected high 60-Hz and timer-only strategies and their
+5.4s / 1.4s queues are preserved separately. These are headless diagnostics, not
+physical display scanout or owner acceptance.
+
 ### Native Gemini and Image-to-World
 
 rescue/director-plugin.ts reuses server-only config and bounded retry code.
@@ -251,6 +265,9 @@ node scripts/quality-image-review.mjs http://127.0.0.1:6189/rescue/studio.html?l
 node scripts/quality-transform-review.mjs http://127.0.0.1:6189/rescue/studio.html?lite
 node scripts/quality-world-review.mjs http://127.0.0.1:6189/rescue/studio.html?lite
 node scripts/quality-forest-review.mjs http://127.0.0.1:6189/rescue/studio.html?lite
+node scripts/quality-performance-review.mjs http://127.0.0.1:6189/rescue/studio.html?lite final
+node scripts/quality-performance-review.mjs http://127.0.0.1:6189/rescue/studio.html?high high
+node scripts/record-rescue-acceptance.mjs
 ```
 
 Use npm.cmd, not blocked npm.ps1. Installed Playwright headless_shell works;

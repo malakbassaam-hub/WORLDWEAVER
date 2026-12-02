@@ -1,6 +1,7 @@
 ﻿# Yellow: product-quality integration contract
 
-Source branch: `rescue/product-quality-v1`; recovery checkpoint `dffba94`.
+Source branch: `rescue/product-quality-v1`; final verified engine **`e94e5ff`**
+(initial quality recovery `dffba94`).
 Read root `RESUME.md` for newer fixes and final acceptance. Stable rescue remains
 recoverable at `26cc1d1` / `fb36fdf`. Approved studio `cd4a42d` and workspace
 `WORLDWEAVER-URGENT-UX` must remain unchanged until owner acceptance. Integrate in
