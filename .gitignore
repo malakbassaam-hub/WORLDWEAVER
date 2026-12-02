@@ -133,3 +133,4 @@ playwright-report/
 # Photoreal slice binaries (CC0/MIT; fetched by scripts/fetch-photoreal-assets.mjs)
 public/assets/photoreal/
 assets-src/
+/product/evidence/*.pid

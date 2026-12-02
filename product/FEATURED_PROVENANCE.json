@@ -6,5 +6,7 @@
   "castleGeometry": "src/render/archetypes.ts matches approved",
   "castleWorld": "src/worlds/crystalKingdom.ts matches approved",
   "environment": "src/render/environment.ts matches approved",
-  "generationProvenance": "Original developer-authored Crystal Kingdom; not Image-to-World"
+  "generationProvenance": "Original developer-authored Crystal Kingdom; not Image-to-World",
+  "adaptiveIntegration": "Original authored specification, furniture and renderer. The adapter aligns the scene floor to zero and uses resolved centered room coordinates for the entry camera; no room or furniture geometry was replaced.",
+  "visualVerification": "product/evidence/featured-verification.json; corrected Adaptive Living and original castle captures inspected"
 }

@@ -1,0 +1,17 @@
+﻿{
+    "trackedChanges":  [
+
+                       ],
+    "approved":  "cd4a42d",
+    "checkedAt":  "2026-12-03T00:08:48.1501920+03:00",
+    "head":  "cd4a42d47a3a93456dd8e47e579d988cecf07366",
+    "original":  "C:\\Users\\user\\WORLDWEAVER\\WORLDWEAVER-URGENT-UX",
+    "status":  [
+                   "?? assets/humanova/characters/kenney_mini_characters.zip",
+                   "?? assets/humanova/characters/kenney_page.html",
+                   "?? kokoro-v1.0.int8.onnx",
+                   "?? scripts/asset-workflow.mjs",
+                   "?? scripts/generate_kokoro_audio.mjs",
+                   "?? scripts/inspect_characters.mjs"
+               ]
+}

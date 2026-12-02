@@ -1,0 +1,9 @@
+{
+  "kind": "Actual packaged GLB import/reset controls",
+  "checks": [
+    "Actual exported GLB imports with static motion/editing controls disabled and export enabled",
+    "Reset View restores the exact imported framing rather than the homepage camera"
+  ],
+  "errors": [],
+  "result": "PASS"
+}

@@ -4,6 +4,26 @@ inclusion: always
 
 # WORLDWEAVER — Implementation Status
 
+## Final integrated product update — December 3, 2026
+
+The historical November record below is preserved. Current product status is
+documented in `RESUME.md` and `docs/submission/PRODUCT_READINESS.md` on
+`final/integrated-studio`. This update records Codex integration work, not new
+Kiro usage. The original approved workspace remains unchanged at cd4a42d.
+
+DONE with actual integrated evidence: approved UI integration, Local and LIVE
+Gemini text generation, Arabic, two actual image-only requests, six distinct
+architecture families including villas/gardens, walking, current-world edits,
+Parallel Futures comparison/restoration, browser gallery/reload, native JSON
+export/import and static GLB export/import. Full-density original homepage pixel
+regression is exact. Read individual reports for scope and failures retained.
+
+Production Node/static packaging is implemented. Public deployment, owner art
+acceptance, final video, Kiro evidence corroboration and submission remain owner
+tasks. Tropical generation, arbitrary reconstruction and generated interiors are
+unsupported. Legacy HumanLens/Causal Ledger/World Morph are preserved but not
+connected to this integrated scene format. Do not claim them as working controls.
+
 Last updated: 2026-11-29 (continued), HUMANOVA scope-correction sprint, interrupted for shutdown
 (branch `integration/quality-gate-1125`).
 

@@ -3,6 +3,11 @@
 This document describes `final/integrated-studio`, not the historical prototype.
 No public deployment, remote push or competition submission has been performed.
 
+Engineering acceptance is PASS for the supported local product. Overall submission
+readiness is PARTIAL until owner review, hosting, Kiro evidence corroboration,
+video and submission are completed. Public deployment and Docker execution are
+UNVERIFIED. These distinctions are deliberate.
+
 ## Demonstrable scope
 
 The approved WORLDWEAVER interface now runs the full supported journey: describe
@@ -41,13 +46,20 @@ an orbitable asset, without terrain walking or procedural editing.
   typography, layout, scene construction and asset bytes are preserved.
 - `product/evidence/product-*.png`: actual browser/canvas captures. Failed earlier
   attempts are retained separately; they do not count as passing acceptance.
-- `product/evidence/unit-current.json`: focused generation/director tests.
-- `product/evidence/featured-verification.json`: asset/loading checks; final visual
-  inspection is also required. Adaptive Living's coordinate adapter was corrected
-  after a screenshot exposed an empty opening view despite successful asset loads.
-- `product/evidence/production-verification.json`: final packaged-server checks
-  and native GPU measurements when present. Read its result, not this checklist,
-  before describing production verification as PASS.
+- `product/evidence/unit-current.json`: 101 focused tests passed, zero failed.
+- `product/evidence/featured-verification.json`: four featured checks, no missing
+  assets; actual captures inspected. Adaptive Living's coordinate adapter was
+  corrected after an initial screenshot exposed an empty opening view despite
+  successful asset loads. Final image richness, floor origin and reset checks pass.
+- `product/evidence/production-verification.json`: 20 packaged-server checks pass,
+  no browser errors or missing assets. Actual Intel UHD D3D11 measurements at
+  1440×900: balanced 22.1 FPS, high 22.3 FPS, p95 frame interval 50.1 ms. This does
+  not establish a 30 FPS product result or physical-display responsiveness.
+- `product/evidence/import-view-verification.json`: two actual packaged GLB import
+  checks pass, including exact Reset View and disabled static motion/editing.
+- `product/evidence/package-verification.json`: three package checks pass; all
+  selected assets are tracked/reproducible, no browser key transport, and the
+  standalone server imports only Node built-ins. 128 assets total 58.6 MiB.
 
 The castle is the original developer-authored Crystal Kingdom, with original
 geometry, materials, environment and cinematic renderer. It is not an

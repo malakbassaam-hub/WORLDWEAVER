@@ -154,3 +154,13 @@ Live Gemini: BLOCKED (no configured key); secure preflight makes no call in this
 state. Recorded-response validation passes. Actual hardware FPS and approved-studio
 integration remain PENDING, explicitly assigned in the handoffs. No publication,
 push, purchase or approved-workspace write occurred.
+
+
+## Final integration closure — December 3, 2026
+
+Isolated approved-interface integration, actual live text/Arabic/two-image checks,
+full-density homepage zero-pixel regression, persistence/export round trip and
+packaged Node/static validation completed. 101 units pass. See root RESUME.md
+for current facts; older pending live/integration journal items above are superseded.
+Original workspace remains unchanged. Public deployment, physical-display art
+acceptance, Kiro evidence corroboration, video and submission remain owner tasks.

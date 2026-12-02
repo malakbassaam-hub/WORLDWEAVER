@@ -1,0 +1,7 @@
+import fs from 'node:fs/promises';
+async function edit(file,before,after){const text=await fs.readFile(file,'utf8');if(!text.includes(before))throw new Error('Import-view anchor missing');await fs.writeFile(file,text.replace(before,after));}
+await edit('product/controller.ts','let imported:THREE.Group|null=null;','let imported:THREE.Group|null=null,importedPose:{position:THREE.Vector3;target:THREE.Vector3}|null=null;');
+await edit('product/controller.ts',"function setView(name:'opening'|'overview'|'street'='opening'){if(!active)return;", "function setView(name:'opening'|'overview'|'street'='opening'){if(!active){if(imported&&importedPose){camera.position.copy(importedPose.position);controls.target.copy(importedPose.target);controls.update();next=0;}return;}");
+await edit('product/controller.ts','textures.forEach(t=>t.dispose());imported=null;','textures.forEach(t=>t.dispose());imported=null;importedPose=null;');
+await edit('product/controller.ts','controls.target.copy(centre);controls.update();renderer.shadowMap.needsUpdate=true;document.body.classList.add', 'controls.target.copy(centre);controls.update();importedPose={position:camera.position.clone(),target:controls.target.clone()};renderer.shadowMap.needsUpdate=true;document.body.classList.add');
+await edit('product/studio.ts','if(studio.spec)studio.setView();else resetCinematicView();','if(studio.spec||studio.isImported)studio.setView();else resetCinematicView();');

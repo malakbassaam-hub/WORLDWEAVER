@@ -1,0 +1,36 @@
+{
+  "kind": "Production package reproducibility and browser credential boundary",
+  "checks": [
+    "All selected runtime sources are tracked or supplied by npm ci; packaged asset hashes match",
+    "Browser bundles contain no Gemini credential-shaped literals or upstream key transport",
+    "Production server has no Vite, Three.js or other external runtime module dependency"
+  ],
+  "assetCount": 128,
+  "assetMiB": 58.56918144226074,
+  "serverImports": [
+    "node:http",
+    "node:fs",
+    "node:fs/promises",
+    "node:path",
+    "node:url",
+    "node:crypto"
+  ],
+  "artifacts": [
+    {
+      "file": "dist-product/server.mjs",
+      "bytes": 85517,
+      "sha256": "4149dafb35139e7dbfca1d32241edcddb2425f3abe849633c9e0ad913b5ba56c"
+    },
+    {
+      "file": "dist-product/site/product/studio.html",
+      "bytes": 11953,
+      "sha256": "11df006a5f666ee6c38c4e5c091c041f6adaefeacf197fbf673c7e13c850be92"
+    },
+    {
+      "file": "dist-product/site/product/featured.html",
+      "bytes": 1123,
+      "sha256": "90e9ae9f5f1b7b010b5728548713ca23649fb1294a191a9e1c1c0eae55f25a57"
+    }
+  ],
+  "result": "PASS"
+}
