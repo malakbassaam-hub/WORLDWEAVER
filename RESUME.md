@@ -7,9 +7,12 @@ Branch: `rescue/product-quality-v1`.
 Verified recovery commits: `0796701` (initial quality work and recovery record),
 `4ac87ed` (tilted Alpine background fix and Image-to-World adapter).
 Checkpoint `dffba94` preserves transformations, forest LOD, composition,
-persistence fixes and river coverage/depth (82 unit checks). Newer native GPU
-scheduler/lighting fixes and final production evidence are ready for the next
-checkpoint; read Git log and status for its exact hash.
+persistence fixes and river coverage/depth (82 unit checks). `72c8470` preserves
+native GPU verification, sky tuning and complete recorded workflow evidence.
+High-mode GPU backpressure refinement is implemented and verified: ~30 balanced /
+~29.7 high frames/s, no long queue, 40 native browser checks pass again. Final A-D
+refresh, root/rescue TypeScript and full acceptance manifest also pass.
+Read Git log/status for the latest checkpoint. Approved workspace is untouched.
 Use `git log -1 --format=%H` and `git status --short` before continuing.
 
 ## Nonnegotiable protection
@@ -42,12 +45,12 @@ Read root AGENTS.md and rescue/ENGINEERING.md. Full owner briefs are attachments
 |---|---|---|
 | Focused tests, current geometry/catalog/proxy/transform controls | **82 passed, 0 failed** | rescue/evidence/quality/unit-verification.json |
 | Root TypeScript | Passed | node --max-old-space-size=1024 node_modules/typescript/bin/tsc --noEmit |
-| Rescue TypeScript + production package | Passed | scripts/package-rescue.mjs; 53 licensed files, 19.2 MiB; JS 846.56 kB / gzip 227.85 kB |
+| Rescue TypeScript + production package | Passed | scripts/package-rescue.mjs; 53 licensed files, 19.2 MiB; JS 846.84 kB / gzip 228.01 kB |
 | Packaged browser journey | **40 checks passed**, production Intel D3D11 | rescue/evidence/browser-verification.json |
 | Real image upload/render/persistence/export workflow | **17 checks passed**, production Intel D3D11 | rescue/evidence/quality/image-review.json |
 | Current-world transformation workflow | **14 checks passed**, production Intel D3D11 | rescue/evidence/quality/transform-review.json |
 | Four required world types | Counts, grounding/framing and fixed-camera river/sea motion passed; native PNGs inspected | rescue/evidence/quality/world-review.json and A-D PNGs |
-| Native GPU performance | Two balanced fixtures ~25-27 normal frames/s including final GPU flush; median interval ~33 ms | performance-before.json / performance-final.json |
+| Native GPU performance | Two fixtures ~30 balanced / ~29.7 high normal frames/s including GPU flush; ~33 ms intervals, final flush 13-26 ms | performance-before/final/high.json |
 | Denser forest comparison | Visually inspected before/after/near; 765 far trees and native close promotions | forest-stand-review.json / forest-stand-*.png |
 | Live text and image Gemini | **BLOCKED: no configured server credentials; no model calls made** | live-text-check.json / live-image-check.json |
 | Approved original studio | HEAD cd4a42d; source/entry comparison exit code 0; existing untracked files left untouched | quality/approved-studio-check.json |
@@ -210,17 +213,22 @@ Legacy Morph/Causal Ledger/HumanLens source remains preserved and unclaimed.
 
 ## Exact next work (do not restart completed implementation)
 
-1. Final balanced world/performance refresh is complete: ~27.1 / 25.8 normal
-   frames/s including flush. Native high-mode measurement found a concrete issue:
-   60 Hz submission outpaces the dense forest GPU and needs ~5.4 seconds to drain
-   at test end. Preserve performance-high.json as BEFORE evidence, cap high mode
-   at the same 30 Hz target without removing detail/shadows, rebuild and rerun the
-   high performance fixture. Do not claim its current queue behavior is acceptable.
-2. Update QUALITY.md with the measured high result. Re-run acceptance manifest
-   after final reports/audit are written. It verifies all reports and 53 package /
-   19 provenance records. Native full browser/image/transform runs pass 40/17/14.
-3. Create a durable engine checkpoint, then put its exact hash into this resume and
-   both handoffs and checkpoint the documentation. Verify a clean working tree.
+1. No test/build/browser process remains active. Local verification is complete:
+   82 unit, 40 browser, 17 image, 14 transform, A-D, fixed-camera water/cloud frames,
+   root/rescue TypeScript, 53 packaged assets and 19 provenance records. Avoid
+   repeating these unless a source change or new failure justifies it.
+2. Secure owner-only live text/image tests remain BLOCKED before model calls.
+   Start the proxy with the owner's existing environment (never expose keys), run
+   the two single-request commands above, then generate and inspect real scenes.
+   The prepared 1024px live-reference.jpg is 132,566 bytes, under the API limit;
+   the full native coastal PNG is >2 MB and must not be used directly by the CLI.
+3. Exact next integration implementation after OWNER art acceptance: isolated
+   cd4a42d staging checkout, wire existing createButton/imageInput prototype
+   handlers in studio-product-preview.html/studio-alpine-preview.html to a narrow
+   adapter owned by src/photoreal/main.ts. Keep original default build/cinematic/
+   HTML/CSS exactly intact before generation, one renderer/RAF, reversible Home,
+   and generated walkHeight/bounds. YELLOW_INTEGRATION.md has inspected call points.
+   Do not confuse approved previews with index.html/src/studio/main.ts.
 4. Remaining OWNER gates: live text/vision semantics with existing credentials,
    physical display/artistic acceptance, then original-UI integration without changing
    its approved appearance/homepage. No publication or push without owner approval.

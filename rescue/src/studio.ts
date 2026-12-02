@@ -21,7 +21,8 @@ canvas.tabIndex=0;
 const query=new URLSearchParams(location.search);let lowPower=!query.has('high');
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(48,1,0.2,2400);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:true});
-const gl=renderer.getContext(),gpuExtension=gl.getExtension('WEBGL_debug_renderer_info');
+// Installed Three r185 creates WebGL2 only; older @types still return a union.
+const gl=renderer.getContext() as WebGL2RenderingContext,gpuExtension=gl.getExtension('WEBGL_debug_renderer_info');
 const softwareGPU=/swiftshader|llvmpipe/i.test(String(gpuExtension?gl.getParameter(gpuExtension.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)));
 renderer.setPixelRatio(Math.min(devicePixelRatio,lowPower?1:1.25));
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.95;
@@ -40,6 +41,7 @@ let environment:THREE.WebGLRenderTarget|null=null,hdr:THREE.Texture|null=null;
 let panorama:ReturnType<typeof alpinePanorama>|null=null;
 let walk=false,framePending=false,last=performance.now(),animationTime=0,motionEnabled=true;const keys=new Set<string>();
 const frameTimes:number[]=[];let bootAssetNotes:string[]=[];
+let gpuFence:WebGLSync|null=null,gpuWaits=0;
 let reference:{image:ReferenceImage;url:string}|null=null,referenceTask=0,preparingReference=false;
 // Rendering is demand-driven. Newly loaded PBR images must schedule a frame too;
 // otherwise a first-time architectural style would stay untextured until a drag.
@@ -53,13 +55,21 @@ function invalidate(delay=0){if(!framePending&&!contextLost){framePending=true;c
   setTimeout(()=>requestAnimationFrame(tick),Math.max(0,delay-1000/60));
 }}
 function renderWorld(){if(world&&updateFarVegetation(world,camera.position))renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);}
+function gpuReady(){if(!gpuFence)return true;const result=gl.clientWaitSync(gpuFence,0,0);
+  if(result===gl.TIMEOUT_EXPIRED){gpuWaits++;return false;}
+  gl.deleteSync(gpuFence);gpuFence=null;return true;
+}
 function clampCamera(){
   if(!world)return;
   camera.position.x=THREE.MathUtils.clamp(camera.position.x,-300,300);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-300,300);
   camera.position.y=Math.max(camera.position.y,world.walkHeight(camera.position.x,camera.position.z)+(walk?1.7:1.2),1.7);
   if(!walk)for(const b of world.buildings)if(camera.position.x>b.bounds.min.x-0.6&&camera.position.x<b.bounds.max.x+0.6&&camera.position.z>b.bounds.min.z-0.6&&camera.position.z<b.bounds.max.z+0.6)camera.position.y=Math.max(camera.position.y,b.bounds.max.y+1.5);
 }
-function frame(now:number){framePending=false;const dt=Math.min(0.1,(now-last)/1000);last=now;
+function frame(now:number){framePending=false;if(contextLost)return;
+  // Nonblocking WebGL2 fence: keep at most one animated frame in flight. Even
+  // a 30 Hz timer can outrun this laptop's high-detail forest and queue input lag.
+  if(!softwareGPU&&!gpuReady()){invalidate(8);return;}
+  const dt=Math.min(0.1,(now-last)/1000);last=now;
   if(walk&&world&&keys.size){
     const forward=camera.getWorldDirection(new THREE.Vector3());forward.y=0;forward.normalize();const right=forward.clone().cross(new THREE.Vector3(0,1,0));
     const v=new THREE.Vector3();if(keys.has('w')||keys.has('arrowup'))v.add(forward);if(keys.has('s')||keys.has('arrowdown'))v.sub(forward);if(keys.has('d'))v.add(right);if(keys.has('a'))v.sub(right);
@@ -69,9 +79,10 @@ function frame(now:number){framePending=false;const dt=Math.min(0.1,(now-last)/1
   }
   if(motionEnabled){animationTime=now/1000;animateWater(animationTime);animateVegetation(animationTime);sky.material.uniforms.time!.value=animationTime;}
   clampCamera();const t=performance.now();renderWorld();if(softwareGPU)gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));frameTimes.push(performance.now()-t);if(frameTimes.length>120)frameTimes.shift();
+  if(!softwareGPU){gpuFence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();}
   // Pace from the frame start. The RAF deadline prevents both double waits
   // (~20 Hz) and timer/RAF rounding that can overschedule a 30 Hz balanced world.
-  if((motionEnabled&&worldReady&&!document.hidden)||(walk&&keys.size))invalidate(softwareGPU?250:Math.max(0,(lowPower?1000/30:1000/60)-(performance.now()-now)));
+  if((motionEnabled&&worldReady&&!document.hidden)||(walk&&keys.size))invalidate(softwareGPU?250:Math.max(0,1000/30-(performance.now()-now)));
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=performance.now();invalidate();}});
 controls.addEventListener('change',()=>invalidate());
@@ -234,7 +245,7 @@ async function texturesReady(root:THREE.Object3D=scene){
   await waterReady();
   const started=performance.now();while(performance.now()-started<20000){let pending=0;root.traverse(o=>{const m=o as THREE.Mesh;if(!m.isMesh)return;for(const mat of Array.isArray(m.material)?m.material:[m.material])for(const k of ['map','normalMap','roughnessMap'] as const){const t=(mat as THREE.MeshStandardMaterial)[k];if(t&&!t.image)pending++;}});if(!pending)return;await new Promise(r=>setTimeout(r,50));}throw new Error('Some textures did not finish loading. Try again after the network recovers.');
 }
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;worldReady=false;say('The graphics context was lost. Reload to restore your saved world.',true);});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;gpuFence=null;worldReady=false;say('The graphics context was lost. Reload to restore your saved world.',true);});
 canvas.addEventListener('webglcontextrestored',()=>{contextLost=false;say('Graphics context restored. Reload to rebuild image lighting safely.',true);});
 
 async function start(){
@@ -274,7 +285,7 @@ const api={ready,get loaded(){return worldReady;},get world(){return world;},get
     finally{restored.scene.removeFromParent();original.visible=true;restored.scene.traverse(o=>{if((o as THREE.InstancedMesh).isInstancedMesh)(o as THREE.InstancedMesh).dispose();});ownedGeometry.forEach(g=>g.dispose());ownedMaterials.forEach(m=>m.dispose());ownedTextures.forEach(t=>t.dispose());renderer.shadowMap.needsUpdate=true;invalidate();}
     return {bytes:data.byteLength,meshes,invalid,bounds:[bounds.min.toArray(),bounds.max.toArray()],metadata,snapshot};
   },
-  frameStats:()=>({renderMs:frameTimes.slice(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries,softwareGPU,resolution:[canvas.width,canvas.height],quality:lowPower?'balanced':'high'}),
+  frameStats:()=>({renderMs:frameTimes.slice(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries,softwareGPU,gpuBackpressureWaits:gpuWaits,resolution:[canvas.width,canvas.height],quality:lowPower?'balanced':'high'}),
 };
 (window as unknown as {__rescue:typeof api}).__rescue=api;
-window.addEventListener('pagehide',()=>{request?.abort();if(reference)URL.revokeObjectURL(reference.url);controls.dispose();world?.dispose();environment?.dispose();panorama?.geometry.dispose();panorama?.material.dispose();hdr?.dispose();renderer.dispose();},{once:true});
+window.addEventListener('pagehide',()=>{request?.abort();if(gpuFence)gl.deleteSync(gpuFence);if(reference)URL.revokeObjectURL(reference.url);controls.dispose();world?.dispose();environment?.dispose();panorama?.geometry.dispose();panorama?.material.dispose();hdr?.dispose();renderer.dispose();},{once:true});

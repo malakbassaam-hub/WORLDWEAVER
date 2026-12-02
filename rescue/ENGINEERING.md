@@ -11,9 +11,13 @@ checked again: HEAD `cd4a42d`, entry/source comparison exit code 0.
 Native Intel UHD D3D11 is now accessible through installed Playwright headless
 shell. Original native scheduling produced ~18-20 normal frames/s. An initial
 RAF-slack subtraction overscheduled to ~49-52 frames/s and increased queue drain;
-it was rejected. The selected scheduler enforces a RAF deadline from frame start:
-~25-27 frames/s including final GPU flush, median interval ~33 ms in two 1440x900
-balanced fixtures. Exact measurements: quality/performance-{before,paced,final}.json.
+it was rejected. The RAF deadline alone reached ~25-27 frames/s including final
+GPU flush in two 1440x900 balanced fixtures. It still allowed high detail to queue
+work, so the final scheduler adds a zero-timeout WebGL2 fence gate: at most one
+animated frame in flight, no blocking wait or native per-frame readPixels.
+Final balanced/high measurements are ~30 / 29.7 frames/s, median intervals ~33 ms,
+with 13-26 ms post-window GPU flush instead of the high-mode 5.4s queue.
+Exact measurements and rejected timer-only attempts remain in quality/performance-*.json.
 These are headless diagnostics, not physical display or owner approval.
 
 Visual review found two remaining defects: water-only screenshots used a camera
@@ -27,8 +31,8 @@ transformation workflows pass 40/17/14. Root/rescue TypeScript and 82 unit check
 pass. A separate production Sky fixture and real 0/30-second frames established
 visible cloud-bank changes after raising clear-sky coverage from .18 to .42.
 The .18 pixel-change-only result was visually insufficient; no visual PASS was
-inferred from it. Final performance refresh measures ~27.1 / 25.8 normal frames/s
-including GPU flush. Asset acceptance verifies 53 packaged files and 19 provenance
+inferred from it. The final fence change passed the full 40 browser checks and
+A-D water/motion review again. Asset acceptance verifies 53 packaged files and 19 provenance
 records. Live text/image checks still stop before any call: credentials absent.
 
 ## Scope and constraints

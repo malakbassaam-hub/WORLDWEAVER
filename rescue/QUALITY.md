@@ -18,7 +18,7 @@ Durable engine recovery: dffba94, with later final verification in Git log/RESUM
 | Transformations | 14 checks passed, including cancellation and immutable seed/original | quality/transform-review.json |
 | Required A-D worlds | Counts, full-footprint support, no overlaps and all building centres framed | quality/world-review.json |
 | River and sea animation | Different real frames at a verified fixed camera, plus automatic loop changes | quality/*-water-0/1.png and world-review.json |
-| Native performance | Two balanced fixtures improved from ~18-20 to ~25-27 normal frames/s including final flush | quality/performance-before/final.json |
+| Native performance | Balanced ~30 and high ~29.7 normal frames/s including final flush; no long GPU queue | quality/performance-before/final/high.json |
 | Live text/image Gemini | BLOCKED before model call: server credentials unavailable | quality/live-text-check.json, live-image-check.json |
 
 Image and model-patch tests use explicitly RECORDED responses, including a real
@@ -75,17 +75,24 @@ used SwiftShader, so the earlier software numbers did not describe laptop hardwa
 Set WW_BROWSER_GPU=d3d11 to reproduce native checks.
 
 The six-second normal-cadence test records application renders and flushes the GPU
-at the end. Final fixtures: ~27.1 Alpine and ~25.8 forest frames/s including that
-flush, median intervals ~33 ms at 1440x900 balanced. This is a headless-compositor
+at the end. Final fixtures: ~30 balanced and ~29.7 high frames/s including that
+flush, median intervals ~33 ms at 1440x900. Post-window GPU flush is measured
+separately: 24-26 ms balanced and 13-15 ms high. This is a headless-compositor
 measurement, not physical-display scanout. Per-frame synchronous readPixels tests
 serialize the pipeline and are disclosed separately; GPU-completed warm frames
 were tens of milliseconds, not the tiny CPU submission times returned by gl.finish.
-The deadline scheduler targets 30 Hz balanced, avoids adding a full wait after each
+The deadline scheduler targets 30 Hz native animation, avoids adding a full wait after each
 render and suspends continuous work when hidden. No per-frame GPU readback is added
-to ordinary native rendering.
+to ordinary native rendering. A zero-timeout WebGL2 fence poll allows at most one
+animated frame in flight. This bounds GPU work without blocking the UI thread;
+the high forest retains 1,218,160 submitted triangles and detailed shadows.
 
 An intermediate timer-slack approach overscheduled ~49-52 frames/s with extra
 GPU queue drain and was rejected; performance-paced.json preserves that experiment.
+High mode at a nominal 60 Hz accumulated ~5.4 seconds of GPU work; a 30 Hz timer
+alone still accumulated ~1.4 seconds. These failed queue strategies are preserved
+in performance-high-before.json and performance-high-timer-only.json. The selected
+fence removes that buildup; balanced timer-only evidence is retained separately.
 Software browser/world JSON records remain separately as software-*.json; earlier
 software PNGs are recoverable in dffba94. Completed software Alpine frames remain
 ~1.47-1.84 seconds at 800x500. Neither mode justifies an unmeasured 60 FPS claim.

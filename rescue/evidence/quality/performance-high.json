@@ -29,19 +29,20 @@
       },
       "cloudCoverage": 0.4,
       "gpuCompletedFrameMs": [
-        41.79999999701977,
-        29.599999994039536,
-        24.700000002980232,
-        23.100000008940697,
-        22.200000002980232
+        26.299999997019768,
+        25.700000002980232,
+        24.80000001192093,
+        23.099999994039536,
+        23.30000001192093
       ],
       "animation": {
         "measurement": "normal application render cadence for 6 seconds, GPU flushed at end; headless compositor, not display scanout",
-        "frames": 358,
-        "elapsedIncludingFinalFlushMs": 6535.5,
-        "fps": 54.77775227603091,
-        "medianIntervalMs": 16.599999994039536,
-        "p95IntervalMs": 18.399999991059303
+        "frames": 179,
+        "elapsedIncludingFinalFlushMs": 6018.5,
+        "postWindowGpuFlushMs": 14.800000011920929,
+        "fps": 29.741629974246074,
+        "medianIntervalMs": 33.29999999701977,
+        "p95IntervalMs": 36
       },
       "audit": {
         "ok": true,
@@ -55,6 +56,7 @@
       "textures": 56,
       "geometries": 110,
       "softwareGPU": false,
+      "gpuBackpressureWaits": 3,
       "resolution": [
         1440,
         900
@@ -88,19 +90,20 @@
       },
       "cloudCoverage": 0.42,
       "gpuCompletedFrameMs": [
-        32.599999994039536,
-        30.80000001192093,
-        31,
-        30.799999997019768,
-        30.80000001192093
+        44.3999999910593,
+        32.099999994039536,
+        42.8999999910593,
+        91.5,
+        23.799999997019768
       ],
       "animation": {
         "measurement": "normal application render cadence for 6 seconds, GPU flushed at end; headless compositor, not display scanout",
-        "frames": 360,
-        "elapsedIncludingFinalFlushMs": 11373,
-        "fps": 31.653917172250065,
-        "medianIntervalMs": 16.600000008940697,
-        "p95IntervalMs": 18.299999997019768
+        "frames": 179,
+        "elapsedIncludingFinalFlushMs": 6030.300000011921,
+        "postWindowGpuFlushMs": 12.800000011920929,
+        "fps": 29.683432001665945,
+        "medianIntervalMs": 33.3999999910593,
+        "p95IntervalMs": 35.599999994039536
       },
       "audit": {
         "ok": true,
@@ -114,6 +117,7 @@
       "textures": 76,
       "geometries": 66,
       "softwareGPU": false,
+      "gpuBackpressureWaits": 6,
       "resolution": [
         1440,
         900

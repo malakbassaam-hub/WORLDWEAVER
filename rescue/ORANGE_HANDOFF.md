@@ -46,8 +46,12 @@ PASS from this handoff. Recorded model responses establish transport/workflow,
 not live semantic quality.
 
 Native Intel UHD via ANGLE D3D11 is now verified. Two balanced 1440x900 fixtures
-improved from ~18-20 to ~25-27 normal frames/s including the final GPU flush, with
-~33 ms median intervals. Read performance-before.json and performance-final.json.
+improved from ~18-20 to ~30 balanced / ~29.7 high normal frames/s including the
+final GPU flush, with ~33 ms median intervals. Read performance-before.json,
+performance-final.json and performance-high.json. Zero-timeout WebGL2 fence polls
+bound native animated frames in flight to one; native rendering does not readPixels.
+Final post-window GPU flush is 13-26 ms, instead of the rejected high-mode ~5.4s
+queue. High retains its additional native detail/shadows and ~1.2M forest triangles.
 Synchronous per-frame readback tests are slower and reported separately. Software
 WebGL remains ~1.5-2 seconds per completed frame at 800px and is not target GPU FPS.
 Do not equate these headless measurements with owner interactive acceptance.

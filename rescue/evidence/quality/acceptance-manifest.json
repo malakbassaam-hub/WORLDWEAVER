@@ -1,7 +1,7 @@
 {
-  "capturedAt": "2026-12-02T16:51:51.905Z",
+  "capturedAt": "2026-12-02T17:24:16.350Z",
   "workspace": "C:\\Users\\user\\WORLDWEAVER-WORLDGEN-UX-1122",
-  "gitHeadAtCapture": "dffba94a77018d468d0f9ba9b5c45f4ab12f3e7d",
+  "gitHeadAtCapture": "72c847075088b5be6ab4a31018f342e6dfbc16c2",
   "result": "PASS: recorded technical checks and asset hashes; owner acceptance and live semantics remain pending",
   "counts": {
     "unit": 82,
@@ -16,6 +16,7 @@
   "liveText": "BLOCKED",
   "liveImage": "BLOCKED",
   "visualReview": "See QUALITY.md for actual human-readable screenshot inspection; hashes do not judge beauty",
+  "sourceHashEncoding": "UTF-8 with CRLF normalized to LF; asset/evidence/bundle hashes use exact bytes",
   "sources": {
     "rescue/director-plugin.ts": "1622ac79e3750512730b69d76e696f511f50b20394c2732a03dc2802bc1c352f",
     "rescue/scene-director.ts": "8ea76513316779d17bfe7ca058cadf4490cae71ca6298aa655119810099e771b",
@@ -26,35 +27,59 @@
     "rescue/src/isolation.js": "7fc22edd24b59fa7a93baa201d9ffe20420f71f8facb23187a8c5fc456a4e9d0",
     "rescue/src/main.js": "8eae89256d0c3c0b537336fa87865495c6a4d273e20f5a841b8acc4ed2c0caaa",
     "rescue/src/spec.ts": "73a35287bf7648365c1fc4ce8e14d63ea48ca8bc1f727d4ff88917a90dc49a53",
-    "rescue/src/studio.css": "075ff38ac932b8abeeb32300128bed2ae5c775cb6c26a15b0e17a4620af7fd6c",
-    "rescue/src/studio.ts": "068ab40abae97dc40936a9eebfa7fd6e6f27730dd8b1ed31ebc8ff0501eb8ca2",
+    "rescue/src/studio.css": "c4f36ecc9fbe5d0771b5e5c3f12e7018d60becfe8d076a705f45b171c0d691ee",
+    "rescue/src/studio.ts": "7190835ca331e990813067d3de07d165727a3a945e41076d78177b9248c21119",
     "rescue/src/terrain-core.ts": "a45debe9e9f97bdd184492c6f58fd1b78274c59dd05c05fad679269ed068603d",
     "rescue/src/transform.ts": "300f208f9460c5c133abd23730f5eb75bf871444aa19b88716d5dff546220756",
     "rescue/src/vegetation-bake.ts": "71d87496c5d85d32a73fa70dada2737fd2ab698c2014f4e238c16efe5979aa61",
     "rescue/src/vegetation-review.ts": "990bb4008aed71425a43e84c7d5d70bf6a75c72323e18ca2009420a4d2582288",
-    "rescue/src/vegetation.ts": "d56eca1725e20cb6b1b4bccf8737ec1246d2bc8060e6eb25f8ee0167b733f172",
+    "rescue/src/vegetation.ts": "aa514c910574323a8bea91f86ace859879bd7c23c9daefd965c40ae9d8e81f32",
     "rescue/src/water-review.ts": "098f380eb1641ddda2f57597d3a1a7fee1573a649c7ff7404fdcbd5afa8cdca4",
     "rescue/src/water.ts": "7149cfb4f87de5284a389f4a15ab51a8600984c5397ad0206ff5f5fcfb81f397",
     "rescue/src/world.ts": "a1eb92c4cd6194171539cc3f2b78c0b5cf5a544a950c4aff4beafac328aee10f",
     "rescue/stable.vite.config.ts": "0a7a6b013cfade8a4fcf61c81321a19449d1498cb974fd15c531d65f4e510c1e",
+    "rescue/studio.html": "7400ec4313bb375896c39c7c18b70206a480dedc244805aa294ad81b9a5d0d16",
     "rescue/tests/core.test.ts": "5f10b843c8a40ee7f621e4a18fde39219b3554c0a4b59ecb5a010ab68baf8d2c",
     "rescue/tests/director.test.ts": "c68efd3585f09cee61b7c173caf20db322ff06ef8abf56ac459dba4ae6490c74",
-    "rescue/tests/transform.test.ts": "f521b855c1cd8c7951ac877998ea071405534a36c5f3c52c44558df7e9fdb13a"
+    "rescue/tests/transform.test.ts": "f521b855c1cd8c7951ac877998ea071405534a36c5f3c52c44558df7e9fdb13a",
+    "scripts/package-rescue.mjs": "ca852589607dd3dd7124c7a902f05d15841076cb100fb7e514e3e39ccddf0d5e",
+    "scripts/quality-image-review.mjs": "b54ac33cfe5aa8ebcc934ed64ccb18d50f008147437b22db685a17194f1f0d5f",
+    "scripts/quality-performance-review.mjs": "f0aa0602af95e05175e8ce65e8a95bbecb4e21a3e9ddb7bcbfd64a0dce652915",
+    "scripts/quality-sky-review.mjs": "98875c1311be6888eda0f808837fd78cad9d6e4f04f75f08b4c704070989bca8",
+    "scripts/quality-transform-review.mjs": "d8b34af30616812c0655bfc59029d757309858f0f8d77feb998a51b3f81ab790",
+    "scripts/quality-world-review.mjs": "cd13c673dbc4889901facd27b8a7a866f0b5bf548333c55bb5f2afd6c9ddf324",
+    "scripts/verify-rescue.mjs": "b9a2c0b7de74ddb513dbcc1a84d2acbaf185aee58d421da5ac7b85cc080e5d34"
   },
   "evidence": {
     "unit-verification.json": "dc9015ce6ccbca887707a0229aaa06935681f3212ac3cd5dc7a06fd3e60afa81",
-    "world-review.json": "da188b19a168de3c22b8f5ba39d856d82f881bfd0cb535337fed20128707580f",
+    "world-review.json": "9a6245a024b94ebf4087a01ada7e07c7090736233d8a54b8abe8ee132f5f57bb",
     "image-review.json": "908030a0400b87e37d42e9bc01d666aabed4c5ef5853e53ea5e249ff2c9817e1",
     "transform-review.json": "34fe640111bb8a094bcd7ea85660190fd9f8ffb0196c6879669dea49ff655e65",
     "sky-review.json": "447b9f8d0d0699a390272433f1013d1d8f4ba2f861c412e5c0aebc6bf6fe4271",
-    "performance-final.json": "6e82eb37b45c3f50daf815ed0fa74b2d8177060e39c46f07e3c5e7f9d0c9eec3",
+    "performance-final.json": "c4ee9f66f5d7918b81015aa86e8e5310a9b96f67c4c02638e8d7d6de4269bc21",
+    "performance-high.json": "ec4670df851f6bcedeb5ef1db890c614ccc9c91449207ff4ac7ff317be1cfff4",
     "approved-studio-check.json": "206c39eb8a9d2ff8501056a331e5ba33817a3df5702af7320cd220a5c97d932e",
     "live-text-check.json": "b87ba501273e99c55350f92ff55e95e1660c387cd5de85b461348b2e8436b0e5",
     "live-image-check.json": "f3d4e5fd9aa57419a48a1fed9b9b436b9725a3867f6f45d4ec3c223334e9084e",
-    "../browser-verification.json": "a3e4b2e89388bad9654e3aec292b82c2d218ec310a04bd0818d4e0ea742fa44d"
+    "../browser-verification.json": "c9d88e26ee9f2457cc09af0f4bcce09989e1b6652b3527d3fc34f679471ae245"
+  },
+  "visualEvidence": {
+    "alpine.png": "ab4d8c452a9131d745a3c93c014445eed0c8880884e03acafedf8325b6e73ae6",
+    "coastal.png": "ad698bdfe85f979a93b06a53b796246e511765f6015559b846b0d1895e2a4b01",
+    "forest.png": "98bebfbda5e34477978fd0b4da4475c0d5daf87fe14fc3c05b4105363f5de636",
+    "estate.png": "7250c6d772a3b8374517ce49d91624b38fc312fe8e925195b7025ec249d67e30",
+    "alpine-water-0.png": "b2b4d2006ed895445c4b945e0058720e2e8fa4f8328def4c82c23df0d8d0e2ad",
+    "alpine-water-1.png": "bb2a1d2646c9c7a48daac722823b918eef1fb86960e62b84ada11d220ef40b30",
+    "coastal-water-0.png": "6ca978a9da916953b392c95a23c242f8b8c834a2f86127a63da70dd7168a421b",
+    "coastal-water-1.png": "2c4c89fa01dcd6473a84db4f2c5cb89e772d03fa1cde9eb96a8c6729fb488586",
+    "image-coastal.png": "42b648c913f86517fb09e7b3bc2b95aa0f812470e66a90c52c713521ce6a1d2a",
+    "image-estate.png": "2af168a3eb3a97c8d3920226bb60a9dd68e6b7eae7970c53ea66cc4e0bb98d86",
+    "image-export-reimport.png": "bf70520f7a874866300139b6317de3b6463b1c3f90c6c68748d98deed15ed816",
+    "sky-motion-0.png": "7eefaa35f6a442939d0c9793a963413d8304d3e423c450f17365a07b7fd08b24",
+    "sky-motion-30.png": "80e8935738c558e16aaf7167aa3fcbb89b248ec7f6a58465ae044844ec1a033d"
   },
   "bundles": {
     "studio--pOW8dj7.css": "592259d4267a9b55deb36acdac82d6bc483b6f0bc4d693afc32836b80338ec5f",
-    "studio-CDRoxgN5.js": "d52a79348ea46c743811ad81c40849539a36d64fe82925f3e233a2df552cc1f2"
+    "studio-B2pDLh5O.js": "7b2104a3019d500e2f4ff5bb248100bac6a41463fc62d96d1bf643b311f6429a"
   }
 }
