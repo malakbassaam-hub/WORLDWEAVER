@@ -1,10 +1,10 @@
 import{chromium}from '@playwright/test';import fs from 'node:fs/promises';import path from 'node:path';import assert from 'node:assert/strict';import{createHash}from 'node:crypto';
 const cache=path.join(process.env.LOCALAPPDATA,'ms-playwright'),versions=(await fs.readdir(cache)).filter(n=>n.startsWith('chromium_headless_shell-')).sort().reverse();
-const browser=await chromium.launch({executablePath:path.join(cache,versions[0],'chrome-headless-shell-win64/chrome-headless-shell.exe'),args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const browser=await chromium.launch({executablePath:path.join(cache,versions[0],'chrome-headless-shell-win64/chrome-headless-shell.exe'),args:process.env.WW_BROWSER_GPU==='d3d11'?['--enable-gpu','--use-angle=d3d11']:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const report={kind:'Real uploads and rendered worlds, recorded vision responses; no live vision claim',checks:[],requests:[],errors:[]},out='rescue/evidence/quality';let mode='coast';
 const check=(name,value)=>{assert.ok(value,name);report.checks.push(name);console.log('PASS',name);};
 try{
- const p=await browser.newPage({viewport:{width:1440,height:900}});p.setDefaultTimeout(120000);p.on('pageerror',e=>report.errors.push(e.message));await p.goto('http://127.0.0.1:6188/rescue/studio.html?lite');await p.waitForFunction(()=>window.__rescue?.loaded);await p.evaluate(async()=>{await window.__rescue.ready;window.__rescue.setMotion(false);});
+ const p=await browser.newPage({viewport:{width:1440,height:900}});p.setDefaultTimeout(120000);p.on('pageerror',e=>report.errors.push(e.message));await p.goto(process.argv[2]||'http://127.0.0.1:6188/rescue/studio.html?lite');await p.waitForFunction(()=>window.__rescue?.loaded);await p.evaluate(async()=>{await window.__rescue.ready;window.__rescue.setMotion(false);});
  const original=await p.evaluate(()=>window.__rescue.spec);
  await p.route('**/api/studio/image-world',async route=>{
   const body=route.request().postDataJSON(),bytes=Buffer.from(body.image.data,'base64'),sha256=createHash('sha256').update(bytes).digest('hex');check('prepared upload is actual JPEG data',body.image.mimeType==='image/jpeg'&&bytes[0]===255&&bytes[1]===216&&bytes.length>1000);report.requests.push({case:mode,bytes:bytes.length,sha256,prompt:body.prompt});

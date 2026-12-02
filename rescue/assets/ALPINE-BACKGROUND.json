@@ -1,8 +1,0 @@
-{
-  "source": "https://polyhaven.com/a/alps_field",
-  "license": "CC0-1.0",
-  "sourceSHA256": "90ef5a4e0c46d0177a06406b59142a6bb426176a85c195fa23d2e443383a9e12",
-  "file": "alpine-background.png",
-  "sha256": "4c0d96f8cb93369405a72441b20541b868683e935d3d6991d7fe2110f0dfee94",
-  "conversion": "HDRLoader Float32, Reinhard value/(1+value), gamma 1/2.2, lossless RGB PNG; display-only software fallback"
-}

@@ -135,7 +135,11 @@ export function buildWorld(input: SceneSpec): World {
   } else {
     const streets=spec.terrain==='coast'?Array.from({length:Math.max(1,Math.ceil(spec.buildings/4))},(_,i)=>-2+i*36):[0];
     for(const street of streets){const line=Array.from({length:91},(_,i)=>{const x=-90+i*2,zz=street+3*Math.sin(x/(spec.terrain==='coast'?50:55));return new THREE.Vector3(x,field.height(x,zz)+.06,zz);});paths.push(line);root.add(pathMesh(line,street===streets[0]?3.1:2.4,field));}
-    if(spec.terrain==='coast')for(const x of [-86,86]){const line=Array.from({length:45},(_,i)=>{const zz=-2+3*Math.sin(x/50)+i*(streets[streets.length-1]!+2)/44;return new THREE.Vector3(x,field.height(x,zz)+.07,zz);});paths.push(line);root.add(pathMesh(line,2,field));}
+    if(spec.terrain==='coast'&&streets.length>1)for(const x of [-86,86]){const line=Array.from({length:45},(_,i)=>{const zz=-2+3*Math.sin(x/50)+i*(streets[streets.length-1]!+2)/44;return new THREE.Vector3(x,field.height(x,zz)+.07,zz);});paths.push(line);root.add(pathMesh(line,2,field));}
+    if(spec.terrain==='coast'&&spec.buildings>0){
+      const shore=(x:number)=>-23-7*Math.sin(x/65),line=Array.from({length:91},(_,i)=>{const x=-90+i*2,z=shore(x);return new THREE.Vector3(x,field.height(x,z)+.08,z);});paths.push(line);root.add(pathMesh(line,2.4,field,true));
+      for(const x of [-86,86]){const start=-2+3*Math.sin(x/50),line=Array.from({length:25},(_,i)=>{const z=start+(shore(x)-start)*i/24;return new THREE.Vector3(x,field.height(x,z)+.08,z);});paths.push(line);root.add(pathMesh(line,1.5,field));}
+    }
     if(spec.water==='sea'){const g=new THREE.PlaneGeometry(1800,1800,144,144);g.rotateX(-Math.PI/2);g.translate(0,0,-750);addWaterDepth(g,field);const sea=new THREE.Mesh(g,waterMaterial(true));sea.name='sea';sea.receiveShadow=true;root.add(sea);}
   }
   // Front doors connect to the street rather than being scattered across terrain.
@@ -143,6 +147,7 @@ export function buildWorld(input: SceneSpec): World {
     const row=Number(b.id.split('-')[1])/4;
     const startZ=b.pad.z+dir*(b.pad.halfZ-4),endZ=spec.terrain==='coast'?-2+Math.min(Math.floor(row),Math.max(0,Math.ceil(spec.buildings/4)-1))*36+3*Math.sin(b.pad.x/50):spec.water==='river'?roadZ(b.pad.x,-dir,spec.seed):3*Math.sin(b.pad.x/55);
     const line=Array.from({length:20},(_,i)=>{const z=startZ+(endZ-startZ)*i/19;return new THREE.Vector3(b.pad.x,field.height(b.pad.x,z)+0.07,z);});
+    if(spec.terrain==='coast'&&b.kind==='church')for(let i=1;i<=14;i++){const x=b.pad.x+(-86-b.pad.x)*i/14,z=-2+(Math.max(1,Math.ceil(spec.buildings/4))-1)*36+3*Math.sin(x/50);line.push(new THREE.Vector3(x,field.height(x,z)+.07,z));}
     paths.push(line);root.add(pathMesh(line,1.1,field));
   }
   root.updateMatrixWorld(true);
@@ -158,12 +163,12 @@ function terrainMesh(field: HeightField): THREE.Mesh {
     const slope=Math.abs((field.data[j*w+Math.min(i+1,n)]!-y)/field.step);
     c.copy(green).lerp(rock,Math.min(0.85,Math.max(0,slope-0.35)));
     if(y>70)c.lerp(snow,smooth(70,120,y));
-    if(y<(field.spec.terrain==='coast'?3.2:2))c.lerp(sand,1-smooth(-.2,field.spec.terrain==='coast'?3.2:2,y));
+    if((field.spec.terrain==='coast'||field.spec.water==='river')&&y<(field.spec.terrain==='coast'?3.2:2))c.lerp(sand,1-smooth(-.2,field.spec.terrain==='coast'?3.2:2,y));
     c.multiplyScalar(0.88+noiseColor(x,z,field.spec.seed)*0.23);c.toArray(colors,k*3);
-    if(i<n&&j<n){const a=k,b=a+1,cc=a+w,d=cc+1;const type=y<(field.spec.terrain==='coast'?3.2:1.25)?1:0;groups[type]!.push(a,cc,b,b,cc,d);}
+    if(i<n&&j<n){const a=k,b=a+1,cc=a+w,d=cc+1;const type=field.spec.terrain==='coast'&&y<3.2||field.spec.water==='river'&&y<1.25?1:0;groups[type]!.push(a,cc,b,b,cc,d);}
   }
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(colors,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
-  groups.forEach((list,i)=>{g.addGroup(idx.length,list.length,i);for(const value of list)idx.push(value);});g.setIndex(idx);g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+  groups.forEach((list,i)=>{if(list.length)g.addGroup(idx.length,list.length,i);for(const value of list)idx.push(value);});g.setIndex(idx);g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
   let beach=materials.get('terrain-beach');if(!beach){const loader=new THREE.TextureLoader(),maps=['diff','nor','rough'].map(name=>{const t=loader.load(`/rescue/assets/sand_01/${name}.jpg`);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);return t;});maps[0]!.colorSpace=THREE.SRGBColorSpace;beach=new THREE.MeshStandardMaterial({name:'sand-01-CC0',map:maps[0],normalMap:maps[1],roughnessMap:maps[2],roughness:1,normalScale:new THREE.Vector2(.45,.45)});materials.set('terrain-beach',beach);}
   const mats=[surface('terrain-base','aerial_grass_rock',1,0xffffff),beach];mats.forEach(m=>m.vertexColors=true);
   const mesh=new THREE.Mesh(g,mats);mesh.name='authoritative-terrain';mesh.receiveShadow=true;return mesh;
@@ -172,18 +177,25 @@ const smooth=(a:number,b:number,x:number)=>{const t=Math.max(0,Math.min(1,(x-a)/
 function noiseColor(x:number,z:number,seed:number){return 0.5+0.25*Math.sin(x/13+seed%11)*Math.cos(z/17)+0.25*Math.sin(z/5+x/9);}
 function riverMesh(field:HeightField){
   const pos:number[]=[],idx:number[]=[],uv:number[]=[];
-  for(let i=0;i<=320;i++){const x=-320+i*2,z=riverZ(x,field.spec.seed);pos.push(x,WATER_Y,z-7,x,WATER_Y,z+7);uv.push(x/6,0,x/6,1);if(i<320)idx.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);}
+  // Span beneath the real banks and sample depth across the channel, including
+  // its centre. A two-vertex strip only sampled the shallow edges.
+  const across=22,row=across+1;
+  for(let i=0;i<=320;i++){const x=-320+i*2,z=riverZ(x,field.spec.seed);
+    for(let j=0;j<=across;j++){pos.push(x,WATER_Y,z-11+j);uv.push(x/6,j/across);
+      if(i<320&&j<across){const a=i*row+j,b=a+1,c=a+row,d=c+1;idx.push(a,b,c,b,d,c);}
+    }
+  }
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   addWaterDepth(g,field);const mesh=new THREE.Mesh(g,waterMaterial(false));mesh.name='river';return mesh;
 }
-function pathMesh(line:THREE.Vector3[],width:number,field:HeightField) {
+function pathMesh(line:THREE.Vector3[],width:number,field:HeightField,boardwalk=false) {
   const pos:number[]=[],uv:number[]=[],idx:number[]=[];
   for(let i=0;i<line.length;i++){const p=line[i]!,prev=line[Math.max(0,i-1)]!,next=line[Math.min(line.length-1,i+1)]!;const dx=next.x-prev.x,dz=next.z-prev.z,len=Math.hypot(dx,dz)||1;
     for(const s of [-1,1]){const x=p.x+s*(-dz/len)*width/2,z=p.z+s*(dx/len)*width/2;pos.push(x,field.height(x,z)+0.08,z);uv.push(x/3,z/3);}
     if(i<line.length-1)idx.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);
   }
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-  const mesh=new THREE.Mesh(g,surface('path','cobblestone_floor_01',1,0xd2c3aa));mesh.name='path';mesh.receiveShadow=true;return mesh;
+  const mesh=new THREE.Mesh(g,boardwalk?surface('shore-boardwalk','brown_planks_05',1.5,0xc8b795):surface('path','cobblestone_floor_01',1,0xd2c3aa));mesh.name=boardwalk?'waterfront-boardwalk':'path';mesh.receiveShadow=true;return mesh;
 }
 export function disposeGeometry(root:THREE.Object3D){const seen=new Set<THREE.BufferGeometry>(),owned=new Set<THREE.Material>();root.traverse(o=>{const m=o as THREE.Mesh;if(m.isMesh){seen.add(m.geometry);for(const mat of Array.isArray(m.material)?m.material:[m.material])if(mat.userData.rescueOwned)owned.add(mat);if((m as THREE.InstancedMesh).isInstancedMesh)(m as THREE.InstancedMesh).dispose();}});seen.forEach(g=>g.dispose());owned.forEach(m=>m.dispose());}
 
@@ -201,5 +213,6 @@ export function auditWorld(world:World) {
   }
   for(let i=0;i<buildings.length;i++)for(let j=i+1;j<buildings.length;j++)if(buildings[i]!.bounds.intersectsBox(buildings[j]!.bounds))errors.push(`Building overlap ${i}/${j}`);
   world.root.traverse(o=>{const m=o as THREE.Mesh;if(!m.isMesh)return;const a=m.geometry.getAttribute('position');for(let i=0;i<a.count;i++)if(!Number.isFinite(a.getX(i)+a.getY(i)+a.getZ(i))){errors.push(`${m.name}: non-finite geometry`);break;}});
+  world.root.traverse(o=>{const mesh=o as THREE.InstancedMesh;if(!mesh.isInstancedMesh)return;for(let i=0;i<mesh.count*16;i++)if(!Number.isFinite(mesh.instanceMatrix.array[i]!)){errors.push(`${mesh.name}: non-finite instance transform`);break;}});
   return {ok:errors.length===0,errors,seed:world.spec.seed,buildings:buildings.length,terrainVertices:field.data.length};
 }

@@ -6,6 +6,7 @@ import type { World } from './world';
 
 interface Template {meshes:{geometry:THREE.BufferGeometry;material:THREE.Material|THREE.Material[]}[];radius:number;}
 const templates=new Map<string,Template>();
+export const vegetationAssets=()=>templates as ReadonlyMap<string,Template>;
 const wind={value:0};
 const names=['Pine_1','Pine_2','CommonTree_1','CommonTree_2','Bush_Common_Flowers','Fern_1','Flower_3_Group','Grass_Common_Short','Rock_Medium_1','Rock_Medium_2'];
 function floatGeometry(source:THREE.BufferGeometry,matrix:THREE.Matrix4){
@@ -39,7 +40,7 @@ export async function loadTree():Promise<void>{
 }
 export function animateVegetation(time:number){wind.value=time;}
 export function plant(world:World,lowPower=false,software=false){
- if(!templates.size||world.spec.vegetation===0)return;
+ if(templates.size!==names.length||world.spec.vegetation===0)return;
  const {spec,field}=world,r=random(spec.seed^0x91477),sets=new Map<string,THREE.Matrix4[]>(),trees:{x:number;z:number;radius:number}[]=[];
  const add=(name:string,x:number,z:number,height:number,sink=0)=>{const list=sets.get(name)??[];list.push(new THREE.Matrix4().compose(new THREE.Vector3(x,field.height(x,z)-sink,z),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),r()*Math.PI*2),new THREE.Vector3(height*(.85+r()*.25),height,height*(.85+r()*.25))));sets.set(name,list);};
  const pathDistance=(x:number,z:number)=>world.paths.some(p=>p.some(v=>Math.hypot(v.x-x,v.z-z)<2.8));

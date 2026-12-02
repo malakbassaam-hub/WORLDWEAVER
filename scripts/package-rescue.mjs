@@ -15,7 +15,7 @@ execFileSync(process.execPath,['node_modules/vite/bin/vite.js','build','--config
 const manifest=[];
 async function copy(source,destination,origin,license='CC0-1.0'){const bytes=await fs.readFile(source);await fs.mkdir(path.dirname(destination),{recursive:true});await fs.writeFile(destination,bytes);manifest.push({file:path.relative(out,destination).replaceAll('\\','/'),bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),origin,license});}
 for(const file of files)await copy(path.join(root,'public',file),path.join(out,file),file.includes('/water/')?'Three.js examples':'Poly Haven',file.includes('/water/')?'MIT':'CC0-1.0');
-for(const folder of ['nature','licenses'])for(const file of await fs.readdir(path.join(root,'rescue/assets/quaternius',folder)))await copy(path.join(root,'rescue/assets/quaternius',folder,file),path.join(out,'rescue/assets/quaternius',folder,file),'Quaternius / Stylized Nature MegaKit Standard');
+for(const folder of ['nature','licenses','impostors'])for(const file of await fs.readdir(path.join(root,'rescue/assets/quaternius',folder)))await copy(path.join(root,'rescue/assets/quaternius',folder,file),path.join(out,'rescue/assets/quaternius',folder,file),'Quaternius / Stylized Nature MegaKit Standard and CC0 render derivatives');
 for(const file of await fs.readdir(path.join(root,'rescue/assets/sand_01')))await copy(path.join(root,'rescue/assets/sand_01',file),path.join(out,'rescue/assets/sand_01',file),'Poly Haven / sand_01');
 await copy(path.join(root,'rescue/assets/quaternius/MANIFEST.json'),path.join(out,'rescue/assets/quaternius/MANIFEST.json'),'Quaternius source URLs and hashes');
 await copy(path.join(root,'node_modules/three/LICENSE'),path.join(out,'THREE-LICENSE.txt'),'Three.js','MIT');

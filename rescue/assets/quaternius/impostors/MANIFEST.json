@@ -1,0 +1,51 @@
+{
+  "license": "CC0-1.0",
+  "sourceManifest": "../MANIFEST.json",
+  "method": "Actual GLB rendered in Three.js, original Alpine environment, ACES .95, transparent 256x512 PNG; per-model full-canopy orthographic fit and crossed-tree metric bounds in results",
+  "results": [
+    {
+      "name": "Pine_1",
+      "nativeHeight": 7.316917672753334,
+      "quadWidth": 0.7568297372356335,
+      "quadHeight": 1.513659474471267,
+      "centerY": 0.5,
+      "triangles": 3947,
+      "calls": 2,
+      "sha256": "5412c5f6fc417345904ee1b002ec9c820855a04fd10a991c677074a8cc951816",
+      "sourceSHA256": "429b5a3aefff6028cb87cb6c3df60c425008154adc9d36aefd5ecc4dd7f46312"
+    },
+    {
+      "name": "Pine_2",
+      "nativeHeight": 7.376238122582436,
+      "quadWidth": 0.8697970519119848,
+      "quadHeight": 1.7395941038239695,
+      "centerY": 0.5,
+      "triangles": 3648,
+      "calls": 2,
+      "sha256": "4834cc89e44c5262a4f50b522e98d8736e214b060b1bb529cca0f00a1780f850",
+      "sourceSHA256": "62a388e3500739505ef5c0cf0d2a56ad97b95f2c83613bdae1485ccfa52bb867"
+    },
+    {
+      "name": "CommonTree_1",
+      "nativeHeight": 7.264785200357437,
+      "quadWidth": 0.6646784875026704,
+      "quadHeight": 1.329356975005341,
+      "centerY": 0.5,
+      "triangles": 6265,
+      "calls": 2,
+      "sha256": "c1f6199be83244c8107e65d41375bbe6e4a8ddd6e1eab205457dd77dd14d77a2",
+      "sourceSHA256": "a567e3095af4ff8329218e4c29d76a6752bcac3b42337ce5dca34f1b625f18eb"
+    },
+    {
+      "name": "CommonTree_2",
+      "nativeHeight": 7.642995744943619,
+      "quadWidth": 0.66,
+      "quadHeight": 1.32,
+      "centerY": 0.5,
+      "triangles": 5648,
+      "calls": 2,
+      "sha256": "c782b5df69fd67d60db43c59930b09966cc024cf327ecf019bb40cfa06a91ee7",
+      "sourceSHA256": "e9aec4c0ca2f662630f91d8d666b3aed57d1f15c7ce4e786b9e2b8f648337511"
+    }
+  ]
+}

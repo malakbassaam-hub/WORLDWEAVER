@@ -43,3 +43,11 @@ it('sends a real inline image to the recorded upstream and persists only its ver
   const noInstruction=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:{mimeType:'image/png',data:png}})});expect(noInstruction.status).toBe(200);expect((await noInstruction.json()).spec.prompt).toBe('A world inspired by the reference image');expect(calls).toBe(2);
  }finally{await new Promise<void>(r=>server.close(()=>r()));}
 });
+it('uses a bounded model patch and preserves all unspecified current-world controls',async()=>{
+ const handler=createSceneHandler(readConfig({GEMINI_API_KEY:'fake-patch-test',DIRECTOR_MODE:'live'},{minIntervalMs:0}),async(_url,init)=>{
+  const body=JSON.parse(init.body),request=JSON.parse(body.contents[0].parts[0].text);expect(request.current.buildings).toBe(8);expect(request.current.seed).toBeUndefined();expect(request.instruction).toBe('At night');expect(body.generationConfig.responseJsonSchema.properties.changes.additionalProperties).toBe(false);
+  return {ok:true,status:200,headers:{get:()=>null},text:async()=>JSON.stringify({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({changes:{time:'night'},unsupported:[]})}]}}]})};
+ });
+ const server=createServer((req,res)=>void handler(req,res,()=>res.end()));await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));
+ try{const response=await fetch(`http://127.0.0.1:${(server.address()as AddressInfo).port}/api/studio/transform`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt:'At night',current:DEFAULT_SPEC})}),result=await response.json();expect(response.status).toBe(200);expect(result.spec).toMatchObject({time:'night',seed:DEFAULT_SPEC.seed,buildings:8,architecture:DEFAULT_SPEC.architecture,water:'river',source:'gemini'});}finally{await new Promise<void>(r=>server.close(()=>r()));}
+});

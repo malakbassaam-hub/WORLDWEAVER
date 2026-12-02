@@ -31,8 +31,8 @@ renderer.render(scene,camera);
 
 Reuse the approved studio's one Three.js instance, scene, camera and renderer.
 No second canvas, external terrain runtime or GPU displacement of the ground.
-Include rescue sources and existing `src/photoreal/{buildings,pbr}.ts`,
-`src/render/scenekit-{buildings,materials,roof,batch}.ts` dependencies and
+Include rescue sources and existing `src/photoreal/{buildings,pbr,batch}.ts`,
+`src/render/scenekit-{buildings,materials}.ts` dependencies and
 `src/worldgen` interpretation dependencies with original relative paths. Follow
 actual imports rather than selectively copying one builder and omitting helpers.
 
@@ -46,8 +46,11 @@ replacement; always dispose rejected candidates and old worlds.
 
 Mirror `rescue/src/studio.ts`: ACES exposure .95, approved Alpine HDR/PMREM,
 non-Alpine Sky backgrounds, sun/hemisphere, time/fog, cached shadows and camera
-clearance. Do not reuse Alpine background for every biome. Resolve any open
-sky-isolation issue recorded in RESUME.md before accepting extra camera poses.
+clearance. Do not reuse Alpine background for every biome. The isolated renderer
+uses `alpinePanorama` to display the SAME approved HDR directly with Three's
+official equirect shader, fixing the generated-cube tilt failure in software GL.
+Keep the approved initial homepage and interface EXACTLY intact. The rescue UI is
+only an engineering harness; do not transplant its layout into the product.
 
 Call both animation functions during exploration. Use bounded cadence, suspend
 when hidden, retain a motion pause control, and avoid a tight unbounded RAF loop
@@ -76,6 +79,32 @@ Use existing server-only credentials/config and bounded retries. The closed
 schema controls actual presentation only. Refuse unsupported concepts and bad
 model counts. Never execute model code, expose keys, or silently pretend a local
 fallback was AI generation. Recorded tests are not live model proof.
+
+Image adapter: `prepareReference(file)` decodes/resizes PNG/JPEG locally;
+`interpretReference(prompt,image,signal)` calls `/api/studio/image-world`.
+Upload occurs only on user generation. `SceneSpec.reference` defaults null or is
+`{sha256,mimeType}`; raw images never persist. Unsupported references fail without
+replacing the visible world. Actual upload, two architecture families, persistence,
+futures and modern GLB reimport pass 17 checks with recorded vision responses.
+Live semantic verification remains an owner gate. Connect the original image UI
+to this adapter; preserve its approved appearance.
+
+Transformation adapter: `transformScene(current,instruction,useGemini,signal)`
+returns validated partial changes applied to the current spec. Local edits cover
+time, fog, counts, architecture, vegetation and palettes; topology needs Gemini.
+AI uses `/api/studio/transform` and a closed patch schema. Preserve seed, provenance,
+unspecified controls, safe camera/foot pose and the intact original. Fourteen
+browser checks prove application/cancel/save/return. This does not integrate the
+old WorldStore Morph/Causal Ledger event graph.
+
+Distant forest: await `loadFarVegetation()`, then call
+`plantFarVegetation(candidate,vegetationAssets(),lowPower,softwareGPU)` after native
+planting and before audit. Each visible render calls `updateFarVegetation(world,
+camera.position)`; set `renderer.shadowMap.needsUpdate=true` when it returns true.
+Native promotions are capped at 12 software / 32 balanced / 48 high. Cards use CC0
+renders of the same models, with native geometry nearby. World disposal covers
+owned card materials and cloned geometry; render textures and template geometry
+are shared caches. Copy the impostor PNGs and manifest with the original models.
 
 ## Save, branch, export and assets
 

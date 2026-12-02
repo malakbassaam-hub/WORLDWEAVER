@@ -52,7 +52,7 @@ Run heavy tasks sequentially on this 8 GB machine. Use the installed Playwright
 headless shell; ordinary Chrome channel stalled. Asset packaging copies an exact
 allowlist and emits hashes/licenses. Never copy the entire public asset library.
 
-69 focused tests passed, including ten seeds per new catalog family and a real
+70 focused tests passed, including ten seeds per new catalog family and a real
 HTTP proxy using a recorded upstream response. All 37 browser workflow checks
 passed on the development engine, including navigation/bridge, regeneration,
 GPU cleanup, future edits/return, persistence, JSON and GLB reimport. Final
@@ -82,14 +82,33 @@ scaled by requested density. Forced software rendering uses 55% of those budgets
 frames remain slow (about 1.5-2.5s in the latest A-D diagnostic). Native GPU
 responsiveness is unverified. Do not present gl.finish submission timings as FPS.
 
-A background issue in an added elevated river camera pose remains under targeted
-investigation at the recovery checkpoint; normal opening/street panorama views
-were correct. Inspect current RESUME.md and sky-isolation PNGs before acceptance.
-The original panorama is preserved; attempted display workarounds were reverted.
+A tilted-camera cube-background failure is fixed in the isolated renderer by
+direct display of the SAME approved HDR through Three's official equirect shader.
+PBR lighting remains HDR/PMREM. Inspect sky-normal.png and the fresh generated-cube
+diagnostics. The approved homepage implementation and product interface are intact.
+
+Image-to-World now uses POST `/api/studio/image-world`: local PNG/JPEG preparation,
+explicit Gemini upload, closed scene controls and fingerprint-only provenance.
+Actual upload/render/branch/save/GLB workflow passes 17 browser checks with recorded
+vision responses. That proves plumbing, not live semantic vision; the live test
+remains an owner gate. Unsupported references preserve the current world.
+
+Current-world transformations use `/api/studio/transform` or bounded local edits.
+They retain seed, unspecified controls, original and safe camera/foot position.
+Fourteen browser checks and twelve targeted director/transform tests pass.
+The latest complete unit run had scheduling timeouts; RESUME.md records them.
+
+Dense distant stands now use genuine renders of the SAME native CC0 tree models.
+The local comparison added 765 trees with nearly unchanged completed software
+frame times (about 2.1s before and after), and promotes native models near the
+camera (12 software / 32 balanced / 48 high). No cone fallback. Source and derived
+hashes are in the impostor manifest. Final A-D counts/grounding/framing pass again.
+The detailed 3D hero-tree budget and capped promotions bound heavy geometry.
 
 Owner gates: visual acceptance, laptop GPU run, live Gemini and approved-studio
-integration. Preserve existing World Morph/Causal Ledger/Image-to-World/HumanLens
-source; they are not integrated in this smaller renderer and must not be claimed.
+integration. Preserve old World Morph/Causal Ledger/HumanLens source; their event
+graphs are not integrated and must not be claimed. Preserve the approved interface
+EXACTLY; the rescue UI is only an engineering harness, not a replacement design.
 Parallel Futures is a genuine alternate design, not a forecast.
 
 Official criteria and deadline are recorded in `SUBMISSION.md` with the primary

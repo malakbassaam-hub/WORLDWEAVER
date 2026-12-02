@@ -1,219 +1,264 @@
-# WORLDWEAVER recovery and continuation
+﻿# WORLDWEAVER — resume from the verified product-quality engine
 
-Updated December 2, 2026. Workspace: `C:\Users\user\WORLDWEAVER-WORLDGEN-UX-1122`.
-Active branch: `rescue/product-quality-v1`, based on `fb36fdf`.
-The commit containing this file is the immediate recovery checkpoint. Obtain its
-exact hash with `git log -1 --format=%H -- RESUME.md`; later entries below supersede
-this initial snapshot. The user explicitly requested checkpointing and continued work.
+Updated December 2, 2026. Workspace:
+`C:\Users\user\WORLDWEAVER-WORLDGEN-UX-1122`.
+Branch: `rescue/product-quality-v1`.
 
-## Continuation after checkpoint 0796701 (supersedes older status below)
+Verified recovery commits: `0796701` (initial quality work and recovery record),
+`4ac87ed` (tilted Alpine background fix and Image-to-World adapter).
+Additional transformations, forest LOD, composition and persistence fixes are
+implemented and verified below. The current checkpoint also preserves a river
+width/depth fix (82 unit checks passed); the production rebuild and native GPU
+world review are the exact next steps. Read Git log for the checkpoint hash.
+Use `git log -1 --format=%H` and `git status --short` before continuing.
 
-The owner resumed the comprehensive mission and explicitly prioritized
-Image-to-World. Approved studio and Alpine homepage must remain EXACTLY unchanged;
-the rescue UI is an engineering harness, never a replacement product interface.
+## Nonnegotiable protection
 
-- Tilted Alpine background is fixed in inspected `sky-normal.png`: the SAME
-  original HDR is sampled directly with Three's official equirect shader on a
-  camera-centered backdrop (`rescue/src/background.ts`). Fresh-scene diagnostics
-  reproduced the generated-cube failure at the same pose and a working horizontal
-  view. Ground/lighting architecture is preserved. No replacement panorama is used.
-- Image-to-World is implemented: local PNG/JPEG decode, 1024px preparation, preview
-  and explicit Gemini submission. POST `/api/studio/image-world` reuses existing
-  image validation and native closed SceneSpec controls. It rejects malformed/
-  spoofed images, unsupported proposals and count mismatches. Only SHA-256/MIME
-  provenance persists, never image bytes. New `reference` defaults null for old files.
-- 70 focused tests pass (20.63s), including native image HTTP transport through a
-  recorded upstream. An earlier overloaded run had three 5s timeouts; unchanged
-  limits/assertions passed on rerun. Rescue TypeScript check also passes.
-- `scripts/quality-image-review.mjs` PASSED 17 browser checks: real upload/preparation, recorded
-  vision responses, coastal twelve-home and modern construction, future/return,
-  persistence, JSON, modern GLB reimport, invalid/unsupported output and local-mode
-  refusal. Results: `rescue/evidence/quality/image-review.json`. This is NOT live
-  semantic vision verification. Coastal, modern and GLB reimport PNGs were inspected.
-- Orange/Yellow were rewritten but need the image endpoint, sky fix and final
-  verification/hash updates. Latest owner instruction: preserve original UI exactly.
-- Next: implement genuine current-
-  world transformation; finish production/A-D/workflow checks and handoff checkpoints.
-  Live Gemini and actual owner GPU remain unavailable/unverified owner gates.
+The approved ORIGINAL studio is a separate repository/workspace:
+`C:\Users\user\WORLDWEAVER\WORLDWEAVER-URGENT-UX`.
+Its approved HEAD is `cd4a42d`. A read-only owner-context Git check confirmed HEAD
+still equals that checkpoint and there are no differences in its source/entry
+files (`src`, index.html, main.js, package.json, vite.config.js). We have not edited
+that workspace. Preserve its interface and Alpine Village homepage EXACTLY.
 
-The old unfinished-background section below is historical and superseded by the
-direct-panorama fix above. Do not restart its rejected workarounds.
+The rescue studio is ONLY an engineering harness. Do not transplant its UI into
+the product or overwrite the approved studio before owner visual acceptance.
+No push, publication, deployment, purchases or secret exposure is authorized.
+Free public resources, local tests, isolated implementation and Git checkpoints
+are authorized. No subagents or external messages were used.
 
-## Authority and protected state
+Stable rescue recovery: branch `rescue/principal-stable-worlds`, engine `26cc1d1`,
+handoff `fb36fdf`, foundation `3555746`. Preserve the exact CPU terrain sampler,
+full-footprint support, collision/clearance, atomic regeneration and portability.
+Never restore the rejected ProceduralTerrains runtime integration.
 
-Preserve the approved original studio, homepage identity, and original Alpine sky.
-Do not edit `C:\Users\user\WORLDWEAVER\WORLDWEAVER-URGENT-UX` (approved `cd4a42d`).
-Stable rescue branch: `rescue/principal-stable-worlds`; verified engine `26cc1d1`,
-handoff `fb36fdf`, foundation `3555746`. No rejected ProceduralTerrains integration.
-No push, publication, deployment, purchases, secret output, or approved-studio
-replacement. Public free asset downloads, local tests, isolated code and Git
-checkpoints are authorized. No subagents were used.
-
-Read root `AGENTS.md`, `rescue/ENGINEERING.md`, and `rescue/QUALITY.md`.
-User briefs are attachments:
+Read root AGENTS.md and rescue/ENGINEERING.md. Full owner briefs are attachments:
 - `C:\Users\user\.codex\attachments\f52824a5-e0b8-4421-bfad-5a110ebbc938\Pasted text.txt`
 - `C:\Users\user\.codex\attachments\a4fa0e48-37d8-4b56-988f-65a735cb84bd\Pasted text.txt`
 
-## Completed implementation
+## Current verification — actual evidence, no inferred PASS
 
-1. Reproduced the twelve-house failure in an actual browser. Numeric `12 houses`
-   became eight in the inherited lexicon; `twelve houses` became one. Evidence:
-   `rescue/evidence/quality/before-count-trace.json` and before-coast PNGs.
-2. Rescue-specific count extraction preserves numeric, written English and Arabic
-   digit twelve independently of the old global planner. Up to twelve homes;
-   over-capacity requests fail explicitly. Includes compound English over-limit
-   numbers. Requested/instantiated counts, rejected placement attempts and actual
-   architecture types are recorded in `root.userData.fulfillment`.
-3. Replaced cone trees with instanced, seeded Quaternius Standard CC0 pines,
-   broadleaf trees, ferns, flowering bushes, grass, flowers and rocks. Full native
-   geometry, alpha-tested leaves, per-instance variation, clusters, slope/water/
-   building/path avoidance and subtle wind. Models, original license, exact
-   source URLs and hashes: `rescue/assets/quaternius`. Review PNG/measurements
-   demonstrate actual models, not promotional images. Red autumn bush rejected.
-4. Reused existing scene-kit gable, hip-villa and modern builders, retaining approved
-   chalet/church builders and rescue courtyard. Actual geometry/proportion/roof/
-   facade differences. Supports chalet, courtyard, coastal mix, cabin and modern.
-   Palette and layout controls are part of validated SceneSpec v1; old files get
-   missing layout/palette defaults. Modern estate spacing and woodland staggering
-   differ from riverside placement. Coastal twelve homes occupy three connected
-   streets with front-door paths, flower gardens and a real sand beach.
-5. Lightweight moving PBR water uses two moving normal maps, directional ripple
-   coloration, small surface waves, depth/shore opacity and environment lighting.
-   Ground remains CPU-authored and undisplaced. Water and foliage update on a
-   paced loop, pause when hidden, and have a user motion toggle.
-6. Compared official Three Water2 locally, first in a small fixture and then in an
-   actual village. The small fixture favored Water2 on completed-frame time despite
-   extra draws. The actual village favored selected PBR water: after warmup about
-   858–969 ms versus 959–1901 ms, 108 vs 232 calls and 458k vs 1.347M triangles.
-   These are SwiftShader measurements with synchronous one-pixel readback, not
-   hardware FPS. Latest benchmark code additionally waits for all material images;
-   rerun it once to update evidence after that small harness refinement.
-7. Native Gemini scene director: `rescue/scene-director.ts`, `director-plugin.ts`,
-   POST `/api/studio/scene`. Closed JSON schema covers terrain, biome, architecture,
-   count, church/bridge, layout, vegetation, water, palette, time and weather.
-   Reuses server-only key/config and bounded retry helpers. No model JS. Rejects
-   unsupported concepts, invalid output, mismatched explicit count, incompatible
-   water/bridge controls, oversized input and cross-origin browser requests.
-   No silent AI fallback. Static package supports local generation; Gemini requires
-   the Node/Vite proxy. Both dev and preview configs mount the new plugin.
-8. Quality selector: balanced and higher detail. Native balanced/high caps are
-   105/165 trees times requested vegetation. Software WebGL has 55% of that cap,
-   800-pixel canvas width and basic cached shadows, visibly labeled in runtime.
-   Geometry/material disposal remains bounded. Export stays ordinary GLB plus
-   editable world JSON. Custom water/wind shader animation is not exported to GLB.
+| Check | Result | Evidence |
+|---|---|---|
+| Focused tests, current geometry/catalog/proxy/transform controls | **81 passed, 0 failed** | rescue/evidence/quality/unit-verification.json |
+| Root TypeScript | Passed | node --max-old-space-size=1024 node_modules/typescript/bin/tsc --noEmit |
+| Rescue TypeScript + production package | Passed | scripts/package-rescue.mjs; 53 licensed files, 19.2 MiB; JS 846.34 kB / gzip 227.78 kB |
+| Packaged browser journey | **40 checks passed**, production URL | rescue/evidence/browser-verification.json |
+| Real image upload/render/persistence/export workflow | **17 checks passed**, production URL | rescue/evidence/quality/image-review.json |
+| Current-world transformation workflow | **14 checks passed**, production URL | rescue/evidence/quality/transform-review.json |
+| Four required world types | Counts, grounding and framing passed; final screenshot refresh pending last lighting/boardwalk tweaks | rescue/evidence/quality/world-review.json and A-D PNGs |
+| Denser forest comparison | Visually inspected before/after/near; 765 far trees and native close promotions | forest-stand-review.json / forest-stand-*.png |
+| Live text and image Gemini | **BLOCKED: no configured server credentials; no model calls made** | live-text-check.json / live-image-check.json |
+| Approved original studio | HEAD cd4a42d; source/entry comparison exit code 0 | read-only owner-context Git check |
 
-## Test results and their limits
+The image and AI patch tests use explicitly RECORDED upstream/model responses.
+They prove upload, validated controls, real geometry and workflow, NOT live semantic
+vision/model quality. Native GPU responsiveness is not yet proven. The GPU probe
+confirmed Intel UHD via ANGLE Direct3D11. Set WW_BROWSER_GPU=d3d11 for review scripts.
+The four-world harness now measures completed frame intervals over 4.5 seconds,
+separately from synchronous frame costs. Read gpu-probe.json.
 
-- 69 focused Vitest checks passed after count/architecture/director additions:
-  `node node_modules/vitest/vitest.mjs run --config rescue/vitest.config.ts`.
-  Includes ten seeds each for old chalets/courtyards and new coast/cabin/modern,
-  real triangle ray intersections, full measured footprint support, overlap,
-  parser fidelity/refusal, model validation and actual HTTP proxy transport with a
-  recorded upstream fixture. Test credential is fake and never returned.
-- All 37 browser workflow checks passed on development before the latest
-  software-only optimization/background investigation. Includes navigation,
-  bridge walking, ten rendered regenerations, bounded GPU geometry, future edits/
-  return, save/reload, downloaded JSON import and GLB export/reimport/cleanup.
-  A terrain empty-material-group export regression was found and fixed, with a
-  dedicated regression assertion. Do not weaken these checks.
-- Root and rescue TypeScript checks passed. Production package built successfully
-  at 18.9 MiB selected assets before an experimental background fallback briefly
-  increased it to 22.4 MiB. That fallback was removed from production source and
-  package allowlist afterward; **dist-rescue currently needs rebuilding**.
-- Four genuine prompt-generated worlds passed actual counts, grounding and framing:
-  A eight chalets + church; B twelve coastal homes across three archetypes; C five
-  timber cabins; D four modern residences. Inspect `rescue/evidence/quality/*png`.
-  Water-only close captures at times 0/3 differ; actual automatic playback also
-  changes rendered frames with foliage hidden, isolating water movement.
-- `quality-director-review.mjs` passed: recorded native Gemini response constructs
-  an audited twelve-home harbor with palette/fog, invalid response preserves it,
-  higher-detail mode retains spec and grounding. This is NOT live Gemini.
-- Live check reports no server credentials; no model call was made. Owner-only
-  secure check: `node scripts/rescue-live-check.mjs`, then generate visually in
-  Gemini mode. Never print, commit, screenshot or put keys in VITE variables.
-- Actual forced-software performance is slow: latest A–D completed-frame samples
-  approximately 1.5–2.5 seconds at 800px after software optimizations, versus
-  2.1–4.7 seconds at 960px before. Counts roughly 464k–569k triangles, 56–117 calls.
-  Native GPU performance and owner artistic acceptance remain unverified.
-  Earlier `gl.finish()` timings were submission timings and cannot be claimed as
-  completed GPU frames. Current harness uses `gl.readPixels` for synchronization.
+Earlier full test runs had default 5-second timeouts during memory/scheduling
+stalls, without geometry assertion failures. All original assertions/deadlines
+were retained. Running Node with --max-old-space-size=1024 produced the complete
+81-test PASS. Do not weaken checks or present the earlier timeouts as green.
 
-## Unfinished work, highest priority first
+## Implemented product capabilities
 
-1. **Finish elevated Alpine background investigation.** In an added elevated river
-   capture at camera `(40,12,28)` looking at origin, the HDR background rendered as
-   blue dotted strips/olive blocks, later solid olive. Normal opening and the
-   verified street/bridge view display the approved mountain panorama correctly.
-   Source HDR was decoded independently and is valid; `hdr-source.png` shows it.
-   Hiding river retains the background issue, and setting scene.background=null
-   removes it. Blurring HDR, creating a normal PNG of the exact panorama and
-   removing the added camera film offset did not produce a correct elevated
-   panorama. Those workarounds were reverted. Do not claim this is fixed.
-   Current source uses original HDR background, no camera film offset. Isolate
-   actual background texture/mapping, camera quaternion/projection and renderer
-   cache in the failing pose. Inspect genuine PNGs; do not just mask an artifact.
-2. Rebuild current production, then rerun full browser verification against 6189.
-   Inspect GLB reimport screenshot and final A–D PNGs after final code changes.
-   Run final water benchmark with the added full texture-readiness wait.
-3. Refresh A–D evidence after any final camera/background fix. Ensure no screenshots
-   from rejected experiments are presented as acceptance. Retain diagnostics as
-   explicitly labeled evidence. Baseline/quality captures are currently mixed
-   across revisions; latest JSON records exact specs/resolution/counts.
-4. Rewrite `rescue/ORANGE_HANDOFF.md` and `rescue/YELLOW_INTEGRATION.md` for this
-   branch, new native API/schema, builders, assets, animation loop, quality modes,
-   software timing and export limitations. Their current text describes the prior
-   stable rescue and is stale. Update ENGINEERING, QUALITY and SUBMISSION too.
-5. Remove or archive unused diagnostic `hdr.rgb` (6 MiB), derived background PNG,
-   ALPINE-BACKGROUND.json and `prepare-quality-background.mjs` from accepted runtime
-   claims. They are experiments, not selected production dependencies.
-6. Commit verified final code/evidence/handoffs and put exact hashes in the handoffs
-   and this resume. Approved studio integration remains PREPARED, not performed.
-7. Owner gates: live Gemini with existing credentials; actual laptop GPU response;
-   visual acceptance before replacing approved studio. Do not publish or push.
+### Prompt fidelity and architecture
 
-## Exact next implementation step
+The twelve-house bug was reproduced in an actual browser: inherited numeric
+counts were clamped to eight; English twelve was unrecognized and became one.
+The rescue boundary preserves numeric/written English counts and Arabic digits;
+requests above twelve fail explicitly. It does not change the old global planner.
 
-First ensure the checkpoint exists, then run the targeted background isolation:
+SceneSpec v1 controls seed; alpine/temperate/coastal; valley/hills/coast; five
+architecture families; 0-12 homes plus optional church; river/sea/none and bridge;
+vegetation density; time/fog; four layouts and four facade palettes. Older files
+receive missing layout/palette/reference defaults; unknown fields/versions and
+invalid or incompatible values are rejected.
+
+Actual catalog geometry: approved Alpine chalets/church; Mediterranean courtyard;
+coastal gable/hip/colonnaded mix; one-storey timber cabins; modern flat-roof
+pavilions/residences. Seeded dimensions, storeys, roofs, facades and porches vary.
+This is not recoloring the Alpine house. Existing root scene-kit builders are
+reused. Root approved source files remain untouched.
+
+Homes are placed on pads sized from measured complete bounds, including eaves
+and balconies. Rejections and requested/instantiated counts/archetypes are stored
+in root.userData.fulfillment. Coastal twelve homes use three connected streets.
+A real wooden shoreline boardwalk joins them, and an optional coastal church now
+has a connected lateral path. No silent dropped objects.
+
+### Terrain, navigation, export and lifecycle
+
+HeightField's grid triangles are the rendered ground and independent raycaster
+checks agree. No GPU displacement of ground. Pads flatten whole measured support
+areas; camera sampling, physics and paths use the same coordinates. Bridge walking
+uses the actual deck. Audit now checks finite instance matrices as well as terrain,
+geometry, support and building overlaps. Candidate audit includes vegetation.
+
+New worlds replace old ones atomically after validation/planting/audit. Shared
+asset caches persist; owned geometry, instance buffers and private materials are
+disposed. Ten rendered seeds remain bounded in GPU geometry. GLB reimport cleanup
+is checked. Editable portable JSON retains specs and optional original; GLB is a
+static ordinary scene asset. Water/wind/cloud shader animation is not exported.
+
+Fixed two concrete persistence races with browser regressions:
+- Saving preflights the existing 1 MB collection limit before writing, so an
+  oversized next entry cannot make previous saves unreadable.
+- Async GLB export captures its requested world and awaits that root's textures;
+  regeneration during export cannot substitute a different world/filename seed.
+
+### Professional vegetation and bounded forest LOD
+
+Quaternius Stylized Nature MegaKit Standard CC0 models replace primitive cones:
+branched pines, broadleaf trees, ferns, flowering shrubs, grass, flowers and rocks.
+Native source provenance/license/hashes are in rescue/assets/quaternius. The red
+comparison bush and older failed candidates are not selected runtime vegetation.
+Native GLB signed/normalized attributes are converted to Float32 before baking
+transforms, preventing quantization/scale damage. Placement is deterministic,
+clustered, slope-aware and avoids water/buildings/paths. Roots anchor to ground.
+
+Distant stands use genuine transparent renders of the SAME four tree models,
+with a per-model full-canopy bake, crossed geometry, instancing and fog. Nearby
+stands promote to native model geometry: caps 12 software / 32 balanced / 48 high.
+No cones or invented foliage textures. Tree source/derivative hashes and method
+are in impostors/MANIFEST.json; bake script/viewer are committed.
+
+Native hero budgets: 105 balanced / 165 high times requested density; software
+uses 55% to retain detail with lower cost. Distant budgets: 900 / 1400 times density
+at six triangles per tree. Native promotions follow camera position and request
+shadow refresh only when membership changes. WeakMap state does not retain old
+worlds. Geometry/material disposal includes the LOD group.
+
+The actual forest comparison added 765 trees with nearly unchanged completed
+software frame time around 2.1 seconds; a close view promoted twelve detailed
+native trees. All three genuine PNGs were inspected. Initial clipped bake was
+rejected and fixed; first prototype empty module-cache map was fixed before review.
+
+### Water, sky and performance
+
+Selected water uses standard PBR/IBL, two moving normal maps, directional ripples,
+small waves, depth coloration/opacity and shore foam approximation. No reflection
+passes. Full-village comparison against official Water2 favored the selected
+material after warmup: ~858-969 ms vs ~959-1901 ms, 108 vs 232 draws, 458k vs 1.347M
+triangles. A small cube fixture favored Water2, so do not generalize the full-world
+choice from draw counts alone. Latest benchmark source also waits for all textures.
+
+The installed renderer's generated HDR cube background lost detail in tilted
+camera poses, reproduced with a fresh scene/camera/texture. Source HDR was valid.
+Accepted fix samples the SAME approved HDR directly using Three's official
+equirect shader on a camera-centered sphere, keeping HDR/PMREM lighting. Normal,
+street and formerly failing tilted views were actually inspected. Rejected PNG
+fallback experiments are archived under rescue/experiments/quality-background.
+
+Non-Alpine worlds use the official Sky with biome/time/fog lighting, matched sun
+direction and separate sky exposure. Native mode has subtle built-in cloud motion;
+software disables cloud coverage for cost. Final sky/boardwalk A-D refresh is still
+needed before final artistic acceptance. Wind and river/ocean motion already have
+rendered frame comparisons; the automatic loop advances while exploring and pauses
+when hidden or when the user pauses motion.
+
+Forced-software mode is clearly labeled, uses an 800px canvas and basic cached
+shadows. The final packaged Alpine benchmark measured about 1.47-1.84 SECONDS per
+completed frame, 463k triangles / 111 calls, at 800x500. This is slow software GL,
+not a hardware FPS claim. Earlier gl.finish-only values measured submission and
+must not be reused as completed-frame performance. Current timing synchronizes
+with a one-pixel gl.readPixels. Do not launch multiple heavy processes.
+
+### Native Gemini and Image-to-World
+
+rescue/director-plugin.ts reuses server-only config and bounded retry code.
+Endpoints: /api/studio/scene, /api/studio/image-world, /api/studio/transform.
+Closed schemas influence real renderer controls; model JavaScript is never run.
+Unsupported concepts, invalid metadata/counts and incompatible water fail without
+replacing a world. Shared spacing/active-request limits, cancellation, body size,
+request keys and browser origin checks are tested. Keys never enter client bundles.
+
+Image flow: decode PNG/JPEG locally, reject invalid/oversized input, resize to
+1024px, preview, then send only when the user weaves in explicit Gemini mode.
+Server reuses existing image validation and verifies actual PNG/JPEG signature.
+Only SHA-256/MIME provenance persists; no reference bytes in save/export. Optional
+text overrides the image. It is an inspired catalog interpretation, not exact
+photo-to-mesh reconstruction. Saved image worlds and modern GLB reimport pass.
+
+Owner live checks make ONE request each and never read or print keys:
+`node scripts/rescue-live-check.mjs http://127.0.0.1:6189`
+`node scripts/rescue-live-check.mjs http://127.0.0.1:6189 rescue/evidence/quality/coastal.png`
+Start the proxy from the owner's existing GEMINI_API_KEY environment and
+DIRECTOR_MODE=live. Wait at least five seconds between checks. Both currently
+record honest BLOCKED reports and make no model calls. Then visibly generate in
+the studio before claiming semantic/visual AI success.
+
+### Transformation and Parallel Futures
+
+transformScene applies a closed patch to CURRENT controls, preserving unspecified
+values, seed and image provenance. Local explicit edits cover time/fog/counts/
+architecture/vegetation/palettes; topology changes need Gemini. It distinguishes
+source/target architecture and counts (replace eight chalets WITH four cabins).
+Unsupported/invalid changes never partially apply. No-op returns unchanged world.
+
+Atomic application preserves a safe camera/foot pose, retains an intact original,
+and integrates with the implemented Parallel Futures branch. Requests can be
+cancelled; model output cannot replace the seed. Save/reload retains both current
+and original. This is a genuine independent spec transformation/alternative,
+not the old WorldStore event graph, full Morph transition system or Causal Ledger.
+Legacy Morph/Causal Ledger/HumanLens source remains preserved and unclaimed.
+
+## Exact next work (do not restart completed implementation)
+
+1. Complete production rebuild after the river width/depth fix (82 unit checks
+   passed). Run the world review with WW_BROWSER_GPU=d3d11: Intel UHD is accessible.
+   Measure actual cadence before changing the native frame scheduler. Preserve
+   software evidence separately and do not hide its slow numbers.
+2. Refresh final A-D screenshots/traces against the packaged URL:
+   node scripts/quality-world-review.mjs http://127.0.0.1:6189/rescue/studio.html?lite
+   Inspect all four PNGs and water frames after the latest sky/boardwalk changes.
+3. Optionally verify native cloud shader motion with actual isolated frames; do
+   not claim cloud visual acceptance merely from the new clock uniform.
+4. Rewrite current QUALITY/ENGINEERING/SUBMISSION and finish Orange/Yellow with
+   final 81/40/17/14 results, selected assets/LOD, limitations and exact engine hash.
+   Their bodies are partly updated but headers/results still need final reconciliation.
+5. Create a durable engine checkpoint, then put its exact hash into this resume and
+   both handoffs and checkpoint the documentation. Verify a clean working tree.
+6. Remaining OWNER gates: live text/vision semantics with existing credentials,
+   actual GPU/artistic acceptance, then original-UI integration without changing
+   its approved appearance/homepage. No publication or push without owner approval.
+
+## Run, inspect and recover
+
+Engineering dev: http://127.0.0.1:6188/rescue/studio.html?lite
+Engineering production: http://127.0.0.1:6189/rescue/studio.html?lite
+Preview was restarted as OWNED process 9616 to mount all three new proxy routes.
+Its logs are ignored files under rescue/evidence/quality. Keep original studio's
+server/workspace separate. Static hosting alone supplies local generation only.
+
+Run sequentially:
 
 ```
-node scripts/quality-sky-isolate.mjs
-```
-
-The next code change should extend that diagnostic to log background texture
-type/mapping/colorSpace plus camera quaternion/projection, hide the entire world,
-and compare the same pose with a fresh camera and a fresh scene sharing only the
-HDR texture. This distinguishes a camera/cache error from scene geometry or
-driver behavior before changing production rendering again. Normal/street scenes
-must retain the approved Alpine panorama.
-
-## Commands and running services
-
-Dev: http://127.0.0.1:6188/rescue/studio.html?lite
-Production: http://127.0.0.1:6189/rescue/studio.html?lite
-Preview was restarted with the new proxy as owned process 24380; confirm it is
-still listening. POST /api/studio/scene on 6189 correctly returned honest 503
-without credentials. The old preview PID 19368 was verified and replaced.
-
-```
-node node_modules/vite/bin/vite.js --config rescue/stable.vite.config.ts
-node scripts/package-rescue.mjs
-node node_modules/vite/bin/vite.js preview --config rescue/stable.vite.config.ts --port 6189 --strictPort
+node --max-old-space-size=1024 node_modules/vitest/vitest.mjs run --config rescue/vitest.config.ts --reporter=json --outputFile=rescue/evidence/quality/unit-verification.json
+node --max-old-space-size=1024 scripts/package-rescue.mjs
 node scripts/verify-rescue.mjs http://127.0.0.1:6189/rescue/studio.html?lite
-node scripts/quality-world-review.mjs
-node scripts/quality-director-review.mjs
-node scripts/quality-water-review.mjs
+node scripts/quality-image-review.mjs http://127.0.0.1:6189/rescue/studio.html?lite
+node scripts/quality-transform-review.mjs http://127.0.0.1:6189/rescue/studio.html?lite
+node scripts/quality-world-review.mjs http://127.0.0.1:6189/rescue/studio.html?lite
+node scripts/quality-forest-review.mjs http://127.0.0.1:6189/rescue/studio.html?lite
 ```
 
-Use `npm.cmd`, not blocked npm.ps1. Use installed Playwright headless_shell;
-ordinary Chrome channel hung in this environment. Run heavy tasks sequentially.
-Shell tools may yield process sessions; poll them before depending on output.
-Image inspection uses `view_image`. No Python executable is usable here.
-Git metadata is shared outside writable root at `C:\Users\user\WORLDWEAVER\.git`;
-Git add/commit require narrowly scoped sandbox escalation. Approved previously.
-Background Start-Process must use WindowStyle Hidden. Process API Kill worked
-for the owned preview; Stop-Process returned an internal NullReferenceException.
+Use npm.cmd, not blocked npm.ps1. Installed Playwright headless_shell works;
+ordinary Chrome channel stalled earlier. GPU probe tests whether the same shell
+can access native graphics without forcing SwiftShader. Shell commands often
+yield session IDs: poll completion before depending on files. No Python executable
+is usable. Heavy browser/build/unit tasks must remain sequential.
 
-Official criteria reverified: https://kiroween.devpost.com/rules (five equally
-weighted criteria; deadline Dec 4 14:00 PST = Dec 5 01:00 Riyadh). Existing Kiro
-evidence is `.kiro` and `docs/submission/KIRO_EVIDENCE_PACK.md`. Do not attribute
-this Codex work to Kiro, invent judging scores or claim submission readiness.
+Git metadata is shared outside the writable workspace at C:\Users\user\WORLDWEAVER\.git;
+add/commit need narrowly scoped escalation, already authorized. Reading approved
+studio Git under sandbox identity hits ownership protection; use read-only owner
+context, NEVER disable Git security globally. Never kill an unverified process.
+Owned preview restart used Process.GetProcessById(...).Kill; Stop-Process had an
+internal failure. Start-Process must use WindowStyle Hidden.
+
+Official competition requirements and critical review belong in SUBMISSION.md.
+Use real .kiro and docs/submission/KIRO_EVIDENCE_PACK.md history; do not attribute
+this Codex rescue to Kiro or invent scores, usage, hooks or award probabilities.

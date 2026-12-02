@@ -20,7 +20,8 @@
     "source": "local",
     "warnings": [],
     "layout": "riverside",
-    "palette": "natural"
+    "palette": "natural",
+    "reference": null
   },
   "original": null
 }

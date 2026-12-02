@@ -26,8 +26,24 @@ describe('authoritative terrain and real architecture',()=>{
     const world=buildWorld(DEFAULT_SPEC);const mats=Array.isArray(world.terrain.material)?world.terrain.material:[world.terrain.material];
     for(const group of world.terrain.geometry.groups)expect(mats[group.materialIndex??0]).toBeInstanceOf(THREE.Material);world.dispose();
   });
+  it('covers the real river banks and samples deep centre and shallow shore',()=>{
+    const world=buildWorld(DEFAULT_SPEC),river=world.root.getObjectByName('river') as THREE.Mesh;
+    const p=river.geometry.getAttribute('position'),depth=river.geometry.getAttribute('waterDepth');
+    expect(p.count).toBeGreaterThan(1000);const values=Array.from(depth.array);
+    expect(Math.min(...values)).toBe(0);expect(Math.max(...values)).toBeGreaterThan(1);
+    for(const i of [0,22,160*23,160*23+22])expect(world.field.height(p.getX(i),p.getZ(i))).toBeGreaterThan(0);
+    world.dispose();
+  });
+  it('rejects nonfinite vegetation instance matrices before a candidate becomes visible',()=>{
+    const world=buildWorld(DEFAULT_SPEC),mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial(),1);mesh.instanceMatrix.array[12]=NaN;world.root.add(mesh);expect(auditWorld(world).errors).toContain(': non-finite instance transform');world.dispose();mesh.material.dispose();
+  });
   it('uses actual bridge deck geometry for walking support',()=>{
     const world=buildWorld(DEFAULT_SPEC);expect(world.walkHeight(54,0)).toBeGreaterThan(world.field.height(54,0));world.dispose();
+  });
+  it('connects a coastal church and the beach boardwalk to the settlement paths',()=>{
+    const world=buildWorld({...DEFAULT_SPEC,biome:'coastal',terrain:'coast',water:'sea',bridge:false,architecture:'coastal',layout:'harbor',buildings:12});
+    expect(auditWorld(world).ok).toBe(true);expect(world.root.getObjectByName('waterfront-boardwalk')).toBeDefined();const churchPath=world.paths.at(-1)!,end=churchPath.at(-1)!;
+    expect(world.paths.slice(0,-1).some(path=>path.some(point=>point.distanceTo(end)<.05))).toBe(true);world.dispose();
   });
   it('is deterministic and materially changes terrain across seeds',()=>{
     const a=new HeightField(DEFAULT_SPEC,[]),b=new HeightField(DEFAULT_SPEC,[]),c=new HeightField({...DEFAULT_SPEC,seed:2},[]);

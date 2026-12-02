@@ -1,0 +1,7 @@
+{
+  "checkedAt": "2026-12-02T14:44:24.820Z",
+  "kind": "live image",
+  "origin": "http://127.0.0.1:6189",
+  "result": "BLOCKED",
+  "reason": "Live Gemini is not configured. No model call was made."
+}

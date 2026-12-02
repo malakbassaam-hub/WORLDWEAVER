@@ -1,0 +1,21 @@
+{
+  "kind": "Local transformations and recorded Gemini patch transport",
+  "checks": [
+    "local lighting transform preserves seed, count, architecture and exact terrain",
+    "safe camera pose survives a lighting-only transform",
+    "original survives a current-world transformation",
+    "structural transform replaces actual architecture and count with grounded modern buildings",
+    "adapter preserves walking position and terrain clearance during a lighting transform",
+    "unsupported transform never partially applies lighting or geometry",
+    "Gemini transform receives the actual current scene",
+    "recorded model transformation preserves unspecified buildings and seed",
+    "Gemini transform receives the actual current scene",
+    "model cannot replace the immutable seed",
+    "cancelled transformation preserves current and original worlds",
+    "transformed current and original survive save/reload",
+    "return after reload restores exact original",
+    "no uncaught browser exceptions"
+  ],
+  "errors": [],
+  "result": "PASS"
+}
