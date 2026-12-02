@@ -22,32 +22,32 @@
   "requests": [
     {
       "case": "coast",
-      "bytes": 85820,
-      "sha256": "25656a2f32efb62fa786d63b93fb82f1f6157a4af5c24e800b08b68988c16985",
+      "bytes": 134729,
+      "sha256": "0b5bef1d550db345aa2606d3c1252f31640a7e752e6fdf60ee9f8a094747be74",
       "prompt": "Twelve distinct coastal houses by the sea at sunset"
     },
     {
       "case": "estate",
-      "bytes": 102052,
-      "sha256": "cfd5b756fbb6c5430b03accefa17db3c885be9428b36900c0aa2d9cdc8e7fa28",
+      "bytes": 171839,
+      "sha256": "1024c70b718458b265c0c067b83d576337a50266d189015de5f55276139a6b1b",
       "prompt": ""
     },
     {
       "case": "invalid",
-      "bytes": 85820,
-      "sha256": "25656a2f32efb62fa786d63b93fb82f1f6157a4af5c24e800b08b68988c16985",
+      "bytes": 134729,
+      "sha256": "0b5bef1d550db345aa2606d3c1252f31640a7e752e6fdf60ee9f8a094747be74",
       "prompt": "An alpine village with eight chalets, a church, a river and pine forests in the morning"
     },
     {
       "case": "unsupported",
-      "bytes": 85820,
-      "sha256": "25656a2f32efb62fa786d63b93fb82f1f6157a4af5c24e800b08b68988c16985",
+      "bytes": 134729,
+      "sha256": "0b5bef1d550db345aa2606d3c1252f31640a7e752e6fdf60ee9f8a094747be74",
       "prompt": "An alpine village with eight chalets, a church, a river and pine forests in the morning"
     }
   ],
   "errors": [],
   "export": {
-    "bytes": 17987244,
+    "bytes": 17990728,
     "meshes": 61,
     "invalid": 0,
     "bounds": [
@@ -86,7 +86,7 @@
       "palette": "cool",
       "reference": {
         "mimeType": "image/jpeg",
-        "sha256": "cfd5b756fbb6c5430b03accefa17db3c885be9428b36900c0aa2d9cdc8e7fa28"
+        "sha256": "1024c70b718458b265c0c067b83d576337a50266d189015de5f55276139a6b1b"
       }
     }
   },

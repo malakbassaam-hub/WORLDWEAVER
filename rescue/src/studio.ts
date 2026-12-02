@@ -48,7 +48,10 @@ THREE.DefaultLoadingManager.onError=()=>{bootAssetNotes.push('A world asset fail
 
 function say(message:string,error=false){status.textContent=message;status.classList.toggle('error',error);}
 function resize(){const scale=softwareGPU?Math.min(1,800/innerWidth):1;renderer.setSize(Math.round(innerWidth*scale),Math.round(innerHeight*scale),false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();invalidate();}
-function invalidate(delay=0){if(!framePending&&!contextLost){framePending=true;setTimeout(()=>requestAnimationFrame(frame),delay);}}
+function invalidate(delay=0){if(!framePending&&!contextLost){framePending=true;const due=performance.now()+delay;
+  const tick=(now:number)=>{if(now+.5<due){requestAnimationFrame(tick);return;}frame(now);};
+  setTimeout(()=>requestAnimationFrame(tick),Math.max(0,delay-1000/60));
+}}
 function renderWorld(){if(world&&updateFarVegetation(world,camera.position))renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);}
 function clampCamera(){
   if(!world)return;
@@ -66,7 +69,9 @@ function frame(now:number){framePending=false;const dt=Math.min(0.1,(now-last)/1
   }
   if(motionEnabled){animationTime=now/1000;animateWater(animationTime);animateVegetation(animationTime);sky.material.uniforms.time!.value=animationTime;}
   clampCamera();const t=performance.now();renderWorld();if(softwareGPU)gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));frameTimes.push(performance.now()-t);if(frameTimes.length>120)frameTimes.shift();
-  if((motionEnabled&&worldReady&&!document.hidden)||(walk&&keys.size))invalidate(softwareGPU?250:lowPower?33:16);
+  // Pace from the frame start. The RAF deadline prevents both double waits
+  // (~20 Hz) and timer/RAF rounding that can overschedule a 30 Hz balanced world.
+  if((motionEnabled&&worldReady&&!document.hidden)||(walk&&keys.size))invalidate(softwareGPU?250:Math.max(0,(lowPower?1000/30:1000/60)-(performance.now()-now)));
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=performance.now();invalidate();}});
 controls.addEventListener('change',()=>invalidate());
@@ -77,9 +82,10 @@ function light(spec:SceneSpec){
   sun.color.set(night?0xa9c9ff:warm?0xffc189:0xfff1dc);sun.intensity=night?0.65:warm?2.7:3.2;
   sun.position.set(spec.time==='dawn'?130:-120,spec.time==='sunset'?35:spec.time==='dawn'?55:180,100);fill.intensity=night?0.35:0.65;
   scene.environmentIntensity=night?0.22:warm?0.7:0.85;scene.backgroundIntensity=night?0.08:warm?0.75:1;
+  sky.material.uniforms.worldSkyExposure!.value=warm?.15:.35;
   sky.visible=spec.biome!=='alpine'&&!night;
   if(panorama)panorama.visible=spec.biome==='alpine';
-  if(spec.biome!=='alpine'){sky.material.uniforms.sunPosition!.value.copy(sun.position).normalize();sky.material.uniforms.turbidity!.value=2.5;sky.material.uniforms.rayleigh!.value=2.2;sky.material.uniforms.mieCoefficient!.value=.003;sky.material.uniforms.cloudCoverage!.value=softwareGPU?0:spec.weather==='fog'?.5:.18;sky.material.uniforms.cloudDensity!.value=.3;scene.background=new THREE.Color(night?0x162a43:0xaacbdc);}
+  if(spec.biome!=='alpine'){sky.material.uniforms.sunPosition!.value.copy(sun.position).normalize();sky.material.uniforms.turbidity!.value=2.5;sky.material.uniforms.rayleigh!.value=2.2;sky.material.uniforms.mieCoefficient!.value=.003;sky.material.uniforms.cloudCoverage!.value=softwareGPU?0:spec.weather==='fog'?.5:.42;sky.material.uniforms.cloudDensity!.value=.3;scene.background=new THREE.Color(night?0x162a43:0xaacbdc);}
   else if(hdr){scene.background=null;scene.backgroundBlurriness=0;}
   else scene.background=new THREE.Color(night?0x182e4c:warm?0xdabda6:0xb4d0df);
   scene.fog=new THREE.FogExp2(night?0x172c43:warm?0xc9b3a0:0xb5c9d6,spec.weather==='fog'?0.006:0.0009);

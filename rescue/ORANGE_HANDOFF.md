@@ -1,116 +1,105 @@
-﻿# Orange: product-quality delivery
+﻿# Orange: WORLDWEAVER product-quality delivery
 
-Branch: `rescue/product-quality-v1`. Recovery checkpoint: `0796701`.
-Stable foundation: `26cc1d1` / handoff `fb36fdf`. Read root `RESUME.md` for the
-latest continuation entry and exact final checkpoint. The approved studio at
-`WORLDWEAVER-URGENT-UX` / `cd4a42d` has not been replaced.
+Branch: rescue/product-quality-v1. Durable engine checkpoint dffba94; newer final
+verification/renderer fixes are recorded in RESUME.md and git log. Stable recovery
+remains 26cc1d1 / fb36fdf. Approved ORIGINAL studio is in WORLDWEAVER-URGENT-UX,
+HEAD cd4a42d, and its source/entry files were verified unchanged. The rescue UI is
+only an engineering harness. Do not present it as the new approved interface.
 
-Development: http://127.0.0.1:6188/rescue/studio.html?lite
-Production: http://127.0.0.1:6189/rescue/studio.html?lite
+Dev: http://127.0.0.1:6188/rescue/studio.html?lite
+Packaged: http://127.0.0.1:6189/rescue/studio.html?lite
 
-## What works
+## Delivered engine and workflow
 
-Describe -> generate -> explore -> branch/edit/return -> save/reload -> JSON/GLB
-export. Native SceneSpec v1 now supports five architecture families (approved
-chalets, Mediterranean courtyard, three-form coastal mix, timber cabins, modern
-residences), three biomes, valley/hill/coastal terrain, up to twelve homes plus
-church, connected streets, door gardens, river/sea/no water, wind, animated water,
-lighting/time/fog, four palettes and riverside/harbor/woodland/estate layouts.
+Describe, create, explore, transform, branch/compare/return, save/reload, editable
+JSON export and static GLB export/reimport are implemented. Image-to-World has
+real local PNG/JPEG preparation and explicit server upload. Model outputs are
+closed validated controls; generated JavaScript is never executed.
 
-The inherited numeric house clamp and missing English twelve were reproduced
-and bypassed at the rescue boundary. The coastal acceptance prompt now creates
-all twelve safely grounded homes; fulfillment metadata records actual counts,
-rejected attempts and archetypes. Over-limit requests refuse explicitly.
+The catalog uses actual different geometry: approved chalets/church, Mediterranean
+courtyards, coastal gable/hip houses, timber cabins and modern flat-roof residences.
+Seeded roofs, dimensions, storeys, porch and facade palettes vary. Twelve numeric
+or written homes survive parsing and placement. Over-limit requests refuse;
+fulfillment metadata exposes counts, rejections and archetypes. Full measured
+footprints, exact CPU terrain and camera/bridge support remain authoritative.
 
-Vegetation is instanced Quaternius Standard CC0 geometry with real branched pines,
-woodland trees, ferns, flowering shrubs, flowers, grass and rocks. No production
-cones. Existing optimized Poly Haven fir and Kenney cone candidates were rejected.
-Actual local render evidence and exact URLs/hashes/licenses are committed.
+Quaternius CC0 native pines, broadleaf trees, shrubs, fern, flowers, grass and rocks
+replace cones. Far forest cards are real renders of those SAME models, with native
+promotions nearby. Budgets: 105/165 hero trees and 900/1400 distant trees times
+density, capped 32/48 nearby promotions; software uses 55% hero detail and 12
+promotions. Source/derived hashes, bake instructions and licenses are committed.
 
-Water uses two moving normals, depth/shore coloration and small waves on a
-standard PBR surface. Ground never receives GPU displacement. The actual village
-comparison favored this implementation over Water2: about 0.9s vs 1-1.9s per
-completed SwiftShader frame after warmup, 108 vs 232 draws, 458k vs 1.347M triangles.
-These numbers are software diagnostics, not owner GPU FPS. GLB exports the static
-ordinary scene; custom water/wind animation requires the running studio.
+Water has two moving normal maps, directional flow, depth/shallow coloration and
+small water-only waves. The river now spans the real banks and samples its deep
+centre. Ground has no GPU displacement. Native clouds/wind animate in the running
+studio; GLB is explicitly static, with no promise to export these shader effects.
+Coastal paths and the wooden shoreline boardwalk are connected to the settlement.
 
-## Run and verify
+## Evidence and status
+
+82 focused unit checks pass, including ten seeds per catalog family, actual HTTP
+proxy fixtures, strict controls, count fidelity and river coverage/depth. Previous
+packaged software journeys passed 40 workflow, 17 image and 14 transformation
+checks. Final native production reruns and inspected A-D images are indexed in
+QUALITY.md and RESUME.md; consult their exact latest results rather than inferring
+PASS from this handoff. Recorded model responses establish transport/workflow,
+not live semantic quality.
+
+Native Intel UHD via ANGLE D3D11 is now verified. Two balanced 1440x900 fixtures
+improved from ~18-20 to ~25-27 normal frames/s including the final GPU flush, with
+~33 ms median intervals. Read performance-before.json and performance-final.json.
+Synchronous per-frame readback tests are slower and reported separately. Software
+WebGL remains ~1.5-2 seconds per completed frame at 800px and is not target GPU FPS.
+Do not equate these headless measurements with owner interactive acceptance.
+
+Asset build: 53 allowlisted licensed files, 19.2 MiB, exact output hashes in
+ASSET_MANIFEST.json. Runtime resources are Quaternius, selected Poly Haven maps/HDR,
+sand_01 and official Three water normals. Rejected cone/fir/background experiments
+are not production dependencies. No new paid service or external engine runtime.
+
+## Secure live checks
+
+POST /api/studio/scene, /api/studio/image-world, /api/studio/transform reuse the
+existing server-only Gemini configuration, bounded retries, origin/body/rate
+checks and cancellation. Keys never enter frontend bundles. Static frontend
+hosting alone cannot run the routes. Both current live-check records say BLOCKED
+because credentials are not configured; no model call was made.
+
+Owner starts the proxy using existing GEMINI_API_KEY environment and
+DIRECTOR_MODE=live. Never copy keys to chat, screenshots, VITE variables or Git.
+Run one request at a time, waiting at least five seconds between checks:
 
 ```
-npm.cmd ci
-node scripts/fetch-rescue-assets.mjs
-node scripts/package-rescue.mjs
+node scripts/rescue-live-check.mjs http://127.0.0.1:6189
+node scripts/rescue-live-check.mjs http://127.0.0.1:6189 rescue/evidence/quality/live-reference.jpg
+```
+
+Then inspect an actual Gemini-generated world and its prompt/reference fidelity.
+A recorded upstream fixture is not a substitute for that final semantic test.
+
+## Run and integrate
+
+Use npm.cmd on Windows. Run one heavy process at a time on this 8 GB machine:
+
+```
+node --max-old-space-size=1024 node_modules/vitest/vitest.mjs run --config rescue/vitest.config.ts
+node --max-old-space-size=1024 scripts/package-rescue.mjs
 node node_modules/vite/bin/vite.js preview --config rescue/stable.vite.config.ts --port 6189 --strictPort
-node node_modules/vitest/vitest.mjs run --config rescue/vitest.config.ts
-node scripts/verify-rescue.mjs http://127.0.0.1:6189/rescue/studio.html?lite
-node scripts/quality-world-review.mjs
-node scripts/quality-director-review.mjs
-node scripts/quality-water-review.mjs
 ```
 
-Run heavy tasks sequentially on this 8 GB machine. Use the installed Playwright
-headless shell; ordinary Chrome channel stalled. Asset packaging copies an exact
-allowlist and emits hashes/licenses. Never copy the entire public asset library.
+For native browser checks set WW_BROWSER_GPU=d3d11 in the shell, then run
+verify-rescue, quality-image-review, quality-transform-review and quality-world-review
+scripts sequentially with the packaged URL. See RESUME.md for exact commands.
+Keep existing default test assertions/timeouts. Do not weaken checks for slow OS
+scheduling. Both software and native JSON records are retained separately.
 
-70 focused tests passed, including ten seeds per new catalog family and a real
-HTTP proxy using a recorded upstream response. All 37 browser workflow checks
-passed on the development engine, including navigation/bridge, regeneration,
-GPU cleanup, future edits/return, persistence, JSON and GLB reimport. Final
-production rerun and latest background investigation status are in RESUME.md.
-Genuine A-D PNGs and animation comparisons live in `rescue/evidence/quality`.
-Do not equate these checks with owner art acceptance.
+Yellow has the precise import/asset/animation/persistence contract. Integrate only
+in an isolated checkout after owner art acceptance, retaining the ORIGINAL studio
+interface and Alpine homepage exactly. The old World Morph/Causal Ledger/HumanLens
+event systems are preserved but unintegrated. This Parallel Futures implementation
+is an editable alternate spec, not a forecast or the old event graph.
 
-## Gemini
-
-The studio now calls POST `/api/studio/scene`, not the legacy eight-house
-`/api/director/worldgen`. The native schema controls the actual renderer, never JS.
-`rescue/director-plugin.ts` reuses existing server config and bounded retries.
-Key remains in the server header only. Bad/unsupported/count-mismatched proposals
-preserve the visible world. Local mode is clearly labeled non-AI.
-
-No credentials are configured here. The secure owner test is prepared:
-`node scripts/rescue-live-check.mjs`, followed by visible Gemini generation.
-Recorded model/transport tests do not prove live Gemini availability. Static
-frontend hosting alone cannot supply this server route. Never expose keys via
-VITE variables, screenshots, chat or Git.
-
-## Quality and remaining gates
-
-Balanced/high modes retain professional assets, with native tree budgets 105/165
-scaled by requested density. Forced software rendering uses 55% of those budgets,
-800px width and basic cached shadows, labeled in the UI. Completed software world
-frames remain slow (about 1.5-2.5s in the latest A-D diagnostic). Native GPU
-responsiveness is unverified. Do not present gl.finish submission timings as FPS.
-
-A tilted-camera cube-background failure is fixed in the isolated renderer by
-direct display of the SAME approved HDR through Three's official equirect shader.
-PBR lighting remains HDR/PMREM. Inspect sky-normal.png and the fresh generated-cube
-diagnostics. The approved homepage implementation and product interface are intact.
-
-Image-to-World now uses POST `/api/studio/image-world`: local PNG/JPEG preparation,
-explicit Gemini upload, closed scene controls and fingerprint-only provenance.
-Actual upload/render/branch/save/GLB workflow passes 17 browser checks with recorded
-vision responses. That proves plumbing, not live semantic vision; the live test
-remains an owner gate. Unsupported references preserve the current world.
-
-Current-world transformations use `/api/studio/transform` or bounded local edits.
-They retain seed, unspecified controls, original and safe camera/foot position.
-Fourteen browser checks and twelve targeted director/transform tests pass.
-The latest complete unit run had scheduling timeouts; RESUME.md records them.
-
-Dense distant stands now use genuine renders of the SAME native CC0 tree models.
-The local comparison added 765 trees with nearly unchanged completed software
-frame times (about 2.1s before and after), and promotes native models near the
-camera (12 software / 32 balanced / 48 high). No cone fallback. Source and derived
-hashes are in the impostor manifest. Final A-D counts/grounding/framing pass again.
-The detailed 3D hero-tree budget and capped promotions bound heavy geometry.
-
-Owner gates: visual acceptance, laptop GPU run, live Gemini and approved-studio
-integration. Preserve old World Morph/Causal Ledger/HumanLens source; their event
-graphs are not integrated and must not be claimed. Preserve the approved interface
-EXACTLY; the rescue UI is only an engineering harness, not a replacement design.
-Parallel Futures is a genuine alternate design, not a forecast.
-
-Official criteria and deadline are recorded in `SUBMISSION.md` with the primary
-rules link. Audit genuine `.kiro` and `docs/submission/KIRO_EVIDENCE_PACK.md` history;
-this Codex rescue is not new Kiro activity. No push/publication/deployment is done.
+Release gates remain live text/vision semantics, owner art/product acceptance,
+isolated original-UI integration, and owner-controlled hosting/demo/submission.
+No remote push, deployment, publication, purchase or external message was made.
+See SUBMISSION.md for the evidence-based judge review and real Kiro attribution.

@@ -1,0 +1,25 @@
+{
+  "kind": "Isolated production Sky only; fixed camera and production cloud controls",
+  "errors": [],
+  "controls": {
+    "coverage": 0.18,
+    "speed": 0.00002,
+    "density": 0.3,
+    "exposure": 0.15,
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "position": [
+      3.3620879988468744,
+      25.732438260271124,
+      -6.051758397924374
+    ],
+    "rotation": [
+      0.04700297409776341,
+      0.950881780548418,
+      -0.18139040074336701,
+      0.24639821907878331
+    ]
+  },
+  "fixedCamera": true,
+  "framesDifferent": true,
+  "result": "PASS: rendered cloud motion; visual inspection still required"
+}

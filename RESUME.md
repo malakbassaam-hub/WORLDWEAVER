@@ -6,10 +6,10 @@ Branch: `rescue/product-quality-v1`.
 
 Verified recovery commits: `0796701` (initial quality work and recovery record),
 `4ac87ed` (tilted Alpine background fix and Image-to-World adapter).
-Additional transformations, forest LOD, composition and persistence fixes are
-implemented and verified below. The current checkpoint also preserves a river
-width/depth fix (82 unit checks passed); the production rebuild and native GPU
-world review are the exact next steps. Read Git log for the checkpoint hash.
+Checkpoint `dffba94` preserves transformations, forest LOD, composition,
+persistence fixes and river coverage/depth (82 unit checks). Newer native GPU
+scheduler/lighting fixes and final production evidence are ready for the next
+checkpoint; read Git log and status for its exact hash.
 Use `git log -1 --format=%H` and `git status --short` before continuing.
 
 ## Nonnegotiable protection
@@ -40,28 +40,29 @@ Read root AGENTS.md and rescue/ENGINEERING.md. Full owner briefs are attachments
 
 | Check | Result | Evidence |
 |---|---|---|
-| Focused tests, current geometry/catalog/proxy/transform controls | **81 passed, 0 failed** | rescue/evidence/quality/unit-verification.json |
+| Focused tests, current geometry/catalog/proxy/transform controls | **82 passed, 0 failed** | rescue/evidence/quality/unit-verification.json |
 | Root TypeScript | Passed | node --max-old-space-size=1024 node_modules/typescript/bin/tsc --noEmit |
-| Rescue TypeScript + production package | Passed | scripts/package-rescue.mjs; 53 licensed files, 19.2 MiB; JS 846.34 kB / gzip 227.78 kB |
-| Packaged browser journey | **40 checks passed**, production URL | rescue/evidence/browser-verification.json |
-| Real image upload/render/persistence/export workflow | **17 checks passed**, production URL | rescue/evidence/quality/image-review.json |
-| Current-world transformation workflow | **14 checks passed**, production URL | rescue/evidence/quality/transform-review.json |
-| Four required world types | Counts, grounding and framing passed; final screenshot refresh pending last lighting/boardwalk tweaks | rescue/evidence/quality/world-review.json and A-D PNGs |
+| Rescue TypeScript + production package | Passed | scripts/package-rescue.mjs; 53 licensed files, 19.2 MiB; JS 846.56 kB / gzip 227.85 kB |
+| Packaged browser journey | **40 checks passed**, production Intel D3D11 | rescue/evidence/browser-verification.json |
+| Real image upload/render/persistence/export workflow | **17 checks passed**, production Intel D3D11 | rescue/evidence/quality/image-review.json |
+| Current-world transformation workflow | **14 checks passed**, production Intel D3D11 | rescue/evidence/quality/transform-review.json |
+| Four required world types | Counts, grounding/framing and fixed-camera river/sea motion passed; native PNGs inspected | rescue/evidence/quality/world-review.json and A-D PNGs |
+| Native GPU performance | Two balanced fixtures ~25-27 normal frames/s including final GPU flush; median interval ~33 ms | performance-before.json / performance-final.json |
 | Denser forest comparison | Visually inspected before/after/near; 765 far trees and native close promotions | forest-stand-review.json / forest-stand-*.png |
 | Live text and image Gemini | **BLOCKED: no configured server credentials; no model calls made** | live-text-check.json / live-image-check.json |
-| Approved original studio | HEAD cd4a42d; source/entry comparison exit code 0 | read-only owner-context Git check |
+| Approved original studio | HEAD cd4a42d; source/entry comparison exit code 0; existing untracked files left untouched | quality/approved-studio-check.json |
 
 The image and AI patch tests use explicitly RECORDED upstream/model responses.
 They prove upload, validated controls, real geometry and workflow, NOT live semantic
-vision/model quality. Native GPU responsiveness is not yet proven. The GPU probe
-confirmed Intel UHD via ANGLE Direct3D11. Set WW_BROWSER_GPU=d3d11 for review scripts.
-The four-world harness now measures completed frame intervals over 4.5 seconds,
-separately from synchronous frame costs. Read gpu-probe.json.
+vision/model quality. Intel UHD via ANGLE Direct3D11 is now measured in the actual
+application. Set WW_BROWSER_GPU=d3d11 for review scripts. Headless render cadence,
+completed readback timings and owner physical-display acceptance are different
+claims. The last still requires owner review. Read gpu-probe.json and QUALITY.md.
 
 Earlier full test runs had default 5-second timeouts during memory/scheduling
 stalls, without geometry assertion failures. All original assertions/deadlines
 were retained. Running Node with --max-old-space-size=1024 produced the complete
-81-test PASS. Do not weaken checks or present the earlier timeouts as green.
+82-test PASS. Do not weaken checks or present the earlier timeouts as green.
 
 ## Implemented product capabilities
 
@@ -155,8 +156,9 @@ fallback experiments are archived under rescue/experiments/quality-background.
 
 Non-Alpine worlds use the official Sky with biome/time/fog lighting, matched sun
 direction and separate sky exposure. Native mode has subtle built-in cloud motion;
-software disables cloud coverage for cost. Final sky/boardwalk A-D refresh is still
-needed before final artistic acceptance. Wind and river/ocean motion already have
+software disables cloud coverage for cost. Final native sky/boardwalk A-D captures
+have been inspected. Warm sky exposure .15 was selected from actual .35/.15/.10
+comparison renders; daylight remains .35. Wind and river/ocean motion have
 rendered frame comparisons; the automatic loop advances while exploring and pauses
 when hidden or when the user pauses motion.
 
@@ -185,7 +187,7 @@ photo-to-mesh reconstruction. Saved image worlds and modern GLB reimport pass.
 
 Owner live checks make ONE request each and never read or print keys:
 `node scripts/rescue-live-check.mjs http://127.0.0.1:6189`
-`node scripts/rescue-live-check.mjs http://127.0.0.1:6189 rescue/evidence/quality/coastal.png`
+`node scripts/rescue-live-check.mjs http://127.0.0.1:6189 rescue/evidence/quality/live-reference.jpg`
 Start the proxy from the owner's existing GEMINI_API_KEY environment and
 DIRECTOR_MODE=live. Wait at least five seconds between checks. Both currently
 record honest BLOCKED reports and make no model calls. Then visibly generate in
@@ -208,22 +210,19 @@ Legacy Morph/Causal Ledger/HumanLens source remains preserved and unclaimed.
 
 ## Exact next work (do not restart completed implementation)
 
-1. Complete production rebuild after the river width/depth fix (82 unit checks
-   passed). Run the world review with WW_BROWSER_GPU=d3d11: Intel UHD is accessible.
-   Measure actual cadence before changing the native frame scheduler. Preserve
-   software evidence separately and do not hide its slow numbers.
-2. Refresh final A-D screenshots/traces against the packaged URL:
-   node scripts/quality-world-review.mjs http://127.0.0.1:6189/rescue/studio.html?lite
-   Inspect all four PNGs and water frames after the latest sky/boardwalk changes.
-3. Optionally verify native cloud shader motion with actual isolated frames; do
-   not claim cloud visual acceptance merely from the new clock uniform.
-4. Rewrite current QUALITY/ENGINEERING/SUBMISSION and finish Orange/Yellow with
-   final 81/40/17/14 results, selected assets/LOD, limitations and exact engine hash.
-   Their bodies are partly updated but headers/results still need final reconciliation.
-5. Create a durable engine checkpoint, then put its exact hash into this resume and
+1. Final balanced world/performance refresh is complete: ~27.1 / 25.8 normal
+   frames/s including flush. Native high-mode measurement found a concrete issue:
+   60 Hz submission outpaces the dense forest GPU and needs ~5.4 seconds to drain
+   at test end. Preserve performance-high.json as BEFORE evidence, cap high mode
+   at the same 30 Hz target without removing detail/shadows, rebuild and rerun the
+   high performance fixture. Do not claim its current queue behavior is acceptable.
+2. Update QUALITY.md with the measured high result. Re-run acceptance manifest
+   after final reports/audit are written. It verifies all reports and 53 package /
+   19 provenance records. Native full browser/image/transform runs pass 40/17/14.
+3. Create a durable engine checkpoint, then put its exact hash into this resume and
    both handoffs and checkpoint the documentation. Verify a clean working tree.
-6. Remaining OWNER gates: live text/vision semantics with existing credentials,
-   actual GPU/artistic acceptance, then original-UI integration without changing
+4. Remaining OWNER gates: live text/vision semantics with existing credentials,
+   physical display/artistic acceptance, then original-UI integration without changing
    its approved appearance/homepage. No publication or push without owner approval.
 
 ## Run, inspect and recover
@@ -247,8 +246,9 @@ node scripts/quality-forest-review.mjs http://127.0.0.1:6189/rescue/studio.html?
 ```
 
 Use npm.cmd, not blocked npm.ps1. Installed Playwright headless_shell works;
-ordinary Chrome channel stalled earlier. GPU probe tests whether the same shell
-can access native graphics without forcing SwiftShader. Shell commands often
+ordinary Chrome channel stalled earlier. Set `$env:WW_BROWSER_GPU='d3d11'` before
+the browser commands to select confirmed Intel hardware; otherwise they retain
+the explicit software diagnostic path. Shell commands often
 yield session IDs: poll completion before depending on files. No Python executable
 is usable. Heavy browser/build/unit tasks must remain sequential.
 

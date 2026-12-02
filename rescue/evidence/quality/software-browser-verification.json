@@ -1,0 +1,237 @@
+{
+  "checks": [
+    "initial load and foundation audit",
+    "camera movement changes framing",
+    "WASD walking moves the actual camera",
+    "walking maintains terrain clearance",
+    "walking drag looks in place",
+    "walking crosses water on actual bridge support",
+    "browser regeneration and footprint audit: seed 0",
+    "browser regeneration and footprint audit: seed 1",
+    "browser regeneration and footprint audit: seed 2",
+    "browser regeneration and footprint audit: seed 17",
+    "browser regeneration and footprint audit: seed 42",
+    "browser regeneration and footprint audit: seed 1337",
+    "browser regeneration and footprint audit: seed 9011",
+    "browser regeneration and footprint audit: seed 65535",
+    "browser regeneration and footprint audit: seed 4294967294",
+    "browser regeneration and footprint audit: seed 4294967295",
+    "GPU geometry stays bounded across rendered regenerations",
+    "repeated seed reproduces terrain exactly",
+    "Parallel Futures changes real scene parameters",
+    "new prompts edit a future while preserving its original",
+    "new seeds retain the original future branch",
+    "original world survives the future branch",
+    "save writes a validated browser entry",
+    "New seed rebuilds the current scene",
+    "saved world restores its complete specification",
+    "saved collection survives page reload",
+    "downloaded world file reimports through UI",
+    "GLB exports and reimports as finite ordinary geometry",
+    "GLB retains the world specification",
+    "reimport verification releases its GPU geometry",
+    "prompt changes architecture, biome, count, water and lighting",
+    "coastal environment passes grounding checks",
+    "forest prompt changes settlement and removes river",
+    "unsupported request preserves current world",
+    "async GLB export retains its requested world while a new world is generated",
+    "collection limit rejects overflow without corrupting saved worlds",
+    "required assets finish without silent fallback notes",
+    "no uncaught browser exceptions",
+    "no missing required browser assets",
+    "graphics context remains live"
+  ],
+  "errors": [],
+  "failedResponses": [],
+  "seeds": [
+    {
+      "ok": true,
+      "errors": [],
+      "seed": 0,
+      "buildings": 9,
+      "terrainVertices": 66049,
+      "geometries": 110
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "seed": 1,
+      "buildings": 9,
+      "terrainVertices": 66049,
+      "geometries": 110
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "seed": 2,
+      "buildings": 9,
+      "terrainVertices": 66049,
+      "geometries": 110
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "seed": 17,
+      "buildings": 9,
+      "terrainVertices": 66049,
+      "geometries": 110
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "seed": 42,
+      "buildings": 9,
+      "terrainVertices": 66049,
+      "geometries": 110
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "seed": 1337,
+      "buildings": 9,
+      "terrainVertices": 66049,
+      "geometries": 110
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "seed": 9011,
+      "buildings": 9,
+      "terrainVertices": 66049,
+      "geometries": 110
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "seed": 65535,
+      "buildings": 9,
+      "terrainVertices": 66049,
+      "geometries": 110
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "seed": 4294967294,
+      "buildings": 9,
+      "terrainVertices": 66049,
+      "geometries": 110
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "seed": 4294967295,
+      "buildings": 9,
+      "terrainVertices": 66049,
+      "geometries": 110
+    }
+  ],
+  "performance": {
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "timingMethod": "one-pixel synchronous readback after each frame",
+    "gpuCompletedFrameMs": [
+      1497.7000000029802,
+      1552,
+      1836.4000000059605,
+      1644.7000000029802,
+      1474.1000000089407,
+      1598.0999999940395,
+      1614,
+      1680.800000011921
+    ],
+    "stats": {
+      "renderMs": [
+        9.399999991059303,
+        6867.0999999940395,
+        30.100000008940697,
+        24.700000002980232,
+        23,
+        28.700000002980232,
+        27.099999994039536,
+        24,
+        23.799999997019768,
+        25.399999991059303,
+        24.700000002980232,
+        22.299999997019768,
+        26.299999997019768,
+        33.70000000298023,
+        4011,
+        4461.100000008941,
+        1455.1000000089407,
+        2083.7999999970198,
+        1512.2000000029802,
+        1184.0999999940395,
+        875.4000000059605,
+        4051.5999999940395,
+        2718.5999999940395,
+        3868.5,
+        2134.5,
+        2118,
+        2037.2000000029802,
+        1764.8999999910593
+      ],
+      "calls": 111,
+      "triangles": 463460,
+      "textures": 94,
+      "geometries": 111,
+      "softwareGPU": true,
+      "resolution": [
+        800,
+        500
+      ],
+      "quality": "balanced"
+    }
+  },
+  "export": {
+    "bytes": 24094824,
+    "meshes": 110,
+    "invalid": 0,
+    "bounds": [
+      [
+        -320,
+        -3.4465244095366643,
+        -320
+      ],
+      [
+        320,
+        69.67413200041756,
+        320
+      ]
+    ],
+    "metadata": {
+      "schema": "worldweaver.rescue",
+      "version": 1,
+      "seed": 1337,
+      "title": "A place to begin",
+      "prompt": "An alpine village with eight chalets, a church, a river and pine forests in the morning",
+      "biome": "alpine",
+      "terrain": "valley",
+      "architecture": "chalet",
+      "buildings": 8,
+      "landmark": true,
+      "water": "river",
+      "bridge": true,
+      "vegetation": 0.65,
+      "time": "day",
+      "weather": "clear",
+      "source": "local",
+      "warnings": [],
+      "layout": "riverside",
+      "palette": "natural",
+      "reference": null
+    }
+  },
+  "url": "http://127.0.0.1:6189/rescue/studio.html?lite",
+  "walk": {
+    "before": [
+      35,
+      4.701578995991822,
+      20.459072800202783
+    ],
+    "after": [
+      34.3850000000179,
+      4.701871823447157,
+      20.459072800202783
+    ]
+  },
+  "result": "PASS (technical browser checks; visual review recorded separately)"
+}

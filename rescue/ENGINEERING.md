@@ -3,11 +3,33 @@
 ## Product-quality continuation: December 2, 2026
 
 Work is on `rescue/product-quality-v1`, preserving stable `fb36fdf` and the
-approved studio. Current complete recovery instructions, selected assets,
-69-test/37-browser results, performance limits and unfinished sky investigation
-are in root `RESUME.md`. The owner explicitly requested a durable Git checkpoint
-and continued execution. Do not mistake the earlier journal entries below or the
-old Orange/Yellow documents for current product-quality acceptance.
+approved studio. Current recovery checkpoint: `dffba94` (82 unit checks, transforms,
+native forest LOD, image workflow and river depth/width fix). Root `RESUME.md` and
+`QUALITY.md` supersede the historical entries below. The approved workspace was
+checked again: HEAD `cd4a42d`, entry/source comparison exit code 0.
+
+Native Intel UHD D3D11 is now accessible through installed Playwright headless
+shell. Original native scheduling produced ~18-20 normal frames/s. An initial
+RAF-slack subtraction overscheduled to ~49-52 frames/s and increased queue drain;
+it was rejected. The selected scheduler enforces a RAF deadline from frame start:
+~25-27 frames/s including final GPU flush, median interval ~33 ms in two 1440x900
+balanced fixtures. Exact measurements: quality/performance-{before,paced,final}.json.
+These are headless diagnostics, not physical display or owner approval.
+
+Visual review found two remaining defects: water-only screenshots used a camera
+inside a building, so asynchronous clearance altered the pose between frames;
+the harness now waits for a safe river-centre pose and asserts unchanged camera.
+Warm sky exposure .35 washed out sunset; real .15/.10/.35 comparisons selected
+.15 for warm times, preserving .35 daylight and all approved original source.
+Final packaged native A-D were inspected, with all counts/grounding/framing checks
+passing and fixed-camera river/sea changes established. Native browser/image/
+transformation workflows pass 40/17/14. Root/rescue TypeScript and 82 unit checks
+pass. A separate production Sky fixture and real 0/30-second frames established
+visible cloud-bank changes after raising clear-sky coverage from .18 to .42.
+The .18 pixel-change-only result was visually insufficient; no visual PASS was
+inferred from it. Final performance refresh measures ~27.1 / 25.8 normal frames/s
+including GPU flush. Asset acceptance verifies 53 packaged files and 19 provenance
+records. Live text/image checks still stop before any call: credentials absent.
 
 ## Scope and constraints
 

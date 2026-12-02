@@ -1,0 +1,78 @@
+{
+  "stage": "paced",
+  "errors": [],
+  "worlds": [
+    {
+      "name": "alpine",
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "gpuCompletedFrameMs": [
+        36.79999999701977,
+        24.700000002980232,
+        26.5,
+        28,
+        23.899999991059303
+      ],
+      "animation": {
+        "measurement": "normal application render cadence for 6 seconds, GPU flushed at end; headless compositor, not display scanout",
+        "frames": 337,
+        "elapsedIncludingFinalFlushMs": 6446.79999999702,
+        "fps": 52.273996401339545,
+        "medianIntervalMs": 16.599999994039536,
+        "p95IntervalMs": 19.80000001192093
+      },
+      "audit": {
+        "ok": true,
+        "errors": [],
+        "seed": 4200438455,
+        "buildings": 9,
+        "terrainVertices": 66049
+      },
+      "calls": 111,
+      "triangles": 487316,
+      "textures": 56,
+      "geometries": 110,
+      "softwareGPU": false,
+      "resolution": [
+        1440,
+        900
+      ],
+      "quality": "balanced"
+    },
+    {
+      "name": "forest",
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "gpuCompletedFrameMs": [
+        20.69999998807907,
+        23,
+        18.200000002980232,
+        19.399999991059303,
+        25.5
+      ],
+      "animation": {
+        "measurement": "normal application render cadence for 6 seconds, GPU flushed at end; headless compositor, not display scanout",
+        "frames": 359,
+        "elapsedIncludingFinalFlushMs": 7371.5,
+        "fps": 48.701078477921726,
+        "medianIntervalMs": 16.700000002980232,
+        "p95IntervalMs": 19.100000008940697
+      },
+      "audit": {
+        "ok": true,
+        "errors": [],
+        "seed": 3916918830,
+        "buildings": 5,
+        "terrainVertices": 66049
+      },
+      "calls": 63,
+      "triangles": 835274,
+      "textures": 76,
+      "geometries": 66,
+      "softwareGPU": false,
+      "resolution": [
+        1440,
+        900
+      ],
+      "quality": "balanced"
+    }
+  ]
+}

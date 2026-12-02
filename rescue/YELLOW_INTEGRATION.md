@@ -1,6 +1,6 @@
 ﻿# Yellow: product-quality integration contract
 
-Source branch: `rescue/product-quality-v1`; recovery checkpoint `0796701`.
+Source branch: `rescue/product-quality-v1`; recovery checkpoint `dffba94`.
 Read root `RESUME.md` for newer fixes and final acceptance. Stable rescue remains
 recoverable at `26cc1d1` / `fb36fdf`. Approved studio `cd4a42d` and workspace
 `WORLDWEAVER-URGENT-UX` must remain unchanged until owner acceptance. Integrate in
@@ -11,21 +11,27 @@ an isolated checkout. No push, publication or deployment is authorized.
 ```ts
 import {validateSpec,interpretScene} from './rescue/src/spec';
 import {buildWorld,auditWorld} from './rescue/src/world';
-import {loadTree,plant,animateVegetation} from './rescue/src/vegetation';
+import {loadTree,plant,animateVegetation,vegetationAssets} from './rescue/src/vegetation';
+import {loadFarVegetation,plantFarVegetation,updateFarVegetation} from './rescue/src/far-vegetation';
 import {animateWater,waterReady} from './rescue/src/water';
 
 await loadTree(); // once per renderer/session
+await loadFarVegetation();
 const spec=validateSpec(await interpretScene(prompt,useGemini,signal));
 const candidate=buildWorld(spec);
-const audit=auditWorld(candidate);
-if(!audit.ok){candidate.dispose();throw new Error(audit.errors.join('; '));}
-plant(candidate,true,isSoftwareRenderer);
+try {
+  plant(candidate,lowPower,isSoftwareRenderer);
+  plantFarVegetation(candidate,vegetationAssets(),lowPower,isSoftwareRenderer);
+  const audit=auditWorld(candidate); // include all native and far instances
+  if(!audit.ok)throw new Error(audit.errors.join('; '));
+} catch(error) {candidate.dispose();throw error;}
 scene.add(candidate.root);
 previous?.dispose();
 previous=candidate;
 // Each paced visible frame:
 animateWater(seconds);
 animateVegetation(seconds);
+if(updateFarVegetation(candidate,camera.position))renderer.shadowMap.needsUpdate=true;
 renderer.render(scene,camera);
 ```
 
@@ -56,8 +62,12 @@ Call both animation functions during exploration. Use bounded cadence, suspend
 when hidden, retain a motion pause control, and avoid a tight unbounded RAF loop
 on software GL. Native balanced/high tree budgets are 105/165 times density;
 software uses 55%, 800px rendering width and basic shadows. Preserve professional
-models in both modes. Hardware FPS remains an owner gate; synchronous software
-readback is a diagnostic and should not be added to normal hardware rendering.
+models in both modes. Native Intel UHD D3D11 was actually measured: about 25-27
+normal frames/s including final flush in two balanced 1440x900 fixtures, median
+interval ~33 ms. See performance-before/final.json. Physical display/owner review
+remains separate; synchronous per-frame readback is only a diagnostic and must
+not be added to normal hardware rendering. Mirror the current RAF deadline
+scheduler: wait from frame START, cap balanced at 30 Hz, suspend when hidden.
 
 Await `waterReady()` and all world material images before visual/export capture.
 Schedule redraw on texture load in an otherwise idle studio. Water animates only
@@ -116,8 +126,8 @@ alternate-spec branch; it is not the old WorldStore event ledger.
 GLTFExporter binary output embeds ordinary geometry/materials with max texture
 512 and spec metadata. Exported GLB is a static scene asset; custom water flow and
 vegetation wind do not survive as shader animation. JSON restores editable worlds.
-Do not claim integration of Morph, Causal Ledger, Image-to-World or HumanLens
-without their own adapters and end-to-end tests.
+Image-to-World has its own tested adapter above; its live semantic quality remains
+unverified. Do not claim integration of Morph, Causal Ledger or HumanLens.
 
 Serve exact paths/case from `package-rescue.mjs`: selected Poly Haven PBR/HDR,
 both Three water normals, Quaternius GLBs/licenses/manifest and three sand maps.
@@ -126,9 +136,11 @@ production dependencies. Do not load the huge raw Poly Haven fir source.
 
 ## Acceptance
 
-Run the 69 focused tests and all 37 browser checks after integration. Require ten
+Run the 82 focused tests, 40 browser workflow checks, 17 recorded-vision workflow
+checks and 14 transformation checks after integration. Require ten
 seeds, exact footprint support, all twelve coastal homes, no silent rejections,
 actual camera movement/bridge crossing, future edit/return, save/reload, JSON
 roundtrip and GLB reimport/cleanup. Inspect A-D frames and rendered motion, not
 counts alone. Evidence is under `rescue/evidence/quality`. Owner visual approval,
-actual GPU responsiveness and one live Gemini generation remain separate gates.
+physical display responsiveness and secure live text/image Gemini generations
+remain separate gates. Native headless GPU measurements do not replace them.

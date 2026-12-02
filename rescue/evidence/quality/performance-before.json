@@ -1,0 +1,78 @@
+{
+  "stage": "before",
+  "errors": [],
+  "worlds": [
+    {
+      "name": "alpine",
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "gpuCompletedFrameMs": [
+        38.70000000298023,
+        21.799999997019768,
+        22.80000001192093,
+        22.599999994039536,
+        20.099999994039536
+      ],
+      "animation": {
+        "measurement": "normal application render cadence for 6 seconds, GPU flushed at end; headless compositor, not display scanout",
+        "frames": 122,
+        "elapsedIncludingFinalFlushMs": 6106.600000008941,
+        "fps": 19.978384043464676,
+        "medianIntervalMs": 49.70000000298023,
+        "p95IntervalMs": 55
+      },
+      "audit": {
+        "ok": true,
+        "errors": [],
+        "seed": 4200438455,
+        "buildings": 9,
+        "terrainVertices": 66049
+      },
+      "calls": 111,
+      "triangles": 487316,
+      "textures": 56,
+      "geometries": 110,
+      "softwareGPU": false,
+      "resolution": [
+        1440,
+        900
+      ],
+      "quality": "balanced"
+    },
+    {
+      "name": "forest",
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "gpuCompletedFrameMs": [
+        21.100000008940697,
+        18.100000008940697,
+        18.099999994039536,
+        18.69999998807907,
+        19.899999991059303
+      ],
+      "animation": {
+        "measurement": "normal application render cadence for 6 seconds, GPU flushed at end; headless compositor, not display scanout",
+        "frames": 123,
+        "elapsedIncludingFinalFlushMs": 6720.300000011921,
+        "fps": 18.302754341291582,
+        "medianIntervalMs": 49.79999999701977,
+        "p95IntervalMs": 53.79999999701977
+      },
+      "audit": {
+        "ok": true,
+        "errors": [],
+        "seed": 3916918830,
+        "buildings": 5,
+        "terrainVertices": 66049
+      },
+      "calls": 63,
+      "triangles": 835274,
+      "textures": 76,
+      "geometries": 66,
+      "softwareGPU": false,
+      "resolution": [
+        1440,
+        900
+      ],
+      "quality": "balanced"
+    }
+  ]
+}
