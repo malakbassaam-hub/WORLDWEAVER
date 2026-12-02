@@ -1,0 +1,75 @@
+{
+  "checks": [
+    "Original interface creates six genuine contemporary villas with landscaped gardens"
+  ],
+  "errors": [],
+  "failedAssets": [],
+  "world": {
+    "spec": {
+      "schema": "worldweaver.rescue",
+      "version": 1,
+      "seed": 128116626,
+      "title": "Between the trees",
+      "prompt": "Six luxurious contemporary villas with landscaped gardens and elegant pathways",
+      "biome": "temperate",
+      "terrain": "hills",
+      "architecture": "villa",
+      "buildings": 6,
+      "landmark": false,
+      "water": "none",
+      "bridge": false,
+      "vegetation": 0.45,
+      "time": "day",
+      "weather": "clear",
+      "source": "local",
+      "warnings": [
+        "No biome was recognised; \"temperate\" was used as a default."
+      ],
+      "layout": "estate",
+      "palette": "natural",
+      "gardens": "landscaped",
+      "reference": null
+    },
+    "audit": {
+      "ok": true,
+      "errors": [],
+      "seed": 128116626,
+      "buildings": 6,
+      "terrainVertices": 66049
+    },
+    "fulfillment": {
+      "requestedHomes": 6,
+      "instantiatedHomes": 6,
+      "rejectedAttempts": [],
+      "archetypes": [
+        "contemporary-courtyard-villa",
+        "contemporary-pavilion-villa",
+        "contemporary-terrace-villa",
+        "contemporary-courtyard-villa",
+        "contemporary-pavilion-villa",
+        "contemporary-terrace-villa"
+      ]
+    },
+    "gardens": {
+      "style": "landscaped",
+      "plantedBorders": 12,
+      "curvedEntrances": true
+    },
+    "status": "World created · 6 homes · Local procedural. Explore, compare or save it in Workspace.",
+    "stats": {
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "softwareGPU": false,
+      "quality": "balanced",
+      "gpuBackpressureWaits": 3,
+      "geometries": 273,
+      "textures": 147,
+      "calls": 116,
+      "triangles": 593717,
+      "resolution": [
+        1440,
+        900
+      ]
+    }
+  },
+  "result": "PASS"
+}

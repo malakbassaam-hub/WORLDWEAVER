@@ -1,0 +1,5 @@
+import {defineConfig} from 'vite';
+import {fileURLToPath} from 'node:url';
+import {directorPlugin} from '../server/director/vite-plugin';
+import {sceneDirectorPlugin} from '../rescue/director-plugin';
+export default defineConfig(({command})=>({root:fileURLToPath(new URL('../',import.meta.url)),publicDir:command==='build'?false:'public',plugins:[{name:'approved-home-asset-isolation',enforce:'pre',transform(code,id){if(/\/product\/approved(?:-source)?\//.test(id.replaceAll('\\','/')))return code.replaceAll('/assets/photoreal','/assets/approved-photoreal');}},directorPlugin(),sceneDirectorPlugin()],server:{host:'127.0.0.1',port:6190,strictPort:true,watch:{ignored:['**/rescue/evidence/**','**/product/evidence/**','**/dist-product/**']}},preview:{host:'127.0.0.1',port:6190,strictPort:true},build:{outDir:'dist-product',target:'es2022',sourcemap:false,rollupOptions:{input:{studio:fileURLToPath(new URL('./studio.html',import.meta.url)),featured:fileURLToPath(new URL('./featured.html',import.meta.url))}},chunkSizeWarningLimit:1100}}));

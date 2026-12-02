@@ -7,7 +7,7 @@ import {readConfig}from '../../server/director/config';
 import {DEFAULT_SPEC}from '../src/spec';
 import {createHash}from 'node:crypto';
 const prompt='A coastal village with twelve distinct houses by the sea at sunset';
-const controls={title:'The twelve-home harbor',biome:'coastal',terrain:'coast',architecture:'coastal',buildings:12,landmark:false,bridge:false,water:'sea',vegetation:.7,time:'sunset',weather:'clear',layout:'harbor',palette:'pastel',unsupported:[]};
+const controls={title:'The twelve-home harbor',biome:'coastal',terrain:'coast',architecture:'coastal',buildings:12,landmark:false,bridge:false,water:'sea',vegetation:.7,time:'sunset',weather:'clear',layout:'harbor',palette:'pastel',gardens:'natural',unsupported:[]};
 it('runs the real HTTP scene proxy through a recorded upstream response without exposing the server credential',async()=>{
  const config=readConfig({GEMINI_API_KEY:'test-only-server-credential',DIRECTOR_MODE:'live'},{minIntervalMs:0});let upstreamCalls=0;
  const handler=createSceneHandler(config,async(url,init)=>{

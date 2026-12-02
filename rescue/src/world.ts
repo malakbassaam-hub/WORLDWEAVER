@@ -63,7 +63,7 @@ export function batch(root: THREE.Group) {
   root.traverse(o=>{const m=o as THREE.Mesh;if(!m.isMesh)return;if(Array.isArray(m.material))throw new Error('Unexpected architecture material array.');
     originals.add(m.geometry);let g=m.geometry.clone();g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inverse,m.matrixWorld));
     if(g.index){const non=g.toNonIndexed();g.dispose();g=non;}
-    for(const key of Object.keys(g.attributes))if(!['position','normal','uv'].includes(key))g.deleteAttribute(key);
+    for(const key of Object.keys(g.attributes))if(!['position','normal','uv','waterDepth'].includes(key))g.deleteAttribute(key);
     if(!g.getAttribute('normal'))g.computeVertexNormals();
     const list=lists.get(m.material)??[];list.push(g);lists.set(m.material,list);
   });root.clear();
@@ -89,7 +89,8 @@ export function buildWorld(input: SceneSpec): World {
     batch(object);return {object,kind,measure:footprint(object),id:`building-${i}`};
   });
   // Two streets along the river; coastal settlement faces its waterfront.
-  const spacing=spec.layout==='estate'?24:16;
+  const rowCounts=[0,0],rowWidths=[0,0];pending.forEach((b,i)=>{if(b.kind!=='church'){rowCounts[i%2]!++;rowWidths[i%2]!+=b.measure.halfX*2;}});
+  const spacing=spec.layout==='estate'?Math.max(12,Math.min(24,...rowCounts.map((count,i)=>count?(290-rowWidths[i]!)/count:24))):16;
   const rowSizes=[0,0];pending.forEach((b,i)=>{if(b.kind!=='church')rowSizes[i%2]!+=b.measure.halfX*2+spacing;});
   const cursors=rowSizes.map(w=>-w/2);
   const rejections:{id:string;reason:string}[]=[];
@@ -134,7 +135,8 @@ export function buildWorld(input: SceneSpec): World {
     }
   } else {
     const streets=spec.terrain==='coast'?Array.from({length:Math.max(1,Math.ceil(spec.buildings/4))},(_,i)=>-2+i*36):[0];
-    for(const street of streets){const line=Array.from({length:91},(_,i)=>{const x=-90+i*2,zz=street+3*Math.sin(x/(spec.terrain==='coast'?50:55));return new THREE.Vector3(x,field.height(x,zz)+.06,zz);});paths.push(line);root.add(pathMesh(line,street===streets[0]?3.1:2.4,field));}
+    const extent=spec.terrain==='coast'?90:Math.max(90,...buildings.map(b=>Math.abs(b.pad.x)+8)),steps=Math.ceil(extent);
+    for(const street of streets){const line=Array.from({length:steps+1},(_,i)=>{const x=-extent+i*extent*2/steps,zz=street+3*Math.sin(x/(spec.terrain==='coast'?50:55));return new THREE.Vector3(x,field.height(x,zz)+.06,zz);});paths.push(line);root.add(pathMesh(line,spec.gardens==='landscaped'?4.2:street===streets[0]?3.1:2.4,field));}
     if(spec.terrain==='coast'&&streets.length>1)for(const x of [-86,86]){const line=Array.from({length:45},(_,i)=>{const zz=-2+3*Math.sin(x/50)+i*(streets[streets.length-1]!+2)/44;return new THREE.Vector3(x,field.height(x,zz)+.07,zz);});paths.push(line);root.add(pathMesh(line,2,field));}
     if(spec.terrain==='coast'&&spec.buildings>0){
       const shore=(x:number)=>-23-7*Math.sin(x/65),line=Array.from({length:91},(_,i)=>{const x=-90+i*2,z=shore(x);return new THREE.Vector3(x,field.height(x,z)+.08,z);});paths.push(line);root.add(pathMesh(line,2.4,field,true));
@@ -146,9 +148,18 @@ export function buildWorld(input: SceneSpec): World {
   for(const b of buildings){const dir=spec.terrain==='coast'?-1:b.pad.z>riverZ(b.pad.x,spec.seed)?-1:1;
     const row=Number(b.id.split('-')[1])/4;
     const startZ=b.pad.z+dir*(b.pad.halfZ-4),endZ=spec.terrain==='coast'?-2+Math.min(Math.floor(row),Math.max(0,Math.ceil(spec.buildings/4)-1))*36+3*Math.sin(b.pad.x/50):spec.water==='river'?roadZ(b.pad.x,-dir,spec.seed):3*Math.sin(b.pad.x/55);
-    const line=Array.from({length:20},(_,i)=>{const z=startZ+(endZ-startZ)*i/19;return new THREE.Vector3(b.pad.x,field.height(b.pad.x,z)+0.07,z);});
+    const line=Array.from({length:20},(_,i)=>{const t=i/19,z=startZ+(endZ-startZ)*t,x=b.pad.x+(spec.gardens==='landscaped'?Math.sin(t*Math.PI)*3:0);return new THREE.Vector3(x,field.height(x,z)+0.07,z);});
     if(spec.terrain==='coast'&&b.kind==='church')for(let i=1;i<=14;i++){const x=b.pad.x+(-86-b.pad.x)*i/14,z=-2+(Math.max(1,Math.ceil(spec.buildings/4))-1)*36+3*Math.sin(x/50);line.push(new THREE.Vector3(x,field.height(x,z)+.07,z));}
-    paths.push(line);root.add(pathMesh(line,1.1,field));
+    paths.push(line);root.add(pathMesh(line,spec.gardens==='landscaped'?1.8:1.1,field));
+  }
+  if(spec.gardens==='landscaped'){
+    const gardens=new THREE.Group();gardens.name='landscaped-gardens';const border=surface('garden-border','rustic_stone_wall',1,0xd8cdb9),soil=material('garden-soil',0x433d28);
+    for(const b of buildings)if(b.kind!=='church')for(const side of [-1,1]){
+      const x=b.pad.x+side*(b.pad.halfX-2),z=b.pad.z,y=field.height(x,z);
+      part(gardens,2.2,.08,7,x,y+.08,z,soil);
+      for(const s of [-1,1]){part(gardens,.13,.18,7.3,x+s*1.15,y+.13,z,border);part(gardens,2.4,.18,.13,x,y+.13,z+s*3.55,border);}
+    }
+    batch(gardens);root.add(gardens);root.userData.gardens={style:'landscaped',plantedBorders:buildings.filter(b=>b.kind!=='church').length*2,curvedEntrances:true};
   }
   root.updateMatrixWorld(true);
   return {root,field,buildings,spec,terrain,paths,walkHeight(x,z){let h=field.height(x,z);for(const b of walkSurfaces)if(x>=b.min.x&&x<=b.max.x&&z>=b.min.z&&z<=b.max.z)h=Math.max(h,b.max.y);return h;},dispose(){disposeGeometry(root);root.removeFromParent();}};

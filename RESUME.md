@@ -1,5 +1,41 @@
 ﻿# WORLDWEAVER — resume from the verified product-quality engine
 
+## ACTIVE final integration sprint (supersedes prior handoff-only gate)
+
+Owner brief: c7b64047-142b-4b90-b235-3ee1a5a02dd8/Pasted text.txt.
+Branch **final/integrated-studio**, from 15f282d. Owner now explicitly authorizes
+integration while preserving original visuals. The approved workspace remains
+untouched. Product copy: **http://127.0.0.1:6190/product/studio.html**.
+Read product/SPRINT.md first. The earlier rescue record below is historical.
+
+Owner started scripts/start-worldweaver.mjs with a hidden key prompt; server 6190
+has live Gemini 3.5 Flash-Lite. ACTUAL text and image API calls passed (safe reports
+in product/evidence/live-*-baseline.json). No key was read/printed/stored by the
+agent. Older server ports were ECONNREFUSED. Sandbox outbound EACCES was separated
+from provider availability (owner-context unauthenticated HTTPS reached Google
+with 403). This is not merely a missing-key diagnosis.
+
+Implemented: adjective-tolerant and Arabic counts; distinct villa catalog with
+interlocking wings, pools/pergolas/glazing; landscaped borders/curved paths; closed
+gardens controls through spec/director/transforms; readable transport failures;
+HTTPS proxy-origin compatibility; approved studio HTML and six exact source
+copies with a narrow frame hook and shared scene/camera/renderer; 46 byte-identical
+approved homepage assets isolated from rescue assets. 101 unit checks PASS;
+product TypeScript PASS; actual approved-interface smoke created six villas and
+12 garden borders without asset/browser errors. Screenshots inspected. A clipped
+generated composer was found and fixed; final corrected UI review is pending.
+
+Exact next steps: integrated browser acceptance of four worlds, LIVE Arabic and
+two different image-only inputs, in-place lighting transform, Futures, gallery/
+reload/JSON/GLB import/export, original-homepage visual regression and featured
+castle. Then package production Node/static assets, update README/submission
+materials, and checkpoint. Castle reuses ORIGINAL Crystal Kingdom data and
+SceneRenderer geometry; never claim it is image-generated. Tropical remains
+unsupported. Never overwrite the approved workspace or publicly deploy/push/
+submit without owner authorization.
+
+## Preserved earlier engine record
+
 Updated December 2, 2026. Workspace:
 `C:\Users\user\WORLDWEAVER-WORLDGEN-UX-1122`.
 Branch: `rescue/product-quality-v1`.

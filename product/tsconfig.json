@@ -1,0 +1,1 @@
+{"extends":"../tsconfig.json","include":["**/*.ts","../rescue/src/**/*.ts","vite.config.ts"]}

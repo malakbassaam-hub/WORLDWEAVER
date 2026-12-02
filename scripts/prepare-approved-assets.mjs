@@ -1,0 +1,12 @@
+import fs from 'node:fs/promises';import path from 'node:path';import{createHash}from 'node:crypto';
+const approved='C:/Users/user/WORLDWEAVER/WORLDWEAVER-URGENT-UX',files=new Set(),source=await fs.readFile('product/approved-source/main.ts','utf8'),all=(await Promise.all(['main','pbr','buildings','terrain','grass'].map(n=>fs.readFile(`product/approved-source/${n}.ts`,'utf8')))).join('\n');
+for(const m of source.matchAll(/model\('([^']+)'\)/g))files.add(`models/${m[1]}/${m[1]}.opt.glb`);for(let i=1;i<=4;i++)files.add(`models/shrub_0${i}/shrub_0${i}.opt.glb`);
+const ids=new Set([...all.matchAll(/pbr\('([^']+)'/g)].map(m=>m[1]));ids.add('grey_roof_tiles_02');ids.add('clay_roof_tiles_02');for(const id of ids)for(const map of ['diff','nor','rough'])files.add(`textures/${id}/${map}.jpg`);
+for(const m of all.matchAll(/texture\('([^']+)',\s*'(diff|nor|rough)'/g))files.add(`textures/${m[1]}/${m[2]}.jpg`);
+files.add('hdri/alps_field_2k.hdr');for(const i of [1,2])files.add(`water/Water_${i}_M_Normal.jpg`);
+const manifest=[];
+for(const file of files){const bytes=await fs.readFile(path.join(approved,'public/assets/photoreal',file)),dest=path.join('public/assets/approved-photoreal',file);await fs.mkdir(path.dirname(dest),{recursive:true});await fs.writeFile(dest,bytes);manifest.push({file:`assets/approved-photoreal/${file}`,source:`cd4a42d/public/assets/photoreal/${file}`,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),license:file.startsWith('water/')?'MIT':'CC0-1.0',origin:file.startsWith('water/')?'Three.js examples':'Poly Haven'});}
+await fs.writeFile('product/APPROVED_ASSETS.json',JSON.stringify(manifest,null,2));
+const pictures=['studio-alpine/01-default.png','studio-alpine/02-river.png','studio-alpine/03-street.png','adaptive-living-realistic/02-living-room.png'];await fs.mkdir('public/assets/featured',{recursive:true});
+for(const picture of pictures){const dest=`/assets/featured/${picture.replaceAll('/','-')}`;await fs.copyFile(path.join(approved,'test-results',picture),'public'+dest);for(const entry of ['product/studio.html','product/reference.html']){const html=await fs.readFile(entry,'utf8');await fs.writeFile(entry,html.replace(`test-results/${picture}`,dest));}}
+console.log(`Preserved ${manifest.length} exact approved homepage assets (${(manifest.reduce((s,a)=>s+a.bytes,0)/1048576).toFixed(1)} MiB), plus four original featured thumbnails.`);

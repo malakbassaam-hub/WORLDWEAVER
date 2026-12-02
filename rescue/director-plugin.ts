@@ -12,12 +12,13 @@ export function createSceneHandler(config:DirectorConfig,fetchImpl:FetchLike=fet
  let active=false,lastAttempt=0;
  const handler=async(req:IncomingMessage,res:ServerResponse,next:()=>void)=>{
   const path=req.url?.split('?')[0],isImage=path==='/api/studio/image-world',isTransform=path==='/api/studio/transform';
+  if(path==='/api/studio/health'){res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');res.end(JSON.stringify({ok:true,provider:'gemini',liveReady:config.mode==='live'&&config.keyConfigured,model:config.model}));return;}
   if(path!=='/api/studio/scene'&&!isImage&&!isTransform){next();return;}
   res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store');
   const reply=(status:number,data:unknown)=>{if(!res.destroyed){res.statusCode=status;res.end(JSON.stringify(data));}};
   const fail=(status:number,message:string)=>reply(status,{ok:false,error:{message}});
   if(req.method!=='POST'){fail(405,'Use POST.');return;}
-  if(req.headers.origin&&req.headers.origin!==`http://${req.headers.host}`){fail(403,'Use the studio on this server.');return;}
+  if(req.headers.origin){let sameOrigin=false;try{const origin=new URL(req.headers.origin);sameOrigin=['http:','https:'].includes(origin.protocol)&&origin.host===req.headers.host;}catch{}if(!sameOrigin){fail(403,'Use the studio on this server.');return;}}
   if(!req.headers['content-type']?.startsWith('application/json')){fail(415,'Send JSON.');return;}
   if(config.mode!=='live'||!config.keyConfigured){fail(503,'Gemini is unavailable: configure GEMINI_API_KEY on the server and DIRECTOR_MODE=live. Local generation remains available.');return;}
   if(active||Date.now()-lastAttempt<config.minIntervalMs){fail(429,'Gemini is busy. Wait a few seconds and try again.');return;}

@@ -1,4 +1,5 @@
 import {validateSpec,IMAGE_PROMPT,type SceneSpec} from './spec';
+import {postSceneJSON}from './api';
 export interface ReferenceImage {mimeType:'image/png'|'image/jpeg';data:string;}
 /** Decode and downsize locally. No upload happens until the user weaves. */
 export async function prepareReference(file:File):Promise<{image:ReferenceImage;preview:Blob}>{
@@ -18,7 +19,6 @@ export async function prepareReference(file:File):Promise<{image:ReferenceImage;
 }
 export async function interpretReference(promptInput:string,image:ReferenceImage,signal?:AbortSignal):Promise<SceneSpec>{
  const prompt=promptInput.normalize('NFC').trim();if(prompt.length>2000)throw new Error('Keep the image instruction within 2000 characters.');
- const response=await fetch('/api/studio/image-world',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt,image}),signal});
- const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error?.message??'Image-to-World is unavailable. Your current world is preserved.');
+ const result=await postSceneJSON('/api/studio/image-world',{prompt,image},signal);
  try{const spec=validateSpec(result.spec);if(spec.source!=='gemini'||!spec.reference||spec.prompt!==(prompt||IMAGE_PROMPT))throw new Error('metadata');return spec;}catch{throw new Error('Gemini returned an invalid image-inspired specification. Your current world is preserved.');}
 }

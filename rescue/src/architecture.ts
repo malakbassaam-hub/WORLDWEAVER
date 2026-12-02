@@ -3,10 +3,12 @@ import {BUILDINGS,buildBuilding,type BuildingSpec} from '../../src/render/scenek
 import {pbr,metricBox} from '../../src/photoreal/pbr';
 import type {SceneSpec} from './spec';
 import {random} from './terrain-core';
+import {buildVilla}from './villa';
 let foundation:THREE.MeshStandardMaterial|null=null;
 export function catalogBuilding(spec:SceneSpec,index:number,courtyard:(seed:number)=>THREE.Group):THREE.Group|null{
  const r=random(spec.seed+index*173),family=spec.architecture;
  if(family==='chalet')return null;
+ if(family==='villa')return buildVilla(spec,index);
  if(family==='courtyard'||family==='coastal'&&index%3===0){const g=courtyard(spec.seed+index);g.userData.archetype='mediterranean-courtyard';return g;}
  const key=family==='modern'?'house-modern':family==='cabin'?'house-gable':index%3===1?'house-gable':'house-villa';
  const original=BUILDINGS[key]!;

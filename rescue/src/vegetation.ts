@@ -60,9 +60,9 @@ export function plant(world:World,lowPower=false,software=false){
  const detailCount=Math.round((lowPower?230:420)*spec.vegetation);
  // Door gardens occupy the measured construction margin, outside architecture.
  // Reuse the same instances instead of adding a material or draw call per home.
- for(const b of world.buildings){for(const side of [-1,1])for(let j=0;j<4;j++){
-  const x=b.pad.x+side*(b.pad.halfX-1.5),z=b.pad.z+(j-1.5)*2;
-  if(!pathDistance(x,z))add(j%2?'Bush_Common_Flowers':'Flower_3_Group',x,z,j%2?.8:.4,.02);
+ if(spec.gardens!=='none')for(const b of world.buildings){for(const side of [-1,1])for(let j=0;j<(spec.gardens==='landscaped'?9:4);j++){
+  const landscaped=spec.gardens==='landscaped',x=b.pad.x+side*(b.pad.halfX-(landscaped?2:1.5)),z=b.pad.z+(j-(landscaped?4:1.5))*(landscaped?.75:2);
+  if(!pathDistance(x,z))add(j%2?'Bush_Common_Flowers':'Flower_3_Group',x,z,j%2?(landscaped?1:.8):.4,.02);
  }}
  for(let i=0,n=0;i<9000&&n<detailCount;i++){
   const x=(r()-.5)*250,z=(r()-.5)*160,y=field.height(x,z);

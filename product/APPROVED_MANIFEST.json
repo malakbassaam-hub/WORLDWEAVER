@@ -1,0 +1,36 @@
+{
+  "checkpoint": "cd4a42d",
+  "htmlSHA256": "23f4fb47bc10f2cf944e94fd56a1ccad4ff4f3618df3eb84e350ddbe9153db56",
+  "records": [
+    {
+      "file": "main.ts",
+      "sha256": "9c31bf1b19b385e2262abfd2eb935af827d2b83c26049023895445823b84ef09",
+      "source": "cd4a42d/src/photoreal/main.ts"
+    },
+    {
+      "file": "buildings.ts",
+      "sha256": "611d9bab1ac617ddd88d0a8df77ab444486bfe00af27524a0b526a8e9c9179cf",
+      "source": "cd4a42d/src/photoreal/buildings.ts"
+    },
+    {
+      "file": "pbr.ts",
+      "sha256": "54c506af2a6404355c777e786aee990038131d041c8354b2f3623ac7e4a0f33d",
+      "source": "cd4a42d/src/photoreal/pbr.ts"
+    },
+    {
+      "file": "batch.ts",
+      "sha256": "9f07e1cd850028c61410c1d8b93a4d77441451d7fbaa822b9e3674d761dc69a5",
+      "source": "cd4a42d/src/photoreal/batch.ts"
+    },
+    {
+      "file": "grass.ts",
+      "sha256": "5044686b04d59e5df32edc9dbd7128ce844994a315db3c6fe9397fb5242abc6a",
+      "source": "cd4a42d/src/photoreal/grass.ts"
+    },
+    {
+      "file": "terrain.ts",
+      "sha256": "ed27509cfa4ccca410cf29e7fa178b002cbc75fe43362f619cbbeb2f8f771a49",
+      "source": "cd4a42d/src/photoreal/terrain.ts"
+    }
+  ]
+}

@@ -1,7 +1,36 @@
 {
-  "checkedAt": "2026-12-02T16:33:30.616Z",
+  "checkedAt": "2026-12-02T19:01:39.197Z",
   "kind": "live image",
-  "origin": "http://127.0.0.1:6189",
-  "result": "BLOCKED",
-  "reason": "Live Gemini is not configured. No model call was made."
+  "origin": "http://127.0.0.1:6190",
+  "result": "PASS API controls only",
+  "spec": {
+    "schema": "worldweaver.rescue",
+    "version": 1,
+    "seed": 3305195804,
+    "title": "Coastal Sunset Village",
+    "prompt": "A coastal village with twelve distinct houses and a sea at sunset",
+    "biome": "coastal",
+    "terrain": "coast",
+    "architecture": "coastal",
+    "buildings": 12,
+    "landmark": false,
+    "water": "sea",
+    "bridge": false,
+    "vegetation": 0.6,
+    "time": "sunset",
+    "weather": "clear",
+    "source": "gemini",
+    "warnings": [
+      "Image-inspired composition using the supported architecture catalog; this is not an exact reconstruction."
+    ],
+    "layout": "harbor",
+    "palette": "natural",
+    "gardens": "natural",
+    "reference": {
+      "mimeType": "image/jpeg",
+      "sha256": "b670d394d8ee900a5bbd3a92f614819459f8bc09e2d173d71073e13b18837e77"
+    }
+  },
+  "model": "gemini-3.5-flash-lite",
+  "needsVisualVerification": true
 }

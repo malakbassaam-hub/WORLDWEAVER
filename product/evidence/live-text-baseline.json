@@ -1,0 +1,30 @@
+{
+  "checkedAt": "2026-12-02T18:51:46.496Z",
+  "kind": "live text",
+  "origin": "http://127.0.0.1:6190",
+  "result": "PASS API controls only",
+  "spec": {
+    "schema": "worldweaver.rescue",
+    "version": 1,
+    "seed": 636801847,
+    "title": "Coastal Sunset Village",
+    "prompt": "A coastal village with twelve distinct houses and a sea at sunset",
+    "biome": "coastal",
+    "terrain": "coast",
+    "architecture": "coastal",
+    "buildings": 12,
+    "landmark": false,
+    "water": "sea",
+    "bridge": false,
+    "vegetation": 0.5,
+    "time": "sunset",
+    "weather": "clear",
+    "source": "gemini",
+    "warnings": [],
+    "layout": "harbor",
+    "palette": "natural",
+    "reference": null
+  },
+  "model": "gemini-3.5-flash-lite",
+  "needsVisualVerification": true
+}
