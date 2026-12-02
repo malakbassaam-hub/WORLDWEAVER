@@ -1,0 +1,90 @@
+# Principal rescue journal
+
+## Scope and constraints
+
+Submission-quality world generation on an 8 GB Windows laptop, existing free
+dependencies and Gemini infrastructure. Preserve the approved studio. Never
+execute model-generated code or expose credentials. No external publication.
+
+## Acceptance
+
+Inspect real browser views: initial, alternative angle, regenerated, different
+environment. Architecture must be recognizable and correctly lit; terrain finite
+and coherent; buildings grounded across actual footprints with no unintended
+overlap, flooding, or burial. Camera must frame the settlement and move safely.
+Test ten deterministic seeds, meaningful variation, browser errors, lifecycle,
+save/restore, export/reimport and target performance. Visual acceptance is PENDING
+until screenshots have actually been inspected. Owner acceptance remains separate.
+
+## Recovery
+
+- Starting branch: external-engine-rescue-v2; clean at e15f3b1.
+- Earlier prototypes: 27f1442 and cd2fd56.
+- Approved studio: separate workspace, checkpoint cd4a42d; do not overwrite.
+- Rescue branch: rescue/principal-stable-worlds.
+
+## Architecture selected
+
+Bounded Option B: approved chalet/church builders, PBR texture system, HDR/PMREM,
+ACES, standard Three.js lights, batched geometry. One CPU-generated triangle grid
+governs rendering, footprint pads and camera clearance. The legacy prototype is
+preserved. New portable entry: `/rescue/studio.html` via stable.vite.config.ts.
+The approved studio workspace has not been modified.
+
+Confirmed boundaries (captured in evidence/isolation-*.png and JSON):
+
+- Legacy Vite publicDir is rescue/public, containing photoreal/textures, while
+  approved pbr.ts requests /assets/photoreal/textures. Those are missing resources;
+  flat, combined-standard and combined-pipeline architecture renders black.
+- Default external terrain is heightScale 560, seaLevel 100. Chalet B samples
+  87.56–95.64 m at footprint corners (8.08 m spread), versus a 2 m buried plinth.
+  A centre sample plus an arbitrary offset cannot ground that building.
+- Regenerate changes terrain only. Buildings, grass height texture and camera
+  remain anchored to the previous seed. Footbridge has both an internal deck
+  elevation and an additional 24 m root offset.
+- Terrain's documented CPU sample approximates the GPU field; its display-encoded
+  custom lighting does not adopt standard scene lighting/tone mapping.
+- The terrain-only wider view is intact. Invalid terrain vertices and the owner's
+  exact vertical stretching remain UNCONFIRMED; do not claim that they were fixed.
+- Original continuous preview capture timed out; controlled single-frame A/C/D/E
+  comparisons did capture. Approved checkpoint cd4a42d modules are copied only
+  into rescue/reference for comparison; its initial captured textures had not
+  finished loading. It is a reference fixture, not the new product.
+
+Option A's installed export API is real: exportTerrain supports GLB/OBJ, meshRes,
+color/normal/height/collision maps and water. Rejected for this deadline because
+baking still leaves settlement pad editing/material integration to build, whereas
+the CPU grid has exact ray-verified collision and standard export directly.
+Option C fixes some bounded defects but retains approximate CPU/GPU surfaces and
+two lighting models. No unproven replacement engine was adopted (Option D).
+
+## Task journal
+
+- [x] Read owner brief, inspect working tree and preserve baseline.
+- [x] Create isolated rescue branch and persistent engineering instructions.
+- [x] Reproduce black materials and bad footprint support; capture controlled evidence.
+- [x] Isolate terrain, approved renderer, flat buildings and combined rendering paths.
+- [x] Select and implement stable authoritative generation core.
+- [x] Implement validated AI adapter, saving, export and Parallel Futures (browser tests pending).
+- [ ] Verify browser views, ten seeds, lifecycle, persistence/export and performance.
+- [ ] Commit meaningful checkpoints and prepare Orange/Yellow handoffs.
+- [x] Verify official competition rules before submission recommendations.
+
+## Reproduction commands
+
+From workspace root (PowerShell uses npm.cmd; execution policy is left intact):
+
+```
+node node_modules/vite/bin/vite.js --config rescue/stable.vite.config.ts
+node node_modules/typescript/bin/tsc --noEmit -p rescue/tsconfig.json
+node node_modules/vitest/vitest.mjs run --config rescue/vitest.config.ts
+node scripts/verify-rescue.mjs
+node node_modules/vite/bin/vite.js build --config rescue/stable.vite.config.ts
+```
+
+Preview: http://127.0.0.1:6188/rescue/studio.html?lite
+27 focused unit checks PASS, including 10 seeds for each architecture and
+independent Raycaster intersections. Browser lifecycle and export still in progress.
+Current local visual review: architecture/grounding viable; foliage quality FAIL
+(existing 3%-simplified needle geometry appears sparse). Do not call final visual PASS.
+Browser walking verification initially failed; focus/timing correction under test.

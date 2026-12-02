@@ -1,0 +1,17 @@
+import { defineConfig } from 'vite';
+import { fileURLToPath } from 'node:url';
+import { directorPlugin } from '../server/director/vite-plugin';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+export default defineConfig({
+  root,
+  plugins: [directorPlugin()],
+  server: { host: '127.0.0.1', port: 6188, strictPort: true },
+  preview: { host: '127.0.0.1', port: 6189, strictPort: true },
+  build: {
+    outDir: 'dist-rescue',
+    target: 'es2022',
+    rollupOptions: { input: fileURLToPath(new URL('./studio.html', import.meta.url)) },
+    chunkSizeWarningLimit: 1000,
+  },
+});
