@@ -1,112 +1,155 @@
-# WORLDWEAVER
+﻿# WORLDWEAVER
 
-> **Kiroween 2026** — AI-assisted cinematic 3D world studio (in development)
+Dream it. Create it. Step inside.
 
-WORLDWEAVER is being developed as an entry for **Kiroween 2026**.
+Describe a world in English or Arabic, or upload an image for inspiration. Explore
+an actual 3D environment, transform it, compare Parallel Futures, save it and
+export an editable world document or static GLB. The integrated product retains
+the approved Alpine studio and the original authored Crystal Kingdom castle.
 
-## Current status: Phase 2 — AI World Director
+## Start the integrated studio
 
-- **3D studio (Phase 1):** the "Crystal Kingdom at Dusk" world, generated
-  deterministically from a seed; orbit, zoom and pan; selection from the
-  viewport or the scene list; an inspector whose edits update the world and the
-  scene; undo/redo and a timeline.
-- **AI World Director (Phase 2):** describe what to create or change, in
-  English or Arabic. The Director returns a structured proposal. You review it
-  and click **Apply**: it is applied as one undoable step, or not at all. Model
-  output is strictly validated and is never executed as code.
-- **Two modes, always labelled in the UI:** **LIVE** (real Gemini through a
-  local proxy) and **RECORDED** (pre-written sample responses, not live AI).
+Requires Node.js 24+, a modern WebGL2 browser and npm. A native GPU is recommended.
+From a fresh checkout:
 
-World Morph, Living Characters, Parallel Futures and the Causal Ledger are
-**planned**. See [`.kiro/steering/status.md`](.kiro/steering/status.md) and
-[`docs/`](docs/) for the detailed status, plan and issue register.
-
-## Run locally
-
-Requires **Node.js 24** or newer.
-
-```bash
-npm install
-npm run dev          # studio + Director proxy at http://127.0.0.1:5173/
+```sh
+npm ci
+npm run dev:product
 ```
 
-Other commands:
+Open **http://127.0.0.1:6190/product/studio.html**. Without a server key, the UI
+selects **Local procedural** generation. This mode works without an AI service;
+it uses supported keyword controls and is explicitly labeled. The rescue page
+and legacy root application are engineering/history entries, not the final demo.
+On Windows use `npm.cmd` if PowerShell's script execution policy blocks npm.ps1.
 
-```bash
-npm test             # unit tests (no network)
-npm run typecheck    # browser, server and test projects
-npm run build        # type check + production build into dist/
-npm run preview      # serve dist/ with the Director proxy at http://127.0.0.1:4173/
-npm run test:e2e     # browser acceptance tests (uses your installed Google Chrome; recorded mode)
-npm run test:live    # OPT-IN live Gemini compatibility test (needs GEMINI_API_KEY; max 9 calls)
-```
+### Real Gemini generation
 
-## AI World Director
-
-### Recorded mode (default, no key needed)
-
-Without a key the Director runs in **RECORDED** mode. Responses are
-pre-written samples chosen by keywords, for example "crystal garden",
-"lanterns in the sky", "drifting isles", or in Edit mode "violet" and "raise".
-They are useful for trying the studio, demos without network access, and
-tests. They are **not** AI output, and the UI says so on the badge, the preview
-and the panel footer.
-
-### Live mode (your own Gemini key)
-
-The key is read **only by the local Node.js proxy** from its environment. It is
-never sent to the browser, never put in a URL, and never logged. Set it in
-**your own terminal**, in the same window that runs the studio. Never paste it
-into chat, issues or files that get committed.
-
-Windows PowerShell 5.1 (the key is hidden while you type):
+The Node server reads `GEMINI_API_KEY` only at runtime. Never put a key in source,
+chat, browser variables, screenshots or an export. To launch securely in Windows
+PowerShell from this checkout:
 
 ```powershell
-$secure = Read-Host -Prompt 'Gemini API key' -AsSecureString
-$env:GEMINI_API_KEY = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure))
-Remove-Variable secure
-npm run dev
+$env:GEMINI_API_KEY=[Net.NetworkCredential]::new('',(Read-Host 'Gemini API key' -AsSecureString)).Password
+try { node scripts/start-worldweaver.mjs } finally { $env:GEMINI_API_KEY=$null }
 ```
 
-PowerShell 7+: `$env:GEMINI_API_KEY = Read-Host -Prompt 'Gemini API key' -MaskInput`
+Keep that terminal open. Integration settings shows the actual connection. The
+current verified model is `gemini-3.5-flash-lite`; `GEMINI_MODEL` can override it.
+Do not run a second dev server on 6190. If the owner-started server is already
+running, use it. Requests are serialized, with at least five seconds between
+attempts, bounded timeouts and limited retries for transient provider failures.
+Provider access, quotas and future model availability depend on the owner's
+account. No paid service or quota increase is required by this project.
 
-The variable lasts only for that terminal window.
+A keyless health check is `GET /api/studio/health`. The API returns a readable 503
+when AI is unavailable; it never silently substitutes a recorded or Local answer.
+The integrated product does not use the legacy recorded-response demo endpoint.
 
-The startup log shows `[director] mode=LIVE … key=configured`, and the
-Director badge shows **LIVE**. To force a mode, set `DIRECTOR_MODE` to `live`
-or `recorded`.
+## Try the full journey
 
-| Variable | Default | Meaning |
-|---|---|---|
-| `GEMINI_API_KEY` | (unset) | Enables live mode. Server-side only. |
-| `DIRECTOR_MODE` | auto | `live` or `recorded`. Auto means live if a key is set. |
-| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Model name. |
-| `DIRECTOR_TIMEOUT_MS` | `30000` | Upstream timeout, 1000–60000. |
-| `DIRECTOR_MIN_INTERVAL_MS` | `5000` | Minimum spacing between live calls, at least 5000. |
-| `DIRECTOR_RECORDED_LATENCY_MS` | `700` | Simulated delay in recorded mode, 0–5000. |
+1. Describe: `Six luxurious contemporary villas with landscaped gardens and elegant pathways`.
+2. Create, then open Workspace for overview, street view and Explore. Walk with
+   WASD, drag to look, hold Shift to move faster and Escape to exit.
+3. In Create choose Transform and request `At sunset`. Lighting edits retain the
+   same geometry and terrain. Other edits retain unspecified controls and seed.
+4. Create a Parallel Future, compare both designs and restore the original.
+5. Save to My Gallery. Reload and open the saved world. Export world JSON to keep
+   an editable backup, or export GLB for a static 3D asset.
+6. Add image inspiration, select a PNG/JPEG and press Create. The preview remains
+   local until Create sends it to Gemini. Use two distinct references to compare
+   how supported visual features influence the generated environment.
 
-Safety rules built in: the proxy accepts only localhost, same-origin requests;
-one request runs at a time; at least 5 s between live calls; a 30 s timeout;
-at most 3 attempts, and only for temporary Gemini failures (HTTP 500/502/503/504
-or network errors), with growing waits; quota, key and request errors are never
-retried; and model output is
-validated on the server and again in the browser.
+Native JSON restores editability and an optional original comparison. GLB import
+supports embedded binary glTF 2 up to 40 MB; external resource URLs are rejected.
+Imported GLB supports orbit and export, not procedural editing or terrain walking.
+Water, wind and cloud animation remain in the running studio, not static GLB.
+Gallery is local to this browser/origin, limited to 24 saves and approximately
+1 MB. Use JSON exports for backup and transfer; there is no cloud account.
 
-Health check (shows the mode and whether a key is configured, never the key):
-`http://127.0.0.1:5173/api/director/health`.
+## Supported scope and honest limits
 
-## Known limitations
+Six distinct architecture families: chalets, courtyard homes, coastal houses,
+timber cabins, modern residences and contemporary villas. Supported landscapes
+include Alpine valleys, temperate hills, forests and coasts; up to twelve homes
+plus an optional landmark, connected paths, planted gardens, rivers and sea.
+Native plant meshes, vegetation LOD, animated water, clouds, time/weather,
+terrain grounding and safe walking run on the shared renderer.
 
-- **Live Gemini output has not been verified yet** with the new proposal
-  schema. Follow [docs/LIVE_TEST_RUNBOOK.md](docs/LIVE_TEST_RUNBOOK.md) to
-  verify it with your key (WW-025).
-- Worlds are kept in memory only. Reloading the page resets to the Crystal
-  Kingdom (WW-016).
-- Browser tests use software WebGL and take several minutes on a busy machine
-  (WW-029).
-- Real-GPU performance has not been measured (WW-009).
+Image guidance creates an interpretation within this catalog, not an exact
+reconstruction. PNG/JPEG input is limited to 10 MB, prepared to at most 1024 px
+and 2 MB. Tropical islands/palms, arbitrary object synthesis and generated
+furnished interiors are unavailable. Unsupported requests are disclosed rather
+than advertised as successful generation. The castle and Adaptive Living are
+preserved developer-authored exhibits, not image-generated results. Adaptive
+Living's accessibility features express design intentions, not code compliance.
 
-## Repository
+Legacy HumanLens, Causal Ledger and World Morph remain in source but are not
+connected to the integrated scene format; their controls are unavailable. This
+release does not claim photorealism or unlimited generation.
 
-- **Remote:** https://github.com/malakbassaam-hub/WORLDWEAVER.git
-- **License:** MIT
+## Build and run production locally
+
+```sh
+npm run build:product
+npm run start:product
+```
+
+Open **http://127.0.0.1:6191/**. The build checks product/server TypeScript,
+validates every runtime asset's SHA-256, bundles the browser and standalone Node
+server, and copies the explicit licensed asset allowlist. Output:
+
+- `dist-product/server.mjs`: standalone Node HTTP/API server, no Vite at runtime.
+- `dist-product/site/`: product pages, bundles, selected assets, license and manifest.
+
+The server defaults to loopback port 6191. Set `HOST=0.0.0.0` and the hosting
+provider's `PORT` for deployment. Set `GEMINI_API_KEY` as a server-side runtime
+secret; optionally `DIRECTOR_MODE=live`. Both pages and API must share one origin.
+Use HTTPS through the host's reverse proxy. A static-only upload cannot provide
+live Gemini. Dockerfile supplies a Node 24 multistage deployment configuration:
+
+```sh
+docker build -t worldweaver .
+docker run --rm -p 3000:3000 --env GEMINI_API_KEY worldweaver
+```
+
+Docker execution and public hosting require separate verification; their presence
+does not establish a successful deployment. No public push/deployment/submission
+has been performed. Public AI endpoints also need host-level abuse/rate controls
+and an owner-approved provider quota. The built-in guard serializes requests per
+server process; it is not a multi-instance account-level quota manager.
+
+## Verification and provenance
+
+```sh
+npm run test:product
+node node_modules/typescript/bin/tsc --noEmit -p product/tsconfig.json
+node scripts/verify-production.mjs
+```
+
+Browser scripts use the existing Playwright Chromium cache on this Windows QA
+machine; they do not install a browser. Run heavy checks sequentially. The live
+acceptance script `scripts/verify-product.mjs` makes five real provider requests
+and needs the configured dev server. `scripts/verify-approved-home.mjs` compares
+full-density original and integrated homepage pixels. Do not rerun live tests
+merely to obtain fresh timestamps or consume provider quota unnecessarily.
+
+Read [product readiness and video plan](docs/submission/PRODUCT_READINESS.md),
+[current resume](RESUME.md) and [attribution](docs/submission/ATTRIBUTION.md).
+Actual reports and screenshots are in `product/evidence/`. Read each report's
+result and scope: source compilation is not visual acceptance, recorded tests
+are not live AI evidence, and native headless GPU results are not owner approval.
+
+Architecture: `product/` connects the approved UI and renderer to `rescue/src/`'s
+validated deterministic generator. `server/product.ts` serves the same director
+handler in production. `product/approved-source/` and manifests preserve the
+approved source baseline; `product/approved/` exposes a narrow integration hook.
+The original approved workspace is never edited. `rescue/` is the engineering
+harness. Earlier root-application instructions are preserved in
+[the legacy README](docs/LEGACY_STUDIO_README.md).
+
+MIT project code. Third-party assets retain their own licenses. The original
+Alpine source and exact asset copies are recorded against approved checkpoint
+`cd4a42d`. Kiro specifications/steering and historical evidence are preserved in
+`.kiro/` and `docs/submission/KIRO_EVIDENCE_PACK.md`; the final rescue/integration
+was performed with Codex and must not be relabeled as Kiro usage.

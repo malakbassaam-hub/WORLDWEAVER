@@ -1,0 +1,10 @@
+{
+  "checkpoint": "cd4a42d",
+  "source": "src/render/SceneRenderer.ts",
+  "sourceSHA256": "2a9adddfd0433a6b8b16498de8a4226d9a23cb32631aeba15ece7c43fa397b29",
+  "integration": "Only relative import paths retargeted to the unchanged shared renderer/core modules.",
+  "castleGeometry": "src/render/archetypes.ts matches approved",
+  "castleWorld": "src/worlds/crystalKingdom.ts matches approved",
+  "environment": "src/render/environment.ts matches approved",
+  "generationProvenance": "Original developer-authored Crystal Kingdom; not Image-to-World"
+}

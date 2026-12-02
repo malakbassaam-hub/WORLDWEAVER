@@ -37,6 +37,7 @@ pnpm-lock.yaml
 # Build output
 dist/
 /dist-rescue/
+/dist-product/
 /rescue/reference/
 /rescue/approved-reference.html
 /rescue/evidence/*.zip

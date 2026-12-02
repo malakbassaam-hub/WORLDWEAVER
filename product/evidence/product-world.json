@@ -1,0 +1,28 @@
+{
+  "format": "worldweaver.world",
+  "version": 1,
+  "spec": {
+    "schema": "worldweaver.rescue",
+    "version": 1,
+    "seed": 2388707238,
+    "title": "Beautiful Alpine Mountain Village",
+    "prompt": "قرية ألبية جبلية جميلة تضم ثمانية شاليهات ونهرًا وغابة صنوبر عند شروق الشمس",
+    "biome": "alpine",
+    "terrain": "hills",
+    "architecture": "chalet",
+    "buildings": 8,
+    "landmark": false,
+    "water": "river",
+    "bridge": false,
+    "vegetation": 0.8,
+    "time": "dawn",
+    "weather": "clear",
+    "source": "gemini",
+    "warnings": [],
+    "layout": "woodland",
+    "palette": "natural",
+    "gardens": "natural",
+    "reference": null
+  },
+  "original": null
+}

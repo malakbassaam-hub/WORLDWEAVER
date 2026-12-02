@@ -1,0 +1,587 @@
+{
+  "kind": "ACTUAL integrated approved studio; live Gemini calls, no recorded responses",
+  "url": "http://127.0.0.1:6190/product/studio.html?density=.05&nointro",
+  "checks": [
+    "actual approved product entry loads with one main canvas",
+    "eight Alpine chalets fulfill the real prompt and remain grounded",
+    "LIVE Gemini creates twelve coastal houses with connected waterfront composition",
+    "LIVE Gemini preserves six villas and generates genuine landscaped borders",
+    "all requested villa buildings are instantiated",
+    "generated-world composer stays within the actual viewport",
+    "forest composition uses distinct cabin architecture and vegetation",
+    "LIVE Arabic generation preserves eight chalets and requested river/forest",
+    "lighting transform updates existing world without rebuilding its geometry or terrain",
+    "Parallel Futures changes actual scene controls",
+    "comparison restores the exact original",
+    "comparison returns to the exact alternative",
+    "restoring original clears the branch while preserving the original specification",
+    "actual WASD exploration moves the integrated camera safely",
+    "personal gallery persists a validated editable world",
+    "gallery reopen after reload restores the complete native document",
+    "native export contains the actual editable specification",
+    "actual GLB export creates a binary glTF scene",
+    "GLB import renders the exported asset and clearly disables editing",
+    "native import restores editability after static GLB preview",
+    "LIVE image-only photo produces an actual validated reference-derived world",
+    "LIVE image-only villa-reference produces an actual validated reference-derived world",
+    "different actual images produce meaningfully different world controls",
+    "featured castle uses original authored data and cinematic renderer",
+    "original Alpine homepage returns with generated layers removed",
+    "no uncaught integrated studio exceptions",
+    "no missing required application assets"
+  ],
+  "errors": [],
+  "unexpectedHTTP": [],
+  "models": [
+    {
+      "route": "/api/studio/scene",
+      "status": 200,
+      "model": "gemini-3.5-flash-lite",
+      "attempts": 1,
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 52649773,
+        "title": "Coastal Settlement",
+        "prompt": "A coastal settlement with twelve houses and connected paths beside the sea at sunset",
+        "biome": "coastal",
+        "terrain": "coast",
+        "architecture": "coastal",
+        "buildings": 12,
+        "landmark": false,
+        "water": "sea",
+        "bridge": false,
+        "vegetation": 0.5,
+        "time": "sunset",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [],
+        "layout": "harbor",
+        "palette": "natural",
+        "gardens": "natural",
+        "reference": null
+      }
+    },
+    {
+      "route": "/api/studio/scene",
+      "status": 200,
+      "model": "gemini-3.5-flash-lite",
+      "attempts": 1,
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 128116626,
+        "title": "Luxury Contemporary Estate",
+        "prompt": "Six luxurious contemporary villas with landscaped gardens and elegant pathways",
+        "biome": "temperate",
+        "terrain": "hills",
+        "architecture": "villa",
+        "buildings": 6,
+        "landmark": false,
+        "water": "none",
+        "bridge": false,
+        "vegetation": 0.8,
+        "time": "day",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [],
+        "layout": "estate",
+        "palette": "natural",
+        "gardens": "landscaped",
+        "reference": null
+      }
+    },
+    {
+      "route": "/api/studio/scene",
+      "status": 200,
+      "model": "gemini-3.5-flash-lite",
+      "attempts": 1,
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 2388707238,
+        "title": "Beautiful Alpine Mountain Village",
+        "prompt": "قرية ألبية جبلية جميلة تضم ثمانية شاليهات ونهرًا وغابة صنوبر عند شروق الشمس",
+        "biome": "alpine",
+        "terrain": "hills",
+        "architecture": "chalet",
+        "buildings": 8,
+        "landmark": false,
+        "water": "river",
+        "bridge": false,
+        "vegetation": 0.8,
+        "time": "dawn",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [],
+        "layout": "woodland",
+        "palette": "natural",
+        "gardens": "natural",
+        "reference": null
+      }
+    },
+    {
+      "route": "/api/studio/image-world",
+      "status": 200,
+      "model": "gemini-3.5-flash-lite",
+      "attempts": 1,
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 3381793493,
+        "title": "Alpine Mountain Valley",
+        "prompt": "A world inspired by the reference image",
+        "biome": "alpine",
+        "terrain": "valley",
+        "architecture": "chalet",
+        "buildings": 4,
+        "landmark": true,
+        "water": "none",
+        "bridge": false,
+        "vegetation": 0.5,
+        "time": "day",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [
+          "Image-inspired composition using the supported architecture catalog; this is not an exact reconstruction."
+        ],
+        "layout": "estate",
+        "palette": "natural",
+        "gardens": "natural",
+        "reference": {
+          "mimeType": "image/jpeg",
+          "sha256": "e3c593fae889e576c236af1bd30bf5c1a841192fe9c58ea474d53d55ac50365a"
+        }
+      }
+    },
+    {
+      "route": "/api/studio/image-world",
+      "status": 200,
+      "model": "gemini-3.5-flash-lite",
+      "attempts": 1,
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 524632931,
+        "title": "Modern Woodland Estate",
+        "prompt": "A world inspired by the reference image",
+        "biome": "temperate",
+        "terrain": "hills",
+        "architecture": "modern",
+        "buildings": 6,
+        "landmark": false,
+        "water": "none",
+        "bridge": false,
+        "vegetation": 0.8,
+        "time": "day",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [
+          "Image-inspired composition using the supported architecture catalog; this is not an exact reconstruction."
+        ],
+        "layout": "estate",
+        "palette": "natural",
+        "gardens": "landscaped",
+        "reference": {
+          "mimeType": "image/jpeg",
+          "sha256": "bda4fceece2a989bb4cf6e27c9e18c17d4dd5f3c1522ba04d9297d33e88a189e"
+        }
+      }
+    }
+  ],
+  "worlds": [
+    {
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 1157522368,
+        "title": "The valley remembers",
+        "prompt": "An Alpine mountain village with eight chalets, a river, a bridge and a pine forest at dawn",
+        "biome": "alpine",
+        "terrain": "valley",
+        "architecture": "chalet",
+        "buildings": 8,
+        "landmark": false,
+        "water": "river",
+        "bridge": true,
+        "vegetation": 0.85,
+        "time": "dawn",
+        "weather": "clear",
+        "source": "local",
+        "warnings": [],
+        "layout": "riverside",
+        "palette": "natural",
+        "gardens": "natural",
+        "reference": null
+      },
+      "audit": {
+        "ok": true,
+        "errors": [],
+        "seed": 1157522368,
+        "buildings": 8,
+        "terrainVertices": 66049
+      },
+      "fulfillment": {
+        "requestedHomes": 8,
+        "instantiatedHomes": 8,
+        "rejectedAttempts": [],
+        "archetypes": [
+          "chalet",
+          "chalet",
+          "chalet",
+          "chalet",
+          "chalet",
+          "chalet",
+          "chalet",
+          "chalet"
+        ]
+      },
+      "stats": {
+        "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "softwareGPU": false,
+        "quality": "balanced",
+        "gpuBackpressureWaits": 10,
+        "geometries": 251,
+        "textures": 146,
+        "calls": 93,
+        "triangles": 682725,
+        "resolution": [
+          1440,
+          900
+        ]
+      },
+      "status": "World created آ· 8 homes آ· Local procedural. Explore, compare or save it in Workspace."
+    },
+    {
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 52649773,
+        "title": "Coastal Settlement",
+        "prompt": "A coastal settlement with twelve houses and connected paths beside the sea at sunset",
+        "biome": "coastal",
+        "terrain": "coast",
+        "architecture": "coastal",
+        "buildings": 12,
+        "landmark": false,
+        "water": "sea",
+        "bridge": false,
+        "vegetation": 0.5,
+        "time": "sunset",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [],
+        "layout": "harbor",
+        "palette": "natural",
+        "gardens": "natural",
+        "reference": null
+      },
+      "audit": {
+        "ok": true,
+        "errors": [],
+        "seed": 52649773,
+        "buildings": 12,
+        "terrainVertices": 66049
+      },
+      "fulfillment": {
+        "requestedHomes": 12,
+        "instantiatedHomes": 12,
+        "rejectedAttempts": [],
+        "archetypes": [
+          "mediterranean-courtyard",
+          "coastal-gabled-home",
+          "coastal-hip-villa",
+          "mediterranean-courtyard",
+          "coastal-gabled-home",
+          "coastal-hip-villa",
+          "mediterranean-courtyard",
+          "coastal-gabled-home",
+          "coastal-hip-villa",
+          "mediterranean-courtyard",
+          "coastal-gabled-home",
+          "coastal-hip-villa"
+        ]
+      },
+      "stats": {
+        "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "softwareGPU": false,
+        "quality": "balanced",
+        "gpuBackpressureWaits": 32,
+        "geometries": 279,
+        "textures": 180,
+        "calls": 122,
+        "triangles": 602853,
+        "resolution": [
+          1440,
+          900
+        ]
+      },
+      "status": "World created آ· 12 homes آ· Gemini AI. Explore, compare or save it in Workspace."
+    },
+    {
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 128116626,
+        "title": "Luxury Contemporary Estate",
+        "prompt": "Six luxurious contemporary villas with landscaped gardens and elegant pathways",
+        "biome": "temperate",
+        "terrain": "hills",
+        "architecture": "villa",
+        "buildings": 6,
+        "landmark": false,
+        "water": "none",
+        "bridge": false,
+        "vegetation": 0.8,
+        "time": "day",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [],
+        "layout": "estate",
+        "palette": "natural",
+        "gardens": "landscaped",
+        "reference": null
+      },
+      "audit": {
+        "ok": true,
+        "errors": [],
+        "seed": 128116626,
+        "buildings": 6,
+        "terrainVertices": 66049
+      },
+      "fulfillment": {
+        "requestedHomes": 6,
+        "instantiatedHomes": 6,
+        "rejectedAttempts": [],
+        "archetypes": [
+          "contemporary-courtyard-villa",
+          "contemporary-pavilion-villa",
+          "contemporary-terrace-villa",
+          "contemporary-courtyard-villa",
+          "contemporary-pavilion-villa",
+          "contemporary-terrace-villa"
+        ]
+      },
+      "gardens": {
+        "style": "landscaped",
+        "plantedBorders": 12,
+        "curvedEntrances": true
+      },
+      "stats": {
+        "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "softwareGPU": false,
+        "quality": "balanced",
+        "gpuBackpressureWaits": 55,
+        "geometries": 274,
+        "textures": 196,
+        "calls": 116,
+        "triangles": 855746,
+        "resolution": [
+          1440,
+          900
+        ]
+      },
+      "status": "World created آ· 6 homes آ· Gemini AI. Explore, compare or save it in Workspace."
+    },
+    {
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 1771546205,
+        "title": "Between the trees",
+        "prompt": "A temperate forest retreat with five timber cabins, dense woodland and no river",
+        "biome": "temperate",
+        "terrain": "valley",
+        "architecture": "cabin",
+        "buildings": 5,
+        "landmark": false,
+        "water": "none",
+        "bridge": false,
+        "vegetation": 0.85,
+        "time": "day",
+        "weather": "clear",
+        "source": "local",
+        "warnings": [],
+        "layout": "woodland",
+        "palette": "natural",
+        "gardens": "natural",
+        "reference": null
+      },
+      "audit": {
+        "ok": true,
+        "errors": [],
+        "seed": 1771546205,
+        "buildings": 5,
+        "terrainVertices": 66049
+      },
+      "fulfillment": {
+        "requestedHomes": 5,
+        "instantiatedHomes": 5,
+        "rejectedAttempts": [],
+        "archetypes": [
+          "timber-gabled-cabin",
+          "timber-gabled-cabin",
+          "timber-gabled-cabin",
+          "timber-gabled-cabin",
+          "timber-gabled-cabin"
+        ]
+      },
+      "stats": {
+        "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "softwareGPU": false,
+        "quality": "balanced",
+        "gpuBackpressureWaits": 89,
+        "geometries": 225,
+        "textures": 199,
+        "calls": 116,
+        "triangles": 1487270,
+        "resolution": [
+          1440,
+          900
+        ]
+      },
+      "status": "World created آ· 5 homes آ· Local procedural. Explore, compare or save it in Workspace."
+    },
+    {
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 2388707238,
+        "title": "Beautiful Alpine Mountain Village",
+        "prompt": "قرية ألبية جبلية جميلة تضم ثمانية شاليهات ونهرًا وغابة صنوبر عند شروق الشمس",
+        "biome": "alpine",
+        "terrain": "hills",
+        "architecture": "chalet",
+        "buildings": 8,
+        "landmark": false,
+        "water": "river",
+        "bridge": false,
+        "vegetation": 0.8,
+        "time": "dawn",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [],
+        "layout": "woodland",
+        "palette": "natural",
+        "gardens": "natural",
+        "reference": null
+      },
+      "audit": {
+        "ok": true,
+        "errors": [],
+        "seed": 2388707238,
+        "buildings": 8,
+        "terrainVertices": 66049
+      },
+      "fulfillment": {
+        "requestedHomes": 8,
+        "instantiatedHomes": 8,
+        "rejectedAttempts": [],
+        "archetypes": [
+          "chalet",
+          "chalet",
+          "chalet",
+          "chalet",
+          "chalet",
+          "chalet",
+          "chalet",
+          "chalet"
+        ]
+      },
+      "stats": {
+        "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "softwareGPU": false,
+        "quality": "balanced",
+        "gpuBackpressureWaits": 117,
+        "geometries": 253,
+        "textures": 199,
+        "calls": 169,
+        "triangles": 1144984,
+        "resolution": [
+          1440,
+          900
+        ]
+      },
+      "status": "World created آ· 8 homes آ· Gemini AI. Explore, compare or save it in Workspace."
+    },
+    {
+      "image": "photo",
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 3381793493,
+        "title": "Alpine Mountain Valley",
+        "prompt": "A world inspired by the reference image",
+        "biome": "alpine",
+        "terrain": "valley",
+        "architecture": "chalet",
+        "buildings": 4,
+        "landmark": true,
+        "water": "none",
+        "bridge": false,
+        "vegetation": 0.5,
+        "time": "day",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [
+          "Image-inspired composition using the supported architecture catalog; this is not an exact reconstruction."
+        ],
+        "layout": "estate",
+        "palette": "natural",
+        "gardens": "natural",
+        "reference": {
+          "mimeType": "image/jpeg",
+          "sha256": "e3c593fae889e576c236af1bd30bf5c1a841192fe9c58ea474d53d55ac50365a"
+        }
+      },
+      "status": "World created آ· 4 homes آ· Gemini AI. Explore, compare or save it in Workspace."
+    },
+    {
+      "image": "villa-reference",
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 524632931,
+        "title": "Modern Woodland Estate",
+        "prompt": "A world inspired by the reference image",
+        "biome": "temperate",
+        "terrain": "hills",
+        "architecture": "modern",
+        "buildings": 6,
+        "landmark": false,
+        "water": "none",
+        "bridge": false,
+        "vegetation": 0.8,
+        "time": "day",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [
+          "Image-inspired composition using the supported architecture catalog; this is not an exact reconstruction."
+        ],
+        "layout": "estate",
+        "palette": "natural",
+        "gardens": "landscaped",
+        "reference": {
+          "mimeType": "image/jpeg",
+          "sha256": "bda4fceece2a989bb4cf6e27c9e18c17d4dd5f3c1522ba04d9297d33e88a189e"
+        }
+      },
+      "status": "World created آ· 6 homes آ· Gemini AI. Explore, compare or save it in Workspace."
+    }
+  ],
+  "liveRequests": 5,
+  "glbBytes": 23430016,
+  "castle": {
+    "provenance": "developer-authored original",
+    "seed": 20261031,
+    "entities": 27,
+    "stats": {
+      "fps": 45,
+      "drawCalls": 1223,
+      "triangles": 74558,
+      "entities": 27
+    },
+    "quality": "cinematic"
+  },
+  "result": "PASS"
+}

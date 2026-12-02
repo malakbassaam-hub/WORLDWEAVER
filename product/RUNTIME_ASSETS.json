@@ -1,0 +1,1026 @@
+[
+  {
+    "source": "public/assets/approved-photoreal/hdri/alps_field_2k.hdr",
+    "file": "assets/approved-photoreal/hdri/alps_field_2k.hdr",
+    "bytes": 6531494,
+    "sha256": "90ef5a4e0c46d0177a06406b59142a6bb426176a85c195fa23d2e443383a9e12",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/models/boulder_01/boulder_01.opt.glb",
+    "file": "assets/approved-photoreal/models/boulder_01/boulder_01.opt.glb",
+    "bytes": 196896,
+    "sha256": "a15ec657e1c33729e121423e6b6dbc91d8e76600d14e8c341e0e0c80410aa09e",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/models/coast_rocks_01/coast_rocks_01.opt.glb",
+    "file": "assets/approved-photoreal/models/coast_rocks_01/coast_rocks_01.opt.glb",
+    "bytes": 120480,
+    "sha256": "9c4e738a6f079b274dc3416f44b80e3ad029963def2fe17c58ee04bd0e27df22",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/models/fir_tree_01/fir_tree_01.opt.glb",
+    "file": "assets/approved-photoreal/models/fir_tree_01/fir_tree_01.opt.glb",
+    "bytes": 6750844,
+    "sha256": "29d01543ab987113f52df91fe2463e5a800ccab31237d2782ad5996b1c3158ab",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/models/flower_gazania/flower_gazania.opt.glb",
+    "file": "assets/approved-photoreal/models/flower_gazania/flower_gazania.opt.glb",
+    "bytes": 251720,
+    "sha256": "32da5c3682e2e2a0700bb6b147d70081b95559f4f555db8e4a6ea643fde1bd6c",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/models/flower_ursinia/flower_ursinia.opt.glb",
+    "file": "assets/approved-photoreal/models/flower_ursinia/flower_ursinia.opt.glb",
+    "bytes": 207748,
+    "sha256": "484a88033d31ba32455062d62488b4df2d68c2b495644eb8f998418f2e54664c",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/models/grass_medium_01/grass_medium_01.opt.glb",
+    "file": "assets/approved-photoreal/models/grass_medium_01/grass_medium_01.opt.glb",
+    "bytes": 400624,
+    "sha256": "ccf1bded71588b4f7f91b474445c3d77bd087238c48bb7fdcf15a9945fdc1a00",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/models/grass_medium_02/grass_medium_02.opt.glb",
+    "file": "assets/approved-photoreal/models/grass_medium_02/grass_medium_02.opt.glb",
+    "bytes": 94196,
+    "sha256": "2c7782fc3947d9a396d889382f3fa45d8ae5c38df93bc727559b74b3d8d2b351",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/models/outdoor_table_chair_set_01/outdoor_table_chair_set_01.opt.glb",
+    "file": "assets/approved-photoreal/models/outdoor_table_chair_set_01/outdoor_table_chair_set_01.opt.glb",
+    "bytes": 193332,
+    "sha256": "8da70b9e63a407452a0a9af9ccf3c8874877f09cc603805c60a13746ead7a701",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/models/painted_wooden_bench/painted_wooden_bench.opt.glb",
+    "file": "assets/approved-photoreal/models/painted_wooden_bench/painted_wooden_bench.opt.glb",
+    "bytes": 60116,
+    "sha256": "fbe69bb95331781b6263aa366e315fc01c1888ccce59a23e925c124957fe08ea",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/models/planter_box_01/planter_box_01.opt.glb",
+    "file": "assets/approved-photoreal/models/planter_box_01/planter_box_01.opt.glb",
+    "bytes": 123448,
+    "sha256": "3338fae288172a2b6846ff5b7b674610685ebb53563aeedc292dbea9f629e2f6",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/models/shrub_01/shrub_01.opt.glb",
+    "file": "assets/approved-photoreal/models/shrub_01/shrub_01.opt.glb",
+    "bytes": 189768,
+    "sha256": "2b4f2c3cc78e0f651fecd97eb0c32d0b8f1e7edd3a043369453900082e881218",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/models/shrub_02/shrub_02.opt.glb",
+    "file": "assets/approved-photoreal/models/shrub_02/shrub_02.opt.glb",
+    "bytes": 185444,
+    "sha256": "f000d73abb2965029aab47d13d4e46e4b5b77021e7c9821bf8a5565e6dfb97b1",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/models/shrub_03/shrub_03.opt.glb",
+    "file": "assets/approved-photoreal/models/shrub_03/shrub_03.opt.glb",
+    "bytes": 114596,
+    "sha256": "b0f1da5e38a3664808e4719df4d886b2481c6961021c764bc6b61ff9d60cf950",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/models/shrub_04/shrub_04.opt.glb",
+    "file": "assets/approved-photoreal/models/shrub_04/shrub_04.opt.glb",
+    "bytes": 176196,
+    "sha256": "00ace56500bf8b93399040a71e9386d4745b276a3218647400f65183988a80f5",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/models/street_lamp_02/street_lamp_02.opt.glb",
+    "file": "assets/approved-photoreal/models/street_lamp_02/street_lamp_02.opt.glb",
+    "bytes": 130776,
+    "sha256": "a0c3c2f33cbfc93e7ccda7083a55b8f7e69126b09559848acf31c51695fad912",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/aerial_grass_rock/diff.jpg",
+    "file": "assets/approved-photoreal/textures/aerial_grass_rock/diff.jpg",
+    "bytes": 352207,
+    "sha256": "b2bc4a49e445228249b44b84c1ee429d32e6c1425988bbab0a9e95e03e8f3f58",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/aerial_grass_rock/nor.jpg",
+    "file": "assets/approved-photoreal/textures/aerial_grass_rock/nor.jpg",
+    "bytes": 385466,
+    "sha256": "d2df6344587617da69ca21531f72057976c60df3e98e81dc88ac01099507c25f",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/aerial_rocks_02/diff.jpg",
+    "file": "assets/approved-photoreal/textures/aerial_rocks_02/diff.jpg",
+    "bytes": 395973,
+    "sha256": "80c6b2222278bb8c6016154a23173f4dab060c03c8bd88655a12489df9cbf642",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/aerial_rocks_02/nor.jpg",
+    "file": "assets/approved-photoreal/textures/aerial_rocks_02/nor.jpg",
+    "bytes": 457569,
+    "sha256": "69ae5b176db4084cc2791892c01d47a073033e7b4d62b86efccb35f1ecc76532",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/brown_planks_05/diff.jpg",
+    "file": "assets/approved-photoreal/textures/brown_planks_05/diff.jpg",
+    "bytes": 298909,
+    "sha256": "2638ddb4b4ea9c3e7835a81cec9d2b41df30187aed6cf0cddee2e5042a39724a",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/brown_planks_05/nor.jpg",
+    "file": "assets/approved-photoreal/textures/brown_planks_05/nor.jpg",
+    "bytes": 467650,
+    "sha256": "e03e5caae3ac7e950bb639df83f9983a4e510cab695a9c93049536b98ad1b9f7",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/brown_planks_05/rough.jpg",
+    "file": "assets/approved-photoreal/textures/brown_planks_05/rough.jpg",
+    "bytes": 92792,
+    "sha256": "9153152164e5a41cc7f890c6ca88af46ade75fc5e05b240bd2273c049c892f4f",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/clay_roof_tiles_02/diff.jpg",
+    "file": "assets/approved-photoreal/textures/clay_roof_tiles_02/diff.jpg",
+    "bytes": 903929,
+    "sha256": "227a062b38b170e02c27eaa513dae45dc8bc893a62cbd8d0c08e2c32b381fc25",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/clay_roof_tiles_02/nor.jpg",
+    "file": "assets/approved-photoreal/textures/clay_roof_tiles_02/nor.jpg",
+    "bytes": 990101,
+    "sha256": "1548d3ebce335a4590d9e421556c4189a7b63852c793a568c71b9e533f8b62d5",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/clay_roof_tiles_02/rough.jpg",
+    "file": "assets/approved-photoreal/textures/clay_roof_tiles_02/rough.jpg",
+    "bytes": 341520,
+    "sha256": "6d7596c4f3644ac50237381aeadf58f9b68a6dddeb66b6eef4f64462dcbbf82f",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/coast_sand_rocks_02/diff.jpg",
+    "file": "assets/approved-photoreal/textures/coast_sand_rocks_02/diff.jpg",
+    "bytes": 839184,
+    "sha256": "78eae8ce6209f79417a15ba863fe828f983c22f7e63a9ee3ef504a0062a05ea9",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/cobblestone_floor_01/diff.jpg",
+    "file": "assets/approved-photoreal/textures/cobblestone_floor_01/diff.jpg",
+    "bytes": 283047,
+    "sha256": "c19a760bec539e6d5d4542c150fb21227954d8b2070a9050f2a01dffa0a82907",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/cobblestone_floor_01/nor.jpg",
+    "file": "assets/approved-photoreal/textures/cobblestone_floor_01/nor.jpg",
+    "bytes": 342909,
+    "sha256": "88a538181732e93597204a9172f4aad9f5b04ec7a50498403d1dcaf4cc6136ef",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/cobblestone_floor_01/rough.jpg",
+    "file": "assets/approved-photoreal/textures/cobblestone_floor_01/rough.jpg",
+    "bytes": 238123,
+    "sha256": "728d977baa0c19f61471cf776c5107dc150c1089f022e4c8babd99a1d4cc2fee",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/dark_wooden_planks/diff.jpg",
+    "file": "assets/approved-photoreal/textures/dark_wooden_planks/diff.jpg",
+    "bytes": 225366,
+    "sha256": "e40a0ef4eb81dc9a3722c5d3ec77d848cce50c781d8c33c837a8822b170f9583",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/dark_wooden_planks/nor.jpg",
+    "file": "assets/approved-photoreal/textures/dark_wooden_planks/nor.jpg",
+    "bytes": 166347,
+    "sha256": "4d03a1a1ba18ac873524f6e9545a1f039b165482070e3fbbc0345daf592c5709",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/dark_wooden_planks/rough.jpg",
+    "file": "assets/approved-photoreal/textures/dark_wooden_planks/rough.jpg",
+    "bytes": 263739,
+    "sha256": "3df0e1acd50ad3a4bef38decf0bd82f3e41a1e1c41923e43de31445a82904bc1",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/forest_ground_04/diff.jpg",
+    "file": "assets/approved-photoreal/textures/forest_ground_04/diff.jpg",
+    "bytes": 1113899,
+    "sha256": "50a4dda30875020c64385261aa7e00e2155b592302fa6794165f58fae73cbd2c",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/grey_roof_tiles_02/diff.jpg",
+    "file": "assets/approved-photoreal/textures/grey_roof_tiles_02/diff.jpg",
+    "bytes": 231877,
+    "sha256": "a88729fcaa0f13ee5035d85211448dca4fe398669a80fd395351abc7bcf8fef3",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/grey_roof_tiles_02/nor.jpg",
+    "file": "assets/approved-photoreal/textures/grey_roof_tiles_02/nor.jpg",
+    "bytes": 247316,
+    "sha256": "45b7ab0e7e23be7e2485ae5e49dc741fa9d16edd9a907f6827bb3b471d163891",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/grey_roof_tiles_02/rough.jpg",
+    "file": "assets/approved-photoreal/textures/grey_roof_tiles_02/rough.jpg",
+    "bytes": 256504,
+    "sha256": "de786eff4fc12aa9e7662ab3553d77ecddd953c077de067e3144c7f46278f6d4",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/painted_plaster_wall/diff.jpg",
+    "file": "assets/approved-photoreal/textures/painted_plaster_wall/diff.jpg",
+    "bytes": 231460,
+    "sha256": "b0d5d5fcc84ae79d40107fe6eeeceb57ef33a092bfe0d6001e8046397a88b53e",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/painted_plaster_wall/nor.jpg",
+    "file": "assets/approved-photoreal/textures/painted_plaster_wall/nor.jpg",
+    "bytes": 259533,
+    "sha256": "6513019e99172787164759d2d38fc8bb9505bdf799c779072f651cce2b31b7df",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/painted_plaster_wall/rough.jpg",
+    "file": "assets/approved-photoreal/textures/painted_plaster_wall/rough.jpg",
+    "bytes": 74121,
+    "sha256": "446407560846532756a54b30a021206ea62f9c6596a6bd9cf30000e85d41b26c",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/rustic_stone_wall/diff.jpg",
+    "file": "assets/approved-photoreal/textures/rustic_stone_wall/diff.jpg",
+    "bytes": 286995,
+    "sha256": "edfbfc5244109c3b7b28169740122741e9c49933ea089c4385ae275782d2f600",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/rustic_stone_wall/nor.jpg",
+    "file": "assets/approved-photoreal/textures/rustic_stone_wall/nor.jpg",
+    "bytes": 461982,
+    "sha256": "89ea816aa9e9ff2e480a84b4453f9c27480d52067ee548231d4ddad6267fcec9",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/rustic_stone_wall/rough.jpg",
+    "file": "assets/approved-photoreal/textures/rustic_stone_wall/rough.jpg",
+    "bytes": 203969,
+    "sha256": "2c0c6cf6e76a387abbda9205be72fb8d51e748abe0a598b500ed910b20839e6a",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/textures/snow_02/diff.jpg",
+    "file": "assets/approved-photoreal/textures/snow_02/diff.jpg",
+    "bytes": 325497,
+    "sha256": "523a4e69c90b96d787dd69b897f29a2b3761a017024405c60aa630d1e8e9009a",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/approved-photoreal/water/Water_1_M_Normal.jpg",
+    "file": "assets/approved-photoreal/water/Water_1_M_Normal.jpg",
+    "bytes": 406361,
+    "sha256": "6d7825469a374ff84700b4fb1a2890bd1fce0ca1f777bdd4d5ecdaf15833a804",
+    "origin": "Three.js examples",
+    "license": "MIT"
+  },
+  {
+    "source": "public/assets/approved-photoreal/water/Water_2_M_Normal.jpg",
+    "file": "assets/approved-photoreal/water/Water_2_M_Normal.jpg",
+    "bytes": 437899,
+    "sha256": "1f6f3fc5af584fb3ad7ff97df39b1835aaa184f53bf647c63120a83be7d63183",
+    "origin": "Three.js examples",
+    "license": "MIT"
+  },
+  {
+    "source": "public/assets/featured/adaptive-living-realistic-02-living-room.png",
+    "file": "assets/featured/adaptive-living-realistic-02-living-room.png",
+    "bytes": 386203,
+    "sha256": "8c923e3d7fe4153d4039bf8c2c250d72bf8ba6ef6a33213b04ee8603f5f857df",
+    "origin": "Original WORLDWEAVER screenshots; underlying CC0/MIT assets",
+    "license": "MIT / CC0-1.0"
+  },
+  {
+    "source": "public/assets/featured/studio-alpine-01-default.png",
+    "file": "assets/featured/studio-alpine-01-default.png",
+    "bytes": 2127123,
+    "sha256": "84679fee1a0a71eadb736274c0abdd862bda202d3d8c80700efbdd4ae4895560",
+    "origin": "Original WORLDWEAVER screenshots; underlying CC0/MIT assets",
+    "license": "MIT / CC0-1.0"
+  },
+  {
+    "source": "public/assets/featured/studio-alpine-02-river.png",
+    "file": "assets/featured/studio-alpine-02-river.png",
+    "bytes": 1938069,
+    "sha256": "996787795d776d8b5deb5900aad53397024ac6187271b13adacc1aa02854e7f3",
+    "origin": "Original WORLDWEAVER screenshots; underlying CC0/MIT assets",
+    "license": "MIT / CC0-1.0"
+  },
+  {
+    "source": "public/assets/featured/studio-alpine-03-street.png",
+    "file": "assets/featured/studio-alpine-03-street.png",
+    "bytes": 1783145,
+    "sha256": "87a2c61b3cf69649e6fd42109fb52f96ec685c826b127be4dd69d477bf72ae51",
+    "origin": "Original WORLDWEAVER screenshots; underlying CC0/MIT assets",
+    "license": "MIT / CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/hdri/alps_field_2k.hdr",
+    "file": "assets/photoreal/hdri/alps_field_2k.hdr",
+    "bytes": 6531494,
+    "sha256": "90ef5a4e0c46d0177a06406b59142a6bb426176a85c195fa23d2e443383a9e12",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/models/ArmChair_01/ArmChair_01.scene.glb",
+    "file": "assets/photoreal/models/ArmChair_01/ArmChair_01.scene.glb",
+    "bytes": 136532,
+    "sha256": "b0f829f8e74452f72b75e88e13fbd4150452a5805d71a6c20d06f91c24eba4ee",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/models/dining_chair_02/dining_chair_02.scene.glb",
+    "file": "assets/photoreal/models/dining_chair_02/dining_chair_02.scene.glb",
+    "bytes": 154412,
+    "sha256": "dd7e27ff4043b824c850eec63d6118a589772e29f8fbcacb9db12b9bb00018cd",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/models/dining_table/dining_table.scene.glb",
+    "file": "assets/photoreal/models/dining_table/dining_table.scene.glb",
+    "bytes": 107376,
+    "sha256": "f33709a4a04aa52927a98bc0b5b3b1c45b01eeef6a8cd1454218deea4a11c5af",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/models/electric_stove/electric_stove.scene.glb",
+    "file": "assets/photoreal/models/electric_stove/electric_stove.scene.glb",
+    "bytes": 163596,
+    "sha256": "d4f0eb1c7aeddeb7256cf9fedf6ceb447cc53fe1c6cc152566d7f6cb8c12a27a",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/models/flower_gazania/flower_gazania.scene.glb",
+    "file": "assets/photoreal/models/flower_gazania/flower_gazania.scene.glb",
+    "bytes": 205684,
+    "sha256": "4368d28b985292554871b82e4833ec8a35a0a151e8e6692866c45d05fab74358",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/models/flower_ursinia/flower_ursinia.scene.glb",
+    "file": "assets/photoreal/models/flower_ursinia/flower_ursinia.scene.glb",
+    "bytes": 118220,
+    "sha256": "b3d5f7c98d7210518517e9144151038878a42222381a9ba65107600617d940a1",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/models/grass_medium_02/grass_medium_02.scene.glb",
+    "file": "assets/photoreal/models/grass_medium_02/grass_medium_02.scene.glb",
+    "bytes": 104700,
+    "sha256": "18cceceb604f09aedb88abc1375a6e1696a5c617f7dc1a9b9473526a94c153a2",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/models/metal_office_desk/metal_office_desk.scene.glb",
+    "file": "assets/photoreal/models/metal_office_desk/metal_office_desk.scene.glb",
+    "bytes": 94552,
+    "sha256": "61026210e38ff197726f887aaaca2b5784fdd4f208476ebfa45d7b90131185e7",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/models/modern_ceiling_lamp_01/modern_ceiling_lamp_01.scene.glb",
+    "file": "assets/photoreal/models/modern_ceiling_lamp_01/modern_ceiling_lamp_01.scene.glb",
+    "bytes": 83328,
+    "sha256": "e08a0bba94caf2005aafdbf3f9597b273138040b123d55772b749e8f325f6ad4",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/models/modern_coffee_table_01/modern_coffee_table_01.scene.glb",
+    "file": "assets/photoreal/models/modern_coffee_table_01/modern_coffee_table_01.scene.glb",
+    "bytes": 66840,
+    "sha256": "76035bedbb187c67c1f6cf0474028f368c98efd863f1d072e403f5bc2ce96c81",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/models/potted_plant_01/potted_plant_01.scene.glb",
+    "file": "assets/photoreal/models/potted_plant_01/potted_plant_01.scene.glb",
+    "bytes": 1161664,
+    "sha256": "d14e2acf7af0e0525941626afea8bcb43abfd1b161a96839bdb750772c2c2fd5",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/models/potted_plant_02/potted_plant_02.scene.glb",
+    "file": "assets/photoreal/models/potted_plant_02/potted_plant_02.scene.glb",
+    "bytes": 595708,
+    "sha256": "5cb981d27787e64123c82ba52af7b74a73b39738a1fe53ac3b779646bfdd141a",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/models/shrub_02/shrub_02.scene.glb",
+    "file": "assets/photoreal/models/shrub_02/shrub_02.scene.glb",
+    "bytes": 140196,
+    "sha256": "1cf9495d4661409e4662678bc1e4f036d56f47e12934e242cd80a2b94a45ecf4",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/models/side_table_01/side_table_01.scene.glb",
+    "file": "assets/photoreal/models/side_table_01/side_table_01.scene.glb",
+    "bytes": 79528,
+    "sha256": "e3850483d9ef2e70579f87c1a17a350bb451683d334b1c0530fbc2be015e49b7",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/models/sofa_02/sofa_02.scene.glb",
+    "file": "assets/photoreal/models/sofa_02/sofa_02.scene.glb",
+    "bytes": 76888,
+    "sha256": "f5bf0e0d921181e745d295a92989c7724db180c9ee52b86f592d288f36d9ba24",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/models/television_02/television_02.scene.glb",
+    "file": "assets/photoreal/models/television_02/television_02.scene.glb",
+    "bytes": 66908,
+    "sha256": "a148f8a27dec5696a0e26ffd3d608f4ca2213909897cabc1434468d7ac8f6b1c",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/models/tree_small_02/tree_small_02.scene.glb",
+    "file": "assets/photoreal/models/tree_small_02/tree_small_02.scene.glb",
+    "bytes": 1562892,
+    "sha256": "6438040c3e2df3884098d3ffcf7170c01ea67621adff4492bfb571ab25287e64",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/models/wheelchair_01/wheelchair_01.scene.glb",
+    "file": "assets/photoreal/models/wheelchair_01/wheelchair_01.scene.glb",
+    "bytes": 315588,
+    "sha256": "c2ae8911a05d21101dbf8716067d6564d98e42fc935c593dc9ff65e96a9bea40",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/models/wooden_bookshelf_worn/wooden_bookshelf_worn.scene.glb",
+    "file": "assets/photoreal/models/wooden_bookshelf_worn/wooden_bookshelf_worn.scene.glb",
+    "bytes": 174392,
+    "sha256": "8f5ec1c8e1c13be91038867c81e507696ccabe5f36e2bb1be9d9988cddb6799b",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/aerial_grass_rock/diff.jpg",
+    "file": "assets/photoreal/textures/aerial_grass_rock/diff.jpg",
+    "bytes": 352207,
+    "sha256": "b2bc4a49e445228249b44b84c1ee429d32e6c1425988bbab0a9e95e03e8f3f58",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/aerial_grass_rock/nor.jpg",
+    "file": "assets/photoreal/textures/aerial_grass_rock/nor.jpg",
+    "bytes": 385466,
+    "sha256": "d2df6344587617da69ca21531f72057976c60df3e98e81dc88ac01099507c25f",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/aerial_grass_rock/rough.jpg",
+    "file": "assets/photoreal/textures/aerial_grass_rock/rough.jpg",
+    "bytes": 265270,
+    "sha256": "80c49d20a354c5b0cf6a61e9bb1a9281bb99f3976f7d982868ae60143838f148",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/brown_planks_05/diff.jpg",
+    "file": "assets/photoreal/textures/brown_planks_05/diff.jpg",
+    "bytes": 298909,
+    "sha256": "2638ddb4b4ea9c3e7835a81cec9d2b41df30187aed6cf0cddee2e5042a39724a",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/brown_planks_05/nor.jpg",
+    "file": "assets/photoreal/textures/brown_planks_05/nor.jpg",
+    "bytes": 467650,
+    "sha256": "e03e5caae3ac7e950bb639df83f9983a4e510cab695a9c93049536b98ad1b9f7",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/brown_planks_05/rough.jpg",
+    "file": "assets/photoreal/textures/brown_planks_05/rough.jpg",
+    "bytes": 92792,
+    "sha256": "9153152164e5a41cc7f890c6ca88af46ade75fc5e05b240bd2273c049c892f4f",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/clay_roof_tiles_02/diff.jpg",
+    "file": "assets/photoreal/textures/clay_roof_tiles_02/diff.jpg",
+    "bytes": 903929,
+    "sha256": "227a062b38b170e02c27eaa513dae45dc8bc893a62cbd8d0c08e2c32b381fc25",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/clay_roof_tiles_02/nor.jpg",
+    "file": "assets/photoreal/textures/clay_roof_tiles_02/nor.jpg",
+    "bytes": 990101,
+    "sha256": "1548d3ebce335a4590d9e421556c4189a7b63852c793a568c71b9e533f8b62d5",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/clay_roof_tiles_02/rough.jpg",
+    "file": "assets/photoreal/textures/clay_roof_tiles_02/rough.jpg",
+    "bytes": 341520,
+    "sha256": "6d7596c4f3644ac50237381aeadf58f9b68a6dddeb66b6eef4f64462dcbbf82f",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/cobblestone_floor_01/diff.jpg",
+    "file": "assets/photoreal/textures/cobblestone_floor_01/diff.jpg",
+    "bytes": 283047,
+    "sha256": "c19a760bec539e6d5d4542c150fb21227954d8b2070a9050f2a01dffa0a82907",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/cobblestone_floor_01/nor.jpg",
+    "file": "assets/photoreal/textures/cobblestone_floor_01/nor.jpg",
+    "bytes": 342909,
+    "sha256": "88a538181732e93597204a9172f4aad9f5b04ec7a50498403d1dcaf4cc6136ef",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/cobblestone_floor_01/rough.jpg",
+    "file": "assets/photoreal/textures/cobblestone_floor_01/rough.jpg",
+    "bytes": 238123,
+    "sha256": "728d977baa0c19f61471cf776c5107dc150c1089f022e4c8babd99a1d4cc2fee",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/dark_wooden_planks/diff.jpg",
+    "file": "assets/photoreal/textures/dark_wooden_planks/diff.jpg",
+    "bytes": 225366,
+    "sha256": "e40a0ef4eb81dc9a3722c5d3ec77d848cce50c781d8c33c837a8822b170f9583",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/dark_wooden_planks/nor.jpg",
+    "file": "assets/photoreal/textures/dark_wooden_planks/nor.jpg",
+    "bytes": 166347,
+    "sha256": "4d03a1a1ba18ac873524f6e9545a1f039b165482070e3fbbc0345daf592c5709",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/dark_wooden_planks/rough.jpg",
+    "file": "assets/photoreal/textures/dark_wooden_planks/rough.jpg",
+    "bytes": 263739,
+    "sha256": "3df0e1acd50ad3a4bef38decf0bd82f3e41a1e1c41923e43de31445a82904bc1",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/floor_tiles_06/diff.jpg",
+    "file": "assets/photoreal/textures/floor_tiles_06/diff.jpg",
+    "bytes": 356257,
+    "sha256": "ac159ca6072e30dd9d5c65e2d6eae7bb55a7dc9f06e6d141e9119390563511c2",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/floor_tiles_06/nor.jpg",
+    "file": "assets/photoreal/textures/floor_tiles_06/nor.jpg",
+    "bytes": 121299,
+    "sha256": "efaff964d5688dd52ea3b876d5dac63ffee76d8d7270e30c11c81095246d5fdd",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/floor_tiles_06/rough.jpg",
+    "file": "assets/photoreal/textures/floor_tiles_06/rough.jpg",
+    "bytes": 114013,
+    "sha256": "9c1996177892f220bcfdbc44675d0cd404482cfa80b1c577c7bcc100637ef8b6",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/grey_roof_tiles_02/diff.jpg",
+    "file": "assets/photoreal/textures/grey_roof_tiles_02/diff.jpg",
+    "bytes": 231877,
+    "sha256": "a88729fcaa0f13ee5035d85211448dca4fe398669a80fd395351abc7bcf8fef3",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/grey_roof_tiles_02/nor.jpg",
+    "file": "assets/photoreal/textures/grey_roof_tiles_02/nor.jpg",
+    "bytes": 247316,
+    "sha256": "45b7ab0e7e23be7e2485ae5e49dc741fa9d16edd9a907f6827bb3b471d163891",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/grey_roof_tiles_02/rough.jpg",
+    "file": "assets/photoreal/textures/grey_roof_tiles_02/rough.jpg",
+    "bytes": 256504,
+    "sha256": "de786eff4fc12aa9e7662ab3553d77ecddd953c077de067e3144c7f46278f6d4",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/painted_plaster_wall/diff.jpg",
+    "file": "assets/photoreal/textures/painted_plaster_wall/diff.jpg",
+    "bytes": 231460,
+    "sha256": "b0d5d5fcc84ae79d40107fe6eeeceb57ef33a092bfe0d6001e8046397a88b53e",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/painted_plaster_wall/nor.jpg",
+    "file": "assets/photoreal/textures/painted_plaster_wall/nor.jpg",
+    "bytes": 259533,
+    "sha256": "6513019e99172787164759d2d38fc8bb9505bdf799c779072f651cce2b31b7df",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/painted_plaster_wall/rough.jpg",
+    "file": "assets/photoreal/textures/painted_plaster_wall/rough.jpg",
+    "bytes": 74121,
+    "sha256": "446407560846532756a54b30a021206ea62f9c6596a6bd9cf30000e85d41b26c",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/rustic_stone_wall/diff.jpg",
+    "file": "assets/photoreal/textures/rustic_stone_wall/diff.jpg",
+    "bytes": 286995,
+    "sha256": "edfbfc5244109c3b7b28169740122741e9c49933ea089c4385ae275782d2f600",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/rustic_stone_wall/nor.jpg",
+    "file": "assets/photoreal/textures/rustic_stone_wall/nor.jpg",
+    "bytes": 461982,
+    "sha256": "89ea816aa9e9ff2e480a84b4453f9c27480d52067ee548231d4ddad6267fcec9",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/rustic_stone_wall/rough.jpg",
+    "file": "assets/photoreal/textures/rustic_stone_wall/rough.jpg",
+    "bytes": 203969,
+    "sha256": "2c0c6cf6e76a387abbda9205be72fb8d51e748abe0a598b500ed910b20839e6a",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/white_plaster_02/diff.jpg",
+    "file": "assets/photoreal/textures/white_plaster_02/diff.jpg",
+    "bytes": 527219,
+    "sha256": "a1ebbe091bd1ae93d2abd5de8d69f9003a8d0ee6532bcf9a87c2492c97051f23",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/white_plaster_02/nor.jpg",
+    "file": "assets/photoreal/textures/white_plaster_02/nor.jpg",
+    "bytes": 652310,
+    "sha256": "eb572ca3630d5bfde72e2601b1f02412da23ca005cd19384dced8690be4cb783",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/white_plaster_02/rough.jpg",
+    "file": "assets/photoreal/textures/white_plaster_02/rough.jpg",
+    "bytes": 295900,
+    "sha256": "4ff1fe957cd161b07f721fe6c28a9459c8c2e8ec65627a26c16e483a07c80d85",
+    "origin": "Poly Haven",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/wood_floor/diff.jpg",
+    "file": "assets/photoreal/textures/wood_floor/diff.jpg",
+    "bytes": 734493,
+    "sha256": "2a1c07687b6dbb214c4b9213739c6d92d425f1f0fc8ab3ac157f105d78240789",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/wood_floor/nor.jpg",
+    "file": "assets/photoreal/textures/wood_floor/nor.jpg",
+    "bytes": 423303,
+    "sha256": "452247f0d0d1b7fc7f8324ff3b6ed60bcc6de1405f4284eeb8d9bce90d4939c2",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/textures/wood_floor/rough.jpg",
+    "file": "assets/photoreal/textures/wood_floor/rough.jpg",
+    "bytes": 527754,
+    "sha256": "061f1e1293251b2d28c76e3fac1ea9452b0e8648bb8f9b3728e09db386166e5c",
+    "origin": "Poly Haven / existing featured-world resource",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "public/assets/photoreal/water/Water_1_M_Normal.jpg",
+    "file": "assets/photoreal/water/Water_1_M_Normal.jpg",
+    "bytes": 406361,
+    "sha256": "6d7825469a374ff84700b4fb1a2890bd1fce0ca1f777bdd4d5ecdaf15833a804",
+    "origin": "Three.js examples",
+    "license": "MIT"
+  },
+  {
+    "source": "public/assets/photoreal/water/Water_2_M_Normal.jpg",
+    "file": "assets/photoreal/water/Water_2_M_Normal.jpg",
+    "bytes": 437899,
+    "sha256": "1f6f3fc5af584fb3ad7ff97df39b1835aaa184f53bf647c63120a83be7d63183",
+    "origin": "Three.js examples",
+    "license": "MIT"
+  },
+  {
+    "source": "rescue/assets/quaternius/impostors/CommonTree_1.png",
+    "file": "rescue/assets/quaternius/impostors/CommonTree_1.png",
+    "bytes": 108630,
+    "sha256": "c1f6199be83244c8107e65d41375bbe6e4a8ddd6e1eab205457dd77dd14d77a2",
+    "origin": "Quaternius / Stylized Nature MegaKit Standard and authored render derivatives",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "rescue/assets/quaternius/impostors/CommonTree_2.png",
+    "file": "rescue/assets/quaternius/impostors/CommonTree_2.png",
+    "bytes": 99826,
+    "sha256": "c782b5df69fd67d60db43c59930b09966cc024cf327ecf019bb40cfa06a91ee7",
+    "origin": "Quaternius / Stylized Nature MegaKit Standard and authored render derivatives",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "rescue/assets/quaternius/impostors/MANIFEST.json",
+    "file": "rescue/assets/quaternius/impostors/MANIFEST.json",
+    "bytes": 1840,
+    "sha256": "1b053097e977e1c9eefb441a39dab7b1e5bf3a28eba680e4e44adecad5812751",
+    "origin": "Quaternius / Stylized Nature MegaKit Standard and authored render derivatives",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "rescue/assets/quaternius/impostors/Pine_1.png",
+    "file": "rescue/assets/quaternius/impostors/Pine_1.png",
+    "bytes": 60962,
+    "sha256": "5412c5f6fc417345904ee1b002ec9c820855a04fd10a991c677074a8cc951816",
+    "origin": "Quaternius / Stylized Nature MegaKit Standard and authored render derivatives",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "rescue/assets/quaternius/impostors/Pine_2.png",
+    "file": "rescue/assets/quaternius/impostors/Pine_2.png",
+    "bytes": 55026,
+    "sha256": "4834cc89e44c5262a4f50b522e98d8736e214b060b1bb529cca0f00a1780f850",
+    "origin": "Quaternius / Stylized Nature MegaKit Standard and authored render derivatives",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "rescue/assets/quaternius/licenses/Stylized_Nature_MegaKit_Standard_LICENSE.txt",
+    "file": "rescue/assets/quaternius/licenses/Stylized_Nature_MegaKit_Standard_LICENSE.txt",
+    "bytes": 852,
+    "sha256": "120710e542c3ebaf83856c4eb55b4a1e680593b39302eba7fdc5d942dfe78c58",
+    "origin": "Quaternius / Stylized Nature MegaKit Standard and authored render derivatives",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "rescue/assets/quaternius/MANIFEST.json",
+    "file": "rescue/assets/quaternius/MANIFEST.json",
+    "bytes": 5126,
+    "sha256": "52e0a36bd3077d15a70c147b057f3f1614f6d9371c40af0a884b19959ee5fdb5",
+    "origin": "Quaternius source provenance",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "rescue/assets/quaternius/nature/Bush_Common_Flowers.glb",
+    "file": "rescue/assets/quaternius/nature/Bush_Common_Flowers.glb",
+    "bytes": 176380,
+    "sha256": "dc894c06ce3d0c8fc3a5600e7a95f72843642640a9f0645726a3fceb3e44a210",
+    "origin": "Quaternius / Stylized Nature MegaKit Standard and authored render derivatives",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "rescue/assets/quaternius/nature/Bush_Common.glb",
+    "file": "rescue/assets/quaternius/nature/Bush_Common.glb",
+    "bytes": 58932,
+    "sha256": "e1d920c6aca215003ad8efe777c60a4530ed7ad80de7fc6ef0ff8df87db012f5",
+    "origin": "Quaternius / Stylized Nature MegaKit Standard and authored render derivatives",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "rescue/assets/quaternius/nature/CommonTree_1.glb",
+    "file": "rescue/assets/quaternius/nature/CommonTree_1.glb",
+    "bytes": 285236,
+    "sha256": "a567e3095af4ff8329218e4c29d76a6752bcac3b42337ce5dca34f1b625f18eb",
+    "origin": "Quaternius / Stylized Nature MegaKit Standard and authored render derivatives",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "rescue/assets/quaternius/nature/CommonTree_2.glb",
+    "file": "rescue/assets/quaternius/nature/CommonTree_2.glb",
+    "bytes": 269832,
+    "sha256": "e9aec4c0ca2f662630f91d8d666b3aed57d1f15c7ce4e786b9e2b8f648337511",
+    "origin": "Quaternius / Stylized Nature MegaKit Standard and authored render derivatives",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "rescue/assets/quaternius/nature/Fern_1.glb",
+    "file": "rescue/assets/quaternius/nature/Fern_1.glb",
+    "bytes": 122292,
+    "sha256": "f6b4956a8380da67c6719d94de3fa09bdaf438a205018da648543f9dbb70bfdb",
+    "origin": "Quaternius / Stylized Nature MegaKit Standard and authored render derivatives",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "rescue/assets/quaternius/nature/Flower_3_Group.glb",
+    "file": "rescue/assets/quaternius/nature/Flower_3_Group.glb",
+    "bytes": 187080,
+    "sha256": "f827a03fc2166e62710ea4cd32af64a908b46197e551e88b9d8a2bab901219d5",
+    "origin": "Quaternius / Stylized Nature MegaKit Standard and authored render derivatives",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "rescue/assets/quaternius/nature/Grass_Common_Short.glb",
+    "file": "rescue/assets/quaternius/nature/Grass_Common_Short.glb",
+    "bytes": 6276,
+    "sha256": "f1bd30e3f3f7922cc001c423779f2c7efe1ea80810056a20521f090f548cef38",
+    "origin": "Quaternius / Stylized Nature MegaKit Standard and authored render derivatives",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "rescue/assets/quaternius/nature/Pine_1.glb",
+    "file": "rescue/assets/quaternius/nature/Pine_1.glb",
+    "bytes": 177952,
+    "sha256": "429b5a3aefff6028cb87cb6c3df60c425008154adc9d36aefd5ecc4dd7f46312",
+    "origin": "Quaternius / Stylized Nature MegaKit Standard and authored render derivatives",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "rescue/assets/quaternius/nature/Pine_2.glb",
+    "file": "rescue/assets/quaternius/nature/Pine_2.glb",
+    "bytes": 173328,
+    "sha256": "62a388e3500739505ef5c0cf0d2a56ad97b95f2c83613bdae1485ccfa52bb867",
+    "origin": "Quaternius / Stylized Nature MegaKit Standard and authored render derivatives",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "rescue/assets/quaternius/nature/Rock_Medium_1.glb",
+    "file": "rescue/assets/quaternius/nature/Rock_Medium_1.glb",
+    "bytes": 59152,
+    "sha256": "cd98da63753e4d868eb03f05046e7be7eea4ef8ba25253ec8b09cb59ffe97e0d",
+    "origin": "Quaternius / Stylized Nature MegaKit Standard and authored render derivatives",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "rescue/assets/quaternius/nature/Rock_Medium_2.glb",
+    "file": "rescue/assets/quaternius/nature/Rock_Medium_2.glb",
+    "bytes": 57964,
+    "sha256": "754cd2944accefd42f4b24e719c3740a5961e8103e9be8a0ab15162db7417dcb",
+    "origin": "Quaternius / Stylized Nature MegaKit Standard and authored render derivatives",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "rescue/assets/sand_01/diff.jpg",
+    "file": "rescue/assets/sand_01/diff.jpg",
+    "bytes": 485088,
+    "sha256": "a73b90eaa6d675ef57e7d48a8cf23e1f412e353ab2e29cf73930b8ecd4e76875",
+    "origin": "Poly Haven / sand_01",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "rescue/assets/sand_01/MANIFEST.json",
+    "file": "rescue/assets/sand_01/MANIFEST.json",
+    "bytes": 995,
+    "sha256": "cc789324429dd44894bbc12c75c1c8e5647846007da22c3b0b78ba05cf72d858",
+    "origin": "Poly Haven / sand_01",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "rescue/assets/sand_01/nor.jpg",
+    "file": "rescue/assets/sand_01/nor.jpg",
+    "bytes": 877821,
+    "sha256": "73984aecdc35b1ffbc322d64b7f8d8165b06970d11f37dd47010609fcb532704",
+    "origin": "Poly Haven / sand_01",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "rescue/assets/sand_01/rough.jpg",
+    "file": "rescue/assets/sand_01/rough.jpg",
+    "bytes": 189667,
+    "sha256": "ccb179b12c56a9032d60e4f4e2da690b3612a58e1784eb14576372690cdcd1cb",
+    "origin": "Poly Haven / sand_01",
+    "license": "CC0-1.0"
+  },
+  {
+    "source": "node_modules/three/LICENSE",
+    "file": "THREE-LICENSE.txt",
+    "bytes": 1081,
+    "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+    "origin": "Three.js",
+    "license": "MIT"
+  }
+]

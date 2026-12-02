@@ -1,0 +1,217 @@
+{
+  "kind": "Full-density approved Alpine homepage versus integrated studio; same actual renderer, time and approved camera; functional status text masked only in UI comparison",
+  "errors": [],
+  "captures": [
+    {
+      "name": "approved",
+      "styles": {
+        "h1": {
+          "fontFamily": "\"Segoe UI\", system-ui, sans-serif",
+          "fontSize": "64px",
+          "fontWeight": "800",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+          "borderRadius": "0px",
+          "box": [
+            226.765625,
+            306.96875,
+            986.46875,
+            65.265625
+          ]
+        },
+        ".subtitle": {
+          "fontFamily": "\"Segoe UI\", system-ui, sans-serif",
+          "fontSize": "24px",
+          "fontWeight": "500",
+          "color": "rgb(244, 248, 255)",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+          "borderRadius": "0px",
+          "box": [
+            552.484375,
+            382.234375,
+            335.015625,
+            34.796875
+          ]
+        },
+        ".composer": {
+          "fontFamily": "\"Segoe UI\", system-ui, sans-serif",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(255, 255, 255, 0.86) none repeat scroll 0% 0% / auto padding-box border-box",
+          "borderRadius": "20px",
+          "box": [
+            310,
+            427.03125,
+            820,
+            169.59375
+          ]
+        },
+        "textarea": {
+          "fontFamily": "\"Segoe UI\", system-ui, sans-serif",
+          "fontSize": "17px",
+          "fontWeight": "400",
+          "color": "rgb(32, 48, 74)",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+          "borderRadius": "0px",
+          "box": [
+            325,
+            442.03125,
+            790,
+            64
+          ]
+        },
+        "#createButton": {
+          "fontFamily": "\"Segoe UI\", system-ui, sans-serif",
+          "fontSize": "14px",
+          "fontWeight": "700",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0) linear-gradient(135deg, rgb(111, 134, 255), rgb(155, 140, 255)) repeat scroll 0% 0% / auto padding-box border-box",
+          "borderRadius": "14px",
+          "box": [
+            984.328125,
+            519.328125,
+            130.671875,
+            44.296875
+          ]
+        },
+        ".topbar": null,
+        ".tabs": {
+          "fontFamily": "\"Segoe UI\", system-ui, sans-serif",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+          "borderRadius": "0px",
+          "box": [
+            1327.109375,
+            74,
+            94.890625,
+            148
+          ]
+        }
+      },
+      "info": {
+        "calls": 634,
+        "triangles": 14336627,
+        "textures": 84,
+        "geometries": 132
+      },
+      "canvasSHA256": "f462e14ea576d2924e36fda9922585b7af8d9413014b438526707723efe3c8dd"
+    },
+    {
+      "name": "integrated",
+      "styles": {
+        "h1": {
+          "fontFamily": "\"Segoe UI\", system-ui, sans-serif",
+          "fontSize": "64px",
+          "fontWeight": "800",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+          "borderRadius": "0px",
+          "box": [
+            226.765625,
+            306.96875,
+            986.46875,
+            65.265625
+          ]
+        },
+        ".subtitle": {
+          "fontFamily": "\"Segoe UI\", system-ui, sans-serif",
+          "fontSize": "24px",
+          "fontWeight": "500",
+          "color": "rgb(244, 248, 255)",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+          "borderRadius": "0px",
+          "box": [
+            552.484375,
+            382.234375,
+            335.015625,
+            34.796875
+          ]
+        },
+        ".composer": {
+          "fontFamily": "\"Segoe UI\", system-ui, sans-serif",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(255, 255, 255, 0.86) none repeat scroll 0% 0% / auto padding-box border-box",
+          "borderRadius": "20px",
+          "box": [
+            310,
+            427.03125,
+            820,
+            169.59375
+          ]
+        },
+        "textarea": {
+          "fontFamily": "\"Segoe UI\", system-ui, sans-serif",
+          "fontSize": "17px",
+          "fontWeight": "400",
+          "color": "rgb(32, 48, 74)",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+          "borderRadius": "0px",
+          "box": [
+            325,
+            442.03125,
+            790,
+            64
+          ]
+        },
+        "#createButton": {
+          "fontFamily": "\"Segoe UI\", system-ui, sans-serif",
+          "fontSize": "14px",
+          "fontWeight": "700",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0) linear-gradient(135deg, rgb(111, 134, 255), rgb(155, 140, 255)) repeat scroll 0% 0% / auto padding-box border-box",
+          "borderRadius": "14px",
+          "box": [
+            984.328125,
+            519.328125,
+            130.671875,
+            44.296875
+          ]
+        },
+        ".topbar": null,
+        ".tabs": {
+          "fontFamily": "\"Segoe UI\", system-ui, sans-serif",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+          "borderRadius": "0px",
+          "box": [
+            1327.109375,
+            74,
+            94.890625,
+            148
+          ]
+        }
+      },
+      "info": {
+        "calls": 634,
+        "triangles": 14336627,
+        "textures": 84,
+        "geometries": 132
+      },
+      "canvasSHA256": "f462e14ea576d2924e36fda9922585b7af8d9413014b438526707723efe3c8dd"
+    }
+  ],
+  "worldPixels": {
+    "width": 1440,
+    "height": 900,
+    "changedPixels": 0,
+    "totalPixels": 1296000,
+    "meanChannelDelta": 0,
+    "maxChannelDelta": 0
+  },
+  "interfacePixels": {
+    "width": 1440,
+    "height": 900,
+    "changedPixels": 0,
+    "totalPixels": 1296000,
+    "meanChannelDelta": 0,
+    "maxChannelDelta": 0
+  },
+  "result": "PASS"
+}
