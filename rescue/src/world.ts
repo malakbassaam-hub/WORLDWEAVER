@@ -9,6 +9,7 @@ export interface PlacedBuilding { id: string; kind: string; object: THREE.Group;
 export interface World {
   root: THREE.Group; field: HeightField; buildings: PlacedBuilding[]; spec: SceneSpec;
   terrain: THREE.Mesh; paths: THREE.Vector3[][]; dispose(): void;
+  walkHeight(x:number,z:number):number;
 }
 const props = {planter:null,flower:null};
 const materials = new Map<string,THREE.MeshStandardMaterial>();
@@ -28,6 +29,7 @@ function courtyard(seed: number): THREE.Group {
   part(g,w,6,d,0,3.6,0,plaster);
   // Four-sided tiled roof with real overhang and ridge.
   const roofGeo=new THREE.CylinderGeometry(0.15,1,1,4,1,false);roofGeo.rotateY(Math.PI/4);roofGeo.scale((w+2)/Math.SQRT2,2.6,(d+2)/Math.SQRT2);
+  const roofPos=roofGeo.getAttribute('position'),roofUv=roofGeo.getAttribute('uv');for(let i=0;i<roofPos.count;i++)roofUv.setXY(i,roofPos.getX(i),roofPos.getZ(i));
   const cap=new THREE.Mesh(roofGeo,roof);cap.position.y=7.9;cap.castShadow=true;g.add(cap);
   part(g,w+0.7,0.25,2.9,0,3.5,d/2+1.3,stone);
   part(g,w+0.7,0.18,3,0,6.2,d/2+1.3,roof);
@@ -43,6 +45,8 @@ function courtyard(seed: number): THREE.Group {
     part(g,1.6,0.13,0.25,x,y-0.94,z,plaster);
   }
   part(g,1.6,2.5,0.15,0,1.8,d/2+0.08,wood);
+  part(g,w+0.5,0.22,d+0.5,0,6.55,0,plaster);
+  for(const sx of [-1,1])for(const sz of [-1,1])for(let y=1;y<6;y+=0.5)part(g,0.38,0.23,0.38,sx*(w/2-0.08),y,sz*(d/2-0.08),stone);
   for(let i=0;i<3;i++)part(g,2.5+i*0.5,0.18,0.5,0,0.25-i*0.18,d/2+3+i*0.5,stone);
   return g;
 }
@@ -104,7 +108,7 @@ export function buildWorld(input: SceneSpec): World {
     buildings.push({id:b.id,kind:b.kind,object:b.object,pad:chosen,bounds});
   }
   const field=new HeightField(spec,pads),terrain=terrainMesh(field);root.add(terrain);
-  const paths:THREE.Vector3[][]=[];
+  const paths:THREE.Vector3[][]=[],walkSurfaces:THREE.Box3[]=[];
   if(spec.water==='river') {
     root.add(riverMesh(field));
     for(const side of [-1,1]) {
@@ -116,7 +120,7 @@ export function buildWorld(input: SceneSpec): World {
     const x=54,z=riverZ(x,spec.seed),bridge=new THREE.Group();bridge.name='village-footbridge';
     const deckY=Math.max(field.height(x,z-14),field.height(x,z+14))+0.15;
     const wood=surface('bridge-wood','brown_planks_05',2,0xc2aa87);
-    part(bridge,3.2,0.3,28,x,deckY,z,wood);
+    const deck=part(bridge,3.2,0.3,28,x,deckY,z,wood);bridge.updateMatrixWorld(true);walkSurfaces.push(new THREE.Box3().setFromObject(deck));
     for(const s of [-1,1])for(let j=-13;j<=13;j+=2){part(bridge,0.14,1.15,0.14,x+s*1.5,deckY+0.65,z+j,wood);}
     for(const s of [-1,1])part(bridge,0.16,0.12,28,x+s*1.5,deckY+1.2,z,wood);
     batch(bridge);root.add(bridge);
@@ -134,7 +138,7 @@ export function buildWorld(input: SceneSpec): World {
     paths.push(line);root.add(pathMesh(line,1.1,field));
   }
   root.updateMatrixWorld(true);
-  return {root,field,buildings,spec,terrain,paths,dispose(){disposeGeometry(root);root.removeFromParent();}};
+  return {root,field,buildings,spec,terrain,paths,walkHeight(x,z){let h=field.height(x,z);for(const b of walkSurfaces)if(x>=b.min.x&&x<=b.max.x&&z>=b.min.z&&z<=b.max.z)h=Math.max(h,b.max.y);return h;},dispose(){disposeGeometry(root);root.removeFromParent();}};
 }
 function terrainMesh(field: HeightField): THREE.Mesh {
   const n=field.segments,w=n+1,pos=new Float32Array(w*w*3),colors=new Float32Array(w*w*3),uv=new Float32Array(w*w*2),idx:number[]=[];
@@ -160,7 +164,7 @@ function riverMesh(field:HeightField){
   const pos:number[]=[],idx:number[]=[],uv:number[]=[];
   for(let i=0;i<=320;i++){const x=-320+i*2,z=riverZ(x,field.spec.seed);pos.push(x,WATER_Y,z-7,x,WATER_Y,z+7);uv.push(x/6,0,x/6,1);if(i<320)idx.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-  let m=materials.get('river');if(!m){m=new THREE.MeshStandardMaterial({name:'river',color:0x438b91,roughness:0.22,metalness:0.18,transparent:true,opacity:0.78});materials.set('river',m);}
+  let m=materials.get('river');if(!m){const normal=new THREE.TextureLoader().load('/assets/photoreal/water/Water_1_M_Normal.jpg');normal.wrapS=normal.wrapT=THREE.RepeatWrapping;normal.repeat.set(2,4);m=new THREE.MeshStandardMaterial({name:'river',color:0x438b91,roughness:0.22,metalness:0.18,normalMap:normal,normalScale:new THREE.Vector2(0.22,0.22),transparent:true,opacity:0.78});materials.set('river',m);}
   const mesh=new THREE.Mesh(g,m);mesh.name='river';return mesh;
 }
 function pathMesh(line:THREE.Vector3[],width:number,field:HeightField) {
@@ -172,7 +176,7 @@ function pathMesh(line:THREE.Vector3[],width:number,field:HeightField) {
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const mesh=new THREE.Mesh(g,surface('path','cobblestone_floor_01',1,0xd2c3aa));mesh.name='path';mesh.receiveShadow=true;return mesh;
 }
-export function disposeGeometry(root:THREE.Object3D){const seen=new Set<THREE.BufferGeometry>();root.traverse(o=>{const m=o as THREE.Mesh;if(m.isMesh)seen.add(m.geometry);});seen.forEach(g=>g.dispose());}
+export function disposeGeometry(root:THREE.Object3D){const seen=new Set<THREE.BufferGeometry>();root.traverse(o=>{const m=o as THREE.Mesh;if(m.isMesh){seen.add(m.geometry);if((m as THREE.InstancedMesh).isInstancedMesh)(m as THREE.InstancedMesh).dispose();}});seen.forEach(g=>g.dispose());}
 
 export function auditWorld(world:World) {
   const errors:string[]=[],{field,buildings}=world;

@@ -1,0 +1,207 @@
+{
+  "checks": [
+    "initial load and foundation audit",
+    "camera movement changes framing",
+    "WASD walking moves the actual camera",
+    "walking maintains terrain clearance",
+    "walking drag looks in place",
+    "walking crosses water on actual bridge support",
+    "browser regeneration and footprint audit: seed 0",
+    "browser regeneration and footprint audit: seed 1",
+    "browser regeneration and footprint audit: seed 2",
+    "browser regeneration and footprint audit: seed 17",
+    "browser regeneration and footprint audit: seed 42",
+    "browser regeneration and footprint audit: seed 1337",
+    "browser regeneration and footprint audit: seed 9011",
+    "browser regeneration and footprint audit: seed 65535",
+    "browser regeneration and footprint audit: seed 4294967294",
+    "browser regeneration and footprint audit: seed 4294967295",
+    "GPU geometry stays bounded across rendered regenerations",
+    "repeated seed reproduces terrain exactly",
+    "Parallel Futures changes real scene parameters",
+    "new prompts edit a future while preserving its original",
+    "new seeds retain the original future branch",
+    "original world survives the future branch",
+    "save writes a validated browser entry",
+    "New seed rebuilds the current scene",
+    "saved world restores its complete specification",
+    "saved collection survives page reload",
+    "downloaded world file reimports through UI",
+    "GLB exports and reimports as finite ordinary geometry",
+    "GLB retains the world specification",
+    "reimport verification releases its GPU geometry",
+    "prompt changes architecture, biome, count, water and lighting",
+    "coastal environment passes grounding checks",
+    "forest prompt changes settlement and removes river",
+    "unsupported request preserves current world",
+    "no uncaught browser exceptions",
+    "no missing required browser assets",
+    "graphics context remains live"
+  ],
+  "errors": [],
+  "failedResponses": [],
+  "seeds": [
+    {
+      "ok": true,
+      "errors": [],
+      "seed": 0,
+      "buildings": 9,
+      "terrainVertices": 66049,
+      "geometries": 98
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "seed": 1,
+      "buildings": 9,
+      "terrainVertices": 66049,
+      "geometries": 98
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "seed": 2,
+      "buildings": 9,
+      "terrainVertices": 66049,
+      "geometries": 98
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "seed": 17,
+      "buildings": 9,
+      "terrainVertices": 66049,
+      "geometries": 98
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "seed": 42,
+      "buildings": 9,
+      "terrainVertices": 66049,
+      "geometries": 98
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "seed": 1337,
+      "buildings": 9,
+      "terrainVertices": 66049,
+      "geometries": 98
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "seed": 9011,
+      "buildings": 9,
+      "terrainVertices": 66049,
+      "geometries": 98
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "seed": 65535,
+      "buildings": 9,
+      "terrainVertices": 66049,
+      "geometries": 98
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "seed": 4294967294,
+      "buildings": 9,
+      "terrainVertices": 66049,
+      "geometries": 98
+    },
+    {
+      "ok": true,
+      "errors": [],
+      "seed": 4294967295,
+      "buildings": 9,
+      "terrainVertices": 66049,
+      "geometries": 98
+    }
+  ],
+  "performance": {
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "gpuCompletedFrameMs": [
+      1.0999999940395355,
+      1.0999999940395355,
+      1.0999999940395355,
+      1.2000000029802322,
+      1.2999999970197678,
+      1.7000000029802322,
+      1,
+      1.2000000029802322
+    ],
+    "stats": {
+      "renderMs": [
+        0.9000000059604645,
+        462.90000000596046,
+        1772.2999999970198,
+        22.200000002980232,
+        50.599999994039536,
+        7.4000000059604645,
+        1.5999999940395355,
+        477.29999999701977,
+        90.79999999701977,
+        8.200000002980232,
+        6.300000011920929
+      ],
+      "calls": 97,
+      "triangles": 251206,
+      "textures": 47,
+      "geometries": 99
+    }
+  },
+  "export": {
+    "bytes": 21498812,
+    "meshes": 97,
+    "invalid": 0,
+    "bounds": [
+      [
+        -320,
+        -2.051133155822754,
+        -320
+      ],
+      [
+        320,
+        57.85238265991211,
+        320
+      ]
+    ],
+    "metadata": {
+      "schema": "worldweaver.rescue",
+      "version": 1,
+      "seed": 1337,
+      "title": "A place to begin",
+      "prompt": "An alpine village with eight chalets, a church, a river and pine forests in the morning",
+      "biome": "alpine",
+      "terrain": "valley",
+      "architecture": "chalet",
+      "buildings": 8,
+      "landmark": true,
+      "water": "river",
+      "bridge": true,
+      "vegetation": 0.65,
+      "time": "day",
+      "weather": "clear",
+      "source": "local",
+      "warnings": []
+    }
+  },
+  "url": "http://127.0.0.1:6189/rescue/studio.html?lite",
+  "walk": {
+    "before": [
+      35,
+      4.713619422912598,
+      20.459072800202783
+    ],
+    "after": [
+      34.300400000000025,
+      4.720308942260742,
+      20.459072800202783
+    ]
+  },
+  "result": "PASS (technical browser checks; visual review recorded separately)"
+}

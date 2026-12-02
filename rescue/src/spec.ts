@@ -39,6 +39,15 @@ export function hashSeed(text: string): number {
   for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   return h >>> 0;
 }
+function assertCapabilities(prompt:string,interpretation:Interpretation):void {
+  if(!['alpine','temperate','coastal'].includes(interpretation.biome))throw new Error(`${interpretation.biome} terrain is not supported. Choose an alpine, temperate or coastal settlement.`);
+  const church=/\b(church|chapel)\b|كنيس[ةه]/i.test(prompt);
+  const unavailable=new Set(['castle','lighthouse','tower','temple','ruins','windmill','character','island']);
+  const unsupported=interpretation.requirements.find(r=>!r.negated&&unavailable.has(r.concept)&&!(r.concept==='temple'&&church));
+  if(unsupported)throw new Error(`Not supported by this renderer: ${unsupported.matchedText||unsupported.concept}. Your current world is preserved.`);
+  const features=new Set(['village','house','forest','tree','river','sea','road','bridge','mountain','hill','valley','alpine','coastal','temperate']);
+  if(!church&&!interpretation.requirements.some(r=>!r.negated&&features.has(r.concept)))throw new Error('Describe a chalet or courtyard settlement, an alpine valley, a forest, or a coast. This renderer cannot represent that request.');
+}
 
 export function specFromInterpretation(prompt: string, interpretation: Interpretation, source: SceneSpec['source']): SceneSpec {
   const req = interpretation.requirements;
@@ -52,19 +61,19 @@ export function specFromInterpretation(prompt: string, interpretation: Interpret
   for (const r of req) if (!r.negated && !supported.has(r.concept)) warnings.push(`Not built: ${r.matchedText || r.concept}.`);
   if (has('island')) warnings.push('A coastal mainland is supported; a fully surrounded island is not yet available.');
   const houses = req.find(r => r.concept === 'house' && !r.negated);
-  const count = absent('house') || absent('village') ? 0 : houses?.count ?? (has('village') ? 8 : 6);
+  const count = absent('house') || absent('village') ? 0 : houses?.count ?? (has('village') ? 8 : 0);
   if (count > 12) warnings.push('Building count is limited to 12 for laptop performance.');
   if (has('bridge') && (coast || absent('river'))) warnings.push('A bridge needs a river; no bridge was built.');
   if (interpretation.weather !== 'clear' && interpretation.weather !== 'fog') warnings.push(`${interpretation.weather} particles are not implemented; clear conditions are used.`);
   const title = biome === 'coastal' ? 'The quiet coast' : biome === 'temperate' ? 'Between the trees' : 'The valley remembers';
-  const church = /\b(church|chapel)\b/i.test(prompt);
+  const church = /\b(church|chapel)\b|كنيس[ةه]/i.test(prompt);
   // Church is an existing approved builder outside the older Director vocabulary.
   const cleanWarnings = warnings.filter(w => !church || !/church|chapel/i.test(w));
   return validateSpec({ ...DEFAULT_SPEC, seed: hashSeed(prompt), title, prompt, biome,
     terrain: coast ? 'coast' : has('hill') ? 'hills' : 'valley', architecture: coast ? 'courtyard' : 'chalet',
     buildings: Math.min(12, Math.max(0, count)), landmark: church && !/\bno (church|chapel)\b/i.test(prompt),
     water: coast ? 'sea' : absent('river') || (!has('river') && !has('village')) ? 'none' : 'river',
-    bridge: !absent('bridge') && !coast && !absent('river'),
+    bridge: !absent('bridge') && !coast && !absent('river') && (has('river')||has('village')),
     vegetation: absent('forest') || absent('tree') ? 0 : has('forest') ? 0.85 : 0.45,
     time: interpretation.timeOfDay, weather: interpretation.weather === 'fog' ? 'fog' : 'clear', source, warnings: [...new Set(cleanWarnings)],
   });
@@ -74,11 +83,12 @@ export async function interpretScene(promptInput: string, useAI: boolean, signal
   const check = checkPrompt(promptInput);
   if (!check.ok) throw new Error(check.error);
   const prompt = check.prompt;
-  if (!useAI) return specFromInterpretation(prompt, interpretPrompt(prompt), 'local');
+  if (!useAI) {const interpretation=interpretPrompt(prompt);assertCapabilities(prompt,interpretation);return specFromInterpretation(prompt, interpretation, 'local');}
   const response = await fetch('/api/director/worldgen', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({prompt}), signal });
   const result = await response.json();
   if (!response.ok || !result.ok) throw new Error(result.error?.message ?? result.message ?? 'Gemini is unavailable. Switch to Local mode to continue.');
   const parsed = parseInterpretation(result.interpretation);
   if (!parsed.ok) throw new Error('Gemini returned an invalid specification. The current world has been preserved.');
+  assertCapabilities(prompt,parsed.value);
   return specFromInterpretation(prompt, parsed.value, 'gemini');
 }

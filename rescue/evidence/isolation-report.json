@@ -1,0 +1,885 @@
+[
+  {
+    "test": "flat",
+    "diagnostics": {
+      "kind": "flat",
+      "samples": [
+        {
+          "kind": "chalet",
+          "x": -14,
+          "z": -2,
+          "y": 0,
+          "footprint": [
+            [
+              -20.073212606406063,
+              -2,
+              -7.479999999105931
+            ],
+            [
+              -7.926787393593937,
+              9.90352910773027,
+              3.4799999991059307
+            ]
+          ],
+          "heights": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "chalet",
+          "x": 16,
+          "z": 4,
+          "y": 0,
+          "footprint": [
+            [
+              9.926787393593937,
+              -2,
+              -1.4799999991059307
+            ],
+            [
+              22.073212606406063,
+              9.90352910773027,
+              9.479999999105932
+            ]
+          ],
+          "heights": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "church",
+          "x": -30,
+          "z": -14,
+          "y": 0,
+          "footprint": [
+            [
+              -35.907740811000394,
+              -2,
+              -34.60000038146973
+            ],
+            [
+              -24.09225918899961,
+              36.99999998807907,
+              -6.063949461932134
+            ]
+          ],
+          "heights": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "calls": 556,
+      "triangles": 13282
+    },
+    "errors": [],
+    "result": "captured; requires visual inspection"
+  },
+  {
+    "test": "terrain",
+    "diagnostics": {
+      "kind": "terrain",
+      "configuration": {
+        "heightScale": 560,
+        "seaLevel": 100,
+        "terrainFormationSeaLevel": 100,
+        "material": {
+          "biomeScale": 1,
+          "moistScale": 1,
+          "moistBias": 0,
+          "tempBias": 0,
+          "biomeDebug": false,
+          "snowLine": 0.7,
+          "normalStrength": 1.25,
+          "aoStrength": 0.75,
+          "aoRidge": 0,
+          "rockSlopeLo": 0.42,
+          "rockSlopeHi": 0.72,
+          "snowSlopeMin": 0.3,
+          "snowSlopeMax": 0.62,
+          "terrainDetailQuality": 3,
+          "terrainDetailScale": 0.16,
+          "terrainDetailStrength": 0.72,
+          "terrainDetailNormal": 0.42,
+          "terrainDetailNear": 80,
+          "terrainDetailFar": 190,
+          "terrainRockSlope": 0.28,
+          "terrainRockSharpness": 0.14,
+          "terrainTriplanar": true,
+          "terrainShoreRange": 18,
+          "terrainShoreWetness": 0.35,
+          "terrainDetailOpacity": 1,
+          "terrainMicroDetail": 0.6,
+          "terrainMacroVariation": 0.5,
+          "visualsTerrainColorVariation": 0.36,
+          "visualsTerrainHeightDetail": 0.42,
+          "visualsWetShoreStrength": 0.55,
+          "visualsRockDetail": 0.45,
+          "visualsSoilDetail": 0.35,
+          "visualsSandDetail": 0.38,
+          "visualsFoamBreakup": 0.45,
+          "visualsWetSandRange": 18,
+          "visualsShallowWaterSoftness": 0.38
+        },
+        "style": {
+          "paletteSaturation": 1,
+          "paletteContrast": 1,
+          "paletteTint": [
+            1,
+            1,
+            1
+          ],
+          "sunColor": [
+            1,
+            0.94,
+            0.82
+          ],
+          "sunIntensity": 1.25,
+          "skyAmbient": [
+            0.36,
+            0.46,
+            0.62
+          ],
+          "groundBounce": [
+            0.2,
+            0.16,
+            0.11
+          ]
+        },
+        "layout": {
+          "chunkCount": 8,
+          "chunkSize": 128
+        },
+        "source": {
+          "kind": "noise",
+          "seed": 1337,
+          "octaves": 7,
+          "scale": 45,
+          "strength": 1,
+          "smoothing": 0,
+          "detail": 1,
+          "persistence": 0.5,
+          "lacunarity": 2.05,
+          "ridge": 0.65,
+          "warp": 0.9,
+          "falloff": 0.2,
+          "edgeFalloffMode": "island"
+        },
+        "quality": {
+          "lodSegments": [
+            64,
+            32,
+            16,
+            8
+          ],
+          "lodDistanceScale": 1,
+          "morphEnabled": true,
+          "mergeEnabled": true,
+          "cullingEnabled": true
+        },
+        "lighting": {
+          "sunAzimuth": 135,
+          "sunElevation": 42,
+          "fogDensity": 0
+        },
+        "palette": {
+          "deep": [
+            0.012,
+            0.075,
+            0.14
+          ],
+          "shallow": [
+            0.06,
+            0.29,
+            0.33
+          ],
+          "sand": [
+            0.56,
+            0.47,
+            0.3
+          ],
+          "dune": [
+            0.62,
+            0.49,
+            0.29
+          ],
+          "dryGrass": [
+            0.38,
+            0.33,
+            0.15
+          ],
+          "grass": [
+            0.13,
+            0.26,
+            0.085
+          ],
+          "forest": [
+            0.052,
+            0.14,
+            0.055
+          ],
+          "jungle": [
+            0.035,
+            0.125,
+            0.045
+          ],
+          "swamp": [
+            0.09,
+            0.13,
+            0.07
+          ],
+          "tundra": [
+            0.3,
+            0.29,
+            0.24
+          ],
+          "redRock": [
+            0.42,
+            0.235,
+            0.14
+          ],
+          "redRock2": [
+            0.56,
+            0.37,
+            0.21
+          ],
+          "rock": [
+            0.26,
+            0.235,
+            0.215
+          ],
+          "rockHi": [
+            0.38,
+            0.365,
+            0.355
+          ],
+          "snow": [
+            0.87,
+            0.89,
+            0.93
+          ],
+          "foam": [
+            0.82,
+            0.9,
+            0.94
+          ]
+        }
+      },
+      "samples": [],
+      "terrain": {
+        "disposed": false,
+        "prepared": true,
+        "revision": 0,
+        "chunks": 64,
+        "visible": 64,
+        "culled": 0,
+        "lodCounts": [
+          43,
+          21,
+          0,
+          0
+        ],
+        "mergedGroups": 0,
+        "savedDrawCalls": 0
+      },
+      "calls": 64,
+      "triangles": 422656
+    },
+    "errors": [],
+    "result": "captured; requires visual inspection"
+  },
+  {
+    "test": "standard",
+    "diagnostics": {
+      "kind": "standard",
+      "configuration": {
+        "heightScale": 560,
+        "seaLevel": 100,
+        "terrainFormationSeaLevel": 100,
+        "material": {
+          "biomeScale": 1,
+          "moistScale": 1,
+          "moistBias": 0,
+          "tempBias": 0,
+          "biomeDebug": false,
+          "snowLine": 0.7,
+          "normalStrength": 1.25,
+          "aoStrength": 0.75,
+          "aoRidge": 0,
+          "rockSlopeLo": 0.42,
+          "rockSlopeHi": 0.72,
+          "snowSlopeMin": 0.3,
+          "snowSlopeMax": 0.62,
+          "terrainDetailQuality": 3,
+          "terrainDetailScale": 0.16,
+          "terrainDetailStrength": 0.72,
+          "terrainDetailNormal": 0.42,
+          "terrainDetailNear": 80,
+          "terrainDetailFar": 190,
+          "terrainRockSlope": 0.28,
+          "terrainRockSharpness": 0.14,
+          "terrainTriplanar": true,
+          "terrainShoreRange": 18,
+          "terrainShoreWetness": 0.35,
+          "terrainDetailOpacity": 1,
+          "terrainMicroDetail": 0.6,
+          "terrainMacroVariation": 0.5,
+          "visualsTerrainColorVariation": 0.36,
+          "visualsTerrainHeightDetail": 0.42,
+          "visualsWetShoreStrength": 0.55,
+          "visualsRockDetail": 0.45,
+          "visualsSoilDetail": 0.35,
+          "visualsSandDetail": 0.38,
+          "visualsFoamBreakup": 0.45,
+          "visualsWetSandRange": 18,
+          "visualsShallowWaterSoftness": 0.38
+        },
+        "style": {
+          "paletteSaturation": 1,
+          "paletteContrast": 1,
+          "paletteTint": [
+            1,
+            1,
+            1
+          ],
+          "sunColor": [
+            1,
+            0.94,
+            0.82
+          ],
+          "sunIntensity": 1.25,
+          "skyAmbient": [
+            0.36,
+            0.46,
+            0.62
+          ],
+          "groundBounce": [
+            0.2,
+            0.16,
+            0.11
+          ]
+        },
+        "layout": {
+          "chunkCount": 8,
+          "chunkSize": 128
+        },
+        "source": {
+          "kind": "noise",
+          "seed": 1337,
+          "octaves": 7,
+          "scale": 45,
+          "strength": 1,
+          "smoothing": 0,
+          "detail": 1,
+          "persistence": 0.5,
+          "lacunarity": 2.05,
+          "ridge": 0.65,
+          "warp": 0.9,
+          "falloff": 0.2,
+          "edgeFalloffMode": "island"
+        },
+        "quality": {
+          "lodSegments": [
+            64,
+            32,
+            16,
+            8
+          ],
+          "lodDistanceScale": 1,
+          "morphEnabled": true,
+          "mergeEnabled": true,
+          "cullingEnabled": true
+        },
+        "lighting": {
+          "sunAzimuth": 135,
+          "sunElevation": 42,
+          "fogDensity": 0
+        },
+        "palette": {
+          "deep": [
+            0.012,
+            0.075,
+            0.14
+          ],
+          "shallow": [
+            0.06,
+            0.29,
+            0.33
+          ],
+          "sand": [
+            0.56,
+            0.47,
+            0.3
+          ],
+          "dune": [
+            0.62,
+            0.49,
+            0.29
+          ],
+          "dryGrass": [
+            0.38,
+            0.33,
+            0.15
+          ],
+          "grass": [
+            0.13,
+            0.26,
+            0.085
+          ],
+          "forest": [
+            0.052,
+            0.14,
+            0.055
+          ],
+          "jungle": [
+            0.035,
+            0.125,
+            0.045
+          ],
+          "swamp": [
+            0.09,
+            0.13,
+            0.07
+          ],
+          "tundra": [
+            0.3,
+            0.29,
+            0.24
+          ],
+          "redRock": [
+            0.42,
+            0.235,
+            0.14
+          ],
+          "redRock2": [
+            0.56,
+            0.37,
+            0.21
+          ],
+          "rock": [
+            0.26,
+            0.235,
+            0.215
+          ],
+          "rockHi": [
+            0.38,
+            0.365,
+            0.355
+          ],
+          "snow": [
+            0.87,
+            0.89,
+            0.93
+          ],
+          "foam": [
+            0.82,
+            0.9,
+            0.94
+          ]
+        }
+      },
+      "samples": [
+        {
+          "kind": "chalet",
+          "x": -14,
+          "z": -2,
+          "y": 97.67626190185547,
+          "footprint": [
+            [
+              -20.073212606406063,
+              95.67626190185547,
+              -7.479999999105931
+            ],
+            [
+              -7.926787393593937,
+              107.57979100958573,
+              3.4799999991059307
+            ]
+          ],
+          "heights": [
+            96.98159790039062,
+            94.62451171875,
+            97.31428527832031,
+            96.20374298095703
+          ]
+        },
+        {
+          "kind": "chalet",
+          "x": 16,
+          "z": 4,
+          "y": 90.64745330810547,
+          "footprint": [
+            [
+              9.926787393593937,
+              88.64745330810547,
+              -1.4799999991059307
+            ],
+            [
+              22.073212606406063,
+              100.55098241583573,
+              9.479999999105932
+            ]
+          ],
+          "heights": [
+            92.59764099121094,
+            87.55953979492188,
+            95.639404296875,
+            89.25492858886719
+          ]
+        },
+        {
+          "kind": "church",
+          "x": -30,
+          "z": -14,
+          "y": 99.51960754394531,
+          "footprint": [
+            [
+              -35.907740811000394,
+              97.51960754394531,
+              -34.60000038146973
+            ],
+            [
+              -24.09225918899961,
+              136.5196075320244,
+              -6.063949461932134
+            ]
+          ],
+          "heights": [
+            99.3596420288086,
+            100.51017761230469,
+            97.44760131835938,
+            98.9747314453125
+          ]
+        }
+      ],
+      "terrain": {
+        "disposed": false,
+        "prepared": true,
+        "revision": 0,
+        "chunks": 64,
+        "visible": 50,
+        "culled": 14,
+        "lodCounts": [
+          61,
+          3,
+          0,
+          0
+        ],
+        "mergedGroups": 0,
+        "savedDrawCalls": 0
+      },
+      "calls": 605,
+      "triangles": 429280
+    },
+    "errors": [],
+    "result": "captured; requires visual inspection"
+  },
+  {
+    "test": "pipeline",
+    "diagnostics": {
+      "kind": "pipeline",
+      "configuration": {
+        "heightScale": 560,
+        "seaLevel": 100,
+        "terrainFormationSeaLevel": 100,
+        "material": {
+          "biomeScale": 1,
+          "moistScale": 1,
+          "moistBias": 0,
+          "tempBias": 0,
+          "biomeDebug": false,
+          "snowLine": 0.7,
+          "normalStrength": 1.25,
+          "aoStrength": 0.75,
+          "aoRidge": 0,
+          "rockSlopeLo": 0.42,
+          "rockSlopeHi": 0.72,
+          "snowSlopeMin": 0.3,
+          "snowSlopeMax": 0.62,
+          "terrainDetailQuality": 3,
+          "terrainDetailScale": 0.16,
+          "terrainDetailStrength": 0.72,
+          "terrainDetailNormal": 0.42,
+          "terrainDetailNear": 80,
+          "terrainDetailFar": 190,
+          "terrainRockSlope": 0.28,
+          "terrainRockSharpness": 0.14,
+          "terrainTriplanar": true,
+          "terrainShoreRange": 18,
+          "terrainShoreWetness": 0.35,
+          "terrainDetailOpacity": 1,
+          "terrainMicroDetail": 0.6,
+          "terrainMacroVariation": 0.5,
+          "visualsTerrainColorVariation": 0.36,
+          "visualsTerrainHeightDetail": 0.42,
+          "visualsWetShoreStrength": 0.55,
+          "visualsRockDetail": 0.45,
+          "visualsSoilDetail": 0.35,
+          "visualsSandDetail": 0.38,
+          "visualsFoamBreakup": 0.45,
+          "visualsWetSandRange": 18,
+          "visualsShallowWaterSoftness": 0.38
+        },
+        "style": {
+          "paletteSaturation": 1,
+          "paletteContrast": 1,
+          "paletteTint": [
+            1,
+            1,
+            1
+          ],
+          "sunColor": [
+            1,
+            0.94,
+            0.82
+          ],
+          "sunIntensity": 1.25,
+          "skyAmbient": [
+            0.36,
+            0.46,
+            0.62
+          ],
+          "groundBounce": [
+            0.2,
+            0.16,
+            0.11
+          ]
+        },
+        "layout": {
+          "chunkCount": 8,
+          "chunkSize": 128
+        },
+        "source": {
+          "kind": "noise",
+          "seed": 1337,
+          "octaves": 7,
+          "scale": 45,
+          "strength": 1,
+          "smoothing": 0,
+          "detail": 1,
+          "persistence": 0.5,
+          "lacunarity": 2.05,
+          "ridge": 0.65,
+          "warp": 0.9,
+          "falloff": 0.2,
+          "edgeFalloffMode": "island"
+        },
+        "quality": {
+          "lodSegments": [
+            64,
+            32,
+            16,
+            8
+          ],
+          "lodDistanceScale": 1,
+          "morphEnabled": true,
+          "mergeEnabled": true,
+          "cullingEnabled": true
+        },
+        "lighting": {
+          "sunAzimuth": 135,
+          "sunElevation": 42,
+          "fogDensity": 0
+        },
+        "palette": {
+          "deep": [
+            0.012,
+            0.075,
+            0.14
+          ],
+          "shallow": [
+            0.06,
+            0.29,
+            0.33
+          ],
+          "sand": [
+            0.56,
+            0.47,
+            0.3
+          ],
+          "dune": [
+            0.62,
+            0.49,
+            0.29
+          ],
+          "dryGrass": [
+            0.38,
+            0.33,
+            0.15
+          ],
+          "grass": [
+            0.13,
+            0.26,
+            0.085
+          ],
+          "forest": [
+            0.052,
+            0.14,
+            0.055
+          ],
+          "jungle": [
+            0.035,
+            0.125,
+            0.045
+          ],
+          "swamp": [
+            0.09,
+            0.13,
+            0.07
+          ],
+          "tundra": [
+            0.3,
+            0.29,
+            0.24
+          ],
+          "redRock": [
+            0.42,
+            0.235,
+            0.14
+          ],
+          "redRock2": [
+            0.56,
+            0.37,
+            0.21
+          ],
+          "rock": [
+            0.26,
+            0.235,
+            0.215
+          ],
+          "rockHi": [
+            0.38,
+            0.365,
+            0.355
+          ],
+          "snow": [
+            0.87,
+            0.89,
+            0.93
+          ],
+          "foam": [
+            0.82,
+            0.9,
+            0.94
+          ]
+        }
+      },
+      "samples": [
+        {
+          "kind": "chalet",
+          "x": -14,
+          "z": -2,
+          "y": 97.67626190185547,
+          "footprint": [
+            [
+              -20.073212606406063,
+              95.67626190185547,
+              -7.479999999105931
+            ],
+            [
+              -7.926787393593937,
+              107.57979100958573,
+              3.4799999991059307
+            ]
+          ],
+          "heights": [
+            96.98159790039062,
+            94.62451171875,
+            97.31428527832031,
+            96.20374298095703
+          ]
+        },
+        {
+          "kind": "chalet",
+          "x": 16,
+          "z": 4,
+          "y": 90.64745330810547,
+          "footprint": [
+            [
+              9.926787393593937,
+              88.64745330810547,
+              -1.4799999991059307
+            ],
+            [
+              22.073212606406063,
+              100.55098241583573,
+              9.479999999105932
+            ]
+          ],
+          "heights": [
+            92.59764099121094,
+            87.55953979492188,
+            95.639404296875,
+            89.25492858886719
+          ]
+        },
+        {
+          "kind": "church",
+          "x": -30,
+          "z": -14,
+          "y": 99.51960754394531,
+          "footprint": [
+            [
+              -35.907740811000394,
+              97.51960754394531,
+              -34.60000038146973
+            ],
+            [
+              -24.09225918899961,
+              136.5196075320244,
+              -6.063949461932134
+            ]
+          ],
+          "heights": [
+            99.3596420288086,
+            100.51017761230469,
+            97.44760131835938,
+            98.9747314453125
+          ]
+        }
+      ],
+      "terrain": {
+        "disposed": false,
+        "prepared": true,
+        "revision": 0,
+        "chunks": 64,
+        "visible": 50,
+        "culled": 14,
+        "lodCounts": [
+          61,
+          3,
+          0,
+          0
+        ],
+        "mergedGroups": 0,
+        "savedDrawCalls": 0
+      },
+      "calls": 1,
+      "triangles": 2
+    },
+    "errors": [],
+    "result": "captured; requires visual inspection"
+  },
+  {
+    "test": "approved",
+    "diagnostics": {
+      "ready": true,
+      "info": {
+        "calls": 363,
+        "triangles": 10114275,
+        "textures": 93,
+        "geometries": 158
+      }
+    },
+    "errors": [],
+    "result": "captured; requires visual inspection"
+  }
+]

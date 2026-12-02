@@ -3,10 +3,11 @@ import { fileURLToPath } from 'node:url';
 import { directorPlugin } from '../server/director/vite-plugin';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-export default defineConfig({
+export default defineConfig(({command})=>({
   root,
+  publicDir: command==='build'?false:'public',
   plugins: [directorPlugin()],
-  server: { host: '127.0.0.1', port: 6188, strictPort: true },
+  server: { host: '127.0.0.1', port: 6188, strictPort: true, watch: { ignored:['**/rescue/evidence/**','**/dist-rescue/**'] } },
   preview: { host: '127.0.0.1', port: 6189, strictPort: true },
   build: {
     outDir: 'dist-rescue',
@@ -14,4 +15,4 @@ export default defineConfig({
     rollupOptions: { input: fileURLToPath(new URL('./studio.html', import.meta.url)) },
     chunkSizeWarningLimit: 1000,
   },
-});
+}));

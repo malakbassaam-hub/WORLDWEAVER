@@ -36,6 +36,10 @@ pnpm-lock.yaml
 
 # Build output
 dist/
+/dist-rescue/
+/rescue/reference/
+/rescue/approved-reference.html
+/rescue/evidence/*.zip
 # Browser test output (Playwright)
 test-results/
 playwright-report/

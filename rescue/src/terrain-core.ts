@@ -26,9 +26,10 @@ export function baseHeight(x: number,z: number,spec: SceneSpec): number {
   const floor = spec.water==='river' ? -1.5+smooth(5.5,11,d)*4.1 : 2.6;
   // The approved HDRI provides the distant Alpine peaks. Keep local relief in
   // human scale so smooth procedural mounds do not conceal that horizon.
-  const hills = smooth(65,240,Math.abs(z))*(24+(n(75)-0.5)*16);
-  const back = smooth(130,300,-x)*((n(62)*0.7+0.3)*22);
-  return floor+hills+back+detail;
+  const hills = smooth(65,240,Math.abs(z))*((spec.biome==='alpine'?26:18)+(n(75)-0.5)*16);
+  const back = smooth(130,300,-x)*((n(62)*0.7+0.3)*(spec.biome==='alpine'?26:16));
+  const rolling=spec.terrain==='hills'?(n(60)-0.5)*8*smooth(55,150,Math.hypot(x,z)):0;
+  return floor+hills+back+rolling+detail;
 }
 
 /** Render vertices and all consumers use this same grid and triangle interpolation.

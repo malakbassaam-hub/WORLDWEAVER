@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { Sky } from 'three/addons/objects/Sky.js';
 import { setMaxAnisotropy } from '../../src/photoreal/pbr';
 import { DEFAULT_SPEC, interpretScene, validateSpec, type SceneSpec } from './spec';
 import { auditWorld, buildWorld, type World } from './world';
@@ -19,15 +20,20 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,lowPower?1:1.25));
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.95;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;
 setMaxAnisotropy(Math.min(8,renderer.capabilities.getMaxAnisotropy()));
-const controls=new OrbitControls(camera,canvas);controls.enableDamping=false;controls.maxDistance=450;controls.minDistance=3;controls.maxPolarAngle=Math.PI*0.49;
+const controls=new OrbitControls(camera,canvas);controls.enableDamping=false;controls.maxDistance=450;controls.minDistance=3;controls.maxPolarAngle=Math.PI*0.62;
 const sun=new THREE.DirectionalLight(0xfff1dc,3.2);sun.castShadow=true;sun.position.set(-120,180,100);
 sun.shadow.mapSize.set(lowPower?1024:2048,lowPower?1024:2048);
 Object.assign(sun.shadow.camera,{left:-150,right:150,top:150,bottom:-150,near:10,far:600});sun.shadow.bias=-0.0002;sun.shadow.normalBias=0.24;
 const fill=new THREE.HemisphereLight(0xd9ecff,0xa89773,0.6);scene.add(sun,sun.target,fill);
+const sky=new Sky();sky.scale.setScalar(1500);sky.visible=false;scene.add(sky);
 let world:World|null=null,base:SceneSpec|null=null,worldReady=false,contextLost=false,request:AbortController|null=null;
 let environment:THREE.WebGLRenderTarget|null=null,hdr:THREE.Texture|null=null;
 let walk=false,framePending=false,last=performance.now();const keys=new Set<string>();
 const frameTimes:number[]=[];let bootAssetNotes:string[]=[];
+// Rendering is demand-driven. Newly loaded PBR images must schedule a frame too;
+// otherwise a first-time architectural style would stay untextured until a drag.
+THREE.DefaultLoadingManager.onLoad=()=>{renderer.shadowMap.needsUpdate=true;invalidate();};
+THREE.DefaultLoadingManager.onError=()=>{bootAssetNotes.push('A world asset failed to load. Reload or restore a saved world.');updateUI();say('A required world asset could not load.',true);};
 
 function say(message:string,error=false){status.textContent=message;status.classList.toggle('error',error);}
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();invalidate();}
@@ -35,7 +41,7 @@ function invalidate(){if(!framePending&&!contextLost){framePending=true;requestA
 function clampCamera(){
   if(!world)return;
   camera.position.x=THREE.MathUtils.clamp(camera.position.x,-300,300);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-300,300);
-  camera.position.y=Math.max(camera.position.y,world.field.height(camera.position.x,camera.position.z)+(walk?1.7:1.2),1.7);
+  camera.position.y=Math.max(camera.position.y,world.walkHeight(camera.position.x,camera.position.z)+(walk?1.7:1.2),1.7);
   if(!walk)for(const b of world.buildings)if(camera.position.x>b.bounds.min.x-0.6&&camera.position.x<b.bounds.max.x+0.6&&camera.position.z>b.bounds.min.z-0.6&&camera.position.z<b.bounds.max.z+0.6)camera.position.y=Math.max(camera.position.y,b.bounds.max.y+1.5);
 }
 function frame(now:number){framePending=false;const dt=Math.min(0.05,(now-last)/1000);last=now;
@@ -44,7 +50,7 @@ function frame(now:number){framePending=false;const dt=Math.min(0.05,(now-last)/
     const v=new THREE.Vector3();if(keys.has('w')||keys.has('arrowup'))v.add(forward);if(keys.has('s')||keys.has('arrowdown'))v.sub(forward);if(keys.has('d'))v.add(right);if(keys.has('a'))v.sub(right);
     v.normalize().multiplyScalar(dt*(keys.has('shift')?12:6));const next=camera.position.clone().add(v);
     const blocked=Math.abs(next.x)>290||Math.abs(next.z)>290||world.buildings.some(b=>next.x>b.bounds.min.x-0.6&&next.x<b.bounds.max.x+0.6&&next.z>b.bounds.min.z-0.6&&next.z<b.bounds.max.z+0.6);
-    if(!blocked){const ground=world.field.height(next.x,next.z);if(ground>0.35&&Math.abs(ground-world.field.height(camera.position.x,camera.position.z))<1){camera.position.copy(next);camera.position.y=ground+1.7;controls.target.add(v);}}
+    if(!blocked){const ground=world.walkHeight(next.x,next.z);if(ground>0.35&&Math.abs(ground-world.walkHeight(camera.position.x,camera.position.z))<1){camera.position.copy(next);camera.position.y=ground+1.7;controls.target.add(v);}}
   }
   clampCamera();const t=performance.now();renderer.render(scene,camera);frameTimes.push(performance.now()-t);if(frameTimes.length>120)frameTimes.shift();
   if(walk&&keys.size)invalidate();
@@ -57,7 +63,9 @@ function light(spec:SceneSpec){
   sun.color.set(night?0xa9c9ff:warm?0xffc189:0xfff1dc);sun.intensity=night?0.65:warm?2.7:3.2;
   sun.position.set(spec.time==='dawn'?130:-120,warm?75:180,100);fill.intensity=night?0.35:0.65;
   scene.environmentIntensity=night?0.22:warm?0.7:0.85;scene.backgroundIntensity=night?0.08:warm?0.75:1;
-  if(hdr){scene.background=hdr;scene.backgroundBlurriness=0;}
+  sky.visible=spec.biome==='coastal'&&!night;
+  if(spec.biome==='coastal'){sky.material.uniforms.sunPosition!.value.set(-120,warm?3:180,100);sky.material.uniforms.turbidity!.value=6;sky.material.uniforms.rayleigh!.value=2;scene.background=new THREE.Color(night?0x162a43:0xaacbdc);}
+  else if(hdr){scene.background=hdr;scene.backgroundBlurriness=0;}
   else scene.background=new THREE.Color(night?0x182e4c:warm?0xdabda6:0xb4d0df);
   scene.fog=new THREE.FogExp2(night?0x172c43:warm?0xc9b3a0:0xb5c9d6,spec.weather==='fog'?0.006:0.0009);
   renderer.shadowMap.needsUpdate=true;
@@ -68,12 +76,13 @@ function setView(name:'overview'|'street'|'opening'='opening'){
   const center=world.buildings.length?bounds.getCenter(new THREE.Vector3()):new THREE.Vector3(0,3,0);center.y=6;
   if(name==='overview') {const size=world.buildings.length?bounds.getSize(new THREE.Vector3()).length():100;const dist=Math.max(100,size*0.85);controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(dist*0.65,dist*0.6,dist*0.8));}
   else if(name==='street'){const x=world.buildings.length?bounds.max.x+15:65;const z=world.spec.terrain==='coast'?-4:world.spec.water==='river'?riverZ(x,world.spec.seed)+14:0;camera.position.set(x,world.field.height(x,z)+2.1,z);controls.target.set(center.x,7,z-4);}
-  else {controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(95,14,52));}
+  else {controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(95,14,world.spec.terrain==='coast'?-80:52));}
   clampCamera();controls.update();invalidate();
 }
 function setWalk(enabled:boolean){
   walk=enabled;keys.clear();document.body.classList.toggle('walking',walk);$('walk').classList.toggle('active',walk);$('walk').textContent=walk?'Exit walk · Esc':'Explore on foot';
-  controls.enablePan=!walk;controls.enableZoom=!walk;controls.minDistance=walk?0.5:3;controls.maxPolarAngle=walk?Math.PI*0.75:Math.PI*0.49;
+  controls.enablePan=!walk;controls.enableZoom=!walk;controls.minDistance=walk?0.5:3;controls.maxPolarAngle=walk?Math.PI*0.75:Math.PI*0.62;
+  controls.enableRotate=!walk;
   if(walk&&world){
     const x=35,z=world.spec.terrain==='coast'?-4:world.spec.water==='river'?riverZ(x,world.spec.seed)+14:0;
     camera.position.set(x,world.field.height(x,z)+1.7,z);controls.target.set(x-5,camera.position.y,z);controls.update();
@@ -86,6 +95,10 @@ window.addEventListener('keydown',e=>{
   if(!walk||e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement||e.target instanceof HTMLSelectElement)return;
   if(['w','a','s','d','shift','arrowup','arrowdown'].includes(e.key.toLowerCase())){e.preventDefault();keys.add(e.key.toLowerCase());last=performance.now();invalidate();}
 });window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>keys.clear());
+let drag:{id:number;x:number;y:number}|null=null;
+canvas.addEventListener('pointerdown',e=>{if(walk){drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);}});
+canvas.addEventListener('pointermove',e=>{if(!walk||!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;camera.rotation.order='YXZ';camera.rotation.y-=dx*0.003;camera.rotation.x=THREE.MathUtils.clamp(camera.rotation.x-dy*0.003,-1.1,1.1);controls.target.copy(camera.position).add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(5));controls.update();invalidate();});
+canvas.addEventListener('pointerup',()=>{drag=null;});canvas.addEventListener('pointercancel',()=>{drag=null;});
 
 function updateUI(){
   if(!world)return;const s=world.spec;
@@ -95,7 +108,7 @@ function updateUI(){
   const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info'),gpu=String(ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER));
   $('runtime').textContent=`${s.source==='gemini'?'Gemini interpreted':'Local generation'} · ${Math.round(renderer.info.render.triangles/1000)}k triangles · ${lowPower?'Laptop mode':/swiftshader/i.test(gpu)?'Software WebGL':'WebGL'}`;
   $('future-choice').hidden=!base;$('future').hidden=!!base;
-  if(base)$('future-diff').textContent=`Same seed. ${base.buildings} → ${s.buildings} homes; ${Math.round(base.vegetation*100)}% → ${Math.round(s.vegetation*100)}% forest density. Return at any time.`;
+  if(base)$('future-diff').textContent=`${base.seed===s.seed?'Same seed.':'New seed.'} ${base.buildings} → ${s.buildings} homes; ${Math.round(base.vegetation*100)}% → ${Math.round(s.vegetation*100)}% forest density. Prompts edit this future. Your original is preserved.`;
 }
 
 /** Atomic replacement: verify a candidate before disposing the currently visible world. */
@@ -114,7 +127,7 @@ $('composer').addEventListener('submit',async e=>{
     const unsupportedBiome=spec.warnings.find(w=>w.includes('terrain is not supported'));if(unsupportedBiome)throw new Error(unsupportedBiome);
     // Unsupported concepts are surfaced before replacing a world with an unrelated result.
     if(spec.buildings>0&&/\b(castle|spaceship|skyscraper|dragon|underwater|interior|furnished)\b/i.test(spec.prompt))throw new Error('This renderer builds chalet and courtyard settlements, forests and coasts. That request needs an unsupported structure. Your current world is preserved.');
-    say('Shaping the terrain and settling every foundation…');await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));generate(spec);
+    say('Shaping the terrain and settling every foundation…');await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));generate(spec,base!==null);
     say(`${spec.source==='gemini'?'Gemini interpreted your world.':'Generated locally using the English/Arabic keyword interpreter.'}${spec.warnings.length?' Review the notes below.':''}`);
   }catch(error){if(!mine.signal.aborted)say(error instanceof Error?error.message:'Could not generate this world.',true);}
   finally{if(request===mine){request=null;busy(false);}}
@@ -123,7 +136,7 @@ $('cancel').onclick=()=>{request?.abort();say('Generation cancelled. Your world 
 document.querySelectorAll<HTMLButtonElement>('[data-prompt]').forEach(b=>b.onclick=()=>{$<HTMLTextAreaElement>('prompt').value=b.dataset.prompt!;$<HTMLTextAreaElement>('prompt').focus();});
 $('mode').onchange=()=>{$('mode-hint').textContent=$<HTMLSelectElement>('mode').value==='gemini'?'Uses the server’s Gemini connection':'Deterministic, on your device';};
 $('overview').onclick=()=>setView('overview');$('street').onclick=()=>setView('street');$('walk').onclick=()=>setWalk(!walk);
-$('new-seed').onclick=()=>{if(!world)return;try{const seed=crypto.getRandomValues(new Uint32Array(1))[0]!;generate({...world.spec,seed});say('A new seed rebuilt the complete world.');}catch(e){say(String(e),true);}};
+$('new-seed').onclick=()=>{if(!world)return;try{const seed=crypto.getRandomValues(new Uint32Array(1))[0]!;generate({...world.spec,seed},base!==null);say('A new seed rebuilt the complete world.');}catch(e){say(String(e),true);}};
 $('future').onclick=()=>{
   if(!world)return;const original=world.spec;
   const next={...original,title:`${original.title} · A gentler future`,buildings:Math.max(0,Math.floor(original.buildings*0.6)),vegetation:Math.min(1,original.vegetation+0.3),warnings:[...original.warnings,'Parallel Futures is a deterministic design alternative, not a prediction of real-world outcomes.']};
@@ -163,7 +176,7 @@ async function exportGLB():Promise<ArrayBuffer>{
   const exporter=new GLTFExporter();await texturesReady();const bytes=await exporter.parseAsync(world.root,{binary:true,maxTextureSize:512,onlyVisible:true});
   if(!(bytes instanceof ArrayBuffer))throw new Error('Unexpected GLB export result.');return bytes;
 }
-$('export-glb').onclick=async()=>{if(!world)return;const b=$('export-glb');b.setAttribute('disabled','');$('export-status').textContent='Packing geometry and textures…';try{const bytes=await exportGLB();download(bytes,`worldweaver-${world.spec.seed}.glb`,'model/gltf-binary');$('export-status').textContent='3D scene downloaded. Import it in Blender or another GLB viewer.';}catch(e){$('export-status').textContent=String(e);}finally{b.removeAttribute('disabled');}};
+$('export-glb').onclick=async()=>{if(!world)return;const seed=world.spec.seed,b=$('export-glb');b.setAttribute('disabled','');$('export-status').textContent='Packing geometry and textures…';try{const bytes=await exportGLB();download(bytes,`worldweaver-${seed}.glb`,'model/gltf-binary');$('export-status').textContent='3D scene downloaded. Import it in Blender or another GLB viewer.';}catch(e){$('export-status').textContent=String(e);}finally{b.removeAttribute('disabled');}};
 async function texturesReady(){
   const started=performance.now();while(performance.now()-started<20000){let pending=0;scene.traverse(o=>{const m=o as THREE.Mesh;if(!m.isMesh)return;for(const mat of Array.isArray(m.material)?m.material:[m.material])for(const k of ['map','normalMap','roughnessMap'] as const){const t=(mat as THREE.MeshStandardMaterial)[k];if(t&&!t.image)pending++;}});if(!pending)return;await new Promise(r=>setTimeout(r,50));}throw new Error('Some textures did not finish loading. Try again after the network recovers.');
 }
@@ -184,8 +197,25 @@ const ready=start();
 // Explicit adapter for browser verification and the approved studio integration.
 const api={ready,get loaded(){return worldReady;},get world(){return world;},get spec(){return world?.spec;},get renderer(){return renderer;},get camera(){return camera;},get controls(){return controls;},get scene(){return scene;},generate,validateSpec,audit:()=>world?auditWorld(world):null,setView,setWalk,
   snapshot:async()=>{await texturesReady();renderer.render(scene,camera);return canvas.toDataURL('image/png');},
-  exportGLB,serialize:documentData,restore:restoreDocument,
-  inspectGLB:async()=>{const data=await exportGLB();const restored=await new GLTFLoader().parseAsync(data,'');restored.scene.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(restored.scene);let meshes=0,invalid=0;restored.scene.traverse(o=>{const m=o as THREE.Mesh;if(!m.isMesh)return;meshes++;const a=m.geometry.getAttribute('position');for(let i=0;i<a.count;i++)if(!Number.isFinite(a.getX(i)+a.getY(i)+a.getZ(i)))invalid++;});return {bytes:data.byteLength,meshes,invalid,bounds:[bounds.min.toArray(),bounds.max.toArray()],metadata:restored.scene.userData};},
+  exportGLB,serialize:documentData,restore:restoreDocument,assetsReady:texturesReady,
+  inspectGLB:async()=>{
+    const data=await exportGLB(),restored=await new GLTFLoader().parseAsync(data,'');
+    restored.scene.updateMatrixWorld(true);
+    const bounds=new THREE.Box3().setFromObject(restored.scene);
+    const ownedGeometry=new Set<THREE.BufferGeometry>(),ownedMaterials=new Set<THREE.Material>(),ownedTextures=new Set<THREE.Texture>();
+    let meshes=0,invalid=0,metadata:unknown=null;
+    restored.scene.traverse(o=>{
+      if(o.userData.spec)metadata=o.userData.spec;
+      const m=o as THREE.Mesh;if(!m.isMesh)return;meshes++;ownedGeometry.add(m.geometry);
+      for(const mat of Array.isArray(m.material)?m.material:[m.material]){ownedMaterials.add(mat);for(const v of Object.values(mat))if(v?.isTexture)ownedTextures.add(v);}
+      const a=m.geometry.getAttribute('position');for(let i=0;i<a.count;i++)if(!Number.isFinite(a.getX(i)+a.getY(i)+a.getZ(i)))invalid++;
+    });
+    const original=world!.root;original.visible=false;scene.add(restored.scene);
+    let snapshot='';
+    try{renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);snapshot=canvas.toDataURL('image/png');}
+    finally{restored.scene.removeFromParent();original.visible=true;restored.scene.traverse(o=>{if((o as THREE.InstancedMesh).isInstancedMesh)(o as THREE.InstancedMesh).dispose();});ownedGeometry.forEach(g=>g.dispose());ownedMaterials.forEach(m=>m.dispose());ownedTextures.forEach(t=>t.dispose());renderer.shadowMap.needsUpdate=true;invalidate();}
+    return {bytes:data.byteLength,meshes,invalid,bounds:[bounds.min.toArray(),bounds.max.toArray()],metadata,snapshot};
+  },
   frameStats:()=>({renderMs:frameTimes.slice(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries}),
 };
 (window as unknown as {__rescue:typeof api}).__rescue=api;

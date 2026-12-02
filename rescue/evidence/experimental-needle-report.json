@@ -1,0 +1,45 @@
+{
+  "errors": [],
+  "failed": [],
+  "spec": {
+    "schema": "worldweaver.rescue",
+    "version": 1,
+    "seed": 1337,
+    "title": "A place to begin",
+    "prompt": "An alpine village with eight chalets, a church, a river and pine forests in the morning",
+    "biome": "alpine",
+    "terrain": "valley",
+    "architecture": "chalet",
+    "buildings": 8,
+    "landmark": true,
+    "water": "river",
+    "bridge": true,
+    "vegetation": 0.65,
+    "time": "day",
+    "weather": "clear",
+    "source": "local",
+    "warnings": []
+  },
+  "audit": {
+    "ok": true,
+    "errors": [],
+    "seed": 1337,
+    "buildings": 9,
+    "terrainVertices": 66049
+  },
+  "stats": {
+    "renderMs": [
+      6.200000002980232,
+      415.09999999403954
+    ],
+    "calls": 100,
+    "triangles": 572841,
+    "textures": 42,
+    "geometries": 101
+  },
+  "camera": [
+    36.836950778961175,
+    19.99999999999999,
+    35.16542633826347
+  ]
+}
