@@ -22,6 +22,7 @@ until screenshots have actually been inspected. Owner acceptance remains separat
 - Earlier prototypes: 27f1442 and cd2fd56.
 - Approved studio: separate workspace, checkpoint cd4a42d; do not overwrite.
 - Rescue branch: rescue/principal-stable-worlds.
+- Working foundation: 3555746. Final verified engine/evidence: 26cc1d1.
 
 ## Architecture selected
 
@@ -42,14 +43,18 @@ Confirmed boundaries (captured in evidence/isolation-*.png and JSON):
 - Regenerate changes terrain only. Buildings, grass height texture and camera
   remain anchored to the previous seed. Footbridge has both an internal deck
   elevation and an additional 24 m root offset.
+- The previous vegetation optimization writes `grass.mesh.instanceCount`, but
+  buildGrass returns a Mesh whose instance count belongs to its geometry. The
+  multiplier reads undefined and does not reduce the 270,750 geometry instances.
 - Terrain's documented CPU sample approximates the GPU field; its display-encoded
   custom lighting does not adopt standard scene lighting/tone mapping.
 - The terrain-only wider view is intact. Invalid terrain vertices and the owner's
   exact vertical stretching remain UNCONFIRMED; do not claim that they were fixed.
 - Original continuous preview capture timed out; controlled single-frame A/C/D/E
   comparisons did capture. Approved checkpoint cd4a42d modules are copied only
-  into rescue/reference for comparison; its initial captured textures had not
-  finished loading. It is a reference fixture, not the new product.
+  into rescue/reference for comparison. A second capture waited for texture
+  loading and shows the complete approved architecture/materials: 10,114,275
+  submitted triangles at density=0.03. It is a reference fixture, not the new product.
 
 Option A's installed export API is real: exportTerrain supports GLB/OBJ, meshRes,
 color/normal/height/collision maps and water. Rejected for this deadline because
@@ -65,9 +70,13 @@ two lighting models. No unproven replacement engine was adopted (Option D).
 - [x] Reproduce black materials and bad footprint support; capture controlled evidence.
 - [x] Isolate terrain, approved renderer, flat buildings and combined rendering paths.
 - [x] Select and implement stable authoritative generation core.
-- [x] Implement validated AI adapter, saving, export and Parallel Futures (browser tests pending).
-- [ ] Verify browser views, ten seeds, lifecycle, persistence/export and performance.
-- [ ] Commit meaningful checkpoints and prepare Orange/Yellow handoffs.
+- [x] Implement validated AI adapter, saving, export and Parallel Futures.
+- [x] Verify browser views, ten seeds, lifecycle, persistence/export and software WebGL measurements.
+- [x] Commit stable foundation (3555746); prepare Orange/Yellow handoffs.
+- [x] Record final tested engine checkpoint and owner-dependent acceptance gates.
+- [ ] Owner: accept art direction and verify responsiveness on the target GPU.
+- [ ] Owner/Orange: run the secure live Gemini test with existing server credentials.
+- [ ] Yellow: integrate into an isolated studio checkout and re-run acceptance.
 - [x] Verify official competition rules before submission recommendations.
 
 ## Reproduction commands
@@ -79,12 +88,34 @@ node node_modules/vite/bin/vite.js --config rescue/stable.vite.config.ts
 node node_modules/typescript/bin/tsc --noEmit -p rescue/tsconfig.json
 node node_modules/vitest/vitest.mjs run --config rescue/vitest.config.ts
 node scripts/verify-rescue.mjs
-node node_modules/vite/bin/vite.js build --config rescue/stable.vite.config.ts
+node scripts/package-rescue.mjs
 ```
 
 Preview: http://127.0.0.1:6188/rescue/studio.html?lite
-27 focused unit checks PASS, including 10 seeds for each architecture and
-independent Raycaster intersections. Browser lifecycle and export still in progress.
-Current local visual review: architecture/grounding viable; foliage quality FAIL
-(existing 3%-simplified needle geometry appears sparse). Do not call final visual PASS.
-Browser walking verification initially failed; focus/timing correction under test.
+28 focused unit checks PASS, including 10 seeds for each architecture at 12 homes
+plus a church, independent Raycaster intersections, bridge support and model-response
+validation. One concurrent browser/unit run exceeded a 5 s case timeout; the same
+assertions passed when rerun alone. Run heavy checks sequentially; no test weakened.
+
+Production preview: http://127.0.0.1:6189/rescue/studio.html?lite
+Production package: dist-rescue (selected 15.6 MiB assets, hashed manifest/licenses).
+Root npm typecheck and the dedicated rescue typecheck/build pass. Browser tests
+verify initial/alternate/street/ten seeds, walking+in-place look+bridge crossing,
+future/return, reload persistence, JSON download/import, GLB export/reimport and
+preserved GLB metadata, varied prompts and unsupported requests. Zero uncaught
+exceptions/missing assets. All 37 production browser checks pass, including edits
+and new seeds within a future, bounded GPU geometry over ten actual renders and
+release of temporary GLB reimport resources. See evidence/browser-verification.json.
+
+Actual initial, alternate, regenerated, coastal, forest and reimported GLB images
+have been inspected. Core distortion/black-building/grounding failures are absent
+in those views; final art acceptance is PENDING owner review. Stylized Kenney
+conifers replace rejected sparse needle assets. Candidate foliage experiments are
+archived separately and never imported by the production core.
+
+Browser walking now focuses the canvas, looks in place and uses actual bridge deck
+support. Texture completion schedules a new frame for demand-driven rendering.
+Live Gemini: BLOCKED (no configured key); secure preflight makes no call in this
+state. Recorded-response validation passes. Actual hardware FPS and approved-studio
+integration remain PENDING, explicitly assigned in the handoffs. No publication,
+push, purchase or approved-workspace write occurred.
