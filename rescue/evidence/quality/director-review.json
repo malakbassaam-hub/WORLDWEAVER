@@ -1,0 +1,9 @@
+{
+  "kind": "Recorded transport fixture; no live Gemini claim",
+  "checks": [
+    "recorded Gemini response controls the actual audited 12-home harbor with palette and weather",
+    "invalid model output preserves the visible world",
+    "higher-detail mode preserves prompt controls and grounding"
+  ],
+  "result": "PASS"
+}

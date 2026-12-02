@@ -4,6 +4,8 @@ import { buildChalet, buildChurch } from '../../src/photoreal/buildings';
 import { pbr, metricBox } from '../../src/photoreal/pbr';
 import { HeightField, baseHeight, overlaps, random, roadZ, riverZ, WATER_Y, type Pad } from './terrain-core';
 import { validateSpec, type SceneSpec } from './spec';
+import {catalogBuilding} from './architecture';
+import {addWaterDepth,waterMaterial} from './water';
 
 export interface PlacedBuilding { id: string; kind: string; object: THREE.Group; pad: Pad; bounds: THREE.Box3; }
 export interface World {
@@ -83,31 +85,36 @@ export function buildWorld(input: SceneSpec): World {
   const kinds:string[]=Array.from({length:spec.buildings},()=>spec.architecture);
   if(spec.landmark)kinds.push('church');
   const pending=kinds.map((kind,i)=>{
-    const object=kind==='church'?buildChurch():kind==='courtyard'?courtyard(spec.seed+i):buildChalet({width:7+r()*3,depth:6+r()*3,floors:r()>0.88?3:2,roof:r()>0.5?'roofRed':'roofGrey',shutter:r()>0.5?'shutterRed':'shutterGreen',balconies:r()>0.35,seed:spec.seed+i},props);
+    const object=kind==='church'?buildChurch():catalogBuilding(spec,i,courtyard)??buildChalet({width:7+r()*3,depth:6+r()*3,floors:r()>0.88?3:2,roof:r()>0.5?'roofRed':'roofGrey',shutter:r()>0.5?'shutterRed':'shutterGreen',balconies:r()>0.35,seed:spec.seed+i},props);
     batch(object);return {object,kind,measure:footprint(object),id:`building-${i}`};
   });
   // Two streets along the river; coastal settlement faces its waterfront.
-  const cursors=[-92,-92];
+  const spacing=spec.layout==='estate'?24:16;
+  const rowSizes=[0,0];pending.forEach((b,i)=>{if(b.kind!=='church')rowSizes[i%2]!+=b.measure.halfX*2+spacing;});
+  const cursors=rowSizes.map(w=>-w/2);
+  const rejections:{id:string;reason:string}[]=[];
   for(let i=0;i<pending.length;i++) {
     const b=pending[i]!,sideIndex=i%2,side=sideIndex===0?1:-1;
     let chosen: Pad|null=null;
     for(let attempt=0;attempt<40;attempt++) {
-      const x=b.kind==='church'?-112:cursors[sideIndex]!+b.measure.halfX+3;
-      const z=b.kind==='church'?(spec.terrain==='coast'?78:-57):spec.terrain==='coast'? (sideIndex===0?12:43)+r()*2 : roadZ(x,side,spec.seed)+side*(b.measure.halfZ+7);
+      const coastal=spec.terrain==='coast',row=Math.floor(i/4),column=i%4;
+      const x=b.kind==='church'?-112:coastal?(column-1.5)*36:cursors[sideIndex]!+b.measure.halfX+spacing/2;
+      const z=b.kind==='church'?(coastal?105:-57):coastal?12+row*36+3*Math.sin(x/50):roadZ(x,side,spec.seed)+side*(b.measure.halfZ+7+(spec.layout==='woodland'?4+4*Math.sin(x/31):spec.layout==='estate'?7:0));
       const pad:Pad={id:b.id,x,z,halfX:b.measure.halfX+5,halfZ:b.measure.halfZ+5,y:baseHeight(x,z,spec)};
-      if(b.kind!=='church')cursors[sideIndex]=x+b.measure.halfX+12;
-      if(x+pad.halfX>123)break;
-      if(pad.y<1.2 || pads.some(p=>overlaps(p,pad,2)))continue;
+      if(b.kind!=='church'&&!coastal)cursors[sideIndex]=x+b.measure.halfX+spacing/2;
+      if(x+pad.halfX>160){rejections.push({id:b.id,reason:'world bounds'});break;}
+      if(pad.y<1.2 || pads.some(p=>overlaps(p,pad,2))){rejections.push({id:b.id,reason:pad.y<1.2?'water':'pad overlap'});if(coastal)break;continue;}
       chosen=pad;break;
     }
     if(!chosen){disposeGeometry(b.object);throw new Error('The requested settlement does not fit safely. Reduce the building count.');}
     pads.push(chosen);b.object.position.set(chosen.x,chosen.y,chosen.z);
-    if(spec.terrain==='coast'||side<0)b.object.rotation.y=Math.PI;
+    if(spec.terrain==='coast'||b.kind!=='church'&&side>0)b.object.rotation.y=Math.PI;
     b.object.name=b.id;b.object.userData.kind=b.kind;b.object.updateMatrixWorld(true);
     const bounds=new THREE.Box3().setFromObject(b.object);root.add(b.object);
     buildings.push({id:b.id,kind:b.kind,object:b.object,pad:chosen,bounds});
   }
   const field=new HeightField(spec,pads),terrain=terrainMesh(field);root.add(terrain);
+  root.userData.fulfillment={requestedHomes:spec.buildings,instantiatedHomes:buildings.filter(b=>b.kind!=='church').length,rejectedAttempts:rejections,archetypes:buildings.map(b=>b.object.userData.archetype??b.kind)};
   const paths:THREE.Vector3[][]=[],walkSurfaces:THREE.Box3[]=[];
   if(spec.water==='river') {
     root.add(riverMesh(field));
@@ -126,14 +133,15 @@ export function buildWorld(input: SceneSpec): World {
     batch(bridge);root.add(bridge);
     }
   } else {
-    const z=spec.terrain==='coast'?-4:0;
-    const line=Array.from({length:111},(_,i)=>{const x=-112+i*2;return new THREE.Vector3(x,field.height(x,z)+0.055,z);});
-    paths.push(line);root.add(pathMesh(line,2.6,field));
-    if(spec.water==='sea'){const g=new THREE.PlaneGeometry(1800,1800);g.rotateX(-Math.PI/2);const sea=new THREE.Mesh(g,material('sea',0x368e9b));sea.position.set(0,0,-750);sea.name='sea';sea.receiveShadow=true;root.add(sea);}
+    const streets=spec.terrain==='coast'?Array.from({length:Math.max(1,Math.ceil(spec.buildings/4))},(_,i)=>-2+i*36):[0];
+    for(const street of streets){const line=Array.from({length:91},(_,i)=>{const x=-90+i*2,zz=street+3*Math.sin(x/(spec.terrain==='coast'?50:55));return new THREE.Vector3(x,field.height(x,zz)+.06,zz);});paths.push(line);root.add(pathMesh(line,street===streets[0]?3.1:2.4,field));}
+    if(spec.terrain==='coast')for(const x of [-86,86]){const line=Array.from({length:45},(_,i)=>{const zz=-2+3*Math.sin(x/50)+i*(streets[streets.length-1]!+2)/44;return new THREE.Vector3(x,field.height(x,zz)+.07,zz);});paths.push(line);root.add(pathMesh(line,2,field));}
+    if(spec.water==='sea'){const g=new THREE.PlaneGeometry(1800,1800,144,144);g.rotateX(-Math.PI/2);g.translate(0,0,-750);addWaterDepth(g,field);const sea=new THREE.Mesh(g,waterMaterial(true));sea.name='sea';sea.receiveShadow=true;root.add(sea);}
   }
   // Front doors connect to the street rather than being scattered across terrain.
   for(const b of buildings){const dir=spec.terrain==='coast'?-1:b.pad.z>riverZ(b.pad.x,spec.seed)?-1:1;
-    const startZ=b.pad.z+dir*(b.pad.halfZ-4),endZ=spec.terrain==='coast'?-4:spec.water==='river'?roadZ(b.pad.x,-dir,spec.seed):0;
+    const row=Number(b.id.split('-')[1])/4;
+    const startZ=b.pad.z+dir*(b.pad.halfZ-4),endZ=spec.terrain==='coast'?-2+Math.min(Math.floor(row),Math.max(0,Math.ceil(spec.buildings/4)-1))*36+3*Math.sin(b.pad.x/50):spec.water==='river'?roadZ(b.pad.x,-dir,spec.seed):3*Math.sin(b.pad.x/55);
     const line=Array.from({length:20},(_,i)=>{const z=startZ+(endZ-startZ)*i/19;return new THREE.Vector3(b.pad.x,field.height(b.pad.x,z)+0.07,z);});
     paths.push(line);root.add(pathMesh(line,1.1,field));
   }
@@ -142,21 +150,23 @@ export function buildWorld(input: SceneSpec): World {
 }
 function terrainMesh(field: HeightField): THREE.Mesh {
   const n=field.segments,w=n+1,pos=new Float32Array(w*w*3),colors=new Float32Array(w*w*3),uv=new Float32Array(w*w*2),idx:number[]=[];
-  const green=new THREE.Color(field.spec.biome==='coastal'?0x8a9571:0x728b51),rock=new THREE.Color(0x9e9c8f),snow=new THREE.Color(0xe9eef1),sand=new THREE.Color(0xccbd91);
-  const c=new THREE.Color();
+  const green=new THREE.Color(field.spec.biome==='coastal'?0xb2bc91:0x92a775),rock=new THREE.Color(0xc2c0b4),snow=new THREE.Color(0xe9eef1),sand=new THREE.Color(0xffefc9);
+  const c=new THREE.Color(),groups:number[][]=[[],[]];
   for(let j=0;j<w;j++)for(let i=0;i<w;i++){
     const k=j*w+i,x=-field.radius+i*field.step,z=-field.radius+j*field.step,y=field.data[k]!;
     pos.set([x,y,z],k*3);uv.set([x/10,z/10],k*2);
     const slope=Math.abs((field.data[j*w+Math.min(i+1,n)]!-y)/field.step);
     c.copy(green).lerp(rock,Math.min(0.85,Math.max(0,slope-0.35)));
     if(y>70)c.lerp(snow,smooth(70,120,y));
-    if(y<2)c.lerp(sand,1-smooth(-0.2,2,y));
+    if(y<(field.spec.terrain==='coast'?3.2:2))c.lerp(sand,1-smooth(-.2,field.spec.terrain==='coast'?3.2:2,y));
     c.multiplyScalar(0.88+noiseColor(x,z,field.spec.seed)*0.23);c.toArray(colors,k*3);
-    if(i<n&&j<n){const a=k,b=a+1,cc=a+w,d=cc+1;idx.push(a,cc,b,b,cc,d);}
+    if(i<n&&j<n){const a=k,b=a+1,cc=a+w,d=cc+1;const type=y<(field.spec.terrain==='coast'?3.2:1.25)?1:0;groups[type]!.push(a,cc,b,b,cc,d);}
   }
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(colors,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
-  const mat=surface('terrain-base','aerial_grass_rock',1,0xffffff);mat.vertexColors=true;
-  const mesh=new THREE.Mesh(g,mat);mesh.name='authoritative-terrain';mesh.receiveShadow=true;return mesh;
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(colors,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+  groups.forEach((list,i)=>{g.addGroup(idx.length,list.length,i);for(const value of list)idx.push(value);});g.setIndex(idx);g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+  let beach=materials.get('terrain-beach');if(!beach){const loader=new THREE.TextureLoader(),maps=['diff','nor','rough'].map(name=>{const t=loader.load(`/rescue/assets/sand_01/${name}.jpg`);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);return t;});maps[0]!.colorSpace=THREE.SRGBColorSpace;beach=new THREE.MeshStandardMaterial({name:'sand-01-CC0',map:maps[0],normalMap:maps[1],roughnessMap:maps[2],roughness:1,normalScale:new THREE.Vector2(.45,.45)});materials.set('terrain-beach',beach);}
+  const mats=[surface('terrain-base','aerial_grass_rock',1,0xffffff),beach];mats.forEach(m=>m.vertexColors=true);
+  const mesh=new THREE.Mesh(g,mats);mesh.name='authoritative-terrain';mesh.receiveShadow=true;return mesh;
 }
 const smooth=(a:number,b:number,x:number)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
 function noiseColor(x:number,z:number,seed:number){return 0.5+0.25*Math.sin(x/13+seed%11)*Math.cos(z/17)+0.25*Math.sin(z/5+x/9);}
@@ -164,8 +174,7 @@ function riverMesh(field:HeightField){
   const pos:number[]=[],idx:number[]=[],uv:number[]=[];
   for(let i=0;i<=320;i++){const x=-320+i*2,z=riverZ(x,field.spec.seed);pos.push(x,WATER_Y,z-7,x,WATER_Y,z+7);uv.push(x/6,0,x/6,1);if(i<320)idx.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-  let m=materials.get('river');if(!m){const normal=new THREE.TextureLoader().load('/assets/photoreal/water/Water_1_M_Normal.jpg');normal.wrapS=normal.wrapT=THREE.RepeatWrapping;normal.repeat.set(2,4);m=new THREE.MeshStandardMaterial({name:'river',color:0x438b91,roughness:0.22,metalness:0.18,normalMap:normal,normalScale:new THREE.Vector2(0.22,0.22),transparent:true,opacity:0.78});materials.set('river',m);}
-  const mesh=new THREE.Mesh(g,m);mesh.name='river';return mesh;
+  addWaterDepth(g,field);const mesh=new THREE.Mesh(g,waterMaterial(false));mesh.name='river';return mesh;
 }
 function pathMesh(line:THREE.Vector3[],width:number,field:HeightField) {
   const pos:number[]=[],uv:number[]=[],idx:number[]=[];
@@ -176,7 +185,7 @@ function pathMesh(line:THREE.Vector3[],width:number,field:HeightField) {
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const mesh=new THREE.Mesh(g,surface('path','cobblestone_floor_01',1,0xd2c3aa));mesh.name='path';mesh.receiveShadow=true;return mesh;
 }
-export function disposeGeometry(root:THREE.Object3D){const seen=new Set<THREE.BufferGeometry>();root.traverse(o=>{const m=o as THREE.Mesh;if(m.isMesh){seen.add(m.geometry);if((m as THREE.InstancedMesh).isInstancedMesh)(m as THREE.InstancedMesh).dispose();}});seen.forEach(g=>g.dispose());}
+export function disposeGeometry(root:THREE.Object3D){const seen=new Set<THREE.BufferGeometry>(),owned=new Set<THREE.Material>();root.traverse(o=>{const m=o as THREE.Mesh;if(m.isMesh){seen.add(m.geometry);for(const mat of Array.isArray(m.material)?m.material:[m.material])if(mat.userData.rescueOwned)owned.add(mat);if((m as THREE.InstancedMesh).isInstancedMesh)(m as THREE.InstancedMesh).dispose();}});seen.forEach(g=>g.dispose());owned.forEach(m=>m.dispose());}
 
 export function auditWorld(world:World) {
   const errors:string[]=[],{field,buildings}=world;

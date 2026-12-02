@@ -1,0 +1,26 @@
+[
+  {
+    "file": "rescue/assets/sand_01/diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sand_01/sand_01_diff_1k.jpg",
+    "bytes": 485088,
+    "sha256": "a73b90eaa6d675ef57e7d48a8cf23e1f412e353ab2e29cf73930b8ecd4e76875",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/sand_01"
+  },
+  {
+    "file": "rescue/assets/sand_01/nor.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sand_01/sand_01_nor_gl_1k.jpg",
+    "bytes": 877821,
+    "sha256": "73984aecdc35b1ffbc322d64b7f8d8165b06970d11f37dd47010609fcb532704",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/sand_01"
+  },
+  {
+    "file": "rescue/assets/sand_01/rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sand_01/sand_01_rough_1k.jpg",
+    "bytes": 189667,
+    "sha256": "ccb179b12c56a9032d60e4f4e2da690b3612a58e1784eb14576372690cdcd1cb",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/sand_01"
+  }
+]

@@ -1,0 +1,229 @@
+[
+  {
+    "spec": {
+      "schema": "worldweaver.rescue",
+      "version": 1,
+      "seed": 1384180345,
+      "title": "The quiet coast",
+      "prompt": "A coastal village with 12 houses, a sea and warm sunset lighting",
+      "biome": "coastal",
+      "terrain": "coast",
+      "architecture": "courtyard",
+      "buildings": 8,
+      "landmark": false,
+      "water": "sea",
+      "bridge": false,
+      "vegetation": 0.45,
+      "time": "sunset",
+      "weather": "clear",
+      "source": "local",
+      "warnings": []
+    },
+    "actual": 8,
+    "audit": {
+      "ok": true,
+      "errors": [],
+      "seed": 1384180345,
+      "buildings": 8,
+      "terrainVertices": 66049
+    },
+    "camera": [
+      52.80664253234862,
+      20.000000000000014,
+      -51.5908231632784
+    ],
+    "houses": [
+      {
+        "id": "building-0",
+        "position": [
+          -82.71952772140503,
+          4.072620910720499,
+          13.560944867320359
+        ],
+        "projected": [
+          0.35995448605092256,
+          0.062464454643346976,
+          0.9974285339192424
+        ],
+        "inFrame": true
+      },
+      {
+        "id": "building-1",
+        "position": [
+          -83.1678957939148,
+          3.7987958309923178,
+          43.57296764431521
+        ],
+        "projected": [
+          0.12534984729567844,
+          0.08126983479615485,
+          0.9977521578560089
+        ],
+        "inFrame": true
+      },
+      {
+        "id": "building-2",
+        "position": [
+          -55.90106678009033,
+          4.197513065679829,
+          12.555858926847577
+        ],
+        "projected": [
+          0.2352373830746984,
+          0.03263122724982374,
+          0.9969678065846939
+        ],
+        "inFrame": true
+      },
+      {
+        "id": "building-3",
+        "position": [
+          -56.474844455718994,
+          3.7681639169708343,
+          44.81963741965592
+        ],
+        "projected": [
+          -0.03219993854418195,
+          0.057879470306037226,
+          0.9974302892074882
+        ],
+        "inFrame": true
+      },
+      {
+        "id": "building-4",
+        "position": [
+          -29.219784259796143,
+          4.189499945136559,
+          12.460236384067684
+        ],
+        "projected": [
+          0.05151560688709631,
+          -0.010383740062439521,
+          0.9963464242486757
+        ],
+        "inFrame": true
+      },
+      {
+        "id": "building-5",
+        "position": [
+          -29.560266971588135,
+          4.362215367817274,
+          43.57098324038088
+        ],
+        "projected": [
+          -0.22186284488263922,
+          0.035280863412828246,
+          0.9969629954887379
+        ],
+        "inFrame": true
+      },
+      {
+        "id": "building-6",
+        "position": [
+          -1.731602668762207,
+          4.099038815885161,
+          13.986901227850467
+        ],
+        "projected": [
+          -0.2488021344742485,
+          -0.07465995207305705,
+          0.9954497164671171
+        ],
+        "inFrame": true
+      },
+      {
+        "id": "building-7",
+        "position": [
+          -2.213775157928467,
+          3.991385632486449,
+          44.79288405878469
+        ],
+        "projected": [
+          -0.5123008073247854,
+          -0.01417357760328547,
+          0.9963533630944865
+        ],
+        "inFrame": true
+      }
+    ],
+    "stats": {
+      "renderMs": [
+        4.0999999940395355,
+        327,
+        1158.7000000029802,
+        353.5,
+        129.3999999910593
+      ],
+      "calls": 54,
+      "triangles": 206102,
+      "textures": 47,
+      "geometries": 55
+    },
+    "promptCount": "12"
+  },
+  {
+    "spec": {
+      "schema": "worldweaver.rescue",
+      "version": 1,
+      "seed": 1554683447,
+      "title": "The quiet coast",
+      "prompt": "A coastal village with twelve houses, a sea and warm sunset lighting",
+      "biome": "coastal",
+      "terrain": "coast",
+      "architecture": "courtyard",
+      "buildings": 1,
+      "landmark": false,
+      "water": "sea",
+      "bridge": false,
+      "vegetation": 0.45,
+      "time": "sunset",
+      "weather": "clear",
+      "source": "local",
+      "warnings": []
+    },
+    "actual": 1,
+    "audit": {
+      "ok": true,
+      "errors": [],
+      "seed": 1554683447,
+      "buildings": 1,
+      "terrainVertices": 66049
+    },
+    "camera": [
+      12.081960201263414,
+      20.000000000000014,
+      -66.83607984567061
+    ],
+    "houses": [
+      {
+        "id": "building-0",
+        "position": [
+          -82.91803979873657,
+          4.2652524410419685,
+          13.16392015432939
+        ],
+        "projected": [
+          -7.993910517850158e-17,
+          0.03336451578591708,
+          0.9969606446438424
+        ],
+        "inFrame": true
+      }
+    ],
+    "stats": {
+      "renderMs": [
+        4.0999999940395355,
+        327,
+        1158.7000000029802,
+        353.5,
+        129.3999999910593,
+        3.5999999940395355
+      ],
+      "calls": 12,
+      "triangles": 197828,
+      "textures": 47,
+      "geometries": 13
+    },
+    "promptCount": "twelve"
+  }
+]

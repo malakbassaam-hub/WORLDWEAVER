@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Pine_1",
+    "triangles": 3947,
+    "nativeHeight": 7.316917672753334
+  },
+  {
+    "name": "Pine_2",
+    "triangles": 3648,
+    "nativeHeight": 7.376238122582436
+  },
+  {
+    "name": "CommonTree_1",
+    "triangles": 6265,
+    "nativeHeight": 7.264785200357437
+  },
+  {
+    "name": "CommonTree_2",
+    "triangles": 5648,
+    "nativeHeight": 7.642995744943619
+  },
+  {
+    "name": "Bush_Common",
+    "triangles": 900,
+    "nativeHeight": 1.5817923730488652
+  },
+  {
+    "name": "Fern_1",
+    "triangles": 288,
+    "nativeHeight": 0.8403931619570413
+  },
+  {
+    "name": "Rock_Medium_1",
+    "triangles": 342,
+    "nativeHeight": 2.2596807114448656
+  },
+  {
+    "name": "Flower_3_Group",
+    "triangles": 755,
+    "nativeHeight": 2.0548351034522057
+  }
+]

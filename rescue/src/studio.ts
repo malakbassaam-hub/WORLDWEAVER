@@ -7,18 +7,22 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import { setMaxAnisotropy } from '../../src/photoreal/pbr';
 import { DEFAULT_SPEC, interpretScene, validateSpec, type SceneSpec } from './spec';
 import { auditWorld, buildWorld, type World } from './world';
-import { loadTree, plant } from './vegetation';
+import { loadTree, plant,animateVegetation } from './vegetation';
+import {animateWater,waterReady} from './water';
 import { riverZ } from './terrain-core';
 
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const status=$('status'),canvas=$<HTMLCanvasElement>('view'),loading=$('loading');
 canvas.tabIndex=0;
-const query=new URLSearchParams(location.search),lowPower=query.has('lite');
+const query=new URLSearchParams(location.search);let lowPower=!query.has('high');
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(48,1,0.2,2400);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:true});
+const gl=renderer.getContext(),gpuExtension=gl.getExtension('WEBGL_debug_renderer_info');
+const softwareGPU=/swiftshader|llvmpipe/i.test(String(gpuExtension?gl.getParameter(gpuExtension.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)));
 renderer.setPixelRatio(Math.min(devicePixelRatio,lowPower?1:1.25));
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.95;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;
+if(softwareGPU)renderer.shadowMap.type=THREE.BasicShadowMap;
 setMaxAnisotropy(Math.min(8,renderer.capabilities.getMaxAnisotropy()));
 const controls=new OrbitControls(camera,canvas);controls.enableDamping=false;controls.maxDistance=450;controls.minDistance=3;controls.maxPolarAngle=Math.PI*0.62;
 const sun=new THREE.DirectionalLight(0xfff1dc,3.2);sun.castShadow=true;sun.position.set(-120,180,100);
@@ -28,7 +32,7 @@ const fill=new THREE.HemisphereLight(0xd9ecff,0xa89773,0.6);scene.add(sun,sun.ta
 const sky=new Sky();sky.scale.setScalar(1500);sky.visible=false;scene.add(sky);
 let world:World|null=null,base:SceneSpec|null=null,worldReady=false,contextLost=false,request:AbortController|null=null;
 let environment:THREE.WebGLRenderTarget|null=null,hdr:THREE.Texture|null=null;
-let walk=false,framePending=false,last=performance.now();const keys=new Set<string>();
+let walk=false,framePending=false,last=performance.now(),animationTime=0,motionEnabled=true;const keys=new Set<string>();
 const frameTimes:number[]=[];let bootAssetNotes:string[]=[];
 // Rendering is demand-driven. Newly loaded PBR images must schedule a frame too;
 // otherwise a first-time architectural style would stay untextured until a drag.
@@ -36,15 +40,15 @@ THREE.DefaultLoadingManager.onLoad=()=>{renderer.shadowMap.needsUpdate=true;inva
 THREE.DefaultLoadingManager.onError=()=>{bootAssetNotes.push('A world asset failed to load. Reload or restore a saved world.');updateUI();say('A required world asset could not load.',true);};
 
 function say(message:string,error=false){status.textContent=message;status.classList.toggle('error',error);}
-function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();invalidate();}
-function invalidate(){if(!framePending&&!contextLost){framePending=true;requestAnimationFrame(frame);}}
+function resize(){const scale=softwareGPU?Math.min(1,800/innerWidth):1;renderer.setSize(Math.round(innerWidth*scale),Math.round(innerHeight*scale),false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();invalidate();}
+function invalidate(delay=0){if(!framePending&&!contextLost){framePending=true;setTimeout(()=>requestAnimationFrame(frame),delay);}}
 function clampCamera(){
   if(!world)return;
   camera.position.x=THREE.MathUtils.clamp(camera.position.x,-300,300);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-300,300);
   camera.position.y=Math.max(camera.position.y,world.walkHeight(camera.position.x,camera.position.z)+(walk?1.7:1.2),1.7);
   if(!walk)for(const b of world.buildings)if(camera.position.x>b.bounds.min.x-0.6&&camera.position.x<b.bounds.max.x+0.6&&camera.position.z>b.bounds.min.z-0.6&&camera.position.z<b.bounds.max.z+0.6)camera.position.y=Math.max(camera.position.y,b.bounds.max.y+1.5);
 }
-function frame(now:number){framePending=false;const dt=Math.min(0.05,(now-last)/1000);last=now;
+function frame(now:number){framePending=false;const dt=Math.min(0.1,(now-last)/1000);last=now;
   if(walk&&world&&keys.size){
     const forward=camera.getWorldDirection(new THREE.Vector3());forward.y=0;forward.normalize();const right=forward.clone().cross(new THREE.Vector3(0,1,0));
     const v=new THREE.Vector3();if(keys.has('w')||keys.has('arrowup'))v.add(forward);if(keys.has('s')||keys.has('arrowdown'))v.sub(forward);if(keys.has('d'))v.add(right);if(keys.has('a'))v.sub(right);
@@ -52,10 +56,12 @@ function frame(now:number){framePending=false;const dt=Math.min(0.05,(now-last)/
     const blocked=Math.abs(next.x)>290||Math.abs(next.z)>290||world.buildings.some(b=>next.x>b.bounds.min.x-0.6&&next.x<b.bounds.max.x+0.6&&next.z>b.bounds.min.z-0.6&&next.z<b.bounds.max.z+0.6);
     if(!blocked){const ground=world.walkHeight(next.x,next.z);if(ground>0.35&&Math.abs(ground-world.walkHeight(camera.position.x,camera.position.z))<1){camera.position.copy(next);camera.position.y=ground+1.7;controls.target.add(v);}}
   }
-  clampCamera();const t=performance.now();renderer.render(scene,camera);frameTimes.push(performance.now()-t);if(frameTimes.length>120)frameTimes.shift();
-  if(walk&&keys.size)invalidate();
+  if(motionEnabled){animationTime=now/1000;animateWater(animationTime);animateVegetation(animationTime);}
+  clampCamera();const t=performance.now();renderer.render(scene,camera);if(softwareGPU)gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));frameTimes.push(performance.now()-t);if(frameTimes.length>120)frameTimes.shift();
+  if((motionEnabled&&worldReady&&!document.hidden)||(walk&&keys.size))invalidate(softwareGPU?250:lowPower?33:16);
 }
-controls.addEventListener('change',invalidate);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=performance.now();invalidate();}});
+controls.addEventListener('change',()=>invalidate());
 window.addEventListener('resize',resize);
 
 function light(spec:SceneSpec){
@@ -63,8 +69,8 @@ function light(spec:SceneSpec){
   sun.color.set(night?0xa9c9ff:warm?0xffc189:0xfff1dc);sun.intensity=night?0.65:warm?2.7:3.2;
   sun.position.set(spec.time==='dawn'?130:-120,warm?75:180,100);fill.intensity=night?0.35:0.65;
   scene.environmentIntensity=night?0.22:warm?0.7:0.85;scene.backgroundIntensity=night?0.08:warm?0.75:1;
-  sky.visible=spec.biome==='coastal'&&!night;
-  if(spec.biome==='coastal'){sky.material.uniforms.sunPosition!.value.set(-120,warm?3:180,100);sky.material.uniforms.turbidity!.value=6;sky.material.uniforms.rayleigh!.value=2;scene.background=new THREE.Color(night?0x162a43:0xaacbdc);}
+  sky.visible=spec.biome!=='alpine'&&!night;
+  if(spec.biome!=='alpine'){sky.material.uniforms.sunPosition!.value.set(-120,warm?3:180,100);sky.material.uniforms.turbidity!.value=6;sky.material.uniforms.rayleigh!.value=2;scene.background=new THREE.Color(night?0x162a43:0xaacbdc);}
   else if(hdr){scene.background=hdr;scene.backgroundBlurriness=0;}
   else scene.background=new THREE.Color(night?0x182e4c:warm?0xdabda6:0xb4d0df);
   scene.fog=new THREE.FogExp2(night?0x172c43:warm?0xc9b3a0:0xb5c9d6,spec.weather==='fog'?0.006:0.0009);
@@ -76,7 +82,12 @@ function setView(name:'overview'|'street'|'opening'='opening'){
   const center=world.buildings.length?bounds.getCenter(new THREE.Vector3()):new THREE.Vector3(0,3,0);center.y=6;
   if(name==='overview') {const size=world.buildings.length?bounds.getSize(new THREE.Vector3()).length():100;const dist=Math.max(100,size*0.85);controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(dist*0.65,dist*0.6,dist*0.8));}
   else if(name==='street'){const x=world.buildings.length?bounds.max.x+15:65;const z=world.spec.terrain==='coast'?-4:world.spec.water==='river'?riverZ(x,world.spec.seed)+14:0;camera.position.set(x,world.field.height(x,z)+2.1,z);controls.target.set(center.x,7,z-4);}
-  else {controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(95,14,world.spec.terrain==='coast'?-80:52));}
+  else {
+    controls.target.copy(center);const direction=new THREE.Vector3(.78,.46,world.spec.terrain==='coast'?-1:1).normalize();camera.position.copy(center).add(direction);camera.lookAt(center);camera.updateMatrixWorld(true);
+    const inv=camera.quaternion.clone().invert(),tanV=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),tanH=tanV*camera.aspect;let distance=75;
+    if(world.buildings.length)for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]){const p=new THREE.Vector3(x,y,z).sub(center).applyQuaternion(inv);distance=Math.max(distance,p.z+Math.abs(p.x)/(tanH*.83),p.z+Math.abs(p.y)/(tanV*.75));}
+    camera.position.copy(center).addScaledVector(direction,distance+10);
+  }
   clampCamera();controls.update();invalidate();
 }
 function setWalk(enabled:boolean){
@@ -84,6 +95,7 @@ function setWalk(enabled:boolean){
   controls.enablePan=!walk;controls.enableZoom=!walk;controls.minDistance=walk?0.5:3;controls.maxPolarAngle=walk?Math.PI*0.75:Math.PI*0.62;
   controls.enableRotate=!walk;
   if(walk&&world){
+    camera.clearViewOffset();
     const x=35,z=world.spec.terrain==='coast'?-4:world.spec.water==='river'?riverZ(x,world.spec.seed)+14:0;
     camera.position.set(x,world.field.height(x,z)+1.7,z);controls.target.set(x-5,camera.position.y,z);controls.update();
     canvas.focus({preventScroll:true});
@@ -103,10 +115,11 @@ canvas.addEventListener('pointerup',()=>{drag=null;});canvas.addEventListener('p
 function updateUI(){
   if(!world)return;const s=world.spec;
   $('world-title').textContent=s.title;$('world-meta').textContent=`${s.biome[0]!.toUpperCase()+s.biome.slice(1)} · ${s.time==='day'?'Daylight':s.time} · Seed ${s.seed}`;
-  $('world-facts').textContent=`${s.buildings} ${s.architecture==='chalet'?'timber chalets':'courtyard homes'}${s.landmark?' + a village church':''}`;
+  const actual=world.buildings.filter(b=>b.kind!=='church').length;
+  $('world-facts').textContent=`${actual} of ${s.buildings} homes built · ${s.architecture}${s.landmark?' + a village church':''}`;
   const warnings=[...bootAssetNotes,...s.warnings];$('notes').hidden=!warnings.length;$('note-list').replaceChildren(...warnings.map(w=>{const li=document.createElement('li');li.textContent=w;return li;}));
   const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info'),gpu=String(ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER));
-  $('runtime').textContent=`${s.source==='gemini'?'Gemini interpreted':'Local generation'} · ${Math.round(renderer.info.render.triangles/1000)}k triangles · ${lowPower?'Laptop mode':/swiftshader/i.test(gpu)?'Software WebGL':'WebGL'}`;
+  $('runtime').textContent=`${s.source==='gemini'?'Gemini interpreted':'Local generation'} · ${Math.round(renderer.info.render.triangles/1000)}k triangles · ${/swiftshader|llvmpipe/i.test(gpu)?'Software preview · reduced foliage':lowPower?'Balanced':'Higher detail'}`;
   $('future-choice').hidden=!base;$('future').hidden=!!base;
   if(base)$('future-diff').textContent=`${base.seed===s.seed?'Same seed.':'New seed.'} ${base.buildings} → ${s.buildings} homes; ${Math.round(base.vegetation*100)}% → ${Math.round(s.vegetation*100)}% forest density. Prompts edit this future. Your original is preserved.`;
 }
@@ -114,7 +127,7 @@ function updateUI(){
 /** Atomic replacement: verify a candidate before disposing the currently visible world. */
 function generate(spec:SceneSpec,keepBase=false){
   const candidate=buildWorld(validateSpec(spec));let audit;
-  try{audit=auditWorld(candidate);if(!audit.ok)throw new Error(audit.errors.slice(0,3).join('; '));plant(candidate,lowPower);}catch(e){candidate.dispose();throw e;}
+  try{audit=auditWorld(candidate);if(!audit.ok)throw new Error(audit.errors.slice(0,3).join('; '));plant(candidate,lowPower,softwareGPU);}catch(e){candidate.dispose();throw e;}
   const old=world;scene.add(candidate.root);world=candidate;light(spec);old?.dispose();if(!keepBase)base=null;
   setView('opening');worldReady=true;renderer.shadowMap.needsUpdate=true;updateUI();
   requestAnimationFrame(()=>updateUI());
@@ -126,13 +139,16 @@ $('composer').addEventListener('submit',async e=>{
   try {const spec=await interpretScene($<HTMLTextAreaElement>('prompt').value,$<HTMLSelectElement>('mode').value==='gemini',mine.signal);if(mine.signal.aborted)return;
     const unsupportedBiome=spec.warnings.find(w=>w.includes('terrain is not supported'));if(unsupportedBiome)throw new Error(unsupportedBiome);
     // Unsupported concepts are surfaced before replacing a world with an unrelated result.
-    if(spec.buildings>0&&/\b(castle|spaceship|skyscraper|dragon|underwater|interior|furnished)\b/i.test(spec.prompt))throw new Error('This renderer builds chalet and courtyard settlements, forests and coasts. That request needs an unsupported structure. Your current world is preserved.');
+    if(spec.buildings>0&&/\b(castle|spaceship|skyscraper|dragon|underwater|interior|furnished)\b/i.test(spec.prompt))throw new Error('This renderer builds chalets, cabins, coastal homes and modern residences in alpine, woodland or coastal environments. That request needs an unsupported structure. Your current world is preserved.');
     say('Shaping the terrain and settling every foundation…');await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));generate(spec,base!==null);
     say(`${spec.source==='gemini'?'Gemini interpreted your world.':'Generated locally using the English/Arabic keyword interpreter.'}${spec.warnings.length?' Review the notes below.':''}`);
   }catch(error){if(!mine.signal.aborted)say(error instanceof Error?error.message:'Could not generate this world.',true);}
   finally{if(request===mine){request=null;busy(false);}}
 });
 $('cancel').onclick=()=>{request?.abort();say('Generation cancelled. Your world is preserved.');};
+$<HTMLSelectElement>('quality').value=lowPower?'balanced':'high';
+$('quality').onchange=()=>{lowPower=$<HTMLSelectElement>('quality').value==='balanced';renderer.setPixelRatio(Math.min(devicePixelRatio,lowPower?1:1.25));sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(lowPower?1024:2048,lowPower?1024:2048);if(world)generate(world.spec,base!==null);resize();};
+$('motion').onclick=()=>{motionEnabled=!motionEnabled;$('motion').textContent=motionEnabled?'Pause motion':'Resume motion';if(motionEnabled)invalidate();};
 document.querySelectorAll<HTMLButtonElement>('[data-prompt]').forEach(b=>b.onclick=()=>{$<HTMLTextAreaElement>('prompt').value=b.dataset.prompt!;$<HTMLTextAreaElement>('prompt').focus();});
 $('mode').onchange=()=>{$('mode-hint').textContent=$<HTMLSelectElement>('mode').value==='gemini'?'Uses the server’s Gemini connection':'Deterministic, on your device';};
 $('overview').onclick=()=>setView('overview');$('street').onclick=()=>setView('street');$('walk').onclick=()=>setWalk(!walk);
@@ -178,6 +194,7 @@ async function exportGLB():Promise<ArrayBuffer>{
 }
 $('export-glb').onclick=async()=>{if(!world)return;const seed=world.spec.seed,b=$('export-glb');b.setAttribute('disabled','');$('export-status').textContent='Packing geometry and textures…';try{const bytes=await exportGLB();download(bytes,`worldweaver-${seed}.glb`,'model/gltf-binary');$('export-status').textContent='3D scene downloaded. Import it in Blender or another GLB viewer.';}catch(e){$('export-status').textContent=String(e);}finally{b.removeAttribute('disabled');}};
 async function texturesReady(){
+  await waterReady();
   const started=performance.now();while(performance.now()-started<20000){let pending=0;scene.traverse(o=>{const m=o as THREE.Mesh;if(!m.isMesh)return;for(const mat of Array.isArray(m.material)?m.material:[m.material])for(const k of ['map','normalMap','roughnessMap'] as const){const t=(mat as THREE.MeshStandardMaterial)[k];if(t&&!t.image)pending++;}});if(!pending)return;await new Promise(r=>setTimeout(r,50));}throw new Error('Some textures did not finish loading. Try again after the network recovers.');
 }
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;worldReady=false;say('The graphics context was lost. Reload to restore your saved world.',true);});
@@ -198,6 +215,9 @@ const ready=start();
 const api={ready,get loaded(){return worldReady;},get world(){return world;},get spec(){return world?.spec;},get renderer(){return renderer;},get camera(){return camera;},get controls(){return controls;},get scene(){return scene;},generate,validateSpec,audit:()=>world?auditWorld(world):null,setView,setWalk,
   snapshot:async()=>{await texturesReady();renderer.render(scene,camera);return canvas.toDataURL('image/png');},
   exportGLB,serialize:documentData,restore:restoreDocument,assetsReady:texturesReady,
+  motion:()=>({time:animationTime,water:!!world?.root.getObjectByName('river')||!!world?.root.getObjectByName('sea'),vegetation:world?.root.userData.vegetation}),
+  setMotion:(value:boolean)=>{motionEnabled=value;if(value)invalidate();},
+  frameAt:async(time:number)=>{await texturesReady();animateWater(time);animateVegetation(time);renderer.render(scene,camera);return canvas.toDataURL('image/png');},
   inspectGLB:async()=>{
     const data=await exportGLB(),restored=await new GLTFLoader().parseAsync(data,'');
     restored.scene.updateMatrixWorld(true);
@@ -216,7 +236,7 @@ const api={ready,get loaded(){return worldReady;},get world(){return world;},get
     finally{restored.scene.removeFromParent();original.visible=true;restored.scene.traverse(o=>{if((o as THREE.InstancedMesh).isInstancedMesh)(o as THREE.InstancedMesh).dispose();});ownedGeometry.forEach(g=>g.dispose());ownedMaterials.forEach(m=>m.dispose());ownedTextures.forEach(t=>t.dispose());renderer.shadowMap.needsUpdate=true;invalidate();}
     return {bytes:data.byteLength,meshes,invalid,bounds:[bounds.min.toArray(),bounds.max.toArray()],metadata,snapshot};
   },
-  frameStats:()=>({renderMs:frameTimes.slice(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries}),
+  frameStats:()=>({renderMs:frameTimes.slice(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries,softwareGPU,resolution:[canvas.width,canvas.height],quality:lowPower?'balanced':'high'}),
 };
 (window as unknown as {__rescue:typeof api}).__rescue=api;
 window.addEventListener('pagehide',()=>{request?.abort();controls.dispose();world?.dispose();environment?.dispose();hdr?.dispose();renderer.dispose();},{once:true});

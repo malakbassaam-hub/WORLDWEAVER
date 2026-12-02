@@ -1,6 +1,7 @@
 import { describe,it,expect } from 'vitest';
 import * as THREE from 'three';
-import { DEFAULT_SPEC, validateSpec, specFromInterpretation, interpretScene } from '../src/spec';
+import { DEFAULT_SPEC, validateSpec, specFromInterpretation, interpretScene,requestedHomes } from '../src/spec';
+import {parseModelScene} from '../scene-director';
 import { interpretPrompt } from '../../src/worldgen/interpret';
 import { HeightField } from '../src/terrain-core';
 import { buildWorld,auditWorld } from '../src/world';
@@ -13,13 +14,17 @@ describe('authoritative terrain and real architecture',()=>{
     world.dispose();
   });
   it.each((['chalet','courtyard'] as const).flatMap(architecture=>[0,1,2,17,42,1337,9011,65535,4294967294,4294967295].map(seed=>({architecture,seed}))))('grounds measured footprints without overlap: $architecture/$seed',({architecture,seed})=>{
-      const world=buildWorld({...DEFAULT_SPEC,seed,architecture,buildings:12,landmark:true,biome:architecture==='courtyard'?'coastal':'alpine',terrain:architecture==='courtyard'?'coast':'valley',water:architecture==='courtyard'?'sea':'river'});
+      const world=buildWorld({...DEFAULT_SPEC,seed,architecture,buildings:12,landmark:true,biome:architecture==='courtyard'?'coastal':'alpine',terrain:architecture==='courtyard'?'coast':'valley',water:architecture==='courtyard'?'sea':'river',bridge:architecture!=='courtyard'});
       expect(auditWorld(world),`${architecture}/${seed}`).toMatchObject({ok:true,errors:[],buildings:13});
       for(const b of world.buildings){expect(b.bounds.min.y).toBeLessThan(b.pad.y);expect(b.bounds.max.y-b.pad.y).toBeGreaterThan(7);}
       world.dispose();
   });
   it('has upward visible river and path faces',()=>{
     const world=buildWorld(DEFAULT_SPEC);world.root.traverse(o=>{const m=o as THREE.Mesh;if(!m.isMesh||!['path','river'].includes(m.name))return;const normal=m.geometry.getAttribute('normal');for(let i=0;i<normal.count;i++)expect(normal.getY(i)).toBeGreaterThan(0);});world.dispose();
+  });
+  it('exports only material groups that reference a real material',()=>{
+    const world=buildWorld(DEFAULT_SPEC);const mats=Array.isArray(world.terrain.material)?world.terrain.material:[world.terrain.material];
+    for(const group of world.terrain.geometry.groups)expect(mats[group.materialIndex??0]).toBeInstanceOf(THREE.Material);world.dispose();
   });
   it('uses actual bridge deck geometry for walking support',()=>{
     const world=buildWorld(DEFAULT_SPEC);expect(world.walkHeight(54,0)).toBeGreaterThan(world.field.height(54,0));world.dispose();
@@ -37,7 +42,7 @@ describe('untrusted specs and prompt interpretation',()=>{
   });
   it('maps structure count, climate, water, time and negation to real generation controls',()=>{
     const coast=specFromInterpretation('A coastal village with 6 houses and a sea at sunset',interpretPrompt('A coastal village with 6 houses and a sea at sunset'),'local');
-    expect(coast).toMatchObject({biome:'coastal',buildings:6,water:'sea',architecture:'courtyard',time:'sunset'});
+    expect(coast).toMatchObject({biome:'coastal',buildings:6,water:'sea',architecture:'coastal',time:'sunset'});
     const forest=specFromInterpretation('A temperate forest village with 4 houses, hills and no river in the morning',interpretPrompt('A temperate forest village with 4 houses, hills and no river in the morning'),'local');
     expect(forest).toMatchObject({biome:'temperate',buildings:4,water:'none',terrain:'hills'});
   });
@@ -50,10 +55,31 @@ describe('untrusted specs and prompt interpretation',()=>{
   it('uses a validated recorded model response and refuses invalid model output',async()=>{
     const original=globalThis.fetch;
     try{
-      globalThis.fetch=async()=>new Response(JSON.stringify({ok:true,interpretation:{language:'en',biome:'coastal',theme:'serene',timeOfDay:'sunset',weather:'clear',requirements:[{concept:'house',count:3},{concept:'sea'}]}}),{status:200});
+      globalThis.fetch=async()=>new Response(JSON.stringify({ok:true,spec:{...DEFAULT_SPEC,prompt:'Three houses by the sea at sunset',source:'gemini',biome:'coastal',architecture:'coastal',terrain:'coast',buildings:3,water:'sea',bridge:false,time:'sunset'}}),{status:200});
       expect(await interpretScene('Three houses by the sea at sunset',true)).toMatchObject({source:'gemini',buildings:3,water:'sea',time:'sunset'});
       globalThis.fetch=async()=>new Response(JSON.stringify({ok:true,interpretation:{code:'execute()'}}),{status:200});
       await expect(interpretScene('A village',true)).rejects.toThrow('invalid specification');
     }finally{globalThis.fetch=original;}
   });
+});
+describe('complete generation contracts',()=>{
+ it.each(['A coastal village with 12 houses by the sea','A coastal village with twelve distinct houses by the sea','قرية ساحلية بها ١٢ منزلا'])('preserves twelve through parsing, placement and archetypes: %s',async prompt=>{
+  expect(requestedHomes(prompt)).toBe(12);const spec=await interpretScene(prompt,false);expect(spec.buildings).toBe(12);
+  const world=buildWorld(spec);expect(auditWorld(world).ok).toBe(true);expect(world.buildings.filter(b=>b.kind!=='church')).toHaveLength(12);world.dispose();
+ });
+ it('refuses over-capacity counts instead of silently dropping homes',async()=>{await expect(interpretScene('A village with thirteen houses',false)).rejects.toThrow('13 homes');});
+ it.each(['A village with 1000 houses','A village with thirty houses','A village with twenty one houses'])('refuses large requests explicitly: %s',async prompt=>{await expect(interpretScene(prompt,false)).rejects.toThrow('supports up to 12');});
+ it.each((['coastal','cabin','modern']as const).flatMap(architecture=>[0,1,2,17,42,1337,9011,65535,4294967294,4294967295].map(seed=>({architecture,seed}))))('verifies catalog grounding and fulfillment across seeds: $architecture/$seed',({architecture,seed})=>{
+  const coast=architecture==='coastal',world=buildWorld({...DEFAULT_SPEC,architecture,seed,buildings:12,landmark:false,bridge:false,biome:coast?'coastal':'temperate',terrain:coast?'coast':'hills',water:coast?'sea':'none',layout:coast?'harbor':architecture==='modern'?'estate':'woodland'});
+  expect(auditWorld(world)).toMatchObject({ok:true,errors:[],buildings:12});expect(world.root.userData.fulfillment.instantiatedHomes).toBe(12);
+  if(coast)expect(new Set(world.root.userData.fulfillment.archetypes).size).toBe(3);world.dispose();
+ });
+ it('allows model controls only and checks count fidelity and unsupported concepts',()=>{
+  const {schema,version,seed,prompt,source,warnings,...controls}=DEFAULT_SPEC;
+  const response={...controls,buildings:12,unsupported:[]};expect(parseModelScene(JSON.stringify(response),'Twelve houses in an alpine village')).toMatchObject({buildings:12,source:'gemini'});
+  expect(()=>parseModelScene(JSON.stringify({...response,buildings:8}),'Twelve houses in an alpine village')).toThrow('requested 12');
+  expect(()=>parseModelScene(JSON.stringify({...response,code:'execute()'}),'A village')).toThrow('contract');
+  expect(()=>parseModelScene(JSON.stringify({...response,unsupported:['castle']}),'A castle')).toThrow('Not supported');
+  expect(()=>parseModelScene(JSON.stringify({...response,vegetation:Infinity}),'A village')).toThrow();
+ });
 });

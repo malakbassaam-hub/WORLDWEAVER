@@ -1,0 +1,110 @@
+[
+  {
+    "file": "licenses/Stylized_Nature_MegaKit_Standard_LICENSE.txt",
+    "bytes": 852,
+    "sha256": "120710e542c3ebaf83856c4eb55b4a1e680593b39302eba7fdc5d942dfe78c58",
+    "url": "https://raw.githubusercontent.com/parrisdigital/repo-magical-kingdom/main/public/assets/world/quaternius/licenses/Stylized_Nature_MegaKit_Standard_LICENSE.txt",
+    "license": "CC0-1.0",
+    "creator": "Quaternius",
+    "upstream": "https://quaternius.com/packs/stylizednaturemegakit.html"
+  },
+  {
+    "file": "nature/Pine_1.glb",
+    "bytes": 177952,
+    "sha256": "429b5a3aefff6028cb87cb6c3df60c425008154adc9d36aefd5ecc4dd7f46312",
+    "url": "https://raw.githubusercontent.com/parrisdigital/repo-magical-kingdom/main/public/assets/world/quaternius/nature/Pine_1.glb",
+    "license": "CC0-1.0",
+    "creator": "Quaternius",
+    "upstream": "https://quaternius.com/packs/stylizednaturemegakit.html"
+  },
+  {
+    "file": "nature/Pine_2.glb",
+    "bytes": 173328,
+    "sha256": "62a388e3500739505ef5c0cf0d2a56ad97b95f2c83613bdae1485ccfa52bb867",
+    "url": "https://raw.githubusercontent.com/parrisdigital/repo-magical-kingdom/main/public/assets/world/quaternius/nature/Pine_2.glb",
+    "license": "CC0-1.0",
+    "creator": "Quaternius",
+    "upstream": "https://quaternius.com/packs/stylizednaturemegakit.html"
+  },
+  {
+    "file": "nature/CommonTree_1.glb",
+    "bytes": 285236,
+    "sha256": "a567e3095af4ff8329218e4c29d76a6752bcac3b42337ce5dca34f1b625f18eb",
+    "url": "https://raw.githubusercontent.com/parrisdigital/repo-magical-kingdom/main/public/assets/world/quaternius/nature/CommonTree_1.glb",
+    "license": "CC0-1.0",
+    "creator": "Quaternius",
+    "upstream": "https://quaternius.com/packs/stylizednaturemegakit.html"
+  },
+  {
+    "file": "nature/CommonTree_2.glb",
+    "bytes": 269832,
+    "sha256": "e9aec4c0ca2f662630f91d8d666b3aed57d1f15c7ce4e786b9e2b8f648337511",
+    "url": "https://raw.githubusercontent.com/parrisdigital/repo-magical-kingdom/main/public/assets/world/quaternius/nature/CommonTree_2.glb",
+    "license": "CC0-1.0",
+    "creator": "Quaternius",
+    "upstream": "https://quaternius.com/packs/stylizednaturemegakit.html"
+  },
+  {
+    "file": "nature/Bush_Common.glb",
+    "bytes": 58932,
+    "sha256": "e1d920c6aca215003ad8efe777c60a4530ed7ad80de7fc6ef0ff8df87db012f5",
+    "url": "https://raw.githubusercontent.com/parrisdigital/repo-magical-kingdom/main/public/assets/world/quaternius/nature/Bush_Common.glb",
+    "license": "CC0-1.0",
+    "creator": "Quaternius",
+    "upstream": "https://quaternius.com/packs/stylizednaturemegakit.html"
+  },
+  {
+    "file": "nature/Bush_Common_Flowers.glb",
+    "bytes": 176380,
+    "sha256": "dc894c06ce3d0c8fc3a5600e7a95f72843642640a9f0645726a3fceb3e44a210",
+    "url": "https://raw.githubusercontent.com/parrisdigital/repo-magical-kingdom/main/public/assets/world/quaternius/nature/Bush_Common_Flowers.glb",
+    "license": "CC0-1.0",
+    "creator": "Quaternius",
+    "upstream": "https://quaternius.com/packs/stylizednaturemegakit.html"
+  },
+  {
+    "file": "nature/Fern_1.glb",
+    "bytes": 122292,
+    "sha256": "f6b4956a8380da67c6719d94de3fa09bdaf438a205018da648543f9dbb70bfdb",
+    "url": "https://raw.githubusercontent.com/parrisdigital/repo-magical-kingdom/main/public/assets/world/quaternius/nature/Fern_1.glb",
+    "license": "CC0-1.0",
+    "creator": "Quaternius",
+    "upstream": "https://quaternius.com/packs/stylizednaturemegakit.html"
+  },
+  {
+    "file": "nature/Flower_3_Group.glb",
+    "bytes": 187080,
+    "sha256": "f827a03fc2166e62710ea4cd32af64a908b46197e551e88b9d8a2bab901219d5",
+    "url": "https://raw.githubusercontent.com/parrisdigital/repo-magical-kingdom/main/public/assets/world/quaternius/nature/Flower_3_Group.glb",
+    "license": "CC0-1.0",
+    "creator": "Quaternius",
+    "upstream": "https://quaternius.com/packs/stylizednaturemegakit.html"
+  },
+  {
+    "file": "nature/Grass_Common_Short.glb",
+    "bytes": 6276,
+    "sha256": "f1bd30e3f3f7922cc001c423779f2c7efe1ea80810056a20521f090f548cef38",
+    "url": "https://raw.githubusercontent.com/parrisdigital/repo-magical-kingdom/main/public/assets/world/quaternius/nature/Grass_Common_Short.glb",
+    "license": "CC0-1.0",
+    "creator": "Quaternius",
+    "upstream": "https://quaternius.com/packs/stylizednaturemegakit.html"
+  },
+  {
+    "file": "nature/Rock_Medium_1.glb",
+    "bytes": 59152,
+    "sha256": "cd98da63753e4d868eb03f05046e7be7eea4ef8ba25253ec8b09cb59ffe97e0d",
+    "url": "https://raw.githubusercontent.com/parrisdigital/repo-magical-kingdom/main/public/assets/world/quaternius/nature/Rock_Medium_1.glb",
+    "license": "CC0-1.0",
+    "creator": "Quaternius",
+    "upstream": "https://quaternius.com/packs/stylizednaturemegakit.html"
+  },
+  {
+    "file": "nature/Rock_Medium_2.glb",
+    "bytes": 57964,
+    "sha256": "754cd2944accefd42f4b24e719c3740a5961e8103e9be8a0ab15162db7417dcb",
+    "url": "https://raw.githubusercontent.com/parrisdigital/repo-magical-kingdom/main/public/assets/world/quaternius/nature/Rock_Medium_2.glb",
+    "license": "CC0-1.0",
+    "creator": "Quaternius",
+    "upstream": "https://quaternius.com/packs/stylizednaturemegakit.html"
+  }
+]

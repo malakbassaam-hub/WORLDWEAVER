@@ -16,6 +16,7 @@ try{
   await page.goto(process.argv[2]||'http://127.0.0.1:6188/rescue/studio.html?lite',{waitUntil:'domcontentloaded'});
   report.url=page.url();
   await page.waitForFunction(()=>window.__rescue?.loaded);await page.evaluate(()=>window.__rescue.ready);
+  await page.evaluate(()=>window.__rescue.setMotion(false));
   check('initial load and foundation audit',(await page.evaluate(()=>window.__rescue.audit())).ok);
   const original=await page.evaluate(()=>window.__rescue.serialize());
   await capture('initial',true);
@@ -58,6 +59,7 @@ try{
   await page.click('#gallery');await page.locator('#world-list button').filter({hasText:'Open'}).first().click();
   check('saved world restores its complete specification',await page.evaluate(s=>JSON.stringify(window.__rescue.spec)===JSON.stringify(s),original.spec));
   await page.reload();await page.waitForFunction(()=>window.__rescue?.loaded);await page.evaluate(()=>window.__rescue.ready);
+  await page.evaluate(()=>window.__rescue.setMotion(false));
   await page.click('#gallery');await page.locator('#world-list button').filter({hasText:'Open'}).first().click();
   check('saved collection survives page reload',(await page.locator('#saved-count').textContent())==='1');
   await page.click('#export');const downloadWait=page.waitForEvent('download');await page.click('#export-json');const downloaded=await downloadWait;await downloaded.saveAs(`${evidence}/roundtrip-world.json`);await page.click('#close-export');
@@ -71,14 +73,14 @@ try{
   check('GLB retains the world specification',report.export.metadata?.seed===original.spec.seed);
   check('reimport verification releases its GPU geometry',await page.evaluate(n=>window.__rescue.renderer.info.memory.geometries<=n+1,beforeImportGeometry));
   await page.locator('#prompt').fill('A coastal village with 6 houses and a sea at sunset');await page.click('#generate');await page.waitForFunction(()=>window.__rescue.spec.biome==='coastal');
-  check('prompt changes architecture, biome, count, water and lighting',await page.evaluate(()=>{const s=window.__rescue.spec;return s.architecture==='courtyard'&&s.buildings===6&&s.water==='sea'&&s.time==='sunset';}));
+  check('prompt changes architecture, biome, count, water and lighting',await page.evaluate(()=>{const s=window.__rescue.spec;return s.architecture==='coastal'&&s.buildings===6&&s.water==='sea'&&s.time==='sunset';}));
   check('coastal environment passes grounding checks',(await page.evaluate(()=>window.__rescue.audit())).ok);await capture('coastal',true);
   await page.locator('#prompt').fill('A temperate forest village with 4 houses, hills and no river in the morning');await page.click('#generate');await page.waitForFunction(()=>window.__rescue.spec.biome==='temperate');
   check('forest prompt changes settlement and removes river',await page.evaluate(()=>window.__rescue.spec.buildings===4&&window.__rescue.spec.water==='none'));await capture('forest',true);
   const kept=await page.evaluate(()=>JSON.stringify(window.__rescue.spec));await page.locator('#prompt').fill('A floating castle with dragons');await page.click('#generate');await page.waitForFunction(()=>document.querySelector('#status').classList.contains('error'));
   check('unsupported request preserves current world',(await page.evaluate(()=>JSON.stringify(window.__rescue.spec)))===kept);
   await page.evaluate(d=>window.__rescue.restore(d),original);
-  report.performance=await page.evaluate(async()=>{const w=window.__rescue,r=w.renderer,gl=r.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');const times=[];for(let i=0;i<8;i++){const t=performance.now();r.render(w.scene,w.camera);gl.finish();times.push(performance.now()-t);await new Promise(resolve=>requestAnimationFrame(resolve));}return {gpu:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),gpuCompletedFrameMs:times,stats:w.frameStats()};});
+  report.performance=await page.evaluate(async()=>{const w=window.__rescue,r=w.renderer,gl=r.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');const times=[];for(let i=0;i<8;i++){const t=performance.now();r.render(w.scene,w.camera);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));times.push(performance.now()-t);await new Promise(resolve=>requestAnimationFrame(resolve));}return {gpu:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),timingMethod:'one-pixel synchronous readback after each frame',gpuCompletedFrameMs:times,stats:w.frameStats()};});
   check('no uncaught browser exceptions',report.errors.length===0);check('no missing required browser assets',report.failedResponses.length===0);
   check('graphics context remains live',await page.evaluate(()=>!window.__rescue.renderer.getContext().isContextLost()));
   report.result='PASS (technical browser checks; visual review recorded separately)';

@@ -11,6 +11,7 @@
     <header>
       <a class="brand" href="/rescue/studio.html"><span class="brand-mark">W</span> WORLDWEAVER <span class="studio-word">STUDIO</span></a>
       <nav aria-label="World actions">
+        <select id="quality" aria-label="Render quality"><option value="balanced">Balanced</option><option value="high">Higher detail</option></select>
         <button id="save">Save world</button><button id="gallery">My worlds <span id="saved-count">0</span></button>
         <button id="import">Open file</button><button id="export">Export <span aria-hidden="true">↗</span></button>
       </nav>
@@ -18,14 +19,14 @@
     <div id="loading" role="status"><span class="spinner"></span><strong>Finding your horizon</strong><span id="load-note">Preparing architecture and light…</span></div>
     <section class="world-heading" aria-label="World information"><p class="eyebrow">WHERE IMAGINATION BECOMES REALITY</p><h1 id="world-title">A place to begin</h1><p id="world-meta">A small world. Endless possibilities.</p></section>
     <div class="view-tools" aria-label="Explore your world">
-      <button id="overview" title="Frame the complete settlement">Overview</button><button id="street">Street view</button><button id="walk">Explore on foot</button><button id="new-seed" title="Rebuild the whole world from a new seed">New seed</button>
+      <button id="overview" title="Frame the complete settlement">Overview</button><button id="street">Street view</button><button id="walk">Explore on foot</button><button id="new-seed" title="Rebuild the whole world from a new seed">New seed</button><button id="motion">Pause motion</button>
     </div>
     <div class="bottom">
       <aside class="world-card"><p class="eyebrow">THE WORLD, IN YOUR HANDS</p><strong id="world-facts">Preparing your world</strong><p id="explore-help">Drag to orbit · Scroll to zoom · Right drag to pan</p><button id="future" class="future-button">⑂ Parallel Futures <span>Explore a gentler tomorrow</span></button><div id="future-choice" hidden><p id="future-diff"></p><button id="return-base">Return to original</button></div></aside>
       <form id="composer" class="composer">
         <label for="prompt">What world will you imagine?</label>
         <textarea id="prompt" maxlength="2000" rows="2" placeholder="A village beside a winding river, timber chalets and pine forests at golden hour…"></textarea>
-        <div class="suggestions"><button type="button" data-prompt="An alpine village with 8 houses, a church, a river and a forest in daylight">Alpine village</button><button type="button" data-prompt="A coastal village with 6 houses and a sea at sunset">Quiet coast</button><button type="button" data-prompt="A temperate forest village with 4 houses, hills and no river in the morning">Forest retreat</button></div>
+        <div class="suggestions"><button type="button" data-prompt="An alpine village with 8 chalets, a church, a river and a forest in daylight">Alpine village</button><button type="button" data-prompt="A coastal village with twelve distinct houses and a sea at sunset">Quiet coast</button><button type="button" data-prompt="A temperate forest retreat with 5 timber cabins, hills and no river in the morning">Forest retreat</button><button type="button" data-prompt="A modern residential estate with 4 houses, woodland gardens and no river in daylight">Modern estate</button></div>
         <div class="composer-actions"><label class="mode-label" for="mode"><select id="mode"><option value="local">Local · no AI</option><option value="gemini">Gemini AI</option></select></label><span id="mode-hint">Deterministic, on your device</span><button id="generate" type="submit" class="primary">Weave world <span aria-hidden="true">✦</span></button><button id="cancel" type="button" hidden>Cancel</button></div>
         <p id="status" role="status" aria-live="polite">Describe a place, then weave it into a world.</p><details id="notes" hidden><summary>What this renderer can build</summary><ul id="note-list"></ul></details>
       </form>

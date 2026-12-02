@@ -18,7 +18,9 @@
     "time": "day",
     "weather": "clear",
     "source": "local",
-    "warnings": []
+    "warnings": [],
+    "layout": "riverside",
+    "palette": "natural"
   },
   "original": null
 }

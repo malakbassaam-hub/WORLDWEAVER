@@ -1,5 +1,14 @@
 # Principal rescue journal
 
+## Product-quality continuation: December 2, 2026
+
+Work is on `rescue/product-quality-v1`, preserving stable `fb36fdf` and the
+approved studio. Current complete recovery instructions, selected assets,
+69-test/37-browser results, performance limits and unfinished sky investigation
+are in root `RESUME.md`. The owner explicitly requested a durable Git checkpoint
+and continued execution. Do not mistake the earlier journal entries below or the
+old Orange/Yellow documents for current product-quality acceptance.
+
 ## Scope and constraints
 
 Submission-quality world generation on an 8 GB Windows laptop, existing free

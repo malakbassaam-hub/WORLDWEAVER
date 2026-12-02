@@ -1,0 +1,707 @@
+{
+  "errors": [],
+  "reports": [
+    {
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 2486156023,
+        "title": "The valley remembers",
+        "prompt": "An alpine village with 8 chalets, a church, a river and pine forests in the morning",
+        "biome": "alpine",
+        "terrain": "valley",
+        "architecture": "chalet",
+        "buildings": 8,
+        "landmark": true,
+        "water": "river",
+        "bridge": true,
+        "vegetation": 0.85,
+        "time": "dawn",
+        "weather": "clear",
+        "source": "local",
+        "warnings": [],
+        "layout": "riverside",
+        "palette": "natural"
+      },
+      "audit": {
+        "ok": true,
+        "errors": [],
+        "seed": 2486156023,
+        "buildings": 9,
+        "terrainVertices": 66049
+      },
+      "fulfillment": {
+        "requestedHomes": 8,
+        "instantiatedHomes": 8,
+        "rejectedAttempts": [],
+        "archetypes": [
+          "chalet",
+          "chalet",
+          "chalet",
+          "chalet",
+          "chalet",
+          "chalet",
+          "chalet",
+          "chalet",
+          "church"
+        ]
+      },
+      "vegetation": {
+        "time": 13.611,
+        "water": true,
+        "vegetation": {
+          "trees": 49,
+          "types": [
+            "Pine_2",
+            "Pine_1",
+            "Flower_3_Group",
+            "Bush_Common_Flowers",
+            "Fern_1",
+            "Rock_Medium_1",
+            "Rock_Medium_2",
+            "Grass_Common_Short"
+          ]
+        }
+      },
+      "framed": [
+        {
+          "id": "building-0",
+          "inFrame": true
+        },
+        {
+          "id": "building-1",
+          "inFrame": true
+        },
+        {
+          "id": "building-2",
+          "inFrame": true
+        },
+        {
+          "id": "building-3",
+          "inFrame": true
+        },
+        {
+          "id": "building-4",
+          "inFrame": true
+        },
+        {
+          "id": "building-5",
+          "inFrame": true
+        },
+        {
+          "id": "building-6",
+          "inFrame": true
+        },
+        {
+          "id": "building-7",
+          "inFrame": true
+        },
+        {
+          "id": "building-8",
+          "inFrame": true
+        }
+      ],
+      "stats": {
+        "renderMs": [
+          26,
+          7500.29999999702,
+          3.5999999940395355,
+          3.7000000029802322,
+          2.6000000089406967,
+          2.3999999910593033,
+          1.7000000029802322,
+          2.300000011920929,
+          1.6000000089406967,
+          2.4000000059604645,
+          11716.699999988079,
+          4153.5,
+          2286.7000000029802
+        ],
+        "calls": 200,
+        "triangles": 869084,
+        "textures": 56,
+        "geometries": 109,
+        "softwareGPU": true,
+        "resolution": [
+          800,
+          500
+        ],
+        "quality": "balanced"
+      },
+      "name": "alpine",
+      "performance": {
+        "completedFrameMs": [
+          1524.8999999910593,
+          1624.199999988079,
+          1571.5,
+          1630.9000000059605
+        ],
+        "renderMs": [
+          26,
+          7500.29999999702,
+          3.5999999940395355,
+          3.7000000029802322,
+          2.6000000089406967,
+          2.3999999910593033,
+          1.7000000029802322,
+          2.300000011920929,
+          1.6000000089406967,
+          2.4000000059604645,
+          11716.699999988079,
+          4153.5,
+          2286.7000000029802
+        ],
+        "calls": 109,
+        "triangles": 525760,
+        "textures": 56,
+        "geometries": 109,
+        "softwareGPU": true,
+        "resolution": [
+          800,
+          500
+        ],
+        "quality": "balanced"
+      },
+      "waterFramesDifferent": true,
+      "automaticWaterFramesDifferent": true
+    },
+    {
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 2773109567,
+        "title": "The quiet coast",
+        "prompt": "A coastal village with twelve distinct houses, a sea and warm sunset lighting",
+        "biome": "coastal",
+        "terrain": "coast",
+        "architecture": "coastal",
+        "buildings": 12,
+        "landmark": false,
+        "water": "sea",
+        "bridge": false,
+        "vegetation": 0.45,
+        "time": "sunset",
+        "weather": "clear",
+        "source": "local",
+        "warnings": [],
+        "layout": "harbor",
+        "palette": "warm"
+      },
+      "audit": {
+        "ok": true,
+        "errors": [],
+        "seed": 2773109567,
+        "buildings": 12,
+        "terrainVertices": 66049
+      },
+      "fulfillment": {
+        "requestedHomes": 12,
+        "instantiatedHomes": 12,
+        "rejectedAttempts": [],
+        "archetypes": [
+          "mediterranean-courtyard",
+          "coastal-gabled-home",
+          "coastal-hip-villa",
+          "mediterranean-courtyard",
+          "coastal-gabled-home",
+          "coastal-hip-villa",
+          "mediterranean-courtyard",
+          "coastal-gabled-home",
+          "coastal-hip-villa",
+          "mediterranean-courtyard",
+          "coastal-gabled-home",
+          "coastal-hip-villa"
+        ]
+      },
+      "vegetation": {
+        "time": 56.2593,
+        "water": true,
+        "vegetation": {
+          "trees": 26,
+          "types": [
+            "Pine_2",
+            "CommonTree_2",
+            "Flower_3_Group",
+            "Bush_Common_Flowers",
+            "Rock_Medium_2",
+            "Rock_Medium_1",
+            "Fern_1",
+            "Grass_Common_Short"
+          ]
+        }
+      },
+      "framed": [
+        {
+          "id": "building-0",
+          "inFrame": true
+        },
+        {
+          "id": "building-1",
+          "inFrame": true
+        },
+        {
+          "id": "building-2",
+          "inFrame": true
+        },
+        {
+          "id": "building-3",
+          "inFrame": true
+        },
+        {
+          "id": "building-4",
+          "inFrame": true
+        },
+        {
+          "id": "building-5",
+          "inFrame": true
+        },
+        {
+          "id": "building-6",
+          "inFrame": true
+        },
+        {
+          "id": "building-7",
+          "inFrame": true
+        },
+        {
+          "id": "building-8",
+          "inFrame": true
+        },
+        {
+          "id": "building-9",
+          "inFrame": true
+        },
+        {
+          "id": "building-10",
+          "inFrame": true
+        },
+        {
+          "id": "building-11",
+          "inFrame": true
+        }
+      ],
+      "stats": {
+        "renderMs": [
+          26,
+          7500.29999999702,
+          3.5999999940395355,
+          3.7000000029802322,
+          2.6000000089406967,
+          2.3999999910593033,
+          1.7000000029802322,
+          2.300000011920929,
+          1.6000000089406967,
+          2.4000000059604645,
+          11716.699999988079,
+          4153.5,
+          2286.7000000029802,
+          1411,
+          1025.2999999970198,
+          1344.5999999940395,
+          1005.5,
+          1122.9000000059605,
+          1185.5,
+          4574.29999999702,
+          2012.4000000059605
+        ],
+        "calls": 210,
+        "triangles": 706765,
+        "textures": 86,
+        "geometries": 118,
+        "softwareGPU": true,
+        "resolution": [
+          800,
+          500
+        ],
+        "quality": "balanced"
+      },
+      "name": "coastal",
+      "performance": {
+        "completedFrameMs": [
+          1500,
+          1540.7999999970198,
+          1567,
+          1556.699999988079
+        ],
+        "renderMs": [
+          26,
+          7500.29999999702,
+          3.5999999940395355,
+          3.7000000029802322,
+          2.6000000089406967,
+          2.3999999910593033,
+          1.7000000029802322,
+          2.300000011920929,
+          1.6000000089406967,
+          2.4000000059604645,
+          11716.699999988079,
+          4153.5,
+          2286.7000000029802,
+          1411,
+          1025.2999999970198,
+          1344.5999999940395,
+          1005.5,
+          1122.9000000059605,
+          1185.5,
+          4574.29999999702,
+          2012.4000000059605
+        ],
+        "calls": 117,
+        "triangles": 464049,
+        "textures": 86,
+        "geometries": 118,
+        "softwareGPU": true,
+        "resolution": [
+          800,
+          500
+        ],
+        "quality": "balanced"
+      },
+      "waterFramesDifferent": true,
+      "automaticWaterFramesDifferent": true
+    },
+    {
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 2327699308,
+        "title": "Between the trees",
+        "prompt": "A temperate forest retreat with 5 timber cabins, hills and no river in daylight",
+        "biome": "temperate",
+        "terrain": "hills",
+        "architecture": "cabin",
+        "buildings": 5,
+        "landmark": false,
+        "water": "none",
+        "bridge": false,
+        "vegetation": 0.85,
+        "time": "day",
+        "weather": "clear",
+        "source": "local",
+        "warnings": [],
+        "layout": "woodland",
+        "palette": "natural"
+      },
+      "audit": {
+        "ok": true,
+        "errors": [],
+        "seed": 2327699308,
+        "buildings": 5,
+        "terrainVertices": 66049
+      },
+      "fulfillment": {
+        "requestedHomes": 5,
+        "instantiatedHomes": 5,
+        "rejectedAttempts": [],
+        "archetypes": [
+          "timber-gabled-cabin",
+          "timber-gabled-cabin",
+          "timber-gabled-cabin",
+          "timber-gabled-cabin",
+          "timber-gabled-cabin"
+        ]
+      },
+      "vegetation": {
+        "time": 82.358204,
+        "water": false,
+        "vegetation": {
+          "trees": 49,
+          "types": [
+            "CommonTree_1",
+            "CommonTree_2",
+            "Flower_3_Group",
+            "Bush_Common_Flowers",
+            "Rock_Medium_2",
+            "Grass_Common_Short",
+            "Fern_1",
+            "Rock_Medium_1"
+          ]
+        }
+      },
+      "framed": [
+        {
+          "id": "building-0",
+          "inFrame": true
+        },
+        {
+          "id": "building-1",
+          "inFrame": true
+        },
+        {
+          "id": "building-2",
+          "inFrame": true
+        },
+        {
+          "id": "building-3",
+          "inFrame": true
+        },
+        {
+          "id": "building-4",
+          "inFrame": true
+        }
+      ],
+      "stats": {
+        "renderMs": [
+          26,
+          7500.29999999702,
+          3.5999999940395355,
+          3.7000000029802322,
+          2.6000000089406967,
+          2.3999999910593033,
+          1.7000000029802322,
+          2.300000011920929,
+          1.6000000089406967,
+          2.4000000059604645,
+          11716.699999988079,
+          4153.5,
+          2286.7000000029802,
+          1411,
+          1025.2999999970198,
+          1344.5999999940395,
+          1005.5,
+          1122.9000000059605,
+          1185.5,
+          4574.29999999702,
+          2012.4000000059605,
+          720.7999999970198,
+          617.2000000029802,
+          732.1000000089407,
+          620.5,
+          755.7999999970198,
+          616.1000000089407,
+          4251.70000000298
+        ],
+        "calls": 110,
+        "triangles": 972725,
+        "textures": 92,
+        "geometries": 62,
+        "softwareGPU": true,
+        "resolution": [
+          800,
+          500
+        ],
+        "quality": "balanced"
+      },
+      "name": "forest",
+      "performance": {
+        "completedFrameMs": [
+          2347.0999999940395,
+          2503.0999999940395,
+          2446.5,
+          2414.5
+        ],
+        "renderMs": [
+          26,
+          7500.29999999702,
+          3.5999999940395355,
+          3.7000000029802322,
+          2.6000000089406967,
+          2.3999999910593033,
+          1.7000000029802322,
+          2.300000011920929,
+          1.6000000089406967,
+          2.4000000059604645,
+          11716.699999988079,
+          4153.5,
+          2286.7000000029802,
+          1411,
+          1025.2999999970198,
+          1344.5999999940395,
+          1005.5,
+          1122.9000000059605,
+          1185.5,
+          4574.29999999702,
+          2012.4000000059605,
+          720.7999999970198,
+          617.2000000029802,
+          732.1000000089407,
+          620.5,
+          755.7999999970198,
+          616.1000000089407,
+          4251.70000000298
+        ],
+        "calls": 61,
+        "triangles": 568537,
+        "textures": 92,
+        "geometries": 62,
+        "softwareGPU": true,
+        "resolution": [
+          800,
+          500
+        ],
+        "quality": "balanced"
+      }
+    },
+    {
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 298024765,
+        "title": "Between the trees",
+        "prompt": "A modern residential estate with 4 houses, woodland gardens and no river in daylight",
+        "biome": "temperate",
+        "terrain": "valley",
+        "architecture": "modern",
+        "buildings": 4,
+        "landmark": false,
+        "water": "none",
+        "bridge": false,
+        "vegetation": 0.85,
+        "time": "day",
+        "weather": "clear",
+        "source": "local",
+        "warnings": [
+          "No biome was recognised; \"temperate\" was used as a default."
+        ],
+        "layout": "estate",
+        "palette": "natural"
+      },
+      "audit": {
+        "ok": true,
+        "errors": [],
+        "seed": 298024765,
+        "buildings": 4,
+        "terrainVertices": 66049
+      },
+      "fulfillment": {
+        "requestedHomes": 4,
+        "instantiatedHomes": 4,
+        "rejectedAttempts": [],
+        "archetypes": [
+          "modern-pavilion",
+          "modern-residence",
+          "modern-residence",
+          "modern-pavilion"
+        ]
+      },
+      "vegetation": {
+        "time": 82.358204,
+        "water": false,
+        "vegetation": {
+          "trees": 49,
+          "types": [
+            "CommonTree_1",
+            "CommonTree_2",
+            "Flower_3_Group",
+            "Bush_Common_Flowers",
+            "Fern_1",
+            "Rock_Medium_1",
+            "Rock_Medium_2",
+            "Grass_Common_Short"
+          ]
+        }
+      },
+      "framed": [
+        {
+          "id": "building-0",
+          "inFrame": true
+        },
+        {
+          "id": "building-1",
+          "inFrame": true
+        },
+        {
+          "id": "building-2",
+          "inFrame": true
+        },
+        {
+          "id": "building-3",
+          "inFrame": true
+        }
+      ],
+      "stats": {
+        "renderMs": [
+          26,
+          7500.29999999702,
+          3.5999999940395355,
+          3.7000000029802322,
+          2.6000000089406967,
+          2.3999999910593033,
+          1.7000000029802322,
+          2.300000011920929,
+          1.6000000089406967,
+          2.4000000059604645,
+          11716.699999988079,
+          4153.5,
+          2286.7000000029802,
+          1411,
+          1025.2999999970198,
+          1344.5999999940395,
+          1005.5,
+          1122.9000000059605,
+          1185.5,
+          4574.29999999702,
+          2012.4000000059605,
+          720.7999999970198,
+          617.2000000029802,
+          732.1000000089407,
+          620.5,
+          755.7999999970198,
+          616.1000000089407,
+          4251.70000000298,
+          3001.3999999910593
+        ],
+        "calls": 101,
+        "triangles": 964216,
+        "textures": 95,
+        "geometries": 57,
+        "softwareGPU": true,
+        "resolution": [
+          800,
+          500
+        ],
+        "quality": "balanced"
+      },
+      "name": "estate",
+      "performance": {
+        "completedFrameMs": [
+          2208.6000000089407,
+          1790,
+          2337.699999988079,
+          2317.2000000029802
+        ],
+        "renderMs": [
+          26,
+          7500.29999999702,
+          3.5999999940395355,
+          3.7000000029802322,
+          2.6000000089406967,
+          2.3999999910593033,
+          1.7000000029802322,
+          2.300000011920929,
+          1.6000000089406967,
+          2.4000000059604645,
+          11716.699999988079,
+          4153.5,
+          2286.7000000029802,
+          1411,
+          1025.2999999970198,
+          1344.5999999940395,
+          1005.5,
+          1122.9000000059605,
+          1185.5,
+          4574.29999999702,
+          2012.4000000059605,
+          720.7999999970198,
+          617.2000000029802,
+          732.1000000089407,
+          620.5,
+          755.7999999970198,
+          616.1000000089407,
+          4251.70000000298,
+          3001.3999999910593
+        ],
+        "calls": 56,
+        "triangles": 562956,
+        "textures": 95,
+        "geometries": 57,
+        "softwareGPU": true,
+        "resolution": [
+          800,
+          500
+        ],
+        "quality": "balanced"
+      }
+    }
+  ]
+}

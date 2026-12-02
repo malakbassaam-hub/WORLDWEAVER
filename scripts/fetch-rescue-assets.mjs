@@ -8,4 +8,5 @@ for(const id of textures){const files=await(await get(`https://api.polyhaven.com
 await save('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/alps_field_2k.hdr',`${root}/hdri/alps_field_2k.hdr`);
 // Water normal is part of the MIT-licensed Three.js examples, not a Poly Haven asset.
 await save('https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/water/Water_1_M_Normal.jpg',`${root}/water/Water_1_M_Normal.jpg`);
-console.log('Required rescue assets are present. Kenney model, colormap and license are committed in rescue/assets.');
+await save('https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/water/Water_2_M_Normal.jpg',`${root}/water/Water_2_M_Normal.jpg`);
+console.log('Required rescue assets are present. Quaternius models and Poly Haven sand are committed in rescue/assets with provenance.');

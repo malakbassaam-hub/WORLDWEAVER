@@ -47,7 +47,7 @@
       "seed": 0,
       "buildings": 9,
       "terrainVertices": 66049,
-      "geometries": 98
+      "geometries": 108
     },
     {
       "ok": true,
@@ -55,7 +55,7 @@
       "seed": 1,
       "buildings": 9,
       "terrainVertices": 66049,
-      "geometries": 98
+      "geometries": 108
     },
     {
       "ok": true,
@@ -63,7 +63,7 @@
       "seed": 2,
       "buildings": 9,
       "terrainVertices": 66049,
-      "geometries": 98
+      "geometries": 108
     },
     {
       "ok": true,
@@ -71,7 +71,7 @@
       "seed": 17,
       "buildings": 9,
       "terrainVertices": 66049,
-      "geometries": 98
+      "geometries": 108
     },
     {
       "ok": true,
@@ -79,7 +79,7 @@
       "seed": 42,
       "buildings": 9,
       "terrainVertices": 66049,
-      "geometries": 98
+      "geometries": 108
     },
     {
       "ok": true,
@@ -87,7 +87,7 @@
       "seed": 1337,
       "buildings": 9,
       "terrainVertices": 66049,
-      "geometries": 98
+      "geometries": 108
     },
     {
       "ok": true,
@@ -95,7 +95,7 @@
       "seed": 9011,
       "buildings": 9,
       "terrainVertices": 66049,
-      "geometries": 98
+      "geometries": 108
     },
     {
       "ok": true,
@@ -103,7 +103,7 @@
       "seed": 65535,
       "buildings": 9,
       "terrainVertices": 66049,
-      "geometries": 98
+      "geometries": 108
     },
     {
       "ok": true,
@@ -111,7 +111,7 @@
       "seed": 4294967294,
       "buildings": 9,
       "terrainVertices": 66049,
-      "geometries": 98
+      "geometries": 108
     },
     {
       "ok": true,
@@ -119,44 +119,59 @@
       "seed": 4294967295,
       "buildings": 9,
       "terrainVertices": 66049,
-      "geometries": 98
+      "geometries": 108
     }
   ],
   "performance": {
     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
     "gpuCompletedFrameMs": [
+      65.30000001192093,
       1.0999999940395355,
-      1.0999999940395355,
-      1.0999999940395355,
-      1.2000000029802322,
+      1.5,
       1.2999999970197678,
-      1.7000000029802322,
-      1,
+      17.099999994039536,
+      1.0999999940395355,
+      1.0999999940395355,
       1.2000000029802322
     ],
     "stats": {
       "renderMs": [
-        0.9000000059604645,
-        462.90000000596046,
-        1772.2999999970198,
-        22.200000002980232,
-        50.599999994039536,
+        0.5,
         7.4000000059604645,
-        1.5999999940395355,
-        477.29999999701977,
-        90.79999999701977,
-        8.200000002980232,
-        6.300000011920929
+        0.19999998807907104,
+        0.29999999701976776,
+        0.10000000894069672,
+        0.20000000298023224,
+        0.20000000298023224,
+        0.30000001192092896,
+        0.10000000894069672,
+        0.29999999701976776,
+        1225.1000000089407,
+        4.700000002980232,
+        129.1000000089407,
+        113.5,
+        21.400000005960464,
+        2.7000000029802322,
+        1094.2999999970198,
+        125.20000000298023,
+        288.30000001192093,
+        1.300000011920929
       ],
-      "calls": 97,
-      "triangles": 251206,
-      "textures": 47,
-      "geometries": 99
+      "calls": 109,
+      "triangles": 567973,
+      "textures": 88,
+      "geometries": 109,
+      "softwareGPU": true,
+      "resolution": [
+        960,
+        600
+      ],
+      "quality": "balanced"
     }
   },
   "export": {
-    "bytes": 21498812,
-    "meshes": 97,
+    "bytes": 23952048,
+    "meshes": 108,
     "invalid": 0,
     "bounds": [
       [
@@ -187,19 +202,21 @@
       "time": "day",
       "weather": "clear",
       "source": "local",
-      "warnings": []
+      "warnings": [],
+      "layout": "riverside",
+      "palette": "natural"
     }
   },
-  "url": "http://127.0.0.1:6189/rescue/studio.html?lite",
+  "url": "http://127.0.0.1:6188/rescue/studio.html?lite",
   "walk": {
     "before": [
       35,
-      4.713619422912598,
+      4.701578995991822,
       20.459072800202783
     ],
     "after": [
-      34.300400000000025,
-      4.720308942260742,
+      34.38739999996423,
+      4.701867316306144,
       20.459072800202783
     ]
   },

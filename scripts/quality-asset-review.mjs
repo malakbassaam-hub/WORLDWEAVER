@@ -1,0 +1,4 @@
+import {chromium} from '@playwright/test';import fs from 'node:fs/promises';import path from 'node:path';
+const cache=path.join(process.env.LOCALAPPDATA,'ms-playwright'),v=(await fs.readdir(cache)).filter(n=>n.startsWith('chromium_headless_shell-')).sort().reverse();
+const b=await chromium.launch({executablePath:path.join(cache,v[0],'chrome-headless-shell-win64/chrome-headless-shell.exe'),headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1280,height:800}});p.setDefaultTimeout(90000);
+try{await p.goto('http://127.0.0.1:6188/rescue/vegetation-review.html');const data=await p.evaluate(()=>window.__assetReview.ready);await p.screenshot({path:'rescue/evidence/quality/vegetation-review.png'});await fs.writeFile('rescue/evidence/quality/vegetation-review.json',JSON.stringify(data,null,2));console.log(JSON.stringify(data));}finally{await b.close();}
