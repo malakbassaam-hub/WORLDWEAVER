@@ -12,15 +12,22 @@ Test all existing functional checks and ten seeds without weakening assertions.
 Run one browser or heavy verification process at a time.
 
 Tasks:
-- [ ] Trace numeric/written twelve-house prompt to spec, objects and visibility.
-- [ ] Compare existing and free external vegetation with measured local renders.
-- [ ] Integrate biome-specific vegetation, natural composition and animated water.
-- [ ] Reuse distinct tested architectural builders and improve settlement framing.
-- [ ] Extend validated Director controls; secure live test if credentials exist.
+- [x] Trace numeric/written twelve-house prompt to spec, objects and visibility.
+- [x] Compare existing and free external vegetation with measured local renders.
+- [x] Integrate biome-specific vegetation, natural composition and animated water.
+- [x] Reuse distinct tested architectural builders and improve settlement framing.
+- [x] Extend validated Director controls; secure live test prepared (no credentials).
 - [ ] Verify A–D images, animation, performance and protected functionality.
 - [ ] Commit results and update Orange/Yellow contracts with limitations.
 
 Baseline: 37 browser checks / 28 focused tests passed at 26cc1d1; owner accepts
 the initial Alpine geometry/lighting but rejects cones, static water and sparse art.
-Known parser lead: the inherited lexicon lists English number words only to eight.
-Numeric 12 is separately supported. Confirm each boundary in a browser trace.
+Confirmed: English words stopped at eight; numeric counts were also clamped to
+eight. Both boundaries are bypassed with explicit over-capacity refusal. Actual
+twelve-home placement and camera framing are tested.
+
+Continuation: 70 focused checks pass including the native image HTTP route.
+The tilted HDR cube-background failure is fixed by directly displaying the SAME
+approved HDR with Three's official equirect shader. Recorded-vision browser
+verification is underway. Root RESUME.md has current results and next steps.
+Approved product UI/homepage remain untouched.

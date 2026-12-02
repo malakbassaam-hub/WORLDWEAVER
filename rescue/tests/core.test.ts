@@ -37,7 +37,7 @@ describe('authoritative terrain and real architecture',()=>{
 });
 describe('untrusted specs and prompt interpretation',()=>{
   it('rejects invalid numbers, unsupported fields and unsupported versions',()=>{
-    for(const patch of [{seed:NaN},{seed:-1},{seed:0x100000000},{buildings:13},{buildings:-1},{vegetation:Infinity},{version:2},{code:'alert(1)'},{landmark:0},{time:'midday'},{warnings:[{}]}])expect(()=>validateSpec({...DEFAULT_SPEC,...patch})).toThrow();
+    for(const patch of [{seed:NaN},{seed:-1},{seed:0x100000000},{buildings:13},{buildings:-1},{vegetation:Infinity},{version:2},{code:'alert(1)'},{landmark:0},{time:'midday'},{warnings:[{}]},{reference:{sha256:'invalid',mimeType:'image/png'}},{reference:{sha256:'a'.repeat(64),mimeType:'image/png'}},{source:'gemini',reference:{sha256:'a'.repeat(64),mimeType:'image/svg+xml'}},{source:'gemini',reference:{sha256:'a'.repeat(64),mimeType:'image/png',data:'untrusted'}}])expect(()=>validateSpec({...DEFAULT_SPEC,...patch})).toThrow();
     expect(validateSpec(JSON.parse(JSON.stringify(DEFAULT_SPEC)))).toEqual(DEFAULT_SPEC);
   });
   it('maps structure count, climate, water, time and negation to real generation controls',()=>{
@@ -75,7 +75,7 @@ describe('complete generation contracts',()=>{
   if(coast)expect(new Set(world.root.userData.fulfillment.archetypes).size).toBe(3);world.dispose();
  });
  it('allows model controls only and checks count fidelity and unsupported concepts',()=>{
-  const {schema,version,seed,prompt,source,warnings,...controls}=DEFAULT_SPEC;
+  const {schema,version,seed,prompt,source,warnings,reference,...controls}=DEFAULT_SPEC;
   const response={...controls,buildings:12,unsupported:[]};expect(parseModelScene(JSON.stringify(response),'Twelve houses in an alpine village')).toMatchObject({buildings:12,source:'gemini'});
   expect(()=>parseModelScene(JSON.stringify({...response,buildings:8}),'Twelve houses in an alpine village')).toThrow('requested 12');
   expect(()=>parseModelScene(JSON.stringify({...response,code:'execute()'}),'A village')).toThrow('contract');

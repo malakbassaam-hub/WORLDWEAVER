@@ -6,6 +6,39 @@ The commit containing this file is the immediate recovery checkpoint. Obtain its
 exact hash with `git log -1 --format=%H -- RESUME.md`; later entries below supersede
 this initial snapshot. The user explicitly requested checkpointing and continued work.
 
+## Continuation after checkpoint 0796701 (supersedes older status below)
+
+The owner resumed the comprehensive mission and explicitly prioritized
+Image-to-World. Approved studio and Alpine homepage must remain EXACTLY unchanged;
+the rescue UI is an engineering harness, never a replacement product interface.
+
+- Tilted Alpine background is fixed in inspected `sky-normal.png`: the SAME
+  original HDR is sampled directly with Three's official equirect shader on a
+  camera-centered backdrop (`rescue/src/background.ts`). Fresh-scene diagnostics
+  reproduced the generated-cube failure at the same pose and a working horizontal
+  view. Ground/lighting architecture is preserved. No replacement panorama is used.
+- Image-to-World is implemented: local PNG/JPEG decode, 1024px preparation, preview
+  and explicit Gemini submission. POST `/api/studio/image-world` reuses existing
+  image validation and native closed SceneSpec controls. It rejects malformed/
+  spoofed images, unsupported proposals and count mismatches. Only SHA-256/MIME
+  provenance persists, never image bytes. New `reference` defaults null for old files.
+- 70 focused tests pass (20.63s), including native image HTTP transport through a
+  recorded upstream. An earlier overloaded run had three 5s timeouts; unchanged
+  limits/assertions passed on rerun. Rescue TypeScript check also passes.
+- `scripts/quality-image-review.mjs` PASSED 17 browser checks: real upload/preparation, recorded
+  vision responses, coastal twelve-home and modern construction, future/return,
+  persistence, JSON, modern GLB reimport, invalid/unsupported output and local-mode
+  refusal. Results: `rescue/evidence/quality/image-review.json`. This is NOT live
+  semantic vision verification. Coastal, modern and GLB reimport PNGs were inspected.
+- Orange/Yellow were rewritten but need the image endpoint, sky fix and final
+  verification/hash updates. Latest owner instruction: preserve original UI exactly.
+- Next: implement genuine current-
+  world transformation; finish production/A-D/workflow checks and handoff checkpoints.
+  Live Gemini and actual owner GPU remain unavailable/unverified owner gates.
+
+The old unfinished-background section below is historical and superseded by the
+direct-panorama fix above. Do not restart its rejected workarounds.
+
 ## Authority and protected state
 
 Preserve the approved original studio, homepage identity, and original Alpine sky.

@@ -1,76 +1,105 @@
-# Yellow: approved studio integration contract
+﻿# Yellow: product-quality integration contract
 
-Source branch: `rescue/principal-stable-worlds`; tested engine commit `26cc1d1`
-(plus the subsequent handoff documentation at branch HEAD).
-Do all integration in an isolated studio checkout. Approved checkpoint `cd4a42d`
-and workspace `WORLDWEAVER-URGENT-UX` must remain recoverable and unmodified until
-the owner explicitly approves replacement. No remote pushes or deployment.
+Source branch: `rescue/product-quality-v1`; recovery checkpoint `0796701`.
+Read root `RESUME.md` for newer fixes and final acceptance. Stable rescue remains
+recoverable at `26cc1d1` / `fb36fdf`. Approved studio `cd4a42d` and workspace
+`WORLDWEAVER-URGENT-UX` must remain unchanged until owner acceptance. Integrate in
+an isolated checkout. No push, publication or deployment is authorized.
 
-## Rendering seam
+## Attach one world to the existing renderer
 
 ```ts
-import { validateSpec, interpretScene, type SceneSpec } from './rescue/src/spec';
-import { buildWorld, auditWorld, type World } from './rescue/src/world';
-import { loadTree, plant } from './rescue/src/vegetation';
+import {validateSpec,interpretScene} from './rescue/src/spec';
+import {buildWorld,auditWorld} from './rescue/src/world';
+import {loadTree,plant,animateVegetation} from './rescue/src/vegetation';
+import {animateWater,waterReady} from './rescue/src/water';
 
-await loadTree(); // once per renderer/session, before planting
-const spec = validateSpec(await interpretScene(prompt, useGemini, signal));
-const candidate = buildWorld(spec);
-const audit = auditWorld(candidate);
-if (!audit.ok) { candidate.dispose(); throw new Error(audit.errors.join('; ')); }
-plant(candidate, true); // laptop density
+await loadTree(); // once per renderer/session
+const spec=validateSpec(await interpretScene(prompt,useGemini,signal));
+const candidate=buildWorld(spec);
+const audit=auditWorld(candidate);
+if(!audit.ok){candidate.dispose();throw new Error(audit.errors.join('; '));}
+plant(candidate,true,isSoftwareRenderer);
 scene.add(candidate.root);
 previous?.dispose();
-previous = candidate;
+previous=candidate;
+// Each paced visible frame:
+animateWater(seconds);
+animateVegetation(seconds);
+renderer.render(scene,camera);
 ```
 
-Copy the `rescue` implementation, `src/photoreal/{buildings,pbr}.ts`, and the
-existing `src/worldgen` interpretation dependencies preserving relative imports.
-Use one installed Three.js instance (this branch's lockfile). Do not combine the
-legacy 0.185 terrain pipeline with this renderer. No second canvas or renderer is
-needed: attach `candidate.root` to the studio's existing scene.
+Reuse the approved studio's one Three.js instance, scene, camera and renderer.
+No second canvas, external terrain runtime or GPU displacement of the ground.
+Include rescue sources and existing `src/photoreal/{buildings,pbr}.ts`,
+`src/render/scenekit-{buildings,materials,roof,batch}.ts` dependencies and
+`src/worldgen` interpretation dependencies with original relative paths. Follow
+actual imports rather than selectively copying one builder and omitting helpers.
 
-`World` exposes `field.height(x,z)` for the exact ground triangles,
-`walkHeight(x,z)` for ground plus actual bridge support, `buildings[]` with measured
-Box3 bounds/pads, `paths[]`, `spec`, `terrain`, `root`, and explicit resource cleanup
-through `dispose()` (call once when replacing a world). Metres; +Y up; X/Z ground;
-identity root transform. Do not rescale/recenter the root behind the samplers.
-Await PBR texture image loading before declaring visual/export readiness. If the
-studio renders on demand, schedule a new frame on `THREE.DefaultLoadingManager.onLoad`;
-new texture uploads do not themselves redraw an idle canvas.
+`World.field.height(x,z)` is the exact rendered CPU triangle surface. Grounding
+pads cover complete measured eaves/balconies. `walkHeight` additionally samples
+actual bridge support. Keep metres, +Y up, X/Z horizontal and identity root
+transform. Use full building bounds for collision and framing. Audit before
+replacement; always dispose rejected candidates and old worlds.
 
-Mirror the proven lighting/camera policy in `rescue/src/studio.ts`: ACES exposure
-0.95, approved HDR with PMREM for Alpine/forest, sun/hemisphere fill, coastal Sky,
-cached shadows, terrain/bridge clearance and building collision. Retain all
-generation changes when adjusting time/weather; spec and rendered result must agree.
+## Presentation and animation
 
-## UI and persistence seam
+Mirror `rescue/src/studio.ts`: ACES exposure .95, approved Alpine HDR/PMREM,
+non-Alpine Sky backgrounds, sun/hemisphere, time/fog, cached shadows and camera
+clearance. Do not reuse Alpine background for every biome. Resolve any open
+sky-isolation issue recorded in RESUME.md before accepting extra camera poses.
 
-- `interpretScene` resolves either local keywords or live Gemini. Failures preserve
-  the current world; never silently claim AI fallback. It executes no generated code.
-- `validateSpec(unknown)` is mandatory for browser storage, imported JSON, model
-  output adapters and integration messages. Unknown fields/versions are rejected.
-- Use the existing Director plugin/credentials server-side. `/api/director/health`
-  reports `liveReady`. Do not inject credentials into the frontend.
-- `SceneSpec` is the portable contract, not the old WorldBlueprint/WorldStore event
-  graph. Do not assert compatibility with old Morph/Causal Ledger without an adapter.
-- Preserve original+alternate specs for Parallel Futures; new prompt/seed edits
-  apply to the active future until the user returns to the original.
-- World file: `{format:'worldweaver.world',version:1,spec,original:null|SceneSpec}`.
-  Save library entries include id/date/spec/original. Preserve local error handling
-  for corrupt files, full storage and quota failures.
-- Use `GLTFExporter` with ordinary root geometry, binary output and embedded
-  textures (maxTextureSize 512). Preserve `root.userData.spec`. Exported GLB is a
-  scene asset; JSON is the editable-world restore format.
-- Serve all used assets at `/assets/photoreal/...` and `/rescue/assets/...`, with
-  the same origins/path casing in development and production. `package-rescue.mjs`
-  is the exact selected asset list; its manifest records hashes and licenses.
+Call both animation functions during exploration. Use bounded cadence, suspend
+when hidden, retain a motion pause control, and avoid a tight unbounded RAF loop
+on software GL. Native balanced/high tree budgets are 105/165 times density;
+software uses 55%, 800px rendering width and basic shadows. Preserve professional
+models in both modes. Hardware FPS remains an owner gate; synchronous software
+readback is a diagnostic and should not be added to normal hardware rendering.
 
-## Acceptance after integration
+Await `waterReady()` and all world material images before visual/export capture.
+Schedule redraw on texture load in an otherwise idle studio. Water animates only
+its own vertices, preserving the CPU terrain and bridge coordinates.
 
-Port/run `scripts/verify-rescue.mjs` against the integrated page, preserving the
-`window.__rescue` verification adapter or an equivalent test seam. Require ten
-seeds, footprint audits, orbit/street/walk/bridge, future edits+return, reload save,
-JSON download/import and GLB reimport; inspect all four required views plus the
-reimported scene. Run heavy tests sequentially. Owner approves art and hardware
-performance; a live key is still needed for the final Gemini demonstration.
+## Scene and AI trust boundary
+
+SceneSpec v1 adds architecture `coastal|cabin|modern` to `chalet|courtyard`, layout
+`riverside|harbor|woodland|estate`, and palette `natural|warm|pastel|cool`.
+`validateSpec` supplies missing layout/palette defaults to older files and rejects
+unknown fields, versions, nonfinite numbers and incompatible water/bridge flags.
+Counts are 0-12 homes plus optional church. Preserve explicit written/numeric
+counts; expose requested/instantiated/rejected/archetype fulfillment metadata.
+
+Mount both `directorPlugin()` and `sceneDirectorPlugin()` from the rescue Vite
+config, or port `createSceneHandler` to the host Node server. The client uses
+POST `/api/studio/scene`; the old WorldGen endpoint cannot carry the full catalog.
+Use existing server-only credentials/config and bounded retries. The closed
+schema controls actual presentation only. Refuse unsupported concepts and bad
+model counts. Never execute model code, expose keys, or silently pretend a local
+fallback was AI generation. Recorded tests are not live model proof.
+
+## Save, branch, export and assets
+
+World document: `{format:'worldweaver.world',version:1,spec,original:null|SceneSpec}`.
+Validate imports and browser storage; preserve storage/quota errors and the
+original during future prompt/seed edits. Parallel Futures is the implemented
+alternate-spec branch; it is not the old WorldStore event ledger.
+
+GLTFExporter binary output embeds ordinary geometry/materials with max texture
+512 and spec metadata. Exported GLB is a static scene asset; custom water flow and
+vegetation wind do not survive as shader animation. JSON restores editable worlds.
+Do not claim integration of Morph, Causal Ledger, Image-to-World or HumanLens
+without their own adapters and end-to-end tests.
+
+Serve exact paths/case from `package-rescue.mjs`: selected Poly Haven PBR/HDR,
+both Three water normals, Quaternius GLBs/licenses/manifest and three sand maps.
+Preserve source hashes and licenses. Unused diagnostic background files are not
+production dependencies. Do not load the huge raw Poly Haven fir source.
+
+## Acceptance
+
+Run the 69 focused tests and all 37 browser checks after integration. Require ten
+seeds, exact footprint support, all twelve coastal homes, no silent rejections,
+actual camera movement/bridge crossing, future edit/return, save/reload, JSON
+roundtrip and GLB reimport/cleanup. Inspect A-D frames and rendered motion, not
+counts alone. Evidence is under `rescue/evidence/quality`. Owner visual approval,
+actual GPU responsiveness and one live Gemini generation remain separate gates.

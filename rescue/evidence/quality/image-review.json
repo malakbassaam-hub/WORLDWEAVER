@@ -1,0 +1,94 @@
+{
+  "kind": "Real uploads and rendered worlds, recorded vision responses; no live vision claim",
+  "checks": [
+    "reference previews locally in explicit Gemini mode",
+    "prepared upload is actual JPEG data",
+    "image plan constructs twelve grounded homes in three archetypes",
+    "prepared upload is actual JPEG data",
+    "image-only plan constructs distinct modern architecture",
+    "image-derived world supports Parallel Futures",
+    "return preserves image-derived original",
+    "JSON restoration preserves reference metadata without image bytes",
+    "saved image-derived world survives reload",
+    "modern GLB reimports with finite geometry and reference metadata",
+    "prepared upload is actual JPEG data",
+    "invalid vision output preserves the world",
+    "prepared upload is actual JPEG data",
+    "unsupported reference refuses unrelated replacement",
+    "local mode does not pretend to interpret an image",
+    "invalid image is rejected before upload",
+    "no uncaught browser exceptions"
+  ],
+  "requests": [
+    {
+      "case": "coast",
+      "bytes": 80716,
+      "sha256": "21a1b4807860a8abfde05cef9a2cec62365d8b3e56bb5258ad5afd91b5c26533",
+      "prompt": "Twelve distinct coastal houses by the sea at sunset"
+    },
+    {
+      "case": "estate",
+      "bytes": 89688,
+      "sha256": "17b581a4df628633599f55896ffdf4ee72ed55930fafe10cbe65b573ae97633e",
+      "prompt": ""
+    },
+    {
+      "case": "invalid",
+      "bytes": 80716,
+      "sha256": "21a1b4807860a8abfde05cef9a2cec62365d8b3e56bb5258ad5afd91b5c26533",
+      "prompt": "An alpine village with eight chalets, a church, a river and pine forests in the morning"
+    },
+    {
+      "case": "unsupported",
+      "bytes": 80716,
+      "sha256": "21a1b4807860a8abfde05cef9a2cec62365d8b3e56bb5258ad5afd91b5c26533",
+      "prompt": "An alpine village with eight chalets, a church, a river and pine forests in the morning"
+    }
+  ],
+  "errors": [],
+  "export": {
+    "bytes": 18392308,
+    "meshes": 55,
+    "invalid": 0,
+    "bounds": [
+      [
+        -320,
+        -1.0920838117599487,
+        -320
+      ],
+      [
+        320,
+        39.1724739074707,
+        320
+      ]
+    ],
+    "metadata": {
+      "schema": "worldweaver.rescue",
+      "version": 1,
+      "seed": 881,
+      "title": "Reference modern estate",
+      "prompt": "A world inspired by the reference image",
+      "biome": "temperate",
+      "terrain": "hills",
+      "architecture": "modern",
+      "buildings": 4,
+      "landmark": false,
+      "water": "none",
+      "bridge": false,
+      "vegetation": 0.65,
+      "time": "day",
+      "weather": "clear",
+      "source": "gemini",
+      "warnings": [
+        "Image-inspired composition; not an exact reconstruction."
+      ],
+      "layout": "estate",
+      "palette": "cool",
+      "reference": {
+        "mimeType": "image/jpeg",
+        "sha256": "17b581a4df628633599f55896ffdf4ee72ed55930fafe10cbe65b573ae97633e"
+      }
+    }
+  },
+  "result": "PASS (recorded vision transport and render workflow only)"
+}

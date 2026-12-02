@@ -1,5 +1,6 @@
 import { checkPrompt, interpretPrompt, type Interpretation } from '../../src/worldgen/interpret';
 import {normalizeText} from '../../src/worldgen/lexicon';
+export const IMAGE_PROMPT='A world inspired by the reference image';
 
 export interface SceneSpec {
   schema: 'worldweaver.rescue'; version: 1; seed: number; title: string; prompt: string;
@@ -10,20 +11,21 @@ export interface SceneSpec {
   source: 'local' | 'gemini'; warnings: string[];
   layout: 'riverside' | 'harbor' | 'woodland' | 'estate';
   palette: 'natural' | 'warm' | 'pastel' | 'cool';
+  reference: {sha256:string;mimeType:'image/png'|'image/jpeg'} | null;
 }
 export const DEFAULT_SPEC: SceneSpec = {
   schema: 'worldweaver.rescue', version: 1, seed: 1337, title: 'A place to begin',
   prompt: 'An alpine village with eight chalets, a church, a river and pine forests in the morning',
   biome: 'alpine', terrain: 'valley', architecture: 'chalet', buildings: 8, landmark: true,
   water: 'river', bridge: true, vegetation: 0.65, time: 'day', weather: 'clear', source: 'local', warnings: [],
-  layout:'riverside',palette:'natural',
+  layout:'riverside',palette:'natural',reference:null,
 };
 const oneOf = (v: unknown, allowed: readonly unknown[]) => allowed.includes(v);
 /** Trust boundary for disk files, local storage, adapters and model-derived specs. */
 export function validateSpec(raw: unknown): SceneSpec {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('World file must contain a scene specification.');
   const input = raw as Record<string, unknown>;
-  const r:Record<string,unknown> = {...input,layout:input.layout??(input.terrain==='coast'?'harbor':input.architecture==='modern'?'estate':input.biome==='temperate'?'woodland':'riverside'),palette:input.palette??'natural'};
+  const r:Record<string,unknown> = {...input,layout:input.layout??(input.terrain==='coast'?'harbor':input.architecture==='modern'?'estate':input.biome==='temperate'?'woodland':'riverside'),palette:input.palette??'natural',reference:input.reference??null};
   const keys = Object.keys(DEFAULT_SPEC);
   if (Object.keys(r).some(k => !keys.includes(k))) throw new Error('Unknown world file property.');
   if (r.schema !== DEFAULT_SPEC.schema || r.version !== 1) throw new Error('Unsupported world file version.');
@@ -37,6 +39,7 @@ export function validateSpec(raw: unknown): SceneSpec {
   if ((r.water==='sea'&&r.terrain!=='coast')||(r.terrain==='coast'&&r.water==='river')||(r.bridge&&r.water!=='river'))throw new Error('Water and bridge controls are incompatible with this terrain.');
   if (typeof r.title !== 'string' || r.title.length > 120 || typeof r.prompt !== 'string' || r.prompt.length > 2000) throw new Error('Invalid world description.');
   if (!Array.isArray(r.warnings) || r.warnings.length > 40 || r.warnings.some(w => typeof w !== 'string' || w.length > 1000)) throw new Error('Invalid world notes.');
+  if(r.reference!==null){const ref=r.reference as Record<string,unknown>;if(typeof ref!=='object'||Array.isArray(ref)||Object.keys(ref).some(k=>!['sha256','mimeType'].includes(k))||typeof ref.sha256!=='string'||!/^[0-9a-f]{64}$/.test(ref.sha256)||!['image/png','image/jpeg'].includes(String(ref.mimeType))||r.source!=='gemini')throw new Error('Invalid image reference metadata.');}
   // Whitelist only: no executable fields or unvalidated extension objects survive.
   return Object.fromEntries(keys.map(k => [k, r[k]])) as unknown as SceneSpec;
 }

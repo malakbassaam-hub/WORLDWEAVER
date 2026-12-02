@@ -26,6 +26,8 @@
       <form id="composer" class="composer">
         <label for="prompt">What world will you imagine?</label>
         <textarea id="prompt" maxlength="2000" rows="2" placeholder="A village beside a winding river, timber chalets and pine forests at golden hour…"></textarea>
+        <div id="reference-preview" class="reference-preview" hidden><img id="reference-thumbnail" alt="Your generation reference" /><span><strong id="reference-name"></strong><small>Image-inspired world · sent to Gemini when you weave</small></span><button type="button" id="clear-reference" aria-label="Remove reference image">Remove</button></div>
+        <button id="reference-pick" type="button" class="reference-pick">＋ Reference image</button>
         <div class="suggestions"><button type="button" data-prompt="An alpine village with 8 chalets, a church, a river and a forest in daylight">Alpine village</button><button type="button" data-prompt="A coastal village with twelve distinct houses and a sea at sunset">Quiet coast</button><button type="button" data-prompt="A temperate forest retreat with 5 timber cabins, hills and no river in the morning">Forest retreat</button><button type="button" data-prompt="A modern residential estate with 4 houses, woodland gardens and no river in daylight">Modern estate</button></div>
         <div class="composer-actions"><label class="mode-label" for="mode"><select id="mode"><option value="local">Local · no AI</option><option value="gemini">Gemini AI</option></select></label><span id="mode-hint">Deterministic, on your device</span><button id="generate" type="submit" class="primary">Weave world <span aria-hidden="true">✦</span></button><button id="cancel" type="button" hidden>Cancel</button></div>
         <p id="status" role="status" aria-live="polite">Describe a place, then weave it into a world.</p><details id="notes" hidden><summary>What this renderer can build</summary><ul id="note-list"></ul></details>
@@ -36,6 +38,7 @@
   <dialog id="library"><div class="dialog-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Worlds worth returning to</h2></div><button id="close-library" aria-label="Close saved worlds">✕</button></div><div id="world-list"></div><p class="dialog-note">Saved in this browser. Export a world file to keep a portable copy.</p></dialog>
   <dialog id="export-dialog"><div class="dialog-heading"><h2>Take your world with you</h2><button id="close-export" aria-label="Close export">✕</button></div><p>A world file restores your settings and seed. A GLB opens as a 3D scene in other creative tools.</p><button id="export-json" class="primary">Download world file</button><button id="export-glb">Download 3D scene (.glb)</button><p id="export-status" role="status"></p></dialog>
   <input id="file" type="file" accept=".json,.worldweaver,application/json" hidden />
+  <input id="reference-file" type="file" accept="image/png,image/jpeg" hidden />
   <script type="module" src="/rescue/src/studio.ts"></script>
 </body>
 </html>
