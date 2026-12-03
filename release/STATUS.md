@@ -9,8 +9,8 @@ The original final/integrated-studio branch and checkpoints remain preserved.
 | Existing integrated/local live workflows | PASS — existing evidence accepted; no full suite rerun |
 | Correct account/repository | PASS — malakbassaam-hub/WORLDWEAVER, authenticated owner/admin |
 | Unverified legacy models | Excluded from publication history and runtime package |
-| Secret scan of exact publication history | PASS ? zero findings in all publishable ancestors; see evidence/public-history-scan.json |
-| Public release branch | Final security gate and push in progress |
+| Secret scan of exact publication history | PASS ? zero findings; exact final history scanned, see evidence/final-history-scan.json |
+| Public release branch | PASS ? f5f3142 published without force; see evidence/github-publication.json |
 | Free Node24 deployment | Owner Render account/GitHub access connected; service deployment pending |
 | Clean Git export / selected-asset routes | PASS ? clean-export-build.json and clean-server-routes.json |
 | Runtime dependency audit | PASS ? zero known production vulnerabilities |

@@ -139,3 +139,4 @@ assets-src/
 /release/*.zip
 /release/private-repo.git/
 /release/private-source/
+/release/private-*/

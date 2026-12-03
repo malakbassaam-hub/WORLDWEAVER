@@ -1,3 +1,11 @@
+PUBLIC RELEASE PUSHED: f5f3142639ecbc4def59249bf0232c715446f9f1 on release/competition-2026.
+Public source: https://github.com/malakbassaam-hub/WORLDWEAVER/tree/release/competition-2026
+Exact final history scan passed with zero findings. Render deployment by owner is
+pending; public application judge acceptance remains UNVERIFIED. Await actual
+HTTPS URL, then run scripts/judge-public-release.mjs using owner-context network.
+Publication private repository is release/private-lean-repo.git. Never push the
+unfiltered final/integrated-studio source branch.
+
 ## Release preparation ? December3,2026
 
 Owner authorized public GitHub publication and free public deployment in attachment
