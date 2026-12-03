@@ -1,0 +1,9 @@
+{
+  "kind": "Filtered release static/API routes on the local built Node server; not public judge acceptance",
+  "checks": [
+    "Anonymous root request reaches the actual approved studio entry",
+    "All128selected runtime assets serve with exact licensed bytes after legacy exclusions",
+    "Keyless test process reports AI unavailable accurately"
+  ],
+  "result": "PASS"
+}

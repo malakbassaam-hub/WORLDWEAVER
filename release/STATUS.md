@@ -10,8 +10,10 @@ The original final/integrated-studio branch and checkpoints remain preserved.
 | Correct account/repository | PASS — malakbassaam-hub/WORLDWEAVER, authenticated owner/admin |
 | Unverified legacy models | Excluded from publication history and runtime package |
 | Secret scan of exact publication history | PASS ? zero findings in all publishable ancestors; see evidence/public-history-scan.json |
-| Public release branch | Pending security clearance and push |
-| Free Node24 deployment | Prepared in render.yaml; Render account connection pending |
+| Public release branch | Final security gate and push in progress |
+| Free Node24 deployment | Owner Render account/GitHub access connected; service deployment pending |
+| Clean Git export / selected-asset routes | PASS ? clean-export-build.json and clean-server-routes.json |
+| Runtime dependency audit | PASS ? zero known production vulnerabilities |
 | Public judge browser acceptance | UNVERIFIED until real HTTPS deployment |
 | Kiro artifacts/history | Preserved; audited Kiro commits retain original IDs |
 | Final owner video/Devpost submission | Owner action; not performed by the agent |

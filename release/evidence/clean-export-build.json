@@ -1,0 +1,7 @@
+{
+  "sourceCommit": "1d8c35f17499cdcf9f727299e3306a48f88e360a",
+  "result": "PASS",
+  "kind": "Clean Git export built with existing locked dependencies through a node_modules junction; no owner-only asset library used",
+  "legacyBinariesExcluded": true,
+  "at": "2026-12-03T09:44:33.163Z"
+}

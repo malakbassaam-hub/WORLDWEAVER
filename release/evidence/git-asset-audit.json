@@ -1,11 +1,4 @@
 {
   "checked": 127,
-  "mismatches": [
-    {
-      "file": "rescue/assets/quaternius/licenses/Stylized_Nature_MegaKit_Standard_LICENSE.txt",
-      "expected": "120710e542c3ebaf83856c4eb55b4a1e680593b39302eba7fdc5d942dfe78c58",
-      "git": "b7a9351ca5f22ca91178b292748892e521515a6e98189dbfcd32a9cefeabe5ef",
-      "working": "120710e542c3ebaf83856c4eb55b4a1e680593b39302eba7fdc5d942dfe78c58"
-    }
-  ]
+  "mismatches": []
 }

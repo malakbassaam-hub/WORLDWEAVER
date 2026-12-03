@@ -1,3 +1,36 @@
+## Release preparation ? December3,2026
+
+Owner authorized public GitHub publication and free public deployment in attachment
+5ba1d8fe-5d78-4539-9c93-d840268ff2ff. This supersedes earlier no-push gates.
+Approved app remains d1b96a0; no rendering/UI feature development reopened.
+
+Publish from release/private-repo.git on release/competition-2026, prepared by
+scripts/prepare-public-release.mjs. It retains source history and original Kiro
+commit IDs while excluding16unused legacy environment/furniture GLBs with
+unverified redistribution rights. Original final/integrated-studio and all
+checkpoints remain intact. Do not push the unfiltered source branch.
+
+Full publishable-history Gitleaks scan passed with0findings. Runtime npm audit
+passed with0vulnerabilities. Clean Git export now builds: a license-only CRLF
+blob mismatch was fixed by preserving the original licensed bytes in Git.
+All128runtime assets hash/serve correctly, browser key transport absent, Node
+server uses only built-ins. Existing148+11checks were not rerun.
+
+Render Free settings are in render.yaml. Owner has created Render account and
+connected GitHub; manual service creation is waiting for this release branch.
+Build: npm ci --include=dev && npm run build:product. Start: node dist-product/server.mjs.
+NODE_VERSION24.22.1; NODE_ENVproduction; HOST0.0.0.0; DIRECTOR_MODElive;
+GEMINI_MODELgemini-3.5-flash-lite. Owner enters GEMINI_API_KEY directly in Render.
+Render chooses PORT. Health/api/studio/health. Never ask for a key in chat.
+
+Next: confirm published branch, owner deploys/configures secret, obtain actual
+HTTPS URL, perform fresh public judge browser acceptance. Public app remains
+UNVERIFIED until actually tested. Materials: release/{DEVPOST,VIDEO_STORYBOARD,
+COMPLIANCE,STATUS}.md. KIRO_USAGE.md and root.kiro preserved. Official deadline
+Dec4at14:00PST / Dec5at01:00Riyadh; owner submits today and records video.
+
+---
+
 ## Emergency creative-generation repair — December 3, 2026
 
 Continued from 984c69c on final/integrated-studio. Root cause reproduced with a
