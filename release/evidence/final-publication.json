@@ -1,0 +1,20 @@
+{
+  "result": "PASS",
+  "repository": "https://github.com/malakbassaam-hub/WORLDWEAVER",
+  "branch": "release/competition-2026",
+  "commit": "317a907b090e3e60fbcfe9bc64615539303c11dc",
+  "at": "2026-12-03T11:25:15.502Z",
+  "forcePush": false,
+  "otherBranchesModified": false,
+  "scan": {
+    "base": "bd7811e892f029d81b4e455d41ad11bfe6cd7a46",
+    "patchCommitsScanned": 1,
+    "findings": 0
+  },
+  "deployment": "Documentation and evidence only; [skip render] commit, application unchanged",
+  "anonymousVerification": {
+    "commit": "317a907b090e3e60fbcfe9bc64615539303c11dc",
+    "publishedJudgeResult": "PASS",
+    "checks": 16
+  }
+}

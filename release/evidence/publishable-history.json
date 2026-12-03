@@ -1,6 +1,6 @@
 {
-  "source": "13fec61e18580cf06de8aae4f7065d1bd1209b18",
-  "release": "bd7811e892f029d81b4e455d41ad11bfe6cd7a46",
+  "source": "814081b2e463afa24b4f68b48a2a2a7fdb92ea1d",
+  "release": "317a907b090e3e60fbcfe9bc64615539303c11dc",
   "branch": "release/competition-2026",
   "excludedLegacyModels": [
     "assets/humanova/environments/complete_exam_room.glb",
@@ -184,5 +184,5 @@
       "release": "9c4d0431cc5406d6ddcd69411572ffa92564480c"
     }
   ],
-  "releaseCommits": 193
+  "releaseCommits": 194
 }

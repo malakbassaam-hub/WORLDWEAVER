@@ -1,3 +1,21 @@
+## Final publication receipt - December 3, 2026
+
+Public release: 317a907b090e3e60fbcfe9bc64615539303c11dc on release/competition-2026.
+Source implementation/evidence checkpoint: 814081b2e463afa24b4f68b48a2a2a7fdb92ea1d.
+Anonymous GitHub verification confirms that exact head and public 16-check PASS
+report. Final incremental Gitleaks scan: one patch commit, zero findings, no
+scanner errors. Normal fast-forward push; unrelated branches unchanged. Render
+skip marker avoids a metadata-only redeploy. Detailed local receipt:
+release/evidence/final-publication.json. This receipt-only local checkpoint is
+intentionally not another public application revision.
+
+EXACT NEXT ACTION: owner records the public app using release/VIDEO_STORYBOARD.md,
+uploads a public YouTube video under three minutes with genuine Kiro screenshots,
+confirms eligibility, and completes Devpost with release/DEVPOST.md. No remaining
+implementation task or retest is scheduled. Keep Render/Gemini available for
+judging. Never push the unfiltered source branch. Overall submission remains
+PARTIAL until owner video and submission requirements are complete.
+
 ## Public release closure - December 3, 2026
 
 Public studio: https://worldweaver-dgkb.onrender.com

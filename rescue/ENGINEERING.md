@@ -219,3 +219,8 @@ Public branch excludes unverified legacy assets; NEVER push unfiltered
 final/integrated-studio. Full original history/artifacts remain local.
 Owner next: record/upload the 2:50 video with genuine Kiro screenshots, confirm
 eligibility and submit Devpost. No further development is scheduled.
+
+Final public evidence checkpoint: 317a907b090e3e60fbcfe9bc64615539303c11dc. Anonymous GitHub head and
+16-check PASS report confirmed. Final incremental secret scan: one commit, zero
+findings. Receipt saved locally in release/evidence/final-publication.json.
+Owner recording/eligibility/submission are the only remaining actions.
