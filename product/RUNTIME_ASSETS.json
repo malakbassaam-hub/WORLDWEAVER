@@ -368,35 +368,35 @@
     "license": "MIT"
   },
   {
-    "source": "public/assets/featured/adaptive-living-realistic-02-living-room.png",
-    "file": "assets/featured/adaptive-living-realistic-02-living-room.png",
-    "bytes": 386203,
-    "sha256": "8c923e3d7fe4153d4039bf8c2c250d72bf8ba6ef6a33213b04ee8603f5f857df",
-    "origin": "Original WORLDWEAVER screenshots; underlying CC0/MIT assets",
+    "source": "public/assets/featured/final-adaptive-living.jpg",
+    "file": "assets/featured/final-adaptive-living.jpg",
+    "bytes": 50915,
+    "sha256": "5382867ce78f76c6105f418ae706d5bfe0da9cbc05de6d5a8ac74a9e0ea08030",
+    "origin": "Original WORLDWEAVER world, genuine Chrome capture without UI overlays",
     "license": "MIT / CC0-1.0"
   },
   {
-    "source": "public/assets/featured/studio-alpine-01-default.png",
-    "file": "assets/featured/studio-alpine-01-default.png",
-    "bytes": 2127123,
-    "sha256": "84679fee1a0a71eadb736274c0abdd862bda202d3d8c80700efbdd4ae4895560",
-    "origin": "Original WORLDWEAVER screenshots; underlying CC0/MIT assets",
+    "source": "public/assets/featured/final-alpine-overview.jpg",
+    "file": "assets/featured/final-alpine-overview.jpg",
+    "bytes": 97772,
+    "sha256": "4a679155c2a6b3cff535e1bd23bb82cd5c2a7b5dfe44236571aff66f2e32f6ff",
+    "origin": "Original WORLDWEAVER world, genuine Chrome capture without UI overlays",
     "license": "MIT / CC0-1.0"
   },
   {
-    "source": "public/assets/featured/studio-alpine-02-river.png",
-    "file": "assets/featured/studio-alpine-02-river.png",
-    "bytes": 1938069,
-    "sha256": "996787795d776d8b5deb5900aad53397024ac6187271b13adacc1aa02854e7f3",
-    "origin": "Original WORLDWEAVER screenshots; underlying CC0/MIT assets",
+    "source": "public/assets/featured/final-alpine-river.jpg",
+    "file": "assets/featured/final-alpine-river.jpg",
+    "bytes": 154954,
+    "sha256": "3f4c7c8e3a591d03b105e369e29603dcdcb9ed02d16ab65d600aa5ee5117b239",
+    "origin": "Original WORLDWEAVER world, genuine Chrome capture without UI overlays",
     "license": "MIT / CC0-1.0"
   },
   {
-    "source": "public/assets/featured/studio-alpine-03-street.png",
-    "file": "assets/featured/studio-alpine-03-street.png",
-    "bytes": 1783145,
-    "sha256": "87a2c61b3cf69649e6fd42109fb52f96ec685c826b127be4dd69d477bf72ae51",
-    "origin": "Original WORLDWEAVER screenshots; underlying CC0/MIT assets",
+    "source": "public/assets/featured/final-alpine-street.jpg",
+    "file": "assets/featured/final-alpine-street.jpg",
+    "bytes": 169314,
+    "sha256": "968ab6bf34b834029ddccd922993f5dca50748432cc31d2533eb829a9c861ef7",
+    "origin": "Original WORLDWEAVER world, genuine Chrome capture without UI overlays",
     "license": "MIT / CC0-1.0"
   },
   {
@@ -1022,5 +1022,13 @@
     "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
     "origin": "Three.js",
     "license": "MIT"
+  },
+  {
+    "source": "public/assets/featured/final-crystal-kingdom.jpg",
+    "file": "assets/featured/final-crystal-kingdom.jpg",
+    "bytes": 67721,
+    "sha256": "88e77b26e473589d19345b658c74eca77e245097b27307824253c13afb7ac25d",
+    "origin": "Original WORLDWEAVER Crystal Kingdom geometry, genuine Chrome capture without UI overlays",
+    "license": "MIT / CC0-1.0"
   }
 ]

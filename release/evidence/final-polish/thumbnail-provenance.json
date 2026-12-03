@@ -1,0 +1,80 @@
+{
+  "kind": "Genuine rendered captures from unchanged deployed worlds; all UI overlays hidden",
+  "origin": "https://worldweaver-dgkb.onrender.com",
+  "captures": [
+    {
+      "name": "alpine-overview",
+      "view": "aerial",
+      "camera": [
+        140.00000000000003,
+        90,
+        120
+      ]
+    },
+    {
+      "name": "alpine-river",
+      "view": "opening",
+      "camera": [
+        62.00000000000009,
+        2.600000000000003,
+        10.07114634196474
+      ]
+    },
+    {
+      "name": "alpine-street",
+      "view": "street",
+      "camera": {
+        "position": [
+          -9,
+          3.4000000000000004,
+          6.215079890780549
+        ],
+        "target": [
+          -36,
+          5,
+          13.940092586983537
+        ]
+      },
+      "note": "Street view moved clear of balcony overhang for unobstructed real architecture"
+    },
+    {
+      "name": "crystal-kingdom",
+      "camera": {
+        "position": [
+          70.19999999999997,
+          26.19999999999999,
+          78.3
+        ],
+        "target": [
+          0,
+          10,
+          0
+        ],
+        "fov": 42
+      },
+      "assets": {
+        "ready": true,
+        "errors": []
+      }
+    },
+    {
+      "name": "adaptive-living",
+      "method": "Actual furnished interior with existing walking camera; all overlays hidden",
+      "position": [
+        -5.04,
+        1.65,
+        -0.95
+      ],
+      "lookAt": [
+        -2.16,
+        1.65,
+        -3.2
+      ],
+      "selected": "southwest living-room corner; sofa, shelf, dining and kitchen visible",
+      "assets": {
+        "ready": true,
+        "errors": []
+      }
+    }
+  ]
+}

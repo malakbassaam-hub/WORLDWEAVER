@@ -1,0 +1,17 @@
+{
+  "console": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+  ],
+  "errors": [],
+  "state": {
+    "startup": {
+      "state": "ready",
+      "started": 1796300976269
+    },
+    "status": "Ready · Gemini AI connected. Describe your world, or choose Local in Integration.",
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "homeError": null,
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0"
+  },
+  "gpuPage": ""
+}

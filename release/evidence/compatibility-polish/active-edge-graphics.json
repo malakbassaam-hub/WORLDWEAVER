@@ -1,0 +1,8 @@
+﻿{
+    "Browser":  "Microsoft Edge",
+    "ParentHasVisibleWindow":  true,
+    "AutomatedParent":  false,
+    "GraphicsFlags":  [
+                          "--use-gl=disabled"
+                      ]
+}

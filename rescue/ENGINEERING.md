@@ -259,3 +259,33 @@ Evidence-only release 5731f8a published with skip marker; final root/cache/MIME
 check confirms runtime remains ccecc5243f5a. Local receipt checkpoint preserves
 all evidence and owner-confirmation gate. QA helper checks app revision receipt
 rather than changing documentation heads. No new application change.
+
+## Owner WebGL failure and compact UI - December 3, 2026
+
+REPRODUCE: owner confirms generic graphics startup failure. Installed Edge with
+default settings renders existing public Alpine on native Intel D3D11; no universal
+Edge failure reproduced. Read-only GPU setting checks found no explicit override,
+but cannot establish active owner's GPU state. Requested edge://gpu feature lines.
+DIAGNOSE: generic recovery hides the actual native context error; prior retry can
+reuse an already allocated context, whose attributes cannot be changed. High-
+performance hints and MSAA increase startup constraints.
+IMPLEMENT: explicit WebGL2 acquisition on fresh 1x1 canvases, browser-default GPU
+selection then no-MSAA/default and low-power attempts, one owned live context,
+release on unload, native creation-error diagnostics. Compatible mode caps DPR at
+1 and shadows at 1024; original geometry/camera remain. No flags or fake renderer.
+UI: prompt max width 820->615, textarea 64->44 with bounded auto expansion, reduced
+padding and navigation geometry, responsive mobile tabs. Heading/branding/colors
+and successful generation behavior preserved. Targeted verification pending.
+
+## Owner-confirmed Chrome and final UI polish - December 3, 2026
+
+Owner confirms public application works in Chrome; active Edge session has graphics
+disabled. Undeployed context experiments were reverted. Renderer, generation
+engine, original scene and camera remain at the known working checkpoint.
+Implemented five genuine UI-free featured thumbnails, compact responsive composer
+and navigation/gallery cards, bounded textarea expansion, immediate dark busy
+button with spinner and duplicate guard, indeterminate honest stage feedback,
+button recovery and readable network failures. Saved thumbnails crop actual world
+canvas without UI. Final build/TypeScript and 129 licensed asset hashes pass.
+Chrome desktop, gallery and mobile screenshots inspected; five image assets
+visually inspected. Only targeted UI checks run. See release/evidence/final-polish.

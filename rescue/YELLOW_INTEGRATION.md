@@ -1,3 +1,17 @@
+
+## Owner-confirmed Chrome and final UI polish - December 3, 2026
+
+Owner confirms public application works in Chrome; active Edge session has graphics
+disabled. Undeployed context experiments were reverted. Renderer, generation
+engine, original scene and camera remain at the known working checkpoint.
+Implemented five genuine UI-free featured thumbnails, compact responsive composer
+and navigation/gallery cards, bounded textarea expansion, immediate dark busy
+button with spinner and duplicate guard, indeterminate honest stage feedback,
+button recovery and readable network failures. Saved thumbnails crop actual world
+canvas without UI. Final build/TypeScript and 129 licensed asset hashes pass.
+Chrome desktop, gallery and mobile screenshots inspected; five image assets
+visually inspected. Only targeted UI checks run. See release/evidence/final-polish.
+
 ## Current startup repair handoff - December 3, 2026
 
 **Repair is deployed; OWNER CONFIRMATION REQUIRED.** Actual public header identifies
