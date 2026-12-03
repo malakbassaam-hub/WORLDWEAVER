@@ -159,3 +159,12 @@ Verified historical Kiro contributions: [KIRO_USAGE.md](KIRO_USAGE.md).
 Creative generation now retains supported components and discloses omitted details.
 A seeded multi-tower castle landmark reuses the original architecture. Exact image
 reconstruction, arbitrary objects and simulations remain outside the catalog.
+## Competition release
+
+The accepted implementation is d1b96a0. The public competition branch is
+`release/competition-2026`; source/development checkpoints remain preserved.
+See [release status](release/STATUS.md), [submission text](release/DEVPOST.md),
+[video storyboard](release/VIDEO_STORYBOARD.md), and [compliance](release/COMPLIANCE.md).
+The release excludes unused legacy HUMANOVA model binaries whose redistribution
+rights were not verified. These exclusions do not affect the approved studio,
+its original featured worlds, or the runtime asset allowlist.

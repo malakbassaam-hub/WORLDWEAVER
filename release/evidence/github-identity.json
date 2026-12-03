@@ -1,0 +1,21 @@
+{
+  "repository": {
+    "status": 200,
+    "full_name": "malakbassaam-hub/WORLDWEAVER",
+    "private": false,
+    "default_branch": "main",
+    "permissions": {
+      "admin": true,
+      "maintain": true,
+      "push": true,
+      "triage": true,
+      "pull": true
+    },
+    "html_url": "https://github.com/malakbassaam-hub/WORLDWEAVER"
+  },
+  "checkedAt": "2026-12-03T08:42:08.310Z",
+  "account": {
+    "status": 200,
+    "login": "malakbassaam-hub"
+  }
+}

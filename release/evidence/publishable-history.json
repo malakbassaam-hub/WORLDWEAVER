@@ -1,0 +1,39 @@
+{
+  "source": "d1b96a074c679624441e64a7f8d1542054da9353",
+  "release": "7c642641ff269c8ac53a1066ed5121358d3a40a5",
+  "branch": "release/competition-2026",
+  "excludedLegacyModels": [
+    "assets/humanova/environments/complete_exam_room.glb",
+    "assets/humanova/environments/gallery-plinth-400.glb",
+    "assets/humanova/environments/gallery-wall-7-frames.glb",
+    "assets/humanova/environments/hospital-room-grab3d.glb",
+    "assets/humanova/environments/hotel-lobby-reception.glb",
+    "assets/humanova/environments/hotel_accessible_room.glb",
+    "assets/humanova/environments/mobile-phone-shop-interior.glb",
+    "assets/humanova/environments/three_bedroom_bungalow.glb",
+    "assets/humanova/furniture/floating_vanity.glb",
+    "assets/humanova/furniture/futon_sofa.glb",
+    "assets/humanova/furniture/kitchen_cabinet_kenney.glb",
+    "assets/humanova/furniture/kitchen_island_stools.glb",
+    "assets/humanova/furniture/low_platform_bed_oak.glb",
+    "assets/humanova/furniture/tufted_leather_sofa.glb",
+    "assets/humanova/furniture/wall_bed.glb",
+    "assets/humanova/furniture/wooden_table_02.glb"
+  ],
+  "reason": "No verified redistribution permission for unused legacy HUMANOVA model binaries. Original source branch/history preserved locally; source commits and Kiro artifacts retained in the publishable history.",
+  "kiro": [
+    {
+      "original": "1e03dff6b7da8a58b5fcbd1ce8a1cfb86a888430",
+      "release": "1e03dff6b7da8a58b5fcbd1ce8a1cfb86a888430"
+    },
+    {
+      "original": "8db8771ea582adaa1341960c2274c1732926a286",
+      "release": "8db8771ea582adaa1341960c2274c1732926a286"
+    },
+    {
+      "original": "9c4d0431cc5406d6ddcd69411572ffa92564480c",
+      "release": "9c4d0431cc5406d6ddcd69411572ffa92564480c"
+    }
+  ],
+  "releaseCommits": 188
+}

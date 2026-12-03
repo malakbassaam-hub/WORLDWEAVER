@@ -1,0 +1,4 @@
+﻿import fs from 'node:fs/promises';import{execFileSync}from 'node:child_process';
+const files=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').filter(Boolean),images=files.filter(p=>/\.(png|jpe?g)$/i.test(p)&&!p.includes('/evidence/')&&!p.startsWith('public/assets/')&&!p.startsWith('rescue/assets/'));
+const sizes=execFileSync('git',['rev-list','--objects','HEAD'],{encoding:'utf8',maxBuffer:4*1024*1024});const info=execFileSync('git',['cat-file','--batch-check=%(objecttype) %(objectsize) %(rest)'],{input:sizes,encoding:'utf8',maxBuffer:4*1024*1024}).trim().split('\n').filter(line=>line.startsWith('blob ')).map(line=>{const m=/^blob (\d+) (.*)$/.exec(line);return{bytes:Number(m[1]),file:m[2]};}).sort((a,b)=>b.bytes-a.bytes).slice(0,8);
+console.log({otherTrackedImages:images,largestHistoryBlobs:sizes.length?info:[]});

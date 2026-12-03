@@ -11,3 +11,8 @@ playwright-report
 assets-src
 logs
 *.log
+release/private-*
+assets/humanova/environments
+assets/humanova/furniture
+product/evidence
+rescue/evidence

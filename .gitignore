@@ -134,3 +134,8 @@ playwright-report/
 public/assets/photoreal/
 assets-src/
 /product/evidence/*.pid
+/release/private-tools/
+/release/private-audit/
+/release/*.zip
+/release/private-repo.git/
+/release/private-source/
