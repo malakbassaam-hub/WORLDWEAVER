@@ -205,3 +205,17 @@ may be omitted with notes. Legacy Morph/Ledger/HumanLens remain unconnected.
 
 Next action: owner acceptance and authorized deployment/video/submission today.
 Do not restart development or repeat successful tests without an affected defect.
+
+## Public release closure - December 3, 2026
+
+Public studio: https://worldweaver-dgkb.onrender.com
+Public source: https://github.com/malakbassaam-hub/WORLDWEAVER/tree/release/competition-2026
+
+PASS: fresh anonymous public browser, 16 checks and four real Gemini calls;
+six rendered screenshots inspected; public credential/file-route checks pass.
+See release/STATUS.md and release/evidence/public-judge.json. No application
+changes or repeated local suites. Approved homepage/Alpine/castle remain preserved.
+Public branch excludes unverified legacy assets; NEVER push unfiltered
+final/integrated-studio. Full original history/artifacts remain local.
+Owner next: record/upload the 2:50 video with genuine Kiro screenshots, confirm
+eligibility and submit Devpost. No further development is scheduled.

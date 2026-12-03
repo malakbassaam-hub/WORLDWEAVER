@@ -1,0 +1,324 @@
+{
+  "kind": "Fresh anonymous browser on the actual public production URL; real Gemini, no fixtures",
+  "url": "https://worldweaver-dgkb.onrender.com",
+  "started": "2026-12-03T10:48:54.890Z",
+  "checks": [
+    "public same-origin Gemini health is liveReady",
+    "anonymous root opens the approved studio with one main canvas",
+    "original castle featured world renders from public assets",
+    "original adaptive featured world renders from public assets",
+    "public busy response is explicit and retryable",
+    "english",
+    "public adaptation disclosure is visible",
+    "arabic",
+    "public image upload produces a real Gemini castle-inspired world",
+    "public walking input moves safely",
+    "public transformation changes light without geometry replacement",
+    "public Futures comparison and restoration retain exact specifications",
+    "public browser gallery persists and restores an editable world",
+    "public json export downloads real data",
+    "public glb export downloads real data",
+    "public UI has no uncaught exceptions or missing static assets"
+  ],
+  "errors": [],
+  "missing": [],
+  "responses": [
+    {
+      "status": 429,
+      "route": "/api/studio/scene",
+      "ok": false,
+      "error": {
+        "message": "Gemini is finishing another request. Retrying shortly; your world is preserved.",
+        "code": "BUSY",
+        "retryAfterMs": 5000
+      }
+    },
+    {
+      "status": 200,
+      "route": "/api/studio/scene",
+      "ok": true,
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 2210013572,
+        "title": "Coastal Community at Golden Hour",
+        "prompt": "A detailed coastal community with six pastel homes, landscaped gardens, connected waterfront lanes, small boats and a lighthouse at golden hour",
+        "biome": "coastal",
+        "terrain": "coast",
+        "architecture": "coastal",
+        "buildings": 6,
+        "landmark": false,
+        "water": "sea",
+        "bridge": false,
+        "vegetation": 0.3,
+        "time": "sunset",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [
+          "Not rendered: small boats.",
+          "Not rendered: lighthouse."
+        ],
+        "layout": "harbor",
+        "palette": "pastel",
+        "gardens": "landscaped",
+        "reference": null,
+        "landmarkStyle": "church"
+      },
+      "model": "gemini-3.5-flash-lite",
+      "attempts": 1
+    },
+    {
+      "status": 200,
+      "route": "/api/studio/scene",
+      "ok": true,
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 2553057491,
+        "title": "قرية جبلية صنوبرية عند الفجر",
+        "prompt": "قرية جبلية فيها أربعة شاليهات ونهر وغابة صنوبر عند الفجر",
+        "biome": "alpine",
+        "terrain": "valley",
+        "architecture": "chalet",
+        "buildings": 4,
+        "landmark": false,
+        "water": "river",
+        "bridge": true,
+        "vegetation": 0.9,
+        "time": "dawn",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [
+          "Not rendered: Pine trees approximated by general dense vegetation.",
+          "Not rendered: Animated inhabitants and moving water omitted."
+        ],
+        "layout": "riverside",
+        "palette": "cool",
+        "gardens": "natural",
+        "reference": null,
+        "landmarkStyle": "church"
+      },
+      "model": "gemini-3.5-flash-lite",
+      "attempts": 1
+    },
+    {
+      "status": 200,
+      "route": "/api/studio/image-world",
+      "ok": true,
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 1692863177,
+        "title": "Neon Crystal Castle",
+        "prompt": "A world inspired by the reference image",
+        "biome": "temperate",
+        "terrain": "hills",
+        "architecture": "courtyard",
+        "buildings": 0,
+        "landmark": true,
+        "water": "none",
+        "bridge": false,
+        "vegetation": 0,
+        "time": "sunset",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [
+          "Not rendered: floating islands.",
+          "Not rendered: glowing purple crystals.",
+          "Not rendered: neon wireframe lighting effects.",
+          "Not rendered: orbiting ring effects.",
+          "Image-inspired composition using the available architecture; not an exact reconstruction."
+        ],
+        "layout": "estate",
+        "palette": "cool",
+        "gardens": "none",
+        "reference": {
+          "mimeType": "image/jpeg",
+          "sha256": "009656795b809e4ea20ad621eb4edb79741c31c0e21706f8db212fb1a34637c4"
+        },
+        "landmarkStyle": "castle"
+      },
+      "model": "gemini-3.5-flash-lite",
+      "attempts": 1
+    },
+    {
+      "status": 200,
+      "route": "/api/studio/transform",
+      "ok": true,
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 1692863177,
+        "title": "Neon Crystal Castle",
+        "prompt": "A world inspired by the reference image\nTransform: At dawn",
+        "biome": "temperate",
+        "terrain": "hills",
+        "architecture": "courtyard",
+        "buildings": 0,
+        "landmark": true,
+        "water": "none",
+        "bridge": false,
+        "vegetation": 0,
+        "time": "dawn",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [
+          "Not rendered: floating islands.",
+          "Not rendered: glowing purple crystals.",
+          "Not rendered: neon wireframe lighting effects.",
+          "Not rendered: orbiting ring effects.",
+          "Image-inspired composition using the available architecture; not an exact reconstruction.",
+          "Transformation: Gemini patch — At dawn"
+        ],
+        "layout": "estate",
+        "palette": "cool",
+        "gardens": "none",
+        "reference": {
+          "mimeType": "image/jpeg",
+          "sha256": "009656795b809e4ea20ad621eb4edb79741c31c0e21706f8db212fb1a34637c4"
+        },
+        "landmarkStyle": "castle"
+      },
+      "model": "gemini-3.5-flash-lite",
+      "attempts": 1
+    }
+  ],
+  "warmupSeconds": 3.53,
+  "health": {
+    "ok": true,
+    "provider": "gemini",
+    "liveReady": true,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "busy": {
+    "status": 429,
+    "data": {
+      "ok": false,
+      "error": {
+        "message": "Gemini is finishing another request. Retrying shortly; your world is preserved.",
+        "code": "BUSY",
+        "retryAfterMs": 5000
+      }
+    }
+  },
+  "english": {
+    "spec": {
+      "schema": "worldweaver.rescue",
+      "version": 1,
+      "seed": 2210013572,
+      "title": "Coastal Community at Golden Hour",
+      "prompt": "A detailed coastal community with six pastel homes, landscaped gardens, connected waterfront lanes, small boats and a lighthouse at golden hour",
+      "biome": "coastal",
+      "terrain": "coast",
+      "architecture": "coastal",
+      "buildings": 6,
+      "landmark": false,
+      "water": "sea",
+      "bridge": false,
+      "vegetation": 0.3,
+      "time": "sunset",
+      "weather": "clear",
+      "source": "gemini",
+      "warnings": [
+        "Not rendered: small boats.",
+        "Not rendered: lighthouse."
+      ],
+      "layout": "harbor",
+      "palette": "pastel",
+      "gardens": "landscaped",
+      "reference": null,
+      "landmarkStyle": "church"
+    },
+    "audit": {
+      "ok": true,
+      "errors": [],
+      "seed": 2210013572,
+      "buildings": 6,
+      "terrainVertices": 66049
+    },
+    "status": "World created · 6 homes · Gemini AI. Adaptations disclosed in Create → What was adapted."
+  },
+  "arabic": {
+    "spec": {
+      "schema": "worldweaver.rescue",
+      "version": 1,
+      "seed": 2553057491,
+      "title": "قرية جبلية صنوبرية عند الفجر",
+      "prompt": "قرية جبلية فيها أربعة شاليهات ونهر وغابة صنوبر عند الفجر",
+      "biome": "alpine",
+      "terrain": "valley",
+      "architecture": "chalet",
+      "buildings": 4,
+      "landmark": false,
+      "water": "river",
+      "bridge": true,
+      "vegetation": 0.9,
+      "time": "dawn",
+      "weather": "clear",
+      "source": "gemini",
+      "warnings": [
+        "Not rendered: Pine trees approximated by general dense vegetation.",
+        "Not rendered: Animated inhabitants and moving water omitted."
+      ],
+      "layout": "riverside",
+      "palette": "cool",
+      "gardens": "natural",
+      "reference": null,
+      "landmarkStyle": "church"
+    },
+    "audit": {
+      "ok": true,
+      "errors": [],
+      "seed": 2553057491,
+      "buildings": 4,
+      "terrainVertices": 66049
+    },
+    "status": "World created · 4 homes · Gemini AI. Adaptations disclosed in Create → What was adapted."
+  },
+  "image": {
+    "spec": {
+      "schema": "worldweaver.rescue",
+      "version": 1,
+      "seed": 1692863177,
+      "title": "Neon Crystal Castle",
+      "prompt": "A world inspired by the reference image",
+      "biome": "temperate",
+      "terrain": "hills",
+      "architecture": "courtyard",
+      "buildings": 0,
+      "landmark": true,
+      "water": "none",
+      "bridge": false,
+      "vegetation": 0,
+      "time": "sunset",
+      "weather": "clear",
+      "source": "gemini",
+      "warnings": [
+        "Not rendered: floating islands.",
+        "Not rendered: glowing purple crystals.",
+        "Not rendered: neon wireframe lighting effects.",
+        "Not rendered: orbiting ring effects.",
+        "Image-inspired composition using the available architecture; not an exact reconstruction."
+      ],
+      "layout": "estate",
+      "palette": "cool",
+      "gardens": "none",
+      "reference": {
+        "mimeType": "image/jpeg",
+        "sha256": "009656795b809e4ea20ad621eb4edb79741c31c0e21706f8db212fb1a34637c4"
+      },
+      "landmarkStyle": "castle"
+    },
+    "audit": {
+      "ok": true,
+      "errors": [],
+      "seed": 1692863177,
+      "buildings": 1,
+      "terrainVertices": 66049
+    }
+  },
+  "jsonBytes": 1072,
+  "glbBytes": 8744928,
+  "result": "PASS",
+  "finished": "2026-12-03T10:57:37.952Z"
+}

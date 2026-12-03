@@ -1,0 +1,22 @@
+{
+  "url": "https://worldweaver-dgkb.onrender.com",
+  "checks": [
+    "Actual deployed browser bundles contain no Gemini credential-shaped literal or upstream key transport",
+    "Public server rejects environment, Git and server-source paths"
+  ],
+  "bundles": [
+    {
+      "path": "/assets/studio-E1tJqZYL.js",
+      "sha256": "67ed1fd9c7331ac7b87b0bdc3c86924d6d4ad61b29c0b3270e423178d9b3756e"
+    },
+    {
+      "path": "/assets/crystalKingdom-QfaDBSIi.js",
+      "sha256": "9a70272b33dd5545dd81ce32cb560fa0f853df60f9c9d57932fa7f29d7cf8984"
+    },
+    {
+      "path": "/assets/featured-D1xHUGmF.js",
+      "sha256": "a4d71ff84890d5fde80d95cf0b4eb0e9d249f1917074c4ee483d5e315fe88792"
+    }
+  ],
+  "result": "PASS"
+}

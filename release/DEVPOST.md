@@ -61,7 +61,13 @@ an uploaded reference, and two unfamiliar creative descriptions. The previous
 workflow verification covers exploration, transformations, Futures, gallery,
 persistence and JSON/GLB portability. The approved Alpine homepage and original
 featured castle remain preserved. Reports distinguish live calls, recorded tests,
-rendered evidence and unverified deployment claims.
+rendered evidence and deployment evidence.
+
+A fresh anonymous browser on the public Render URL passed sixteen workflow checks,
+including four genuine Gemini calls (English, Arabic, actual image upload and a
+lighting edit), walking, Futures, persistence and real JSON/GLB downloads. Six
+public render screenshots were inspected; no uncaught errors or missing assets
+were recorded. Public bundle and private-file route security checks also passed.
 
 ## Genuine Kiro contributions
 
@@ -70,7 +76,8 @@ The explicit Kiro merge `8db8771` credits its World Morph domain implementation,
 including presentation/pose contracts, legacy Ledger/Futures projections and
 Director/server support. The root `.kiro` directory preserves the actual Alpine
 requirements, design, tasks, steering and developer-agent configuration. The
-owner's genuine Kiro screenshots show the development workflow in the video.
+owner's genuine Kiro screenshots are intended for the final video; that recording
+is still an owner task.
 
 Read `KIRO_USAGE.md` for verified commits and evidence. Kiro is distinguished from
 Kilo and Codex: Codex performed the final rescue, settlement integration, capability
@@ -82,8 +89,7 @@ this release. No hooks, usage statistics or unseen sessions are invented.
 
 Kiro; TypeScript; Three.js/WebGL2; Node.js 24; Gemini multimodal structured output;
 Vite; Vitest; Playwright; Poly Haven CC0 materials/HDR/furniture; Quaternius CC0
-nature assets. Render is the selected free deployment target; only claim it as
-completed hosting after the actual public app passes judge acceptance.
+nature assets; Render Free HTTPS hosting with server-side Gemini.
 
 ## Creative and social impact
 
@@ -116,12 +122,12 @@ was generated from a user image. Third-party resources and earlier project work
 are disclosed in the repository attribution. Unverified legacy environment models
 are excluded from the competition release history and deployment package.
 
-## Links to enter after final verification
+## Submission links
 
 - Source: https://github.com/malakbassaam-hub/WORLDWEAVER/tree/release/competition-2026
-- Public demo: read `release/STATUS.md` for the actual verified deployment URL.
-- Kiro evidence: repository root `KIRO_USAGE.md` and `.kiro/`.
+- Public demo: https://worldweaver-dgkb.onrender.com (public judge acceptance PASS; see release/STATUS.md).
+- Kiro evidence: https://github.com/malakbassaam-hub/WORLDWEAVER/blob/release/competition-2026/KIRO_USAGE.md and https://github.com/malakbassaam-hub/WORLDWEAVER/tree/release/competition-2026/.kiro
 - YouTube video: owner records and supplies the final public URL.
 
-Do not submit placeholders or claim the public demo is verified before its release
-report says PASS. Owner completes the Devpost form personally.
+The public demo is verified. The owner supplies the video URL, confirms eligibility
+and completes the Devpost form personally. Do not submit a placeholder video link.

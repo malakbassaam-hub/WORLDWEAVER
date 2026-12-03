@@ -1,4 +1,8 @@
-﻿# WORLDWEAVER
+# WORLDWEAVER
+
+**Public studio:** [Open WORLDWEAVER](https://worldweaver-dgkb.onrender.com)
+
+Release evidence and remaining submission tasks are in [release/STATUS.md](release/STATUS.md).
 
 Dream it. Create it. Step inside.
 
@@ -113,9 +117,9 @@ docker build -t worldweaver .
 docker run --rm -p 3000:3000 --env GEMINI_API_KEY worldweaver
 ```
 
-Docker execution and public hosting require separate verification; their presence
-does not establish a successful deployment. No public push/deployment/submission
-has been performed. Public AI endpoints also need host-level abuse/rate controls
+Public HTTPS hosting on Render and four real Gemini calls passed fresh browser
+acceptance on December 3, 2026. Read [public evidence](release/STATUS.md). Docker
+execution remains unverified. The owner records the video and submits Devpost. Public AI endpoints also need host-level abuse/rate controls
 and an owner-approved provider quota. The built-in guard serializes requests per
 server process; it is not a multi-instance account-level quota manager.
 

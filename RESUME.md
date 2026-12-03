@@ -1,3 +1,19 @@
+## Public release closure - December 3, 2026
+
+Public studio: https://worldweaver-dgkb.onrender.com
+Public source: https://github.com/malakbassaam-hub/WORLDWEAVER/tree/release/competition-2026
+
+PASS: fresh anonymous public browser, 16 checks and four real Gemini calls;
+six rendered screenshots inspected; public credential/file-route checks pass.
+See release/STATUS.md and release/evidence/public-judge.json. No application
+changes or repeated local suites. Approved homepage/Alpine/castle remain preserved.
+Public branch excludes unverified legacy assets; NEVER push unfiltered
+final/integrated-studio. Full original history/artifacts remain local.
+Owner next: record/upload the 2:50 video with genuine Kiro screenshots, confirm
+eligibility and submit Devpost. No further development is scheduled.
+
+## Historical release preparation record (superseded by public closure above)
+
 PUBLIC RELEASE PUSHED: f5f3142639ecbc4def59249bf0232c715446f9f1 on release/competition-2026.
 Public source: https://github.com/malakbassaam-hub/WORLDWEAVER/tree/release/competition-2026
 Exact final history scan passed with zero findings. Render deployment by owner is
@@ -12,7 +28,7 @@ Owner authorized public GitHub publication and free public deployment in attachm
 5ba1d8fe-5d78-4539-9c93-d840268ff2ff. This supersedes earlier no-push gates.
 Approved app remains d1b96a0; no rendering/UI feature development reopened.
 
-Publish from release/private-repo.git on release/competition-2026, prepared by
+Publish from release/private-lean-repo.git on release/competition-2026, prepared by
 scripts/prepare-public-release.mjs. It retains source history and original Kiro
 commit IDs while excluding16unused legacy environment/furniture GLBs with
 unverified redistribution rights. Original final/integrated-studio and all

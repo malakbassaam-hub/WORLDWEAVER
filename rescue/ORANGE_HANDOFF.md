@@ -1,3 +1,17 @@
+## Public release closure - December 3, 2026
+
+Public studio: https://worldweaver-dgkb.onrender.com
+Public source: https://github.com/malakbassaam-hub/WORLDWEAVER/tree/release/competition-2026
+
+PASS: fresh anonymous public browser, 16 checks and four real Gemini calls;
+six rendered screenshots inspected; public credential/file-route checks pass.
+See release/STATUS.md and release/evidence/public-judge.json. No application
+changes or repeated local suites. Approved homepage/Alpine/castle remain preserved.
+Public branch excludes unverified legacy assets; NEVER push unfiltered
+final/integrated-studio. Full original history/artifacts remain local.
+Owner next: record/upload the 2:50 video with genuine Kiro screenshots, confirm
+eligibility and submit Devpost. No further development is scheduled.
+
 ## Emergency creative-generation repair — December 3, 2026
 
 Continued from 984c69c on final/integrated-studio. Root cause reproduced with a
