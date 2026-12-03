@@ -1,0 +1,112 @@
+{
+  "origin": "https://worldweaver-dgkb.onrender.com",
+  "checks": [
+    "public server runs the exact repaired release",
+    "root routes to integrated production entry",
+    "obsolete prototype message absent",
+    "normal Chrome uses actual hardware acceleration",
+    "Alpine scene completed and draws geometry",
+    "Integration button responds",
+    "Create panel button responds",
+    "real public UI Gemini generation meaningfully succeeds",
+    "normal startup has no exceptions or missing application resources"
+  ],
+  "errors": [],
+  "failedRequests": [],
+  "badResponses": [],
+  "responses": [
+    {
+      "status": 200,
+      "data": {
+        "ok": true,
+        "spec": {
+          "schema": "worldweaver.rescue",
+          "version": 1,
+          "seed": 100955098,
+          "title": "Five Coastal Homes by the Sea",
+          "prompt": "Five coastal homes beside a blue sea with landscaped gardens in afternoon light",
+          "biome": "coastal",
+          "terrain": "coast",
+          "architecture": "coastal",
+          "buildings": 5,
+          "landmark": false,
+          "water": "sea",
+          "bridge": false,
+          "vegetation": 0.4,
+          "time": "day",
+          "weather": "clear",
+          "source": "gemini",
+          "warnings": [
+            "Not rendered: animated inhabitants.",
+            "Not rendered: boats.",
+            "Not rendered: exact water shade of blue."
+          ],
+          "layout": "harbor",
+          "palette": "natural",
+          "gardens": "landscaped",
+          "reference": null,
+          "landmarkStyle": "church"
+        },
+        "model": "gemini-3.5-flash-lite",
+        "attempts": 1
+      }
+    }
+  ],
+  "ownerAcceptance": "PENDING",
+  "deployedRelease": "ccecc5243f5a",
+  "initialHTML": "<!DOCTYPE html><html lang=\"en\"><head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>WORLDWEAVER Studio Product Preview</title>\n  <style>:root{--text:#fff;--text-soft:#f4f8ff;--panel-text:#20304a;--muted:#5f6f88;--accent:#6f86ff}*{box-sizing:border-box}html,body{height:100%;color:var(--text);background:#dfeaf4;margin:0;font:14px/1.45 Segoe UI,system-ui,sans-serif;overflow:hidden}#view{width:100vw;height:100vh;display:block}.studio-ui{pointer-events:none;z-index:10;grid-template-rows:auto 1fr auto;padding:clamp(18px,2.6vw,38px);display:grid;position:fixed;inset:0}.studio-ui:before,.st",
+  "startupMs": 19147,
+  "graphics": {
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "softwareGPU": false,
+    "quality": "balanced",
+    "gpuBackpressureWaits": 0,
+    "geometries": 169,
+    "textures": 99,
+    "calls": 456,
+    "triangles": 9621134,
+    "resolution": [
+      1440,
+      900
+    ]
+  },
+  "generated": {
+    "spec": {
+      "schema": "worldweaver.rescue",
+      "version": 1,
+      "seed": 100955098,
+      "title": "Five Coastal Homes by the Sea",
+      "prompt": "Five coastal homes beside a blue sea with landscaped gardens in afternoon light",
+      "biome": "coastal",
+      "terrain": "coast",
+      "architecture": "coastal",
+      "buildings": 5,
+      "landmark": false,
+      "water": "sea",
+      "bridge": false,
+      "vegetation": 0.4,
+      "time": "day",
+      "weather": "clear",
+      "source": "gemini",
+      "warnings": [
+        "Not rendered: animated inhabitants.",
+        "Not rendered: boats.",
+        "Not rendered: exact water shade of blue."
+      ],
+      "layout": "harbor",
+      "palette": "natural",
+      "gardens": "landscaped",
+      "reference": null,
+      "landmarkStyle": "church"
+    },
+    "audit": {
+      "ok": true,
+      "errors": [],
+      "seed": 100955098,
+      "buildings": 5,
+      "terrainVertices": 66049
+    },
+    "status": "World created · 5 homes · Gemini AI. Adaptations disclosed in Create → What was adapted."
+  },
+  "result": "VERIFIED_IN_TEST_BROWSER"
+}

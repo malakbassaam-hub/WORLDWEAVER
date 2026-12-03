@@ -1,0 +1,21 @@
+{
+  "result": "PASS",
+  "repository": "https://github.com/malakbassaam-hub/WORLDWEAVER",
+  "branch": "release/competition-2026",
+  "commit": "ccecc5243f5adec16406e2c8e16696317672cc59",
+  "at": "2026-12-03T12:13:27.494Z",
+  "forcePush": false,
+  "otherBranchesModified": false,
+  "scan": {
+    "base": "317a907b090e3e60fbcfe9bc64615539303c11dc",
+    "patchCommitsScanned": 2,
+    "findings": 0
+  },
+  "deployment": "CONFIRMED: actual public X-Worldweaver-Release matches ccecc5243f5a",
+  "publicBrowserVerification": {
+    "report": "startup-blocker/public-repaired.json",
+    "checks": 9,
+    "result": "VERIFIED_IN_TEST_BROWSER",
+    "ownerAcceptance": "PENDING"
+  }
+}

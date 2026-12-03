@@ -247,3 +247,10 @@ Targeted production build passes product/server TypeScript and 128 asset hashes.
 Native Chrome Alpine screenshot inspected; scene and approved interface render.
 Blocked engine module and disabled WebGL show recovery; compatible mode draws.
 Persistent owner-specific cause remains unconfirmed pending their console error.
+
+VERIFY/COMMIT: public repair ccecc5243f5a is confirmed from production header.
+Fresh default Chrome native Intel D3D11: nine targeted checks verified, real
+Alpine geometry, responsive panels and one actual Gemini coastal creation.
+Public home/generation screenshots inspected. No exceptions or missing resources.
+Owner confirmation PENDING; do not label final acceptance PASS. Reports and exact
+next owner action saved in RESUME and integration handoffs.

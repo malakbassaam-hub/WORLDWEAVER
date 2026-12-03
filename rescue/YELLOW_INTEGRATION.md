@@ -1,3 +1,28 @@
+## Current startup repair handoff - December 3, 2026
+
+**Repair is deployed; OWNER CONFIRMATION REQUIRED.** Actual public header identifies
+ccecc5243f5adec16406e2c8e16696317672cc59 on release/competition-2026.
+https://worldweaver-dgkb.onrender.com serves the integrated root entry.
+Nine targeted checks verified in fresh installed Chrome with default hardware
+acceleration: actual Alpine geometry, responsive Create/Integration, one genuine
+Gemini five-home coastal result, and no page exceptions or missing resources.
+Both public render screenshots were inspected. Read
+release/evidence/startup-blocker/public-repaired.json and public-repaired-*.png.
+Local negative checks verified blocked module and unavailable-WebGL recovery,
+plus actual compatible-mode rendering. Production build and asset checks passed;
+no unrelated test suite was rerun. Final acceptance is NOT marked PASS.
+
+Observed startup defects fixed: hidden load progress/obsolete prototype status,
+and unguarded renderer module initialization before the UI error handler. The
+owner's persistent browser-specific cause remains unconfirmed without their
+console evidence. Default Chrome before the fix could load in 11.1 seconds.
+Do not claim the controlled disabled-WebGL test reproduces the owner's actual GPU.
+
+EXACT NEXT ACTION: owner opens the public root in a fresh tab and confirms Alpine
+and Create/Integration work. If not, use the new on-page recovery message and first
+red Console error to isolate their failure; do not resume unrelated development.
+This update supersedes earlier public-acceptance or pending-deployment statements.
+
 ## Owner-reported public startup blocker - December 3, 2026
 
 Final acceptance is reopened and requires owner confirmation. Prior public PASS
