@@ -53,7 +53,16 @@ const api: Ready = { ready: false, error: null, loadMs: 0, gpu: 'unknown', views
 
 const t0 = performance.now();
 const canvas = document.getElementById('view') as HTMLCanvasElement;
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+function createRenderer():THREE.WebGLRenderer {
+  const compatible=query.get('graphics')==='compatible';
+  try { return new THREE.WebGLRenderer({canvas,antialias:!compatible,powerPreference:compatible?'default':'high-performance'}); }
+  catch (error) {
+    if(compatible)throw error;
+    // Some shared/integrated GPUs refuse a high-performance multisampled context.
+    return new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'default'});
+  }
+}
+const renderer = createRenderer();
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;

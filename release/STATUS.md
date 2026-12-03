@@ -1,3 +1,24 @@
+## Owner-reported public startup blocker - December 3, 2026
+
+Final acceptance is reopened and requires owner confirmation. Prior public PASS
+applies to the recorded browser session only. The owner reports a persistent blank
+world and inactive prototype shell. Normal installed Chrome reproduces the obsolete
+message during startup, then renders Alpine in 11.1s and opens Integration. No
+console exception was observed in that successful diagnostic session; the owner's
+persistent failure mechanism is not yet confirmed without their console details.
+
+Implemented targeted repair: dynamic startup error boundary outside renderer
+initialization, visible load stages, removal of obsolete prototype status, module
+failure recovery, WebGL context failure/reset recovery, compatible graphics retry,
+no-store HTML/root routing and a public release revision header. Default successful
+rendering keeps the approved scene, assets and interface unchanged.
+
+Production build including product/server TypeScript and 128 asset hashes succeeds.
+Only targeted startup browser checks are run; no unrelated suites. Local native
+Chrome renders Alpine and working panels; blocked module and disabled WebGL expose
+recovery; compatible mode also renders. See startup-blocker evidence. Deployment,
+fresh public checks and owner confirmation are required before final acceptance.
+
 # Release status - December 3, 2026
 
 **Public application:** https://worldweaver-dgkb.onrender.com

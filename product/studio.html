@@ -308,7 +308,8 @@
           </label>
           <button class="primary" id="createButton" type="button">Create World</button>
         </div>
-        <div class="status" id="statusText">Prototype only. Controls are visual and do not connect to generation yet.</div>
+        <div class="status" id="statusText" role="status" aria-live="polite">Loading the Alpine studio...</div>
+        <div id="startupRecovery" class="status" hidden><button id="retryStartup" class="small-btn" type="button">Retry with compatible graphics</button> <span id="startupHelp"></span></div>
       </div>
       <div class="hint">Drag to orbit. Scroll to zoom. Cinematic movement pauses during interaction.</div>
     </div>
@@ -385,6 +386,25 @@
   </section>
   <div id="status"></div>
   <div id="views"></div>
-  <script type="module" src="/product/studio.ts"></script>
+  <script>
+    // This boundary also runs if the module bundle cannot download or evaluate.
+    window.__studioStartup = { state: 'loading', started: Date.now() };
+    window.__studioStartupFailure = function(message) {
+      window.__studioStartup.state = 'failed';
+      document.getElementById('statusText').textContent = message;
+      document.getElementById('startupRecovery').hidden = false;
+      document.getElementById('startupHelp').textContent = 'If this continues, enable graphics acceleration in your browser, close other 3D tabs, and reopen this page.';
+    };
+    document.getElementById('retryStartup').onclick = function() {
+      var url = new URL(location.href); url.searchParams.set('graphics', 'compatible'); url.searchParams.set('retry', Date.now()); location.replace(url.href);
+    };
+    window.addEventListener('error', function(event) {
+      if (event.target && event.target.tagName === 'SCRIPT') window.__studioStartupFailure('The studio code could not download. Check your connection and retry.');
+    }, true);
+    setTimeout(function() {
+      if (window.__studioStartup.state === 'loading') window.__studioStartupFailure('The Alpine studio is taking longer to start. Check your connection or retry with compatible graphics.');
+    }, 45000);
+  </script>
+  <script type="module" src="/product/bootstrap.ts"></script>
 </body>
 </html>

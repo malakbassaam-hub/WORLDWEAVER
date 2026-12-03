@@ -224,3 +224,26 @@ Final public evidence checkpoint: 317a907b090e3e60fbcfe9bc64615539303c11dc. Anon
 16-check PASS report confirmed. Final incremental secret scan: one commit, zero
 findings. Receipt saved locally in release/evidence/final-publication.json.
 Owner recording/eligibility/submission are the only remaining actions.
+
+## Public startup blocker - December 3, 2026
+
+REPRODUCE: owner reports blank world/dead controls in fresh browser. Default installed
+Chrome reproduces obsolete prototype status during cold startup; another fresh run
+finishes in 11.1s with native Intel D3D11 and an operational Integration button.
+Public root routes correctly; current hashed JS MIME/cache headers are correct.
+No owner-console evidence yet establishes their persistent failure's exact cause.
+ISOLATE/DIAGNOSE: shell contains obsolete status, loading phases target hidden
+#status, and static renderer imports execute before any UI error handler. Early
+context/module initialization failure can leave that dead shell indefinitely.
+SELECT/IMPLEMENT: external startup boundary, visible phase forwarding, bounded
+slow-start message and compatible-context retry; normal scene/design unchanged.
+Automatic context creation retry drops only multisampling/high-performance preference
+if the normal context fails. Original approved source workspace remains untouched.
+VERIFY pending: targeted native Chrome startup, blocked module/WebGL recovery,
+production build, deployment and owner confirmation. Previous public report is
+scoped to its session and does not override the owner-reported blocker.
+
+Targeted production build passes product/server TypeScript and 128 asset hashes.
+Native Chrome Alpine screenshot inspected; scene and approved interface render.
+Blocked engine module and disabled WebGL show recovery; compatible mode draws.
+Persistent owner-specific cause remains unconfirmed pending their console error.

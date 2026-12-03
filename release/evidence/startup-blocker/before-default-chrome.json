@@ -1,0 +1,56 @@
+{
+  "errors": [],
+  "console": [
+    {
+      "type": "warning",
+      "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 ()"
+    }
+  ],
+  "failed": [],
+  "responses": [
+    {
+      "url": "https://worldweaver-dgkb.onrender.com/product/studio.html",
+      "status": 200,
+      "mime": "text/html; charset=utf-8",
+      "cache": "no-cache"
+    },
+    {
+      "url": "https://worldweaver-dgkb.onrender.com/assets/studio-E1tJqZYL.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "cache": "public,max-age=31536000,immutable"
+    },
+    {
+      "url": "https://worldweaver-dgkb.onrender.com/assets/crystalKingdom-QfaDBSIi.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "cache": "public,max-age=31536000,immutable"
+    }
+  ],
+  "state": {
+    "url": "https://worldweaver-dgkb.onrender.com/product/studio.html",
+    "status": "Prototype only. Controls are visual and do not connect to generation yet.",
+    "api": true,
+    "home": {
+      "ready": false,
+      "error": null,
+      "loadMs": 0,
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "views": {},
+      "phases": {
+        "start": 399,
+        "Loading sky HDRI": 5041,
+        "Building terrain": 1453
+      },
+      "software": false
+    },
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "scripts": [
+      "https://worldweaver-dgkb.onrender.com/assets/studio-E1tJqZYL.js"
+    ]
+  }
+}
