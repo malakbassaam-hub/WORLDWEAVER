@@ -1,0 +1,7 @@
+{
+  "result": "PASS",
+  "base": "7c642641ff269c8ac53a1066ed5121358d3a40a5",
+  "head": "9ab9db49a0b5b39cfd91071ec55caba8d939dbac",
+  "findings": 0,
+  "kind": "Incremental final-head secret audit after the full ancestry scan"
+}

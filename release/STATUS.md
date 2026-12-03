@@ -37,3 +37,8 @@ no persistent disk or database. Judge access must remain available until the end
 of the official judging period. Keep the provider account/quota active.
 
 References: https://render.com/docs/free and https://render.com/docs/node-version
+
+The first367MiBsource-history upload timed out before branch creation. The publication
+copy additionally omits redundant engineering binary renders/caches and a generated
+GLB test export. Final product evidence, source history, Kiro artifacts and every
+runtime asset remain included; full originals remain on the local source branch.
