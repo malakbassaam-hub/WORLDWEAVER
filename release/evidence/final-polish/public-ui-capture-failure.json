@@ -1,0 +1,81 @@
+{
+  "origin": "https://worldweaver-dgkb.onrender.com",
+  "checks": [
+    "compact prompt width and height",
+    "navigation remains readable and smaller",
+    "all five distinct real featured thumbnails load at consistent proportions",
+    "compact interface fits mobile",
+    "immediate dark loading label spinner and disabled submit"
+  ],
+  "errors": [],
+  "simulatedFailures": [],
+  "ownerChromeConfirmed": true,
+  "release": "edbd88d962a1",
+  "qaRendering": "Existing QA hook pauses 3D animation after a real frame; UI spinner remains animated",
+  "graphics": {
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "softwareGPU": false,
+    "quality": "balanced",
+    "gpuBackpressureWaits": 0,
+    "geometries": 169,
+    "textures": 99,
+    "calls": 531,
+    "triangles": 9857290,
+    "resolution": [
+      1440,
+      900
+    ]
+  },
+  "geometry": {
+    "composer": {
+      "width": 615,
+      "height": 129.59375
+    },
+    "navigation": {
+      "width": 282.8125,
+      "height": 25
+    },
+    "tab": {
+      "width": 81.8125,
+      "height": 25
+    },
+    "textarea": {
+      "width": 593,
+      "height": 44
+    }
+  },
+  "thumbnails": [
+    {
+      "src": "https://worldweaver-dgkb.onrender.com/assets/featured/final-alpine-overview.jpg",
+      "width": 960,
+      "height": 600,
+      "ratio": 1.6
+    },
+    {
+      "src": "https://worldweaver-dgkb.onrender.com/assets/featured/final-alpine-river.jpg",
+      "width": 960,
+      "height": 600,
+      "ratio": 1.6
+    },
+    {
+      "src": "https://worldweaver-dgkb.onrender.com/assets/featured/final-alpine-street.jpg",
+      "width": 960,
+      "height": 600,
+      "ratio": 1.6
+    },
+    {
+      "src": "https://worldweaver-dgkb.onrender.com/assets/featured/final-adaptive-living.jpg",
+      "width": 960,
+      "height": 600,
+      "ratio": 1.6
+    },
+    {
+      "src": "https://worldweaver-dgkb.onrender.com/assets/featured/final-crystal-kingdom.jpg",
+      "width": 960,
+      "height": 600,
+      "ratio": 1.6
+    }
+  ],
+  "result": "FAIL",
+  "failure": "page.screenshot: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m    - disabled all CSS animations\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n\n    at C:\\Users\\user\\WORLDWEAVER-WORLDGEN-UX-1122\\scripts\\verify-final-polish.mjs:1:4610"
+}

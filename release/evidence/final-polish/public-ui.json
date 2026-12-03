@@ -1,0 +1,130 @@
+{
+  "origin": "https://worldweaver-dgkb.onrender.com",
+  "checks": [
+    "compact prompt width and height",
+    "navigation remains readable and smaller",
+    "all five distinct real featured thumbnails load at consistent proportions",
+    "compact interface fits mobile",
+    "immediate dark loading label spinner and disabled submit",
+    "spinner actually animates while request is pending",
+    "duplicate submissions blocked and network error restores button",
+    "successful actual procedural creation restores button",
+    "saved thumbnail comes from actual generated world",
+    "actual image upload uses identical loading state",
+    "image failure restores button and preserves generated world",
+    "modified UI has no uncaught exceptions"
+  ],
+  "errors": [],
+  "simulatedFailures": [
+    "Text network request aborted deliberately for UI recovery; no provider call",
+    "Image network request aborted deliberately after real file selection; no provider call"
+  ],
+  "ownerChromeConfirmed": true,
+  "release": "edbd88d962a1",
+  "qaRendering": "Existing QA hook pauses 3D animation after a real frame; UI spinner remains animated",
+  "graphics": {
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "softwareGPU": false,
+    "quality": "balanced",
+    "gpuBackpressureWaits": 0,
+    "geometries": 169,
+    "textures": 72,
+    "calls": 531,
+    "triangles": 9857290,
+    "resolution": [
+      1440,
+      900
+    ]
+  },
+  "geometry": {
+    "composer": {
+      "width": 615,
+      "height": 129.59375
+    },
+    "navigation": {
+      "width": 282.8125,
+      "height": 25
+    },
+    "tab": {
+      "width": 81.8125,
+      "height": 25
+    },
+    "textarea": {
+      "width": 593,
+      "height": 44
+    }
+  },
+  "thumbnails": [
+    {
+      "src": "https://worldweaver-dgkb.onrender.com/assets/featured/final-alpine-overview.jpg",
+      "width": 960,
+      "height": 600,
+      "ratio": 1.6
+    },
+    {
+      "src": "https://worldweaver-dgkb.onrender.com/assets/featured/final-alpine-river.jpg",
+      "width": 960,
+      "height": 600,
+      "ratio": 1.6
+    },
+    {
+      "src": "https://worldweaver-dgkb.onrender.com/assets/featured/final-alpine-street.jpg",
+      "width": 960,
+      "height": 600,
+      "ratio": 1.6
+    },
+    {
+      "src": "https://worldweaver-dgkb.onrender.com/assets/featured/final-adaptive-living.jpg",
+      "width": 960,
+      "height": 600,
+      "ratio": 1.6
+    },
+    {
+      "src": "https://worldweaver-dgkb.onrender.com/assets/featured/final-crystal-kingdom.jpg",
+      "width": 960,
+      "height": 600,
+      "ratio": 1.6
+    }
+  ],
+  "spinnerFrames": {
+    "before": "matrix(1, 0, 0, 1, 0, 0)",
+    "after": "matrix(0.999763, 0.0217852, -0.0217852, 0.999763, 0, 0)"
+  },
+  "loadingCapture": "Animated-button screenshot helper timed out in prior runs; actual animation verified by changing computed transforms. Desktop, gallery and mobile are real screenshots.",
+  "saved": {
+    "id": "f0f5c97e-a33c-4276-9ccb-e35f8482dacf",
+    "at": "2026-12-03T13:34:55.943Z",
+    "document": {
+      "format": "worldweaver.world",
+      "version": 1,
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 2524266046,
+        "title": "Between the trees",
+        "prompt": "Three homes beside a river",
+        "biome": "temperate",
+        "terrain": "valley",
+        "architecture": "chalet",
+        "buildings": 3,
+        "landmark": false,
+        "water": "river",
+        "bridge": true,
+        "vegetation": 0.45,
+        "time": "day",
+        "weather": "clear",
+        "source": "local",
+        "warnings": [
+          "No biome was recognised; \"temperate\" was used as a default."
+        ],
+        "layout": "woodland",
+        "palette": "natural",
+        "gardens": "natural",
+        "reference": null,
+        "landmarkStyle": "church"
+      },
+      "original": null
+    }
+  },
+  "result": "VERIFIED_IN_CHROME"
+}

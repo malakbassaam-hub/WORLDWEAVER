@@ -1,4 +1,23 @@
 
+## Final public UI verification - December 3, 2026
+
+Public Render revision edbd88d962a1eeaee330748a95a75cb9f1c574b9 is live.
+Twelve targeted public Chrome UI checks verified: compact desktop/mobile layout,
+five distinct correctly proportioned thumbnails, immediate darker loading button,
+actual spinner rotation, duplicate prevention, restored button after success and
+network failure, actual saved-canvas thumbnail, and actual image-selection loading
+and failure preservation. No uncaught UI exceptions. Deliberately aborted network
+requests test UI recovery only; no additional Gemini calls or unrelated suites.
+Native generation engine and renderer remain unchanged. Production build and 129
+asset hashes pass. Thumbnail assets and desktop/mobile/gallery/saved-world images
+inspected. Animated-button screenshot helper timeout is preserved separately;
+animation was verified by frame-to-frame computed rotation. Final full-page
+captures wait for texture completion before the QA-only frame pause.
+Evidence: release/evidence/final-polish/public-ui.json and thumbnail-provenance.json.
+NEXT: owner reviews the live polished Chrome UI and records/submits the video.
+Do not reopen engine development for the owner's graphics-disabled Edge session.
+
+
 ## Owner-confirmed Chrome and final UI polish - December 3, 2026
 
 Owner confirms public application works in Chrome; active Edge session has graphics
