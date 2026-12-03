@@ -1,0 +1,5 @@
+﻿import fs from 'node:fs/promises';import{execFileSync}from 'node:child_process';import{createHash}from 'node:crypto';
+const assets=JSON.parse(await fs.readFile('product/RUNTIME_ASSETS.json','utf8')).filter(a=>!a.source.startsWith('node_modules/'));
+const bytes=execFileSync('git',['cat-file','--batch'],{input:assets.map(a=>'HEAD:'+a.source).join('\n')+'\n',maxBuffer:150*1024*1024});let p=0;const bad=[];
+for(const asset of assets){const end=bytes.indexOf(10,p),header=bytes.subarray(p,end).toString('utf8'),n=Number(header.split(' ')[2]);if(!Number.isFinite(n))throw new Error('Asset missing from Git: '+asset.source);p=end+1;const data=bytes.subarray(p,p+n);p+=n+1;const sha=createHash('sha256').update(data).digest('hex');if(sha!==asset.sha256)bad.push({file:asset.source,expected:asset.sha256,git:sha,working:createHash('sha256').update(await fs.readFile(asset.source)).digest('hex')});}
+await fs.writeFile('release/evidence/git-asset-audit.json',JSON.stringify({checked:assets.length,mismatches:bad},null,2));console.log(bad);if(bad.some(b=>b.working!==b.expected))throw new Error('Working source differs from approved runtime allowlist');
