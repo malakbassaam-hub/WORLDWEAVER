@@ -1,0 +1,70 @@
+{
+  "kind": "Affected presentation recheck of actual earlier live castle specs; fresh live coastal correction",
+  "checks": [
+    {
+      "name": "fantasy-kingdom",
+      "audit": {
+        "ok": true,
+        "errors": [],
+        "seed": 2156261303,
+        "buildings": 7,
+        "terrainVertices": 66049
+      },
+      "castles": [
+        {
+          "height": 62.28694834459573,
+          "archetype": "original-multi-tower-castle"
+        }
+      ]
+    },
+    {
+      "name": "image-castle",
+      "audit": {
+        "ok": true,
+        "errors": [],
+        "seed": 1692863177,
+        "buildings": 1,
+        "terrainVertices": 66049
+      },
+      "castles": [
+        {
+          "height": 56.87746852217242,
+          "archetype": "original-multi-tower-castle"
+        }
+      ]
+    },
+    {
+      "name": "fresh-live-coastal-no-unrequested-church",
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 2606861389,
+        "title": "Coastal Fishing Village at Golden Hour",
+        "prompt": "A richly detailed coastal village with twelve weathered seaside cottages, pastel facades, cobblestone lanes, lush gardens, a fishing harbor, wooden boats and a lighthouse at golden hour",
+        "biome": "coastal",
+        "terrain": "coast",
+        "architecture": "coastal",
+        "buildings": 12,
+        "landmark": false,
+        "water": "sea",
+        "bridge": false,
+        "vegetation": 0.5,
+        "time": "sunset",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [
+          "Not rendered: wooden boats.",
+          "Not rendered: lighthouse.",
+          "Not rendered: cobblestone lanes."
+        ],
+        "layout": "harbor",
+        "palette": "pastel",
+        "gardens": "landscaped",
+        "reference": null,
+        "landmarkStyle": "church"
+      }
+    }
+  ],
+  "errors": [],
+  "result": "PASS"
+}

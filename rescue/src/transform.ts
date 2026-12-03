@@ -2,7 +2,7 @@ import {checkPrompt,interpretPrompt} from '../../src/worldgen/interpret';
 import {requestedHomes,validateSpec,type SceneSpec} from './spec';
 import {postSceneJSON}from './api';
 
-export const PATCH_KEYS=['biome','terrain','architecture','buildings','landmark','water','bridge','vegetation','time','weather','layout','palette','gardens']as const;
+export const PATCH_KEYS=['biome','terrain','architecture','buildings','landmark','landmarkStyle','water','bridge','vegetation','time','weather','layout','palette','gardens']as const;
 export type ScenePatch=Partial<Pick<SceneSpec,typeof PATCH_KEYS[number]>>;
 export function changedControls(before:SceneSpec,after:SceneSpec){return PATCH_KEYS.filter(key=>before[key]!==after[key]);}
 export function transformationCount(instruction:string){const target=instruction.match(/\b(?:replace|convert|switch|change|turn)\b[\s\S]*?\b(?:with|into|to)\b([\s\S]*)/i);return requestedHomes(target?target[1]!:instruction);}

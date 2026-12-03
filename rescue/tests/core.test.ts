@@ -95,7 +95,7 @@ describe('complete generation contracts',()=>{
   const response={...controls,buildings:12,unsupported:[]};expect(parseModelScene(JSON.stringify(response),'Twelve houses in an alpine village')).toMatchObject({buildings:12,source:'gemini'});
   expect(()=>parseModelScene(JSON.stringify({...response,buildings:8}),'Twelve houses in an alpine village')).toThrow('requested 12');
   expect(()=>parseModelScene(JSON.stringify({...response,code:'execute()'}),'A village')).toThrow('contract');
-  expect(()=>parseModelScene(JSON.stringify({...response,unsupported:['castle']}),'A castle')).toThrow('Not supported');
+  expect(()=>parseModelScene(JSON.stringify({...response,unsupported:['castle']}),'A castle')).toThrow('main subject');
   expect(()=>parseModelScene(JSON.stringify({...response,vegetation:Infinity}),'A village')).toThrow();
  });
 });

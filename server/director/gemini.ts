@@ -159,6 +159,9 @@ export function isTransient(result: UpstreamResult): boolean {
 }
 
 export interface RetryOptions {
+  /** Creative scene requests may recover temporary 429/timeout failures. Legacy
+   * callers keep their existing retry policy. Daily/exhausted quotas are not retried. */
+  readonly retryTemporaryBusy?: boolean;
   readonly fetchImpl: FetchLike;
   readonly signal: AbortSignal;
   /** Called before every upstream attempt (attempt is 1-based), e.g. to record call spacing. */
@@ -195,13 +198,17 @@ export function retryDelayMs(config: Pick<DirectorConfig, 'retryBaseDelayMs' | '
  */
 export async function callGeminiWithRetry(config: DirectorConfig, body: unknown, options: RetryOptions): Promise<RetriedResult> {
   const sleep = options.sleep ?? abortableSleep;
+  const started=Date.now();
   let attempt = 0;
   for (;;) {
     attempt += 1;
     options.onAttempt?.(attempt);
     const result = await callGemini(config, body, { fetchImpl: options.fetchImpl, signal: options.signal });
-    if (result.ok || !isTransient(result) || attempt >= config.maxAttempts) return { ...result, attempts: attempt };
-    await sleep(retryDelayMs(config, attempt), options.signal);
+    const temporary=options.retryTemporaryBusy&&!result.ok&&(result.code==='TIMEOUT'||result.code==='RATE_LIMITED'&&result.retryAfterSec!==undefined&&result.retryAfterSec<=30&&!/daily|per day|limit[:\s]+0\b/i.test(result.detail??''));
+    if (result.ok || !(isTransient(result)||temporary) || attempt >= config.maxAttempts) return { ...result, attempts: attempt };
+    const delay=Math.max(retryDelayMs(config,attempt),!result.ok&&result.retryAfterSec?result.retryAfterSec*1000:0);
+    if(Date.now()-started+delay+config.timeoutMs>110000)return{...result,attempts:attempt};
+    await sleep(delay, options.signal);
     if (options.signal.aborted) return { ok: false, code: 'CANCELLED', message: 'The request was cancelled.', attempts: attempt };
   }
 }

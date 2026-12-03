@@ -153,3 +153,9 @@ Alpine source and exact asset copies are recorded against approved checkpoint
 `cd4a42d`. Kiro specifications/steering and historical evidence are preserved in
 `.kiro/` and `docs/submission/KIRO_EVIDENCE_PACK.md`; the final rescue/integration
 was performed with Codex and must not be relabeled as Kiro usage.
+
+Verified historical Kiro contributions: [KIRO_USAGE.md](KIRO_USAGE.md).
+
+Creative generation now retains supported components and discloses omitted details.
+A seeded multi-tower castle landmark reuses the original architecture. Exact image
+reconstruction, arbitrary objects and simulations remain outside the catalog.

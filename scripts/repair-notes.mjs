@@ -1,0 +1,6 @@
+﻿import fs from 'node:fs/promises';
+let s=await fs.readFile('product/studio.ts','utf8');const a="const workspace=$('panel-workspace');";if(!s.includes(a))throw new Error('Missing UI anchor');s=s.replace(a,"const adaptation=document.createElement('details');adaptation.id='generationNotes';adaptation.hidden=true;const adaptationTitle=document.createElement('summary');adaptationTitle.textContent='What was adapted';const adaptationBody=document.createElement('p');adaptation.append(adaptationTitle,adaptationBody);createPanel.append(adaptation);\n"+a);
+s=s.replace("function update(){const spec=studio.spec,editable=!!spec;","function update(){const spec=studio.spec,editable=!!spec;adaptation.hidden=!spec?.warnings.length;adaptationBody.textContent=spec?.warnings.join(' ')??'';");
+s=s.replace("${ai?'Gemini AI':'Local procedural'}. Explore, compare or save it in Workspace.","${studio.spec?.source==='gemini'?'Gemini AI':'Local procedural'}.${studio.spec?.warnings.length?' Adaptations disclosed in Create → What was adapted.':' Explore, compare or save it in Workspace.'}");
+s=s.replace('Up to twelve homes. Landscaped gardens','Up to twelve homes plus a church or a multi-tower castle. Landscaped gardens');
+await fs.writeFile('product/studio.ts',s);

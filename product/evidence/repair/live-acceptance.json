@@ -1,0 +1,639 @@
+{
+  "kind": "Actual live Gemini through integrated UI, no fixtures",
+  "started": "2026-12-03T07:55:05.921Z",
+  "cases": [
+    {
+      "name": "detailed-coastal",
+      "input": "A richly detailed coastal village with twelve weathered seaside cottages, pastel facades, cobblestone lanes, lush gardens, a fishing harbor, wooden boats and a lighthouse at golden hour",
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 2606861389,
+        "title": "Coastal Village at Sunset",
+        "prompt": "A richly detailed coastal village with twelve weathered seaside cottages, pastel facades, cobblestone lanes, lush gardens, a fishing harbor, wooden boats and a lighthouse at golden hour",
+        "biome": "coastal",
+        "terrain": "coast",
+        "architecture": "coastal",
+        "buildings": 12,
+        "landmark": true,
+        "water": "sea",
+        "bridge": false,
+        "vegetation": 0.6,
+        "time": "sunset",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [
+          "Not rendered: wooden boats.",
+          "Not rendered: lighthouse.",
+          "Not rendered: fishing harbor port simulation."
+        ],
+        "layout": "harbor",
+        "palette": "pastel",
+        "gardens": "landscaped",
+        "reference": null,
+        "landmarkStyle": "church"
+      },
+      "audit": {
+        "ok": true,
+        "errors": [],
+        "seed": 2606861389,
+        "buildings": 13,
+        "terrainVertices": 66049
+      },
+      "fulfillment": {
+        "requestedHomes": 12,
+        "instantiatedHomes": 12,
+        "rejectedAttempts": [],
+        "archetypes": [
+          "mediterranean-courtyard",
+          "coastal-gabled-home",
+          "coastal-hip-villa",
+          "mediterranean-courtyard",
+          "coastal-gabled-home",
+          "coastal-hip-villa",
+          "mediterranean-courtyard",
+          "coastal-gabled-home",
+          "coastal-hip-villa",
+          "mediterranean-courtyard",
+          "coastal-gabled-home",
+          "coastal-hip-villa",
+          "church"
+        ]
+      },
+      "status": "World created · 12 homes · Gemini AI. Adaptations disclosed in Create → What was adapted.",
+      "stats": {
+        "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "softwareGPU": false,
+        "quality": "balanced",
+        "gpuBackpressureWaits": 36,
+        "geometries": 298,
+        "textures": 167,
+        "calls": 142,
+        "triangles": 796490,
+        "resolution": [
+          1440,
+          900
+        ]
+      },
+      "result": "PASS"
+    },
+    {
+      "name": "arabic-mountains",
+      "input": "أنشئ قرية جبلية ساحرة تضم ثمانية شاليهات خشبية بين غابات الصنوبر الكثيفة، مع نهر متلألئ وجسر حجري وحدائق وأسراب طيور عند الفجر",
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 389127929,
+        "title": "قرية جبلية ساحرة",
+        "prompt": "أنشئ قرية جبلية ساحرة تضم ثمانية شاليهات خشبية بين غابات الصنوبر الكثيفة، مع نهر متلألئ وجسر حجري وحدائق وأسراب طيور عند الفجر",
+        "biome": "alpine",
+        "terrain": "valley",
+        "architecture": "chalet",
+        "buildings": 8,
+        "landmark": false,
+        "water": "river",
+        "bridge": true,
+        "vegetation": 0.9,
+        "time": "dawn",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [
+          "Not rendered: أسراب طيور."
+        ],
+        "layout": "riverside",
+        "palette": "natural",
+        "gardens": "natural",
+        "reference": null,
+        "landmarkStyle": "church"
+      },
+      "audit": {
+        "ok": true,
+        "errors": [],
+        "seed": 389127929,
+        "buildings": 8,
+        "terrainVertices": 66049
+      },
+      "fulfillment": {
+        "requestedHomes": 8,
+        "instantiatedHomes": 8,
+        "rejectedAttempts": [],
+        "archetypes": [
+          "chalet",
+          "chalet",
+          "chalet",
+          "chalet",
+          "chalet",
+          "chalet",
+          "chalet",
+          "chalet"
+        ]
+      },
+      "status": "World created · 8 homes · Gemini AI. Adaptations disclosed in Create → What was adapted.",
+      "stats": {
+        "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "softwareGPU": false,
+        "quality": "balanced",
+        "gpuBackpressureWaits": 163,
+        "geometries": 254,
+        "textures": 183,
+        "calls": 171,
+        "triangles": 1230821,
+        "resolution": [
+          1440,
+          900
+        ]
+      },
+      "result": "PASS"
+    },
+    {
+      "name": "fantasy-kingdom",
+      "input": "A medieval kingdom with a grand castle, six stone cottages, crenellated towers, emerald woodland, banners and a marketplace at dusk",
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 2156261303,
+        "title": "Medieval Kingdom at Dusk",
+        "prompt": "A medieval kingdom with a grand castle, six stone cottages, crenellated towers, emerald woodland, banners and a marketplace at dusk",
+        "biome": "temperate",
+        "terrain": "hills",
+        "architecture": "courtyard",
+        "buildings": 6,
+        "landmark": true,
+        "water": "none",
+        "bridge": false,
+        "vegetation": 0.85,
+        "time": "sunset",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [
+          "Not rendered: banners.",
+          "Not rendered: marketplace.",
+          "Not rendered: crenellated towers detailed individually."
+        ],
+        "layout": "woodland",
+        "palette": "warm",
+        "gardens": "natural",
+        "reference": null,
+        "landmarkStyle": "castle"
+      },
+      "audit": {
+        "ok": true,
+        "errors": [],
+        "seed": 2156261303,
+        "buildings": 7,
+        "terrainVertices": 66049
+      },
+      "fulfillment": {
+        "requestedHomes": 6,
+        "instantiatedHomes": 6,
+        "rejectedAttempts": [],
+        "archetypes": [
+          "mediterranean-courtyard",
+          "mediterranean-courtyard",
+          "mediterranean-courtyard",
+          "mediterranean-courtyard",
+          "mediterranean-courtyard",
+          "mediterranean-courtyard",
+          "original-multi-tower-castle"
+        ]
+      },
+      "status": "World created · 6 homes · Gemini AI. Adaptations disclosed in Create → What was adapted.",
+      "stats": {
+        "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "softwareGPU": false,
+        "quality": "balanced",
+        "gpuBackpressureWaits": 215,
+        "geometries": 797,
+        "textures": 187,
+        "calls": 1000,
+        "triangles": 1502793,
+        "resolution": [
+          1440,
+          900
+        ]
+      },
+      "result": "PASS"
+    },
+    {
+      "name": "image-castle",
+      "input": "",
+      "image": "product/evidence/featured-castle-world.png",
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 1692863177,
+        "title": "Neon Crystal Castle",
+        "prompt": "A world inspired by the reference image",
+        "biome": "temperate",
+        "terrain": "hills",
+        "architecture": "courtyard",
+        "buildings": 0,
+        "landmark": true,
+        "water": "none",
+        "bridge": false,
+        "vegetation": 0,
+        "time": "sunset",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [
+          "Not rendered: floating crystals.",
+          "Not rendered: glowing neon wireframe outlines.",
+          "Not rendered: orbiting rings.",
+          "Not rendered: surrounding void of water.",
+          "Image-inspired composition using the available architecture; not an exact reconstruction."
+        ],
+        "layout": "estate",
+        "palette": "cool",
+        "gardens": "none",
+        "reference": {
+          "mimeType": "image/jpeg",
+          "sha256": "009656795b809e4ea20ad621eb4edb79741c31c0e21706f8db212fb1a34637c4"
+        },
+        "landmarkStyle": "castle"
+      },
+      "audit": {
+        "ok": true,
+        "errors": [],
+        "seed": 1692863177,
+        "buildings": 1,
+        "terrainVertices": 66049
+      },
+      "fulfillment": {
+        "requestedHomes": 0,
+        "instantiatedHomes": 0,
+        "rejectedAttempts": [],
+        "archetypes": [
+          "original-multi-tower-castle"
+        ]
+      },
+      "status": "World created · 0 homes · Gemini AI. Adaptations disclosed in Create → What was adapted.",
+      "stats": {
+        "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "softwareGPU": false,
+        "quality": "balanced",
+        "gpuBackpressureWaits": 698,
+        "geometries": 703,
+        "textures": 187,
+        "calls": 783,
+        "triangles": 146070,
+        "resolution": [
+          1440,
+          900
+        ]
+      },
+      "result": "PASS"
+    },
+    {
+      "name": "unfamiliar-writers",
+      "input": "A hush-hush writers’ haven: seven cedar hideaways tucked among mossy hills, winding footpaths, lantern light, no river, twilight mist.",
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 1958531456,
+        "title": "Writers' Haven",
+        "prompt": "A hush-hush writers’ haven: seven cedar hideaways tucked among mossy hills, winding footpaths, lantern light, no river, twilight mist.",
+        "biome": "temperate",
+        "terrain": "hills",
+        "architecture": "cabin",
+        "buildings": 7,
+        "landmark": false,
+        "water": "none",
+        "bridge": false,
+        "vegetation": 0.9,
+        "time": "sunset",
+        "weather": "fog",
+        "source": "gemini",
+        "warnings": [
+          "Not rendered: lantern light.",
+          "Not rendered: writers and inhabitants."
+        ],
+        "layout": "woodland",
+        "palette": "natural",
+        "gardens": "natural",
+        "reference": null,
+        "landmarkStyle": "church"
+      },
+      "audit": {
+        "ok": true,
+        "errors": [],
+        "seed": 1958531456,
+        "buildings": 7,
+        "terrainVertices": 66049
+      },
+      "fulfillment": {
+        "requestedHomes": 7,
+        "instantiatedHomes": 7,
+        "rejectedAttempts": [],
+        "archetypes": [
+          "timber-gabled-cabin",
+          "timber-gabled-cabin",
+          "timber-gabled-cabin",
+          "timber-gabled-cabin",
+          "timber-gabled-cabin",
+          "timber-gabled-cabin",
+          "timber-gabled-cabin"
+        ]
+      },
+      "status": "World created · 7 homes · Gemini AI. Adaptations disclosed in Create → What was adapted.",
+      "stats": {
+        "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "softwareGPU": false,
+        "quality": "balanced",
+        "gpuBackpressureWaits": 10,
+        "geometries": 241,
+        "textures": 133,
+        "calls": 149,
+        "triangles": 1582723,
+        "resolution": [
+          1440,
+          900
+        ]
+      },
+      "result": "PASS"
+    },
+    {
+      "name": "unfamiliar-ochre",
+      "input": "An ochre courtyard community on a rugged shore: nine dwellings with terracotta roofs, communal gardens and meandering lanes, under pearly morning light.",
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 2374656232,
+        "title": "Ochre Courtyard Community on Rugged Shore",
+        "prompt": "An ochre courtyard community on a rugged shore: nine dwellings with terracotta roofs, communal gardens and meandering lanes, under pearly morning light.",
+        "biome": "coastal",
+        "terrain": "coast",
+        "architecture": "courtyard",
+        "buildings": 9,
+        "landmark": false,
+        "water": "sea",
+        "bridge": false,
+        "vegetation": 0.3,
+        "time": "dawn",
+        "weather": "fog",
+        "source": "gemini",
+        "warnings": [
+          "Not rendered: pearly morning light rendered as dawn fog."
+        ],
+        "layout": "harbor",
+        "palette": "warm",
+        "gardens": "landscaped",
+        "reference": null,
+        "landmarkStyle": "church"
+      },
+      "audit": {
+        "ok": true,
+        "errors": [],
+        "seed": 2374656232,
+        "buildings": 9,
+        "terrainVertices": 66049
+      },
+      "fulfillment": {
+        "requestedHomes": 9,
+        "instantiatedHomes": 9,
+        "rejectedAttempts": [],
+        "archetypes": [
+          "mediterranean-courtyard",
+          "mediterranean-courtyard",
+          "mediterranean-courtyard",
+          "mediterranean-courtyard",
+          "mediterranean-courtyard",
+          "mediterranean-courtyard",
+          "mediterranean-courtyard",
+          "mediterranean-courtyard",
+          "mediterranean-courtyard"
+        ]
+      },
+      "status": "World created · 9 homes · Gemini AI. Adaptations disclosed in Create → What was adapted.",
+      "stats": {
+        "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "softwareGPU": false,
+        "quality": "balanced",
+        "gpuBackpressureWaits": 288,
+        "geometries": 238,
+        "textures": 159,
+        "calls": 82,
+        "triangles": 534389,
+        "resolution": [
+          1440,
+          900
+        ]
+      },
+      "result": "PASS"
+    }
+  ],
+  "responses": [
+    {
+      "route": "/api/studio/scene",
+      "status": 200,
+      "ok": true,
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 2606861389,
+        "title": "Coastal Village at Sunset",
+        "prompt": "A richly detailed coastal village with twelve weathered seaside cottages, pastel facades, cobblestone lanes, lush gardens, a fishing harbor, wooden boats and a lighthouse at golden hour",
+        "biome": "coastal",
+        "terrain": "coast",
+        "architecture": "coastal",
+        "buildings": 12,
+        "landmark": true,
+        "water": "sea",
+        "bridge": false,
+        "vegetation": 0.6,
+        "time": "sunset",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [
+          "Not rendered: wooden boats.",
+          "Not rendered: lighthouse.",
+          "Not rendered: fishing harbor port simulation."
+        ],
+        "layout": "harbor",
+        "palette": "pastel",
+        "gardens": "landscaped",
+        "reference": null,
+        "landmarkStyle": "church"
+      },
+      "model": "gemini-3.5-flash-lite",
+      "attempts": 1
+    },
+    {
+      "route": "/api/studio/scene",
+      "status": 200,
+      "ok": true,
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 389127929,
+        "title": "قرية جبلية ساحرة",
+        "prompt": "أنشئ قرية جبلية ساحرة تضم ثمانية شاليهات خشبية بين غابات الصنوبر الكثيفة، مع نهر متلألئ وجسر حجري وحدائق وأسراب طيور عند الفجر",
+        "biome": "alpine",
+        "terrain": "valley",
+        "architecture": "chalet",
+        "buildings": 8,
+        "landmark": false,
+        "water": "river",
+        "bridge": true,
+        "vegetation": 0.9,
+        "time": "dawn",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [
+          "Not rendered: أسراب طيور."
+        ],
+        "layout": "riverside",
+        "palette": "natural",
+        "gardens": "natural",
+        "reference": null,
+        "landmarkStyle": "church"
+      },
+      "model": "gemini-3.5-flash-lite",
+      "attempts": 1
+    },
+    {
+      "route": "/api/studio/scene",
+      "status": 200,
+      "ok": true,
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 2156261303,
+        "title": "Medieval Kingdom at Dusk",
+        "prompt": "A medieval kingdom with a grand castle, six stone cottages, crenellated towers, emerald woodland, banners and a marketplace at dusk",
+        "biome": "temperate",
+        "terrain": "hills",
+        "architecture": "courtyard",
+        "buildings": 6,
+        "landmark": true,
+        "water": "none",
+        "bridge": false,
+        "vegetation": 0.85,
+        "time": "sunset",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [
+          "Not rendered: banners.",
+          "Not rendered: marketplace.",
+          "Not rendered: crenellated towers detailed individually."
+        ],
+        "layout": "woodland",
+        "palette": "warm",
+        "gardens": "natural",
+        "reference": null,
+        "landmarkStyle": "castle"
+      },
+      "model": "gemini-3.5-flash-lite",
+      "attempts": 1
+    },
+    {
+      "route": "/api/studio/image-world",
+      "status": 200,
+      "ok": true,
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 1692863177,
+        "title": "Neon Crystal Castle",
+        "prompt": "A world inspired by the reference image",
+        "biome": "temperate",
+        "terrain": "hills",
+        "architecture": "courtyard",
+        "buildings": 0,
+        "landmark": true,
+        "water": "none",
+        "bridge": false,
+        "vegetation": 0,
+        "time": "sunset",
+        "weather": "clear",
+        "source": "gemini",
+        "warnings": [
+          "Not rendered: floating crystals.",
+          "Not rendered: glowing neon wireframe outlines.",
+          "Not rendered: orbiting rings.",
+          "Not rendered: surrounding void of water.",
+          "Image-inspired composition using the available architecture; not an exact reconstruction."
+        ],
+        "layout": "estate",
+        "palette": "cool",
+        "gardens": "none",
+        "reference": {
+          "mimeType": "image/jpeg",
+          "sha256": "009656795b809e4ea20ad621eb4edb79741c31c0e21706f8db212fb1a34637c4"
+        },
+        "landmarkStyle": "castle"
+      },
+      "model": "gemini-3.5-flash-lite",
+      "attempts": 1
+    },
+    {
+      "route": "/api/studio/scene",
+      "status": 200,
+      "ok": true,
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 1958531456,
+        "title": "Writers' Haven",
+        "prompt": "A hush-hush writers’ haven: seven cedar hideaways tucked among mossy hills, winding footpaths, lantern light, no river, twilight mist.",
+        "biome": "temperate",
+        "terrain": "hills",
+        "architecture": "cabin",
+        "buildings": 7,
+        "landmark": false,
+        "water": "none",
+        "bridge": false,
+        "vegetation": 0.9,
+        "time": "sunset",
+        "weather": "fog",
+        "source": "gemini",
+        "warnings": [
+          "Not rendered: lantern light.",
+          "Not rendered: writers and inhabitants."
+        ],
+        "layout": "woodland",
+        "palette": "natural",
+        "gardens": "natural",
+        "reference": null,
+        "landmarkStyle": "church"
+      },
+      "model": "gemini-3.5-flash-lite",
+      "attempts": 1
+    },
+    {
+      "route": "/api/studio/scene",
+      "status": 200,
+      "ok": true,
+      "spec": {
+        "schema": "worldweaver.rescue",
+        "version": 1,
+        "seed": 2374656232,
+        "title": "Ochre Courtyard Community on Rugged Shore",
+        "prompt": "An ochre courtyard community on a rugged shore: nine dwellings with terracotta roofs, communal gardens and meandering lanes, under pearly morning light.",
+        "biome": "coastal",
+        "terrain": "coast",
+        "architecture": "courtyard",
+        "buildings": 9,
+        "landmark": false,
+        "water": "sea",
+        "bridge": false,
+        "vegetation": 0.3,
+        "time": "dawn",
+        "weather": "fog",
+        "source": "gemini",
+        "warnings": [
+          "Not rendered: pearly morning light rendered as dawn fog."
+        ],
+        "layout": "harbor",
+        "palette": "warm",
+        "gardens": "landscaped",
+        "reference": null,
+        "landmarkStyle": "church"
+      },
+      "model": "gemini-3.5-flash-lite",
+      "attempts": 1
+    }
+  ],
+  "errors": [],
+  "result": "PASS",
+  "finished": "2026-12-03T08:04:17.002Z"
+}

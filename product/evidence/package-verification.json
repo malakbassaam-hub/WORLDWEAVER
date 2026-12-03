@@ -18,18 +18,18 @@
   "artifacts": [
     {
       "file": "dist-product/server.mjs",
-      "bytes": 85517,
-      "sha256": "4149dafb35139e7dbfca1d32241edcddb2425f3abe849633c9e0ad913b5ba56c"
+      "bytes": 89754,
+      "sha256": "b4141d2c50c4a25eeb87c5207c93c87c7f76082d5b4e4b883a8840bf6bc442de"
     },
     {
       "file": "dist-product/site/product/studio.html",
-      "bytes": 11953,
-      "sha256": "11df006a5f666ee6c38c4e5c091c041f6adaefeacf197fbf673c7e13c850be92"
+      "bytes": 11949,
+      "sha256": "1466ce7efee557d98e3260dbc247f1c1662ffff2fb107a2f805ecb11938f8dfb"
     },
     {
       "file": "dist-product/site/product/featured.html",
-      "bytes": 1123,
-      "sha256": "90e9ae9f5f1b7b010b5728548713ca23649fb1294a191a9e1c1c0eae55f25a57"
+      "bytes": 1119,
+      "sha256": "e11b4ab3ae959ff080d9609245cd7071ad5cb61ba0d2e35db613b7cefb815d78"
     }
   ],
   "result": "PASS"

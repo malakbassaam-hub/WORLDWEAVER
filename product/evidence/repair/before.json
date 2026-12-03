@@ -1,0 +1,11 @@
+{
+  "kind": "Actual owner-failure-class reproduction before repair",
+  "prompt": "A richly detailed coastal village with twelve weathered seaside cottages, pastel facades, cobblestone lanes, lush gardens, a fishing harbor, wooden boats and a lighthouse at golden hour",
+  "status": 400,
+  "data": {
+    "ok": false,
+    "error": {
+      "message": "Not supported by this renderer: lighthouse, fishing harbor, wooden boats. Your current world is preserved."
+    }
+  }
+}

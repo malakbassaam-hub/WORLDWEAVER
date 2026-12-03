@@ -6,7 +6,7 @@ export const IMAGE_PROMPT='A world inspired by the reference image';
 export interface SceneSpec {
   schema: 'worldweaver.rescue'; version: 1; seed: number; title: string; prompt: string;
   biome: 'alpine' | 'temperate' | 'coastal'; terrain: 'valley' | 'hills' | 'coast';
-  architecture: 'chalet' | 'courtyard' | 'coastal' | 'cabin' | 'modern' | 'villa'; buildings: number; landmark: boolean;
+  architecture: 'chalet' | 'courtyard' | 'coastal' | 'cabin' | 'modern' | 'villa'; buildings: number; landmark: boolean; landmarkStyle:'church'|'castle';
   water: 'river' | 'sea' | 'none'; bridge: boolean; vegetation: number;
   time: 'day' | 'sunset' | 'dawn' | 'night'; weather: 'clear' | 'fog';
   source: 'local' | 'gemini'; warnings: string[];
@@ -20,14 +20,14 @@ export const DEFAULT_SPEC: SceneSpec = {
   prompt: 'An alpine village with eight chalets, a church, a river and pine forests in the morning',
   biome: 'alpine', terrain: 'valley', architecture: 'chalet', buildings: 8, landmark: true,
   water: 'river', bridge: true, vegetation: 0.65, time: 'day', weather: 'clear', source: 'local', warnings: [],
-  layout:'riverside',palette:'natural',gardens:'natural',reference:null,
+  layout:'riverside',palette:'natural',gardens:'natural',reference:null,landmarkStyle:'church',
 };
 const oneOf = (v: unknown, allowed: readonly unknown[]) => allowed.includes(v);
 /** Trust boundary for disk files, local storage, adapters and model-derived specs. */
 export function validateSpec(raw: unknown): SceneSpec {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('World file must contain a scene specification.');
   const input = raw as Record<string, unknown>;
-  const r:Record<string,unknown> = {...input,layout:input.layout??(input.terrain==='coast'?'harbor':['modern','villa'].includes(String(input.architecture))?'estate':input.biome==='temperate'?'woodland':'riverside'),palette:input.palette??'natural',gardens:input.gardens??'natural',reference:input.reference??null};
+  const r:Record<string,unknown> = {...input,layout:input.layout??(input.terrain==='coast'?'harbor':['modern','villa'].includes(String(input.architecture))?'estate':input.biome==='temperate'?'woodland':'riverside'),palette:input.palette??'natural',gardens:input.gardens??'natural',reference:input.reference??null,landmarkStyle:input.landmarkStyle??'church'};
   const keys = Object.keys(DEFAULT_SPEC);
   if (Object.keys(r).some(k => !keys.includes(k))) throw new Error('Unknown world file property.');
   if (r.schema !== DEFAULT_SPEC.schema || r.version !== 1) throw new Error('Unsupported world file version.');
@@ -38,6 +38,7 @@ export function validateSpec(raw: unknown): SceneSpec {
     if (!oneOf(r[key], options)) throw new Error(`Unsupported ${key}.`);
   }
   if (typeof r.landmark !== 'boolean' || typeof r.bridge !== 'boolean') throw new Error('Invalid structure flag.');
+  if(!oneOf(r.landmarkStyle,['church','castle']))throw new Error('Invalid landmark style.');
   if ((r.water==='sea'&&r.terrain!=='coast')||(r.terrain==='coast'&&r.water==='river')||(r.bridge&&r.water!=='river'))throw new Error('Water and bridge controls are incompatible with this terrain.');
   if (typeof r.title !== 'string' || r.title.length > 120 || typeof r.prompt !== 'string' || r.prompt.length > 2000) throw new Error('Invalid world description.');
   if (!Array.isArray(r.warnings) || r.warnings.length > 40 || r.warnings.some(w => typeof w !== 'string' || w.length > 1000)) throw new Error('Invalid world notes.');
@@ -68,13 +69,8 @@ export function requestedHomes(prompt:string):number|null{
   let total=0,current=0;for(const word of match[1]!.split(/[ -]+/)){if(word==='hundred')current=(current||1)*100;else if(word==='thousand'){total+=(current||1)*1000;current=0;}else current+=words[word]??0;}return total+current;
 }
 function assertCapabilities(prompt:string,interpretation:Interpretation):void {
-  if(!['alpine','temperate','coastal'].includes(interpretation.biome))throw new Error(`${interpretation.biome} terrain is not supported. Choose an alpine, temperate or coastal settlement.`);
-  const church=/\b(church|chapel)\b|كنيس[ةه]/i.test(prompt);
-  const unavailable=new Set(['castle','lighthouse','tower','temple','ruins','windmill','character','island']);
-  const unsupported=interpretation.requirements.find(r=>!r.negated&&unavailable.has(r.concept)&&!(r.concept==='temple'&&church));
-  if(unsupported)throw new Error(`Not supported by this renderer: ${unsupported.matchedText||unsupported.concept}. Your current world is preserved.`);
-  const features=new Set(['village','house','forest','tree','river','sea','road','bridge','mountain','hill','valley','alpine','coastal','temperate']);
-  if(!church&&!/\b(modern|estate|cabins?|cottages?|villas?)\b/i.test(prompt)&&!interpretation.requirements.some(r=>!r.negated&&features.has(r.concept)))throw new Error('Describe a chalet or courtyard settlement, an alpine valley, a forest, or a coast. This renderer cannot represent that request.');
+  const known=interpretation.requirements.some(r=>!r.negated&&['village','house','forest','tree','river','sea','road','bridge','mountain','hill','valley','castle','tower','alpine','coastal','temperate','island'].includes(r.concept));
+  if(!known&&!/modern|estate|cabin|cottage|villa|courtyard|fortress|kingdom|citadel|chapel|church|قلع|قصر|مملك|فلل|فيلا|شاليه|اكواخ|جبلي|ساحل|قر[يى]/i.test(normalizeText(prompt)))throw new Error('No faithful local interpretation is available. Choose Gemini AI for semantic interpretation, or describe the landscape and architecture around your subject. Your current world is preserved.');
 }
 
 export function specFromInterpretation(prompt: string, interpretation: Interpretation, source: SceneSpec['source']): SceneSpec {
@@ -85,7 +81,7 @@ export function specFromInterpretation(prompt: string, interpretation: Interpret
   const estate=/\b(modern|contemporary|estate|villas?)\b|فلل|فيلا|معاصر|عصري|حديث/i.test(prompt);
   const biome = coast ? 'coastal' : interpretation.biome === 'temperate'||estate&&!has('alpine') ? 'temperate' : 'alpine';
   const warnings = [...interpretation.warnings];
-  if (!['alpine','temperate','coastal'].includes(interpretation.biome)) warnings.push(`${interpretation.biome} terrain is not supported by this renderer. Choose alpine, temperate or coastal.`);
+  if (!['alpine','temperate','coastal'].includes(interpretation.biome)) warnings.push(`Adapted ${interpretation.biome} scenery to the closest available ${biome} landscape; specialized vegetation is not represented.`);
   const supported = new Set(['river','sea','mountain','hill','valley','village','house','forest','tree','road','bridge','alpine','temperate','coastal','day','dawn','sunset','night','fog','serene','mystic','ominous','ancient','vibrant']);
   for (const r of req) if (!r.negated && !supported.has(r.concept)) warnings.push(`Not built: ${r.matchedText || r.concept}.`);
   if (has('island')) warnings.push('A coastal mainland is supported; a fully surrounded island is not yet available.');
@@ -96,15 +92,16 @@ export function specFromInterpretation(prompt: string, interpretation: Interpret
   if (interpretation.weather !== 'clear' && interpretation.weather !== 'fog') warnings.push(`${interpretation.weather} particles are not implemented; clear conditions are used.`);
   const title = biome === 'coastal' ? 'The quiet coast' : biome === 'temperate' ? 'Between the trees' : 'The valley remembers';
   const church = /\b(church|chapel)\b|كنيس[ةه]/i.test(prompt);
+  const castle=/\b(castles?|fortress|citadel|kingdom|medieval|fantasy)\b|قلع|قصر|مملك/i.test(prompt);
   // Church is an existing approved builder outside the older Director vocabulary.
   const cleanWarnings = warnings.filter(w => !church || !/church|chapel/i.test(w));
   return validateSpec({ ...DEFAULT_SPEC, seed: hashSeed(prompt), title, prompt, biome,
     terrain: coast ? 'coast' : has('hill')||estate&&!has('valley') ? 'hills' : 'valley', architecture: /\bvillas?\b|فلل|فيلا/i.test(prompt)?'villa':/\b(modern|contemporary)\b|معاصر|عصري|حديث/i.test(prompt)?'modern':coast?'coastal':/\b(cabins?|cottages?|retreat)\b/i.test(prompt)?'cabin':'chalet',
-    buildings: Math.min(12, Math.max(0, count)), landmark: church && !/\bno (church|chapel)\b/i.test(prompt),
+    buildings: Math.min(12, Math.max(0, count)), landmark: castle||church&&!/\bno (church|chapel)\b/i.test(prompt),landmarkStyle:castle?'castle':'church',
     water: coast ? 'sea' : absent('river') || (!has('river') && !has('village')) ? 'none' : 'river',
     bridge: !absent('bridge') && !coast && !absent('river') && (has('river')||has('village')),
     vegetation: absent('forest') || absent('tree') ? 0 : has('forest') ? 0.85 : 0.45,
-    time: interpretation.timeOfDay, weather: interpretation.weather === 'fog' ? 'fog' : 'clear', source, warnings: [...new Set(cleanWarnings)],
+    time: interpretation.timeOfDay, weather: interpretation.weather === 'fog' ? 'fog' : 'clear', source, warnings: [...new Set(cleanWarnings.filter(w=>!castle||!/Not built:.*(?:castle|kingdom|قلع|قصر|مملك)/i.test(w)))],
     layout:coast?'harbor':/\b(modern|contemporary|estate|villas?)\b|فلل|فيلا/i.test(prompt)?'estate':biome==='temperate'?'woodland':'riverside',
     gardens:/\b(no|without)\s+gardens?\b/i.test(prompt)?'none':/\b(gardens?|landscap(?:ed|ing)|manicured|formal paths?)\b|حدائق|حديقة|حديقه/i.test(prompt)?'landscaped':'natural',
     palette:/\bpastel\b/i.test(prompt)?'pastel':/\bwarm\b/i.test(prompt)?'warm':/\bcool\b/i.test(prompt)?'cool':'natural',
