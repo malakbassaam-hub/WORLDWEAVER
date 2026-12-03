@@ -1,3 +1,16 @@
+## Saved repair publication receipt
+
+Deployed application repair: ccecc5243f5adec16406e2c8e16696317672cc59.
+Published evidence/documentation: 5731f8a18f391bd84f10d42ebc1fc01a0ec28b3c
+([skip render], so the verified runtime remains unchanged).
+Final production check confirms root 302 to integrated entry, text/html MIME,
+no-store HTML/redirect and the ccecc5243f5a revision header. Evidence:
+release/evidence/startup-blocker/final-production-routing.json.
+Local verification helper now reads the immutable repair publication receipt
+(or WORLDWEAVER_EXPECTED_RELEASE) so documentation-only heads do not cause a
+false revision mismatch. This is a QA-only update; no application rebuild needed.
+Owner confirmation is still PENDING. No final acceptance PASS is claimed.
+
 ## Current startup repair handoff - December 3, 2026
 
 **Repair is deployed; OWNER CONFIRMATION REQUIRED.** Actual public header identifies

@@ -254,3 +254,8 @@ Alpine geometry, responsive panels and one actual Gemini coastal creation.
 Public home/generation screenshots inspected. No exceptions or missing resources.
 Owner confirmation PENDING; do not label final acceptance PASS. Reports and exact
 next owner action saved in RESUME and integration handoffs.
+
+Evidence-only release 5731f8a published with skip marker; final root/cache/MIME
+check confirms runtime remains ccecc5243f5a. Local receipt checkpoint preserves
+all evidence and owner-confirmation gate. QA helper checks app revision receipt
+rather than changing documentation heads. No new application change.

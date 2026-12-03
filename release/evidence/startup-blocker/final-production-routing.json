@@ -1,0 +1,13 @@
+{
+  "root": {
+    "status": 302,
+    "location": "/product/studio.html",
+    "cache": "no-store"
+  },
+  "page": {
+    "status": 200,
+    "mime": "text/html; charset=utf-8",
+    "cache": "no-store",
+    "release": "ccecc5243f5a"
+  }
+}
